@@ -1,0 +1,401 @@
+{
+  "mega.count": {
+    "pass": true,
+    "detail": {
+      "count": 21,
+      "missing": []
+    }
+  },
+  "mega.loaded": {
+    "pass": true,
+    "detail": {
+      "loaded": 21,
+      "rows": [
+        {
+          "key": "0460-0001",
+          "ko": "메가눈설왕",
+          "frame": "48x72",
+          "scale": 1,
+          "worldHeight": 216,
+          "oldWorldHeight": 144,
+          "ratio": 1.5,
+          "sheet": "Walk",
+          "gridOk": true,
+          "animsOnWalk": true
+        },
+        {
+          "key": "0306-0001",
+          "ko": "메가보스로라",
+          "frame": "60x72",
+          "scale": 1,
+          "worldHeight": 216,
+          "oldWorldHeight": 144,
+          "ratio": 1.5,
+          "sheet": "Walk",
+          "gridOk": true,
+          "animsOnWalk": true
+        },
+        {
+          "key": "0181-0001",
+          "ko": "메가전룡",
+          "frame": "48x84",
+          "scale": 1,
+          "worldHeight": 252,
+          "oldWorldHeight": 168,
+          "ratio": 1.5,
+          "sheet": "Walk",
+          "gridOk": true,
+          "animsOnWalk": true
+        },
+        {
+          "key": "0257-0001",
+          "ko": "메가번치코",
+          "frame": "38x67",
+          "scale": 1,
+          "worldHeight": 201,
+          "oldWorldHeight": 168,
+          "ratio": 1.196,
+          "sheet": "Walk",
+          "gridOk": true,
+          "animsOnWalk": true
+        },
+        {
+          "key": "0036-0001",
+          "ko": "메가픽시",
+          "frame": "64x96",
+          "scale": 1,
+          "worldHeight": 288,
+          "oldWorldHeight": 144,
+          "ratio": 2,
+          "sheet": "Walk",
+          "gridOk": true,
+          "animsOnWalk": true
+        },
+        {
+          "key": "0655-0001",
+          "ko": "메가마폭시",
+          "frame": "48x96",
+          "scale": 1,
+          "worldHeight": 288,
+          "oldWorldHeight": 144,
+          "ratio": 2,
+          "sheet": "Walk",
+          "gridOk": true,
+          "animsOnWalk": true
+        },
+        {
+          "key": "0160-0001",
+          "ko": "메가장크로다일",
+          "frame": "48x72",
+          "scale": 1,
+          "worldHeight": 216,
+          "oldWorldHeight": 144,
+          "ratio": 1.5,
+          "sheet": "Walk",
+          "gridOk": true,
+          "animsOnWalk": true
+        },
+        {
+          "key": "0485-0001",
+          "ko": "메가히드런",
+          "frame": "60x60",
+          "scale": 1,
+          "worldHeight": 180,
+          "oldWorldHeight": 120,
+          "ratio": 1.5,
+          "sheet": "Walk",
+          "gridOk": true,
+          "animsOnWalk": true
+        },
+        {
+          "key": "0214-0001",
+          "ko": "메가헤라크로스",
+          "frame": "38x67",
+          "scale": 1,
+          "worldHeight": 201,
+          "oldWorldHeight": 168,
+          "ratio": 1.196,
+          "sheet": "Walk",
+          "gridOk": true,
+          "animsOnWalk": true
+        },
+        {
+          "key": "0115-0001",
+          "ko": "메가캥카",
+          "frame": "56x64",
+          "scale": 1,
+          "worldHeight": 192,
+          "oldWorldHeight": 168,
+          "ratio": 1.143,
+          "sheet": "Walk",
+          "gridOk": true,
+          "animsOnWalk": true
+        },
+        {
+          "key": "0687-0001",
+          "ko": "메가칼라마네로",
+          "frame": "48x67",
+          "scale": 1,
+          "worldHeight": 201,
+          "oldWorldHeight": 168,
+          "ratio": 1.196,
+          "sheet": "Walk",
+          "gridOk": true,
+          "animsOnWalk": true
+        },
+        {
+          "key": "0154-0001",
+          "ko": "메가메가니움",
+          "frame": "38x67",
+          "scale": 1,
+          "worldHeight": 201,
+          "oldWorldHeight": 168,
+          "ratio": 1.196,
+          "sheet": "Walk",
+          "gridOk": true,
+          "animsOnWalk": true
+        },
+        {
+          "key": "0018-0001",
+          "ko": "메가피죤투",
+          "frame": "48x60",
+          "scale": 1,
+          "worldHeight": 180,
+          "oldWorldHeight": 120,
+          "ratio": 1.5,
+          "sheet": "Walk",
+          "gridOk": true,
+          "animsOnWalk": true
+        },
+        {
+          "key": "0127-0001",
+          "ko": "메가쁘사이저",
+          "frame": "38x58",
+          "scale": 1,
+          "worldHeight": 174,
+          "oldWorldHeight": 144,
+          "ratio": 1.208,
+          "sheet": "Walk",
+          "gridOk": true,
+          "animsOnWalk": true
+        },
+        {
+          "key": "0150-0001",
+          "ko": "메가뮤츠X",
+          "frame": "34x39",
+          "scale": 1,
+          "worldHeight": 117,
+          "oldWorldHeight": 168,
+          "ratio": 0.696,
+          "sheet": "Walk",
+          "gridOk": true,
+          "animsOnWalk": true
+        },
+        {
+          "key": "0398-0001",
+          "ko": "메가찌르호크",
+          "frame": "48x72",
+          "scale": 1,
+          "worldHeight": 216,
+          "oldWorldHeight": 144,
+          "ratio": 1.5,
+          "sheet": "Walk",
+          "gridOk": true,
+          "animsOnWalk": true
+        },
+        {
+          "key": "0121-0001",
+          "ko": "메가아쿠스타",
+          "frame": "29x48",
+          "scale": 1,
+          "worldHeight": 144,
+          "oldWorldHeight": 120,
+          "ratio": 1.2,
+          "sheet": "Walk",
+          "gridOk": true,
+          "animsOnWalk": true
+        },
+        {
+          "key": "0260-0001",
+          "ko": "메가대짱이",
+          "frame": "48x72",
+          "scale": 1,
+          "worldHeight": 216,
+          "oldWorldHeight": 144,
+          "ratio": 1.5,
+          "sheet": "Walk",
+          "gridOk": true,
+          "animsOnWalk": true
+        },
+        {
+          "key": "0003-0001",
+          "ko": "메가이상해꽃",
+          "frame": "48x48",
+          "scale": 1,
+          "worldHeight": 144,
+          "oldWorldHeight": 96,
+          "ratio": 1.5,
+          "sheet": "Walk",
+          "gridOk": true,
+          "animsOnWalk": true
+        },
+        {
+          "key": "0870-0001",
+          "ko": "메가대여르",
+          "frame": "48x48",
+          "scale": 1,
+          "worldHeight": 144,
+          "oldWorldHeight": 144,
+          "ratio": 1,
+          "sheet": "Walk",
+          "gridOk": true,
+          "animsOnWalk": true
+        },
+        {
+          "key": "0080-0002",
+          "ko": "메가야도란",
+          "frame": "48x60",
+          "scale": 1,
+          "worldHeight": 180,
+          "oldWorldHeight": 180,
+          "ratio": 1,
+          "sheet": "Walk",
+          "gridOk": true,
+          "animsOnWalk": true
+        }
+      ]
+    }
+  },
+  "mega.grid": {
+    "pass": true,
+    "detail": {
+      "gridOkCount": 21
+    }
+  },
+  "mega.native-size": {
+    "pass": true,
+    "detail": {
+      "nativeOk": 21,
+      "scaledRows": []
+    }
+  },
+  "mega.grown": {
+    "pass": true,
+    "detail": {
+      "grown": 18,
+      "sizes": [
+        [
+          "메가눈설왕",
+          "48x72 ×1.5"
+        ],
+        [
+          "메가보스로라",
+          "60x72 ×1.5"
+        ],
+        [
+          "메가전룡",
+          "48x84 ×1.5"
+        ],
+        [
+          "메가번치코",
+          "38x67 ×1.196"
+        ],
+        [
+          "메가픽시",
+          "64x96 ×2"
+        ],
+        [
+          "메가마폭시",
+          "48x96 ×2"
+        ],
+        [
+          "메가장크로다일",
+          "48x72 ×1.5"
+        ],
+        [
+          "메가히드런",
+          "60x60 ×1.5"
+        ],
+        [
+          "메가헤라크로스",
+          "38x67 ×1.196"
+        ],
+        [
+          "메가캥카",
+          "56x64 ×1.143"
+        ],
+        [
+          "메가칼라마네로",
+          "48x67 ×1.196"
+        ],
+        [
+          "메가메가니움",
+          "38x67 ×1.196"
+        ],
+        [
+          "메가피죤투",
+          "48x60 ×1.5"
+        ],
+        [
+          "메가쁘사이저",
+          "38x58 ×1.208"
+        ],
+        [
+          "메가뮤츠X",
+          "34x39 ×0.696"
+        ],
+        [
+          "메가찌르호크",
+          "48x72 ×1.5"
+        ],
+        [
+          "메가아쿠스타",
+          "29x48 ×1.2"
+        ],
+        [
+          "메가대짱이",
+          "48x72 ×1.5"
+        ],
+        [
+          "메가이상해꽃",
+          "48x48 ×1.5"
+        ],
+        [
+          "메가대여르",
+          "48x48 ×1"
+        ],
+        [
+          "메가야도란",
+          "48x60 ×1"
+        ]
+      ]
+    }
+  },
+  "mega.shiny": {
+    "pass": true,
+    "detail": {
+      "frame": "32x48",
+      "scale": 1,
+      "worldHeight": 144
+    }
+  },
+  "battle.mega-size": {
+    "pass": true,
+    "detail": {
+      "name": "메가캥카",
+      "megaed": true,
+      "frame": "56x64",
+      "scale": 1,
+      "worldHeight": 192,
+      "baseWorldHeight": 168
+    }
+  },
+  "battle.base-scale": {
+    "pass": true,
+    "detail": {
+      "name": "캥카",
+      "frame": "40x56",
+      "scale": 1
+    }
+  }
+}

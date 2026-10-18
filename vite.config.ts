@@ -1,0 +1,378 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { defineConfig, type Plugin } from 'vite';
+import {
+  normalizeDuration,
+  serializeDuration,
+  type DurationKey,
+  type DurationValue,
+} from './src/game/durations';
+import { normalizeDamage, type DamageKey } from './src/game/damage';
+import {
+  normalizeAilmentFx,
+  type AilmentFxKey,
+  type AilmentFxSetting,
+} from './src/game/ailmentFx';
+
+const SETTINGS_FILE = path.resolve(__dirname, 'scripts/move-settings.json');
+const MANIFEST_FILE = path.resolve(__dirname, 'public/assets/data/vfx.json');
+const MAP_SETTINGS_FILE = path.resolve(__dirname, 'scripts/map-settings.json');
+const MAPS_FILE = path.resolve(__dirname, 'public/assets/map/maps.json');
+const DURATION_SETTINGS_FILE = path.resolve(__dirname, 'scripts/duration-settings.json');
+const DURATIONS_FILE = path.resolve(__dirname, 'public/assets/data/durations.json');
+/**
+ * 맵 키 = 그림 파일 이름. 한글·띄어쓰기도 되고, 경로에 못 쓰는 문자만 막는다
+ * (scripts/copy-assets.mjs 도 같은 규칙으로 거른다).
+ */
+const MAP_KEY_BAD = /[/\\:*?"<>|\u0000-\u001f]/;
+function isMapKey(value: unknown): value is string {
+  return (
+    typeof value === 'string' &&
+    value.length > 0 &&
+    value.length <= 60 &&
+    value.trim() === value &&
+    !value.startsWith('.') &&
+    !MAP_KEY_BAD.test(value)
+  );
+}
+/** 확대 비율(맵 세로의 몇 할을 보여 줄지)의 범위. 개발자 모드(src/ui/mapPanel.ts)도 같은 값으로 막는다 */
+const VIEW_FRACTION_MIN = 0.3;
+const VIEW_FRACTION_MAX = 1;
+// "이펙트번호/시퀀스번호" 또는 none (없음, 투명)
+const REF = /^(\d{4}\/\d{3}|none)$/;
+
+type Json = Record<string, unknown>;
+const isObject = (value: unknown): value is Json =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** 이펙트 지정 하나가 올바른 형태인지: "0024/000", "none" 또는 { s, scale?, tpf?, tint? } */
+function isVfxRef(value: unknown): boolean {
+  if (typeof value === 'string') return REF.test(value);
+  return isObject(value) && typeof value.s === 'string' && REF.test(value.s);
+}
+
+/** 기술별 수치 하나가 올바른 형태인지: { charge?, windup?, recover?, projectileSpeed?, dashSpeed?, turnRate?, angle?, radius?, bind?, cooldown?, guard? } (모두 양수) */
+const TUNING_KEYS = [
+  'charge',
+  'windup',
+  'recover',
+  'projectileSpeed',
+  'dashSpeed',
+  'turnRate',
+  'angle',
+  'radius',
+  'bind',
+  'cooldown',
+  'guard',
+];
+/** 수치의 상한 (틱 또는 px). 쿨타임만 길게 잡을 수 있다. */
+const tuningMax = (key: string): number => {
+  if (key === 'cooldown') return 3600;
+  // 부채꼴형이 벌어지는 각도는 한쪽 각도이므로 90 도를 넘길 수 없다 (그 이상은 부채꼴이 아니다).
+  return key === 'angle' ? 89 : 600;
+};
+/** 세부 유형: 원거리 7종 + 근거리 7종 (radial, bind, fan 은 양쪽에 다 있다) */
+const STYLES = [
+  'projectile',
+  'laser',
+  'homing',
+  'radial',
+  'drop',
+  'bind',
+  'fan',
+  'approach',
+  'teleport',
+  'uturn',
+  'vanish',
+];
+function isTuning(value: unknown): boolean {
+  return (
+    isObject(value) &&
+    Object.entries(value).every(
+      ([key, n]) =>
+        TUNING_KEYS.includes(key) && typeof n === 'number' && n > 0 && n <= tuningMax(key),
+    )
+  );
+}
+
+/** 맵마다의 이동 가능 범위(벽)가 올바른지: 0 이상의 수 네 개이고 왼쪽<오른쪽, 위<아래 */
+function isField(value: unknown): boolean {
+  if (!isObject(value)) return false;
+  const numbers = ['left', 'top', 'right', 'bottom'].map((key) => value[key]);
+  if (!numbers.every((n) => typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= 100000)) {
+    return false;
+  }
+  const [left, top, right, bottom] = numbers as number[];
+  return left < right && top < bottom;
+}
+
+/**
+ * 개발자 모드 '맵' 탭 저장용 엔드포인트 (개발 서버에서만 동작).
+ * POST /__dev/map-settings  { maps: { <맵키>: { ko, field: {left,top,right,bottom}, viewFraction } } }
+ * -> scripts/map-settings.json 을 고쳐 쓰고, 게임이 읽는 public/assets/map/maps.json 도 같이 갱신한다
+ *    (그림 크기 width·height 는 굽는 쪽(scripts/copy-assets.mjs)만 아니까 여기서는 건드리지 않는다).
+ */
+function mapSettingsPlugin(): Plugin {
+  return {
+    name: 'pbl-map-settings',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/__dev/map-settings', (req, res) => {
+        const reply = (status: number, body: Json): void => {
+          res.statusCode = status;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify(body));
+        };
+        if (req.method !== 'POST') return reply(405, { error: 'POST only' });
+
+        let raw = '';
+        req.on('data', (chunk) => (raw += chunk));
+        req.on('end', () => {
+          try {
+            const body: unknown = JSON.parse(raw);
+            if (!isObject(body)) return reply(400, { error: '설정이 필요합니다' });
+            const maps = body.maps;
+            if (!isObject(maps)) return reply(400, { error: 'maps 가 필요합니다' });
+
+            for (const [key, entry] of Object.entries(maps)) {
+              if (!isMapKey(key)) return reply(400, { error: `맵 키가 잘못됐습니다: ${key}` });
+              if (!isObject(entry)) return reply(400, { error: `${key}: 설정 형식이 잘못됐습니다` });
+              if (typeof entry.ko !== 'string' || entry.ko.trim() === '' || entry.ko.length > 24) {
+                return reply(400, { error: `${key}: 이름은 1~24자여야 합니다` });
+              }
+              if (!isField(entry.field)) return reply(400, { error: `${key}: 이동 범위가 잘못됐습니다` });
+              if (
+                typeof entry.viewFraction !== 'number' ||
+                entry.viewFraction < VIEW_FRACTION_MIN ||
+                entry.viewFraction > VIEW_FRACTION_MAX
+              ) {
+                return reply(400, {
+                  error: `${key}: 확대 비율은 ${VIEW_FRACTION_MIN}~${VIEW_FRACTION_MAX} 여야 합니다`,
+                });
+              }
+            }
+
+            fs.writeFileSync(MAP_SETTINGS_FILE, `${JSON.stringify({ maps }, null, 2)}\n`);
+
+            // 게임이 읽는 목록에도 반영한다 (이미 구워 둔 맵만 — 새 맵 그림은 npm run assets 로 굽는다).
+            if (fs.existsSync(MAPS_FILE)) {
+              const manifest = JSON.parse(fs.readFileSync(MAPS_FILE, 'utf8')) as { maps?: Json[] };
+              for (const map of manifest.maps ?? []) {
+                const key = map.key;
+                const entry = typeof key === 'string' ? maps[key] : undefined;
+                if (!isObject(entry)) continue;
+                map.ko = entry.ko;
+                map.field = entry.field;
+                map.viewFraction = entry.viewFraction;
+              }
+              fs.writeFileSync(MAPS_FILE, JSON.stringify(manifest));
+            }
+            reply(200, { ok: true });
+          } catch (error) {
+            reply(500, { error: String(error) });
+          }
+        });
+      });
+    },
+  };
+}
+
+/**
+ * 개발자 모드 저장용 엔드포인트 (개발 서버에서만 동작).
+ * POST /__dev/move-settings  { moves, ranges, styles, tuning, dropFrom }
+ * -> scripts/move-settings.json 의 해당 항목을 바꿔 쓰고, 게임이 읽는 vfx.json 에도 반영한다.
+ */
+function moveSettingsPlugin(): Plugin {
+  return {
+    name: 'pbl-move-settings',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/__dev/move-settings', (req, res) => {
+        const reply = (status: number, body: Json): void => {
+          res.statusCode = status;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify(body));
+        };
+        if (req.method !== 'POST') return reply(405, { error: 'POST only' });
+
+        let raw = '';
+        req.on('data', (chunk) => (raw += chunk));
+        req.on('end', () => {
+          try {
+            const body: unknown = JSON.parse(raw);
+            if (
+              !isObject(body) ||
+              !isObject(body.moves) ||
+              !isObject(body.ranges) ||
+              !isObject(body.styles) ||
+              !isObject(body.tuning) ||
+              !isObject(body.dropFrom)
+            ) {
+              return reply(400, { error: 'moves, ranges, styles, tuning, dropFrom 이 필요합니다' });
+            }
+            // 낙하형의 사출 방향: 기본(하늘)은 적지 않으므로 값은 ground 뿐이다.
+            if (!Object.values(body.dropFrom).every((from) => from === 'ground')) {
+              return reply(400, { error: '사출 방향이 잘못됐습니다' });
+            }
+            if (!Object.values(body.styles).every((s) => STYLES.includes(s as string))) {
+              return reply(400, { error: '세부 유형이 잘못됐습니다' });
+            }
+            if (!Object.values(body.tuning).every(isTuning)) {
+              return reply(400, { error: '수치 형식이 잘못됐습니다' });
+            }
+            for (const roles of Object.values(body.moves)) {
+              if (!isObject(roles) || !Object.values(roles).every(isVfxRef)) {
+                return reply(400, { error: '이펙트 지정 형식이 잘못됐습니다' });
+              }
+            }
+            if (!Object.values(body.ranges).every((r) => r === 'melee' || r === 'ranged')) {
+              return reply(400, { error: '사거리는 melee 또는 ranged 여야 합니다' });
+            }
+
+            const settings = JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8')) as Json;
+            settings.moves = body.moves;
+            settings.ranges = body.ranges;
+            settings.styles = body.styles;
+            settings.tuning = body.tuning;
+            settings.dropFrom = body.dropFrom;
+            fs.writeFileSync(SETTINGS_FILE, `${JSON.stringify(settings, null, 2)}\n`);
+
+            const manifest = JSON.parse(fs.readFileSync(MANIFEST_FILE, 'utf8')) as Json;
+            manifest.settings = settings;
+            fs.writeFileSync(MANIFEST_FILE, JSON.stringify(manifest));
+            reply(200, { ok: true });
+          } catch (error) {
+            reply(500, { error: String(error) });
+          }
+        });
+      });
+    },
+  };
+}
+
+/**
+ * 개발자 모드 '지속시간' 탭 저장용 엔드포인트 (개발 서버에서만 동작).
+ * POST /__dev/duration-settings
+ *   { durations?: { weatherTicks: 1200, sleepTicks: [180, 360], ... },
+ *     damage?:   { burnDamage: 0.0625, confusionSelfPower: 40, ... },
+ *     ailmentFx?:{ brn: { enabled: true, mode: 'timed', ticks: 120 }, ... } }
+ * -> scripts/duration-settings.json 을 고쳐 쓰고, 게임이 읽는 public/assets/data/durations.json 도 같이 갱신한다.
+ *    지속시간 값은 틱이고, 허용된 키·범위만 받는다 (src/game/durations.ts 의 normalizeDuration).
+ *    피해량은 비율(0.0625) 또는 위력(40), 상태연출은 { enabled, mode, ticks } 꼴이다.
+ *    보내지 않은 묶음은 지금 파일에 있는 값을 그대로 둔다 (빈 객체를 보내면 전부 기본값으로 돌린다).
+ */
+function durationSettingsPlugin(): Plugin {
+  return {
+    name: 'pbl-duration-settings',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/__dev/duration-settings', (req, res) => {
+        const reply = (status: number, body: Json): void => {
+          res.statusCode = status;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify(body));
+        };
+        if (req.method !== 'POST') return reply(405, { error: 'POST only' });
+
+        let raw = '';
+        req.on('data', (chunk) => (raw += chunk));
+        req.on('end', () => {
+          try {
+            const body: unknown = JSON.parse(raw);
+            const hasDurations = isObject(body) && isObject(body.durations);
+            const hasDamage = isObject(body) && isObject(body.damage);
+            const hasAilmentFx = isObject(body) && isObject(body.ailmentFx);
+            if (!hasDurations && !hasDamage && !hasAilmentFx) {
+              return reply(400, { error: 'durations·damage·ailmentFx 가운데 하나가 필요합니다' });
+            }
+
+            let durations: Partial<Record<DurationKey, DurationValue>> | null = null;
+            if (hasDurations) {
+              durations = {};
+              for (const [key, value] of Object.entries(
+                (body as { durations: Record<string, unknown> }).durations,
+              )) {
+                const normalized = normalizeDuration(key as DurationKey, value);
+                if (normalized === null) {
+                  return reply(400, { error: `지속시간 값이 잘못됐습니다: ${key}` });
+                }
+                // 영구는 파일에 -1 하나로 적는다 (다음에 읽을 때 normalizeDuration 이 다시 편다).
+                durations[key as DurationKey] = serializeDuration(normalized);
+              }
+            }
+
+            let damage: Partial<Record<DamageKey, number>> | null = null;
+            if (hasDamage) {
+              damage = {};
+              for (const [key, value] of Object.entries(
+                (body as { damage: Record<string, unknown> }).damage,
+              )) {
+                const normalized = normalizeDamage(key as DamageKey, value);
+                if (normalized === null) {
+                  return reply(400, { error: `피해량 값이 잘못됐습니다: ${key}` });
+                }
+                damage[key as DamageKey] = normalized;
+              }
+            }
+
+            let ailmentFx: Partial<Record<AilmentFxKey, AilmentFxSetting>> | null = null;
+            if (hasAilmentFx) {
+              ailmentFx = {};
+              for (const [key, value] of Object.entries(
+                (body as { ailmentFx: Record<string, unknown> }).ailmentFx,
+              )) {
+                const normalized = normalizeAilmentFx(key as AilmentFxKey, value);
+                if (normalized === null) {
+                  return reply(400, { error: `상태연출 값이 잘못됐습니다: ${key}` });
+                }
+                ailmentFx[key as AilmentFxKey] = normalized;
+              }
+            }
+
+            const settings = JSON.parse(
+              fs.readFileSync(DURATION_SETTINGS_FILE, 'utf8'),
+            ) as Json;
+            if (durations) settings.durations = durations;
+            if (damage) settings.damage = damage;
+            if (ailmentFx) settings.ailmentFx = ailmentFx;
+            fs.writeFileSync(
+              DURATION_SETTINGS_FILE,
+              `${JSON.stringify(settings, null, 2)}\n`,
+            );
+            // 게임은 이 파일을 불러온다. 값이 바뀌면 다음에 게임을 열 때 적용된다.
+            // 보내지 않은 묶음은 파일에 있던 값을 그대로 다시 적는다.
+            const previous = JSON.parse(fs.readFileSync(DURATIONS_FILE, 'utf8')) as Json;
+            const game: Json = { durations: durations ?? previous.durations ?? {} };
+            const nextDamage = damage ?? previous.damage;
+            if (nextDamage) game.damage = nextDamage;
+            const nextAilmentFx = ailmentFx ?? previous.ailmentFx;
+            if (nextAilmentFx) game.ailmentFx = nextAilmentFx;
+            fs.writeFileSync(DURATIONS_FILE, `${JSON.stringify(game, null, 2)}\n`);
+            reply(200, { ok: true });
+          } catch (error) {
+            reply(500, { error: String(error) });
+          }
+        });
+      });
+    },
+  };
+}
+
+export default defineConfig({
+  // 상대 경로로 빌드해서 일렉트론(app://)과 웹 호스팅 하위 경로 모두에서 동작하게 한다.
+  base: './',
+  plugins: [moveSettingsPlugin(), mapSettingsPlugin(), durationSettingsPlugin()],
+  server: {
+    host: '127.0.0.1',
+    port: 5173,
+    strictPort: true,
+    // 개발자 모드가 저장할 때마다 페이지가 새로 고쳐지지 않게 한다.
+    watch: {
+      ignored: [
+        '**/public/assets/**',
+        '**/scripts/move-settings.json',
+        '**/scripts/duration-settings.json',
+      ],
+    },
+  },
+});

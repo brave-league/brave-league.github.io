@@ -1,0 +1,76 @@
+{
+  "dev.button": {
+    "pass": true,
+    "detail": "개발자 모드 (F2)"
+  },
+  "dev.tabs": {
+    "pass": true,
+    "detail": [
+      "기술",
+      "맵",
+      "지속시간"
+    ]
+  },
+  "panel.rows": {
+    "pass": true,
+    "detail": {
+      "rows": 21,
+      "panelVisible": true
+    }
+  },
+  "default.weather": {
+    "pass": true,
+    "detail": 900
+  },
+  "input.weather": {
+    "pass": true,
+    "detail": "날씨\n쾌청·비·모래바람·눈이 이어지는 시간\n초\n기본값"
+  },
+  "apply.weather": {
+    "pass": true,
+    "detail": 180
+  },
+  "apply.sleep": {
+    "pass": true,
+    "detail": [
+      120,
+      240
+    ]
+  },
+  "save.file": {
+    "pass": true,
+    "detail": {
+      "durations": {
+        "weatherTicks": 180,
+        "sleepTicks": [
+          120,
+          240
+        ]
+      }
+    }
+  },
+  "save.status": {
+    "pass": true,
+    "detail": "저장됨 · scripts/duration-settings.json 과 public/assets/data/durations.json"
+  },
+  "reset.values": {
+    "pass": true,
+    "detail": {
+      "weather": 900,
+      "sleep": [
+        120,
+        260
+      ]
+    }
+  },
+  "reset.file": {
+    "pass": true,
+    "detail": {
+      "durations": {}
+    }
+  },
+  "reset.summary": {
+    "pass": true,
+    "detail": "바뀐 항목 없음"
+  }
+}

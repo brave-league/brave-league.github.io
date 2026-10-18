@@ -1,0 +1,139 @@
+{
+  "dev.button": {
+    "pass": true,
+    "detail": "개발자 모드 (F2)"
+  },
+  "dev.tabs": {
+    "pass": true,
+    "detail": [
+      "기술",
+      "맵",
+      "지속시간",
+      "상태연출"
+    ]
+  },
+  "panel.rows": {
+    "pass": true,
+    "detail": {
+      "rows": 7,
+      "labels": [
+        "화상",
+        "독",
+        "맹독",
+        "마비",
+        "잠듦",
+        "얼음",
+        "혼란"
+      ],
+      "visible": true,
+      "durationHidden": true
+    }
+  },
+  "default.off": {
+    "pass": true,
+    "detail": {
+      "enabled": false,
+      "mode": "permanent",
+      "ticks": 120
+    }
+  },
+  "enable.brn": {
+    "pass": true,
+    "detail": {
+      "enabled": true,
+      "mode": "permanent",
+      "ticks": 120
+    }
+  },
+  "enable.permanent-locks-seconds": {
+    "pass": true,
+    "detail": {
+      "disabled": true,
+      "mode": "permanent"
+    }
+  },
+  "timed.seconds": {
+    "pass": true,
+    "detail": {
+      "enabled": true,
+      "mode": "timed",
+      "ticks": 90
+    }
+  },
+  "timed.seconds-enabled": {
+    "pass": true,
+    "detail": false
+  },
+  "save.file": {
+    "pass": true,
+    "detail": {
+      "brn": {
+        "enabled": true,
+        "mode": "timed",
+        "ticks": 90
+      }
+    }
+  },
+  "save.other-sections": {
+    "pass": true,
+    "detail": {
+      "durations": {
+        "weatherTicks": 1800,
+        "terrainTicks": 1800,
+        "hazardTicks": 1800,
+        "screenTicks": 1800,
+        "tailwindTicks": 1800,
+        "trickRoomTicks": 1800,
+        "turnTicks": 600,
+        "stageTicks": 1800,
+        "sureCritTicks": 600,
+        "tauntTicks": 1800,
+        "encoreTicks": 1800,
+        "magicRoomTicks": 1800,
+        "yawnTicks": 600,
+        "perishTicks": 1800,
+        "fairyLockTicks": 600
+      }
+    }
+  },
+  "save.status": {
+    "pass": true,
+    "detail": "저장됨 · scripts/duration-settings.json 과 public/assets/data/durations.json"
+  },
+  "clamp.min": {
+    "pass": true,
+    "detail": {
+      "enabled": true,
+      "mode": "timed",
+      "ticks": 3
+    }
+  },
+  "active.timed": {
+    "pass": true
+  },
+  "active.timed-end": {
+    "pass": true
+  },
+  "active.permanent": {
+    "pass": true
+  },
+  "active.off": {
+    "pass": true
+  },
+  "reset.values": {
+    "pass": true,
+    "detail": {
+      "enabled": false,
+      "mode": "permanent",
+      "ticks": 120
+    }
+  },
+  "reset.file": {
+    "pass": true,
+    "detail": {}
+  },
+  "reset.summary": {
+    "pass": true,
+    "detail": "바뀐 항목 없음"
+  }
+}

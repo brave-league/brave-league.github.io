@@ -1,0 +1,246 @@
+{
+  "checks": {
+    "parse.damageKind": {
+      "pass": true,
+      "detail": {
+        "superfang": "halfTargetHp",
+        "endeavor": "endeavor",
+        "finalgambit": "userHp",
+        "psywave": "psywave"
+      }
+    },
+    "parse.counter": {
+      "pass": true,
+      "detail": {
+        "counter": {
+          "kind": "physical",
+          "multiplier": 2
+        },
+        "mirrorcoat": {
+          "kind": "special",
+          "multiplier": 2
+        },
+        "metalburst": {
+          "kind": "any",
+          "multiplier": 1.5
+        },
+        "comeuppance": {
+          "kind": "any",
+          "multiplier": 1.5
+        }
+      }
+    },
+    "parse.statusMoves": {
+      "pass": true,
+      "detail": {
+        "refresh": [
+          "brn",
+          "psn",
+          "par"
+        ],
+        "takeheart": {
+          "cure": "all",
+          "stages": [
+            {
+              "target": "self",
+              "stat": "spa",
+              "amount": 1,
+              "chance": 1
+            },
+            {
+              "target": "self",
+              "stat": "spd",
+              "amount": 1,
+              "chance": 1
+            }
+          ]
+        },
+        "psychup": true,
+        "topsyturvy": true,
+        "painsplit": true,
+        "clearsmog": true
+      }
+    },
+    "text.newMoves": {
+      "pass": true,
+      "detail": {
+        "superfang": "상대의 남은 HP 의 절반만큼 고정 피해를 준다 (타입 상성·급소·장막은 따지지 않는다).",
+        "counter": "직전 1턴 안에 물리 공격을 맞았을 때만 통하고, 그 피해의 2배를 돌려준다 (맞은 공격이 없으면 실패한다. 타입 상성·급소·장막은 따지지 않는다).",
+        "refresh": "자신의 화상·독·마비 상태를 고친다.",
+        "reversal": "자신의 남은 HP 가 적을수록 세진다 (HP 가 69% 이상이면 20, 35% 40, 21% 80, 10% 100, 4% 150, 그보다 적으면 200)."
+      }
+    },
+    "text.allMoves": {
+      "pass": true,
+      "detail": {
+        "error": null,
+        "empty": [],
+        "count": 793
+      }
+    },
+    "power.lowHp": {
+      "pass": true,
+      "detail": {
+        "full": 20,
+        "low": 200,
+        "flail": 200
+      }
+    },
+    "power.speedRatio": {
+      "pass": true,
+      "detail": {
+        "fast": 150,
+        "slow": 40
+      }
+    },
+    "power.slowRatio": {
+      "pass": true,
+      "detail": {
+        "slow": 150,
+        "fast": 1
+      }
+    },
+    "power.targetHp": {
+      "pass": true,
+      "detail": {
+        "full": 120,
+        "low": 12,
+        "hardpress": 10
+      }
+    },
+    "damage.superfang": {
+      "pass": true,
+      "detail": {
+        "before": 170,
+        "after": 85
+      }
+    },
+    "damage.endeavor": {
+      "pass": true,
+      "detail": {
+        "user": 40,
+        "target": 40
+      }
+    },
+    "damage.psywave": {
+      "pass": true,
+      "detail": {
+        "dealt": 9,
+        "range": [
+          5,
+          14
+        ]
+      }
+    },
+    "counter.physical": {
+      "pass": true,
+      "detail": {
+        "before": 170,
+        "after": 70,
+        "consumed": true,
+        "secondUntouched": true
+      }
+    },
+    "counter.category": {
+      "pass": true,
+      "detail": {
+        "wrongKindUntouched": true,
+        "mirror": 100
+      }
+    },
+    "counter.stale": {
+      "pass": true,
+      "detail": {
+        "hp": 170
+      }
+    },
+    "counter.metalburst": {
+      "pass": true,
+      "detail": {
+        "dealt": 75
+      }
+    },
+    "status.refresh": {
+      "pass": true,
+      "detail": {
+        "burnCured": true,
+        "toxCured": true
+      }
+    },
+    "status.takeheart": {
+      "pass": true,
+      "detail": {
+        "ailment": null,
+        "spa": 1,
+        "spd": 1
+      }
+    },
+    "rank.psychup": {
+      "pass": true,
+      "detail": {
+        "atk": 2,
+        "def": 0,
+        "spa": -1,
+        "spd": 0,
+        "spe": 0,
+        "accuracy": 0,
+        "evasion": 0
+      }
+    },
+    "rank.substitute": {
+      "pass": true,
+      "detail": {
+        "target": 2,
+        "user": 0
+      }
+    },
+    "rank.topsyturvy": {
+      "pass": true,
+      "detail": {
+        "atk": -2,
+        "def": 1,
+        "spa": 0,
+        "spd": 0,
+        "spe": 0,
+        "accuracy": 0,
+        "evasion": 0
+      }
+    },
+    "hp.painsplit": {
+      "pass": true,
+      "detail": {
+        "user": [
+          80,
+          166
+        ],
+        "target": [
+          80,
+          170
+        ],
+        "half": 80
+      }
+    },
+    "stages.clearsmog": {
+      "pass": true,
+      "detail": {
+        "damage": 17,
+        "atk": 0,
+        "spd": 0
+      }
+    },
+    "damage.finalgambit": {
+      "pass": true,
+      "detail": {
+        "userAlive": false,
+        "dealt": 120
+      }
+    },
+    "battle.1500ticks": {
+      "pass": true,
+      "detail": {
+        "tick": 1380,
+        "error": null
+      }
+    }
+  }
+}

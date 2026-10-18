@@ -1,0 +1,4 @@
+{
+"types":{"Normal":{"ko":"노말","color":"#9FA19F"},"Fire":{"ko":"불꽃","color":"#E62829"},"Water":{"ko":"물","color":"#2980EF"},"Grass":{"ko":"풀","color":"#3FA129"},"Electric":{"ko":"전기","color":"#FAC000"},"Ice":{"ko":"얼음","color":"#3DCEF3"},"Fighting":{"ko":"격투","color":"#FF8000"},"Poison":{"ko":"독","color":"#9141CB"},"Ground":{"ko":"땅","color":"#915121"},"Flying":{"ko":"비행","color":"#81B9EF"},"Psychic":{"ko":"에스퍼","color":"#EF4179"},"Bug":{"ko":"벌레","color":"#91A119"},"Rock":{"ko":"바위","color":"#AFA981"},"Ghost":{"ko":"고스트","color":"#704170"},"Dragon":{"ko":"드래곤","color":"#5060E1"},"Dark":{"ko":"악","color":"#624D4E"},"Steel":{"ko":"강철","color":"#60A1B8"},"Fairy":{"ko":"페어리","color":"#EF70EF"}},
+"order":["Normal","Fire","Water","Grass","Electric","Ice","Fighting","Poison","Ground","Flying","Psychic","Bug","Rock","Ghost","Dragon","Dark","Steel","Fairy"]
+}

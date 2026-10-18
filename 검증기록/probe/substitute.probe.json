@@ -1,0 +1,201 @@
+{
+  "checks": {
+    "sprite.sheet": {
+      "pass": true,
+      "detail": {
+        "loaded": true,
+        "width": 107,
+        "height": 30,
+        "dirs": [
+          {
+            "x": 3,
+            "y": 3,
+            "w": 16,
+            "h": 20,
+            "flip": false
+          },
+          {
+            "x": 20,
+            "y": 2,
+            "w": 21,
+            "h": 22,
+            "flip": true
+          },
+          {
+            "x": 42,
+            "y": 1,
+            "w": 21,
+            "h": 22,
+            "flip": true
+          },
+          {
+            "x": 64,
+            "y": 2,
+            "w": 19,
+            "h": 21,
+            "flip": true
+          },
+          {
+            "x": 84,
+            "y": 3,
+            "w": 20,
+            "h": 23,
+            "flip": false
+          },
+          {
+            "x": 64,
+            "y": 2,
+            "w": 19,
+            "h": 21,
+            "flip": false
+          },
+          {
+            "x": 42,
+            "y": 1,
+            "w": 21,
+            "h": 22,
+            "flip": false
+          },
+          {
+            "x": 20,
+            "y": 2,
+            "w": 21,
+            "h": 22,
+            "flip": false
+          }
+        ]
+      }
+    },
+    "sprite.directions": {
+      "pass": true,
+      "detail": {
+        "dirs": [
+          {
+            "x": 3,
+            "y": 3,
+            "w": 16,
+            "h": 20,
+            "flip": false
+          },
+          {
+            "x": 20,
+            "y": 2,
+            "w": 21,
+            "h": 22,
+            "flip": true
+          },
+          {
+            "x": 42,
+            "y": 1,
+            "w": 21,
+            "h": 22,
+            "flip": true
+          },
+          {
+            "x": 64,
+            "y": 2,
+            "w": 19,
+            "h": 21,
+            "flip": true
+          },
+          {
+            "x": 84,
+            "y": 3,
+            "w": 20,
+            "h": 23,
+            "flip": false
+          },
+          {
+            "x": 64,
+            "y": 2,
+            "w": 19,
+            "h": 21,
+            "flip": false
+          },
+          {
+            "x": 42,
+            "y": 1,
+            "w": 21,
+            "h": 22,
+            "flip": false
+          },
+          {
+            "x": 20,
+            "y": 2,
+            "w": 21,
+            "h": 22,
+            "flip": false
+          }
+        ]
+      }
+    },
+    "substitute.creates": {
+      "pass": true,
+      "detail": {
+        "subHp": 45,
+        "cost": 45,
+        "hp": 135,
+        "hpBefore": 180,
+        "immobile": true
+      }
+    },
+    "substitute.immobile": {
+      "pass": true,
+      "detail": {
+        "walked": 0,
+        "state": "idle",
+        "dir": 2,
+        "facing": 2
+      }
+    },
+    "substitute.no-knockback": {
+      "pass": true,
+      "detail": {
+        "from": 600,
+        "to": 600,
+        "knockX": 10.32
+      }
+    },
+    "substitute.can-use-move": {
+      "pass": true,
+      "detail": {
+        "state": "attack",
+        "move": "moonblast",
+        "index": 1,
+        "moves": [
+          "substitute",
+          "moonblast",
+          "tackle",
+          "protect"
+        ],
+        "pp": 15,
+        "cooldowns": 0,
+        "usable": true,
+        "locking": null
+      }
+    },
+    "substitute.breaks-and-moves": {
+      "pass": true,
+      "detail": {
+        "subHp": 0,
+        "immobile": false,
+        "from": 600,
+        "to": 705.7961413729822
+      }
+    },
+    "substitute.switch-clears": {
+      "pass": true,
+      "detail": {
+        "before": 45,
+        "after": 0
+      }
+    },
+    "substitute.faint-clears": {
+      "pass": true,
+      "detail": {
+        "before": 45,
+        "after": 0
+      }
+    }
+  }
+}

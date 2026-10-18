@@ -1,0 +1,770 @@
+{
+  "rows": [
+    {
+      "category": "Physical",
+      "total": 313,
+      "ok": 268,
+      "partial": 43,
+      "unusable": 2
+    },
+    {
+      "category": "Special",
+      "total": 215,
+      "ok": 183,
+      "partial": 32,
+      "unusable": 0
+    },
+    {
+      "category": "Status",
+      "total": 252,
+      "ok": 249,
+      "partial": 2,
+      "unusable": 1
+    },
+    {
+      "category": "전체",
+      "total": 780,
+      "ok": 700,
+      "partial": 77,
+      "unusable": 3
+    }
+  ],
+  "unusable": [
+    {
+      "id": "payday",
+      "ko": "고양이돈받기",
+      "category": "Physical",
+      "desc": "Scatters coins.",
+      "unparsed": []
+    },
+    {
+      "id": "darkvoid",
+      "ko": "다크홀",
+      "category": "Status",
+      "desc": "Darkrai: Causes the foe(s) to fall asleep.",
+      "unparsed": [
+        "Darkrai: Causes the foe(s) to fall asleep"
+      ]
+    },
+    {
+      "id": "naturalgift",
+      "ko": "자연의은혜",
+      "category": "Physical",
+      "desc": "Power and type depends on the user's Berry.",
+      "unparsed": [
+        "Power and type depends on the user's Berry"
+      ]
+    }
+  ],
+  "partial": [
+    {
+      "id": "facade",
+      "ko": "객기",
+      "category": "Physical",
+      "desc": "Power doubles if user is burn/poison/paralyzed.",
+      "unparsed": [
+        "Power doubles if user is burn/poison/paralyzed"
+      ]
+    },
+    {
+      "id": "rollout",
+      "ko": "구르기",
+      "category": "Physical",
+      "desc": "Power doubles with each hit. Repeats for 5 turns.",
+      "unparsed": [
+        "Power doubles with each hit",
+        "Repeats for 5 turns"
+      ]
+    },
+    {
+      "id": "powertrip",
+      "ko": "기어오르기",
+      "category": "Physical",
+      "desc": " + 20 power for each of the user's stat boosts.",
+      "unparsed": [
+        "+ 20 power for each of the user's stat boosts"
+      ]
+    },
+    {
+      "id": "petaldance",
+      "ko": "꽃잎댄스",
+      "category": "Special",
+      "desc": "Lasts 2-3 turns. Confuses the user afterwards.",
+      "unparsed": [
+        "Lasts 2-3 turns",
+        "Confuses the user afterwards"
+      ]
+    },
+    {
+      "id": "thrash",
+      "ko": "난동부리기",
+      "category": "Physical",
+      "desc": "Lasts 2-3 turns. Confuses the user afterwards.",
+      "unparsed": [
+        "Lasts 2-3 turns",
+        "Confuses the user afterwards"
+      ]
+    },
+    {
+      "id": "roost",
+      "ko": "날개쉬기",
+      "category": "Status",
+      "desc": "Heals 50% HP. Flying-type removed 'til turn ends.",
+      "unparsed": [
+        "Flying-type removed 'til turn ends"
+      ]
+    },
+    {
+      "id": "avalanche",
+      "ko": "눈사태",
+      "category": "Physical",
+      "desc": "Power doubles if user is damaged by the target.",
+      "unparsed": [
+        "Power doubles if user is damaged by the target"
+      ]
+    },
+    {
+      "id": "ragingfury",
+      "ko": "대격분",
+      "category": "Physical",
+      "desc": "Lasts 2-3 turns. Confuses the user afterwards.",
+      "unparsed": [
+        "Lasts 2-3 turns",
+        "Confuses the user afterwards"
+      ]
+    },
+    {
+      "id": "ivycudgel",
+      "ko": "덩굴방망이",
+      "category": "Physical",
+      "desc": "High critical hit ratio. Type depends on user's form.",
+      "unparsed": [
+        "Type depends on user's form"
+      ]
+    },
+    {
+      "id": "barbbarrage",
+      "ko": "독침천발",
+      "category": "Physical",
+      "desc": "50% psn. 2× power if target already poisoned.",
+      "unparsed": [
+        "50% psn",
+        "2× power if target already poisoned"
+      ]
+    },
+    {
+      "id": "round",
+      "ko": "돌림노래",
+      "category": "Special",
+      "desc": "Power doubles if others used Round this turn.",
+      "unparsed": [
+        "Power doubles if others used Round this turn"
+      ]
+    },
+    {
+      "id": "dragondarts",
+      "ko": "드래곤애로",
+      "category": "Physical",
+      "desc": "Hits twice. Doubles: Tries to hit each foe once.",
+      "unparsed": [
+        "Doubles: Tries to hit each foe once"
+      ]
+    },
+    {
+      "id": "smackdown",
+      "ko": "떨어뜨리기",
+      "category": "Physical",
+      "desc": "Removes the target's Ground immunity.",
+      "unparsed": [
+        "Removes the target's Ground immunity"
+      ]
+    },
+    {
+      "id": "bounce",
+      "ko": "뛰어오르기",
+      "category": "Physical",
+      "desc": "Bounces turn 1. Hits turn 2. 30% paralyze.",
+      "unparsed": [
+        "30% paralyze"
+      ]
+    },
+    {
+      "id": "electrodrift",
+      "ko": "라이트닝드라이브",
+      "category": "Special",
+      "desc": "Deals 1.3333× damage with supereffective hits.",
+      "unparsed": [
+        "Deals 1.3333× damage with supereffective hits"
+      ]
+    },
+    {
+      "id": "ragingbull",
+      "ko": "레이징불",
+      "category": "Physical",
+      "desc": "Destroys screens. Type depends on user's form.",
+      "unparsed": [
+        "Type depends on user's form"
+      ]
+    },
+    {
+      "id": "revenge",
+      "ko": "리벤지",
+      "category": "Physical",
+      "desc": "Power doubles if user is damaged by the target.",
+      "unparsed": [
+        "Power doubles if user is damaged by the target"
+      ]
+    },
+    {
+      "id": "fellstinger",
+      "ko": "마지막일침",
+      "category": "Physical",
+      "desc": "Raises user's Attack by 3 if this KOes the target.",
+      "unparsed": [
+        "Raises user's Attack by 3 if this KOes the target"
+      ]
+    },
+    {
+      "id": "alluringvoice",
+      "ko": "매혹의보이스",
+      "category": "Special",
+      "desc": "100% confuse target that had a stat rise this turn.",
+      "unparsed": [
+        "100% confuse target that had a stat rise this turn"
+      ]
+    },
+    {
+      "id": "toxic",
+      "ko": "맹독",
+      "category": "Status",
+      "desc": "Badly poisons the target. Poison types can't miss.",
+      "unparsed": [
+        "Poison types can't miss"
+      ]
+    },
+    {
+      "id": "multiattack",
+      "ko": "멀티어택",
+      "category": "Physical",
+      "desc": "Type varies based on the held Memory.",
+      "unparsed": [
+        "Type varies based on the held Memory"
+      ]
+    },
+    {
+      "id": "sunsteelstrike",
+      "ko": "메테오드라이브",
+      "category": "Physical",
+      "desc": "Ignores the Abilities of other Pokemon.",
+      "unparsed": [
+        "Ignores the Abilities of other Pokemon"
+      ]
+    },
+    {
+      "id": "highjumpkick",
+      "ko": "무릎차기",
+      "category": "Physical",
+      "desc": "User is hurt by 50% of its max HP if it misses.",
+      "unparsed": [
+        "User is hurt by 50% of its max HP if it misses"
+      ]
+    },
+    {
+      "id": "bodypress",
+      "ko": "바디프레스",
+      "category": "Physical",
+      "desc": "Uses user's Def stat as Atk in damage calculation.",
+      "unparsed": [
+        "Uses user's Def stat as Atk in damage calculation"
+      ]
+    },
+    {
+      "id": "gust",
+      "ko": "바람일으키기",
+      "category": "Special",
+      "desc": "Power doubles during Bounce, Fly, and Sky Drop.",
+      "unparsed": [
+        "Power doubles during Bounce, Fly, and Sky Drop"
+      ]
+    },
+    {
+      "id": "axekick",
+      "ko": "발꿈치찍기",
+      "category": "Physical",
+      "desc": "30% confusion. User loses 50% max HP if miss.",
+      "unparsed": [
+        "30% confusion",
+        "User loses 50% max HP if miss"
+      ]
+    },
+    {
+      "id": "infernalparade",
+      "ko": "백귀야행",
+      "category": "Special",
+      "desc": "30% burn. 2× power if target is already statused.",
+      "unparsed": [
+        "30% burn",
+        "2× power if target is already statused"
+      ]
+    },
+    {
+      "id": "venoshock",
+      "ko": "베놈쇼크",
+      "category": "Special",
+      "desc": "Power doubles if the target is poisoned.",
+      "unparsed": [
+        "Power doubles if the target is poisoned"
+      ]
+    },
+    {
+      "id": "hex",
+      "ko": "병상첨병",
+      "category": "Special",
+      "desc": "Power doubles if the target has a status ailment.",
+      "unparsed": [
+        "Power doubles if the target has a status ailment"
+      ]
+    },
+    {
+      "id": "payback",
+      "ko": "보복",
+      "category": "Physical",
+      "desc": "Power doubles if the user moves after the target.",
+      "unparsed": [
+        "Power doubles if the user moves after the target"
+      ]
+    },
+    {
+      "id": "beakblast",
+      "ko": "부리캐논",
+      "category": "Physical",
+      "desc": "Burns on contact with the user before it moves.",
+      "unparsed": [
+        "Burns on contact with the user before it moves"
+      ]
+    },
+    {
+      "id": "lashout",
+      "ko": "분풀이",
+      "category": "Physical",
+      "desc": "2× power if the user had a stat lowered this turn.",
+      "unparsed": [
+        "2× power if the user had a stat lowered this turn"
+      ]
+    },
+    {
+      "id": "stompingtantrum",
+      "ko": "분함의발구르기",
+      "category": "Physical",
+      "desc": "Power doubles if the user's last move failed.",
+      "unparsed": [
+        "Power doubles if the user's last move failed"
+      ]
+    },
+    {
+      "id": "burnup",
+      "ko": "불사르기",
+      "category": "Special",
+      "desc": "User's Fire type becomes typeless; must be Fire.",
+      "unparsed": [
+        "User's Fire type becomes typeless",
+        "must be Fire"
+      ]
+    },
+    {
+      "id": "psystrike",
+      "ko": "사이코브레이크",
+      "category": "Special",
+      "desc": "Damages target based on Defense, not Sp. Def.",
+      "unparsed": [
+        "Damages target based on Defense, not Sp. Def"
+      ]
+    },
+    {
+      "id": "psyshock",
+      "ko": "사이코쇼크",
+      "category": "Special",
+      "desc": "Damages target based on Defense, not Sp. Def.",
+      "unparsed": [
+        "Damages target based on Defense, not Sp. Def"
+      ]
+    },
+    {
+      "id": "moongeistbeam",
+      "ko": "섀도레이",
+      "category": "Special",
+      "desc": "Ignores the Abilities of other Pokemon.",
+      "unparsed": [
+        "Ignores the Abilities of other Pokemon"
+      ]
+    },
+    {
+      "id": "sacredsword",
+      "ko": "성스러운칼",
+      "category": "Physical",
+      "desc": "Ignores the target's stat stage changes.",
+      "unparsed": [
+        "Ignores the target's stat stage changes"
+      ]
+    },
+    {
+      "id": "shellsidearm",
+      "ko": "셸암즈",
+      "category": "Special",
+      "desc": "20% psn. Physical+contact if it would be stronger.",
+      "unparsed": [
+        "20% psn",
+        "Physical+contact if it would be stronger"
+      ]
+    },
+    {
+      "id": "brine",
+      "ko": "소금물",
+      "category": "Special",
+      "desc": "Power doubles if the target's HP is 50% or less.",
+      "unparsed": [
+        "Power doubles if the target's HP is 50% or less"
+      ]
+    },
+    {
+      "id": "foulplay",
+      "ko": "속임수",
+      "category": "Physical",
+      "desc": "Uses target's Attack stat in damage calculation.",
+      "unparsed": [
+        "Uses target's Attack stat in damage calculation"
+      ]
+    },
+    {
+      "id": "assurance",
+      "ko": "승부굳히기",
+      "category": "Physical",
+      "desc": "Power doubles if target was damaged this turn.",
+      "unparsed": [
+        "Power doubles if target was damaged this turn"
+      ]
+    },
+    {
+      "id": "syrupbomb",
+      "ko": "시럽봄",
+      "category": "Special",
+      "desc": "Target's Speed is lowered by 1 stage for 3 turns.",
+      "unparsed": [
+        "Target's Speed is lowered by 1 stage for 3 turns"
+      ]
+    },
+    {
+      "id": "secretsword",
+      "ko": "신비의칼",
+      "category": "Special",
+      "desc": "Damages target based on Defense, not Sp. Def.",
+      "unparsed": [
+        "Damages target based on Defense, not Sp. Def"
+      ]
+    },
+    {
+      "id": "judgment",
+      "ko": "심판의뭉치",
+      "category": "Special",
+      "desc": "Type varies based on the held Plate.",
+      "unparsed": [
+        "Type varies based on the held Plate"
+      ]
+    },
+    {
+      "id": "supercellslam",
+      "ko": "썬더다이브",
+      "category": "Physical",
+      "desc": "User is hurt by 50% of its max HP if it misses.",
+      "unparsed": [
+        "User is hurt by 50% of its max HP if it misses"
+      ]
+    },
+    {
+      "id": "fishiousrend",
+      "ko": "아가미물기",
+      "category": "Physical",
+      "desc": "Power doubles if user moves before the target.",
+      "unparsed": [
+        "Power doubles if user moves before the target"
+      ]
+    },
+    {
+      "id": "storedpower",
+      "ko": "어시스트파워",
+      "category": "Special",
+      "desc": " + 20 power for each of the user's stat boosts.",
+      "unparsed": [
+        "+ 20 power for each of the user's stat boosts"
+      ]
+    },
+    {
+      "id": "echoedvoice",
+      "ko": "에코보이스",
+      "category": "Special",
+      "desc": "Power increases when used on consecutive turns.",
+      "unparsed": [
+        "Power increases when used on consecutive turns"
+      ]
+    },
+    {
+      "id": "collisioncourse",
+      "ko": "엑셀브레이크",
+      "category": "Physical",
+      "desc": "Deals 1.3333× damage with supereffective hits.",
+      "unparsed": [
+        "Deals 1.3333× damage with supereffective hits"
+      ]
+    },
+    {
+      "id": "outrage",
+      "ko": "역린",
+      "category": "Physical",
+      "desc": "Lasts 2-3 turns. Confuses the user afterwards.",
+      "unparsed": [
+        "Lasts 2-3 turns",
+        "Confuses the user afterwards"
+      ]
+    },
+    {
+      "id": "furycutter",
+      "ko": "연속자르기",
+      "category": "Physical",
+      "desc": "Power doubles with each hit, up to 160.",
+      "unparsed": [
+        "Power doubles with each hit, up to 160"
+      ]
+    },
+    {
+      "id": "temperflare",
+      "ko": "열불내기",
+      "category": "Physical",
+      "desc": "Power doubles if the user's last move failed.",
+      "unparsed": [
+        "Power doubles if the user's last move failed"
+      ]
+    },
+    {
+      "id": "relicsong",
+      "ko": "옛노래",
+      "category": "Special",
+      "desc": "10% chance to sleep foe(s). Meloetta transforms.",
+      "unparsed": [
+        "10% chance to sleep foe(s)",
+        "Meloetta transforms"
+      ]
+    },
+    {
+      "id": "esperwing",
+      "ko": "오라윙",
+      "category": "Special",
+      "desc": "100% chance to raise user Speed by 1. High crit.",
+      "unparsed": [
+        "100% chance to raise user Speed by 1"
+      ]
+    },
+    {
+      "id": "aurawheel",
+      "ko": "오라휠",
+      "category": "Physical",
+      "desc": "Morpeko: Electric; Hangry: Dark; 100% +1 Spe.",
+      "unparsed": [
+        "Morpeko: Electric",
+        "Hangry: Dark",
+        "100% +1 Spe"
+      ]
+    },
+    {
+      "id": "hyperspacefury",
+      "ko": "이차원러시",
+      "category": "Physical",
+      "desc": "Hoopa-U: Lowers user's Def by 1; breaks protect.",
+      "unparsed": [
+        "Hoopa-U: Lowers user's Def by 1"
+      ]
+    },
+    {
+      "id": "revelationdance",
+      "ko": "잠재댄스",
+      "category": "Special",
+      "desc": "Type varies based on the user's primary type.",
+      "unparsed": [
+        "Type varies based on the user's primary type"
+      ]
+    },
+    {
+      "id": "hiddenpower",
+      "ko": "잠재파워",
+      "category": "Special",
+      "desc": "Varies in type based on the user's IVs.",
+      "unparsed": [
+        "Varies in type based on the user's IVs"
+      ]
+    },
+    {
+      "id": "boltbeak",
+      "ko": "전격부리",
+      "category": "Physical",
+      "desc": "Power doubles if user moves before the target.",
+      "unparsed": [
+        "Power doubles if user moves before the target"
+      ]
+    },
+    {
+      "id": "doubleshock",
+      "ko": "전광쌍격",
+      "category": "Physical",
+      "desc": "User's Electric type: typeless; must be Electric.",
+      "unparsed": [
+        "User's Electric type: typeless",
+        "must be Electric"
+      ]
+    },
+    {
+      "id": "earthquake",
+      "ko": "지진",
+      "category": "Physical",
+      "desc": "Hits adjacent Pokemon. Double damage on Dig.",
+      "unparsed": [
+        "Double damage on Dig"
+      ]
+    },
+    {
+      "id": "burningjealousy",
+      "ko": "질투의불꽃",
+      "category": "Special",
+      "desc": "100% burns a target that had a stat rise this turn.",
+      "unparsed": [
+        "100% burns a target that had a stat rise this turn"
+      ]
+    },
+    {
+      "id": "bleakwindstorm",
+      "ko": "찬바람폭풍",
+      "category": "Special",
+      "desc": "30% to lower foe(s) Speed by 1. Rain: can't miss.",
+      "unparsed": [
+        "30% to lower foe(s) Speed by 1"
+      ]
+    },
+    {
+      "id": "fusionbolt",
+      "ko": "크로스썬더",
+      "category": "Physical",
+      "desc": "Power doubles if used after Fusion Flare this turn.",
+      "unparsed": [
+        "Power doubles if used after Fusion Flare this turn"
+      ]
+    },
+    {
+      "id": "fusionflare",
+      "ko": "크로스플레임",
+      "category": "Special",
+      "desc": "Power doubles if used after Fusion Bolt this turn.",
+      "unparsed": [
+        "Power doubles if used after Fusion Bolt this turn"
+      ]
+    },
+    {
+      "id": "terablast",
+      "ko": "테라버스트",
+      "category": "Special",
+      "desc": "If Terastallized: Phys. if Atk > SpA, type = Tera.",
+      "unparsed": [
+        "If Terastallized: Phys",
+        "if Atk > SpA, type = Tera"
+      ]
+    },
+    {
+      "id": "terastarstorm",
+      "ko": "테라클러스터",
+      "category": "Special",
+      "desc": "Terapagos-Stellar: Stellar type, hits both foes.",
+      "unparsed": [
+        "Terapagos-Stellar: Stellar type, hits both foes"
+      ]
+    },
+    {
+      "id": "technoblast",
+      "ko": "테크노버스터",
+      "category": "Special",
+      "desc": "Type varies based on the held Drive.",
+      "unparsed": [
+        "Type varies based on the held Drive"
+      ]
+    },
+    {
+      "id": "flowertrick",
+      "ko": "트릭플라워",
+      "category": "Physical",
+      "desc": "Always results in a critical hit; no accuracy check.",
+      "unparsed": [
+        "no accuracy check"
+      ]
+    },
+    {
+      "id": "surf",
+      "ko": "파도타기",
+      "category": "Special",
+      "desc": "Hits adjacent Pokemon. Double damage on Dive.",
+      "unparsed": [
+        "Double damage on Dive"
+      ]
+    },
+    {
+      "id": "photongeyser",
+      "ko": "포톤가이저",
+      "category": "Special",
+      "desc": "Physical if user's Atk > Sp. Atk. Ignores Abilities.",
+      "unparsed": [
+        "Physical if user's Atk > Sp. Atk",
+        "Ignores Abilities"
+      ]
+    },
+    {
+      "id": "freezedry",
+      "ko": "프리즈드라이",
+      "category": "Special",
+      "desc": "10% chance to freeze. Super effective on Water.",
+      "unparsed": [
+        "Super effective on Water"
+      ]
+    },
+    {
+      "id": "plasmafists",
+      "ko": "플라스마피스트",
+      "category": "Physical",
+      "desc": "Normal moves become Electric type this turn.",
+      "unparsed": [
+        "Normal moves become Electric type this turn"
+      ]
+    },
+    {
+      "id": "flyingpress",
+      "ko": "플라잉프레스",
+      "category": "Physical",
+      "desc": "Combines Flying in its type effectiveness.",
+      "unparsed": [
+        "Combines Flying in its type effectiveness"
+      ]
+    },
+    {
+      "id": "orderup",
+      "ko": "한판내기",
+      "category": "Physical",
+      "desc": "Curly|Droopy|Stretchy eaten: +1 Atk|Def|Spe.",
+      "unparsed": [
+        "Curly|Droopy|Stretchy eaten: +1 Atk|Def|Spe"
+      ]
+    },
+    {
+      "id": "darkestlariat",
+      "ko": "DD래리어트",
+      "category": "Physical",
+      "desc": "Ignores the target's stat stage changes.",
+      "unparsed": [
+        "Ignores the target's stat stage changes"
+      ]
+    }
+  ]
+}

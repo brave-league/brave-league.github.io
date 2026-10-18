@@ -1,0 +1,62 @@
+{
+  "before": {
+    "rosterEntry": [
+      "플라엣테(영원의 꽃)",
+      [
+        74,
+        65,
+        67,
+        125,
+        128,
+        92
+      ],
+      "0670/0005",
+      true
+    ],
+    "leftName": "플라엣테(영원의 꽃)",
+    "leftStats": {
+      "hp": 149,
+      "atk": 85,
+      "def": 87,
+      "spa": 145,
+      "spd": 148,
+      "spe": 112
+    },
+    "leftMega": "0670-0006",
+    "rightName": "플라엣테",
+    "rightMega": null,
+    "megaState": [
+      "ready",
+      "none"
+    ],
+    "canMega": [
+      true,
+      false
+    ],
+    "requestMega": [
+      true,
+      false
+    ],
+    "duringMega": "플라엣테(영원의 꽃)"
+  },
+  "after": {
+    "leftName": "메가플라엣테",
+    "leftEntry": "0670-0006",
+    "leftStats": {
+      "hp": 149,
+      "atk": 105,
+      "def": 107,
+      "spa": 175,
+      "spd": 168,
+      "spe": 122
+    },
+    "leftAbility": "fairyaura",
+    "leftMegaed": true,
+    "megaState": [
+      "used",
+      "none"
+    ],
+    "rightName": "플라엣테",
+    "rightMegaed": false
+  }
+}

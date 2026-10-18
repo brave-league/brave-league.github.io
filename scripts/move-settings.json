@@ -1,0 +1,1632 @@
+{
+  "_comment": [
+    "기술별 설정: 이펙트(types / moves / common)와 사거리(ranges).",
+    "이 파일은 게임의 개발자 모드(선택 화면의 '개발자 모드' 버튼, npm run dev 로 실행했을 때만 보임)에서 고치면 자동으로 저장된다.",
+    "손으로 고쳤다면 npm run assets 를 다시 실행해야 게임에 반영된다.",
+    "이펙트 값은 자료/move_VFX 의 '이펙트번호/시퀀스번호' 이다. 번호 대신 'none' 이면 없음(투명)이고, 타입 기본 이펙트도 나오지 않는다.",
+    "찾는 순서: moves[기술ID][역할] -> types[타입][역할] -> common[역할]. 없으면 타입 색 도형으로 그린다.",
+    "역할: projectile(날아가는 것), impact(맞았을 때), cast(쓰는 순간 자신에게), buff(자신에게 쓰는 변화기), debuff(상대에게 거는 변화기)",
+    "옵션 형태: { s: 번호, scale: 확대 배율(기본 3), tpf: 프레임당 틱(기본 2), tint: 타입 색 입히기 }",
+    "ranges[기술ID] = 'melee'(근거리) 또는 'ranged'(원거리). 없으면 접촉기 = 근거리, 비접촉기 = 원거리 (자료/data/move_contact.json).",
+    "styles[기술ID] = 세부 유형. 원거리: 'projectile'(투사체형, 기본) / 'laser'(레이저형, 발동 순간 직선 빔이 바로 닿음) / 'homing'(유도형, 상대 쪽으로 꺾임) / 'radial'(방사형, 몸에서 사방으로 퍼져 범위 안이면 맞음) / 'drop'(낙하형, 상대가 있는 자리의 동그란 범위에 떨어짐) / 'fan'(부채꼴형, 쓴 자리를 꼭짓점으로 부채꼴이 뻗고 그 모양이 판정이며 0.6초 동안 남음) / 'bind'(속박형, 투사체형처럼 쏘고 맞은 상대는 한동안 이동하지 못함). 근거리: 'approach'(접근형, 기본) / 'teleport'(순간이동형, 발동 순간 상대 앞에 나타남) / 'uturn'(유턴형, 때린 뒤 시작한 자리로 복귀) / 'radial'(방사형, 달려들지 않고 제자리에서 몸 주변으로 짧게 퍼짐) / 'fan'(부채꼴형, 달려든 자리를 꼭짓점으로 짧고 넓은 부채꼴을 날림) / 'vanish'(일시무적형, 동작을 시작할 때 몸을 감춰 무적이 되고 발동 순간 상대 앞에 나타남) / 'bind'(속박형, 접근형처럼 때리고 맞은 상대는 한동안 이동하지 못함).",
+    "dropFrom[기술ID] = 'ground' 면 낙하형이 하늘에서 떨어지지 않고 그 자리 바닥에서 솟는다. 없으면 하늘(기본).",
+    "tuning[기술ID] = { charge: 시전 대기 시간(틱), windup: 발동 시간(틱, 기준 스피드일 때), recover: 후딜(틱), projectileSpeed: 투사체 속도(px/틱), dashSpeed: 돌진 속도(px/틱), turnRate: 유도형이 1초에 꺾는 각도(도), angle: 부채꼴형이 한쪽으로 벌어지는 각도(도, 좌우로 이만큼이라 전체 각도는 두 배. 90 이상은 부채꼴이 아니라서 89 까지. 원거리 기본 30 = 전체 60도, 근거리 기본 45 = 전체 90도), radius: 방사형이 퍼지는 범위·낙하형이 떨어지는 범위·부채꼴형이 꼭짓점에서 뻗는 길이(px), bind: 속박형에 맞은 상대가 이동하지 못하는 시간(틱, 기본 120 = 2초. 조이기 같은 구속기도 기본 120 = 2초), cooldown: 이 기술을 다시 쓸 수 있을 때까지의 시간(틱, 기본 300 = 5초에서 시작해 PP 가 20 에서 1 적을 때마다 +10), guard: 방어류 기술이 막아 주는 시간(틱, 기본 60 = 1초) }. 없는 항목은 기본값.",
+    "근거리 공격기의 cast(자신에게) 이펙트는 기본이 투명이다. moves[기술ID].cast 를 지정했을 때만 나오고, 돌진을 시작할 때 재생된다.",
+    "charge(시전 대기) 는 기술을 시작하자마자 자신에게 나오는 이펙트다.",
+    "변화기는 시전 대기가 기본으로 1초(자기 랭크를 한 번에 2 이상 올리는 기술과 회복기는 1.5초) 있고(그 뒤 발동 0.02초) 이펙트는 common.charge 가 기본이다. moves[기술ID].charge 로 바꾸거나 'none' 으로 숨길 수 있고, 시간은 tuning[기술ID].charge 로 바꾼다.",
+    "공격기는 moves[기술ID].charge 를 지정했을 때만 시전 대기가 있다. 그 이펙트가 재생되는 동안 제자리에 서 있다가 끝난 뒤에야 돌진·발사를 시작한다. 대기 시간은 기본이 이펙트 한 번 길이이고 tuning[기술ID].charge 로 바꿀 수 있다."
+  ],
+  "tuning": {
+    "skullbash": {
+      "charge": 18,
+      "dashSpeed": 20,
+      "windup": 12
+    },
+    "quickattack": {
+      "dashSpeed": 30
+    },
+    "hyperbeam": {
+      "recover": 150
+    },
+    "blastburn": {
+      "recover": 120
+    },
+    "mysticalfire": {
+      "projectileSpeed": 5
+    },
+    "hydrocannon": {
+      "recover": 150
+    },
+    "solarblade": {
+      "windup": 1,
+      "charge": 60
+    },
+    "solarbeam": {
+      "charge": 60,
+      "windup": 1
+    },
+    "flowertrick": {
+      "turnRate": 600
+    },
+    "gigaimpact": {
+      "recover": 120
+    },
+    "mistyexplosion": {
+      "radius": 500
+    },
+    "swift": {
+      "turnRate": 600
+    },
+    "swordsdance": {
+      "cooldown": 600
+    },
+    "yawn": {
+      "cooldown": 600
+    },
+    "tidyup": {
+      "cooldown": 600
+    },
+    "willowisp": {
+      "cooldown": 600
+    },
+    "toxic": {
+      "cooldown": 600
+    },
+    "cottonguard": {
+      "cooldown": 600
+    },
+    "growth": {
+      "cooldown": 600
+    },
+    "synthesis": {
+      "cooldown": 600,
+      "charge": 119
+    },
+    "minimize": {
+      "cooldown": 600
+    },
+    "milkdrink": {
+      "cooldown": 600,
+      "charge": 119
+    },
+    "bellydrum": {
+      "cooldown": 600
+    },
+    "protect": {
+      "cooldown": 600
+    },
+    "doubleteam": {
+      "cooldown": 600
+    },
+    "substitute": {
+      "cooldown": 600
+    },
+    "morningsun": {
+      "charge": 119,
+      "cooldown": 600
+    },
+    "softboiled": {
+      "charge": 119
+    },
+    "banefulbunker": {
+      "cooldown": 600
+    },
+    "roost": {
+      "charge": 119
+    },
+    "moonlight": {
+      "charge": 119,
+      "cooldown": 600
+    },
+    "rest": {
+      "cooldown": 600,
+      "charge": 119
+    },
+    "recover": {
+      "cooldown": 600,
+      "charge": 119
+    },
+    "painsplit": {
+      "charge": 89,
+      "cooldown": 600
+    },
+    "endeavor": {
+      "cooldown": 1800,
+      "windup": 89
+    }
+  },
+  "styles": {
+    "judgment": "homing",
+    "quickattack": "teleport",
+    "hyperbeam": "laser",
+    "selfdestruct": "radial",
+    "mysticalfire": "homing",
+    "lavaplume": "radial",
+    "eruption": "radial",
+    "searingshot": "radial",
+    "originpulse": "laser",
+    "dive": "teleport",
+    "sparklingaria": "radial",
+    "steameruption": "laser",
+    "aquajet": "teleport",
+    "jetpunch": "teleport",
+    "flipturn": "uturn",
+    "tripledive": "teleport",
+    "surf": "fan",
+    "hydrosteam": "laser",
+    "hydrocannon": "laser",
+    "hydropump": "laser",
+    "waterspout": "radial",
+    "petalblizzard": "radial",
+    "magicalleaf": "homing",
+    "burnup": "radial",
+    "overheat": "radial",
+    "solarbeam": "laser",
+    "seedflare": "radial",
+    "chloroblast": "laser",
+    "flowertrick": "homing",
+    "frenzyplant": "drop",
+    "discharge": "radial",
+    "gravapple": "drop",
+    "firespin": "bind",
+    "ficklebeam": "laser",
+    "clangingscales": "radial",
+    "thunder": "drop",
+    "dracometeor": "drop",
+    "mistyexplosion": "radial",
+    "bulletpunch": "teleport",
+    "flamethrower": "fan",
+    "echoedvoice": "fan",
+    "terablast": "fan",
+    "heatwave": "radial",
+    "petaldance": "radial",
+    "leafstorm": "fan",
+    "fly": "vanish",
+    "dig": "vanish",
+    "swift": "homing",
+    "boomburst": "fan",
+    "explosion": "radial",
+    "iciclecrash": "drop",
+    "steelbeam": "laser",
+    "phantomforce": "vanish",
+    "powergem": "fan",
+    "gigadrain": "homing",
+    "megadrain": "homing",
+    "absorb": "homing",
+    "sheercold": "radial",
+    "fissure": "fan"
+  },
+  "ranges": {
+    "spikecannon": "ranged",
+    "secretpower": "ranged",
+    "fissure": "melee",
+    "sheercold": "melee"
+  },
+  "types": {
+    "Normal": {
+      "projectile": "0209/001",
+      "impact": {
+        "s": "0198/001",
+        "scale": 1.5
+      }
+    },
+    "Fire": {
+      "projectile": "0024/000",
+      "impact": "0253/000",
+      "debuff": {
+        "s": "0009/000",
+        "scale": 2
+      }
+    },
+    "Water": {
+      "projectile": "0173/001",
+      "impact": {
+        "s": "0155/000",
+        "scale": 2
+      },
+      "buff": "0257/001"
+    },
+    "Grass": {
+      "projectile": "0186/001",
+      "impact": "0076/000",
+      "buff": "0085/000",
+      "debuff": {
+        "s": "0133/000",
+        "tpf": 1
+      }
+    },
+    "Electric": {
+      "projectile": "0018/001",
+      "impact": {
+        "s": "0119/001",
+        "tpf": 3
+      },
+      "cast": "0252/000",
+      "buff": {
+        "s": "0216/000",
+        "tpf": 1
+      },
+      "debuff": "0060/000"
+    },
+    "Ice": {
+      "projectile": "0239/001",
+      "impact": "0239/002",
+      "debuff": "0023/000"
+    },
+    "Fighting": {
+      "projectile": "0237/000",
+      "impact": {
+        "s": "0147/000",
+        "scale": 2
+      }
+    },
+    "Poison": {
+      "projectile": "0218/000",
+      "impact": {
+        "s": "0218/001",
+        "scale": 2
+      },
+      "debuff": "0093/001"
+    },
+    "Ground": {
+      "projectile": "0117/000",
+      "impact": {
+        "s": "0110/002",
+        "scale": 2
+      },
+      "debuff": "0114/000"
+    },
+    "Flying": {
+      "projectile": "0258/001",
+      "impact": {
+        "s": "0100/000",
+        "scale": 2,
+        "tpf": 3
+      },
+      "debuff": {
+        "s": "0232/000",
+        "scale": 2
+      }
+    },
+    "Psychic": {
+      "projectile": "0206/001",
+      "impact": {
+        "s": "0254/000",
+        "scale": 2
+      },
+      "buff": {
+        "s": "0156/000",
+        "tpf": 1
+      },
+      "debuff": "0058/000"
+    },
+    "Bug": {
+      "projectile": "0145/000",
+      "impact": {
+        "s": "0131/001",
+        "tpf": 4
+      },
+      "debuff": "0134/002"
+    },
+    "Rock": {
+      "projectile": "0182/001",
+      "impact": "0002/000"
+    },
+    "Ghost": {
+      "projectile": {
+        "s": "0176/000",
+        "tpf": 1
+      },
+      "impact": {
+        "s": "0029/003",
+        "scale": 2
+      },
+      "debuff": "0083/001"
+    },
+    "Dragon": {
+      "projectile": {
+        "s": "0240/000",
+        "tpf": 1
+      },
+      "impact": {
+        "s": "0204/000",
+        "scale": 2
+      }
+    },
+    "Dark": {
+      "projectile": {
+        "s": "0092/000",
+        "tpf": 4
+      },
+      "impact": {
+        "s": "0196/000",
+        "scale": 2,
+        "tpf": 1
+      },
+      "debuff": "0065/000"
+    },
+    "Steel": {
+      "projectile": "0178/001",
+      "impact": {
+        "s": "0140/000",
+        "scale": 2
+      },
+      "buff": {
+        "s": "0175/001",
+        "scale": 2
+      }
+    },
+    "Fairy": {
+      "projectile": "0102/000",
+      "impact": {
+        "s": "0171/000",
+        "scale": 2,
+        "tpf": 1
+      },
+      "debuff": "0199/000"
+    }
+  },
+  "moves": {
+    "flamethrower": {
+      "impact": {
+        "s": "0225/000",
+        "scale": 2,
+        "tpf": 1
+      },
+      "projectile": {
+        "s": "0029/001",
+        "scale": 2.5
+      }
+    },
+    "fireblast": {
+      "impact": {
+        "s": "0090/001",
+        "scale": 3
+      },
+      "projectile": {
+        "s": "0028/005",
+        "scale": 5
+      }
+    },
+    "overheat": {
+      "impact": {
+        "s": "0225/000",
+        "scale": 2,
+        "tpf": 1
+      },
+      "projectile": "0225/000"
+    },
+    "inferno": {
+      "impact": {
+        "s": "0225/000",
+        "scale": 2,
+        "tpf": 1
+      },
+      "projectile": {
+        "s": "0053/003",
+        "scale": 6
+      }
+    },
+    "eruption": {
+      "impact": {
+        "s": "0223/000",
+        "scale": 2
+      },
+      "projectile": "0029/001"
+    },
+    "firepunch": {
+      "impact": "0099/004",
+      "cast": "0090/001"
+    },
+    "firefang": {
+      "impact": {
+        "s": "0157/000",
+        "scale": 2
+      }
+    },
+    "thunderbolt": {
+      "impact": {
+        "s": "0215/000",
+        "scale": 2,
+        "tpf": 1
+      },
+      "charge": "0019/000"
+    },
+    "thunder": {
+      "impact": {
+        "s": "0215/000",
+        "scale": 3,
+        "tpf": 1
+      },
+      "projectile": {
+        "s": "0215/008",
+        "scale": 5
+      }
+    },
+    "discharge": {
+      "impact": {
+        "s": "0215/000",
+        "scale": 2,
+        "tpf": 1
+      }
+    },
+    "zapcannon": {
+      "projectile": {
+        "s": "0222/001",
+        "scale": 2
+      }
+    },
+    "electroball": {
+      "projectile": {
+        "s": "0222/001",
+        "scale": 2
+      }
+    },
+    "thunderfang": {
+      "impact": {
+        "s": "0152/000",
+        "scale": 2
+      }
+    },
+    "bubble": {
+      "projectile": "0129/009"
+    },
+    "bubblebeam": {
+      "projectile": {
+        "s": "0013/034",
+        "scale": 5
+      }
+    },
+    "aquatail": {
+      "impact": "0100/001"
+    },
+    "razorshell": {
+      "impact": {
+        "s": "0158/000",
+        "tpf": 1
+      }
+    },
+    "liquidation": {
+      "impact": "0141/001",
+      "cast": "0081/002"
+    },
+    "waterfall": {
+      "impact": {
+        "s": "0158/000",
+        "scale": 2,
+        "tpf": 1
+      },
+      "cast": "0141/001"
+    },
+    "razorleaf": {
+      "projectile": "0129/000",
+      "impact": "0131/001"
+    },
+    "magicalleaf": {
+      "projectile": "0129/000",
+      "cast": {
+        "s": "0029/003",
+        "scale": 1
+      }
+    },
+    "leafage": {
+      "projectile": "0129/000",
+      "impact": "0043/005"
+    },
+    "petaldance": {
+      "projectile": "0033/000",
+      "cast": "0033/003"
+    },
+    "petalblizzard": {
+      "impact": {
+        "s": "0217/000",
+        "scale": 2,
+        "tpf": 1
+      },
+      "projectile": "0033/003"
+    },
+    "bulletseed": {
+      "impact": "0131/001",
+      "projectile": {
+        "s": "0137/000",
+        "scale": 5
+      }
+    },
+    "leafblade": {
+      "impact": {
+        "s": "0245/000",
+        "scale": 6
+      }
+    },
+    "solarbeam": {
+      "impact": {
+        "s": "0245/001",
+        "scale": 2
+      },
+      "charge": {
+        "s": "0032/000",
+        "scale": 2
+      },
+      "projectile": "0039/000"
+    },
+    "solarblade": {
+      "impact": {
+        "s": "0131/000",
+        "scale": 6
+      },
+      "charge": {
+        "s": "0032/000",
+        "scale": 2
+      }
+    },
+    "leafstorm": {
+      "impact": {
+        "s": "0186/000",
+        "scale": 3
+      }
+    },
+    "gigadrain": {
+      "impact": "0186/002",
+      "projectile": {
+        "s": "0037/008",
+        "scale": 4.5
+      }
+    },
+    "megadrain": {
+      "impact": "0186/002",
+      "projectile": "0037/008"
+    },
+    "absorb": {
+      "impact": "0186/002",
+      "projectile": {
+        "s": "0037/008",
+        "scale": 1.5
+      }
+    },
+    "woodhammer": {
+      "impact": {
+        "s": "0148/000",
+        "scale": 4
+      }
+    },
+    "stunspore": {
+      "debuff": "0093/000"
+    },
+    "poisonpowder": {
+      "debuff": {
+        "s": "0168/000",
+        "scale": 2,
+        "tpf": 1
+      }
+    },
+    "growth": {
+      "buff": "0150/000",
+      "charge": "0257/001"
+    },
+    "icebeam": {
+      "impact": "0141/001"
+    },
+    "blizzard": {
+      "impact": {
+        "s": "0141/000",
+        "scale": 4
+      }
+    },
+    "iceshard": {
+      "impact": {
+        "s": "0138/001",
+        "scale": 2
+      }
+    },
+    "iciclespear": {
+      "impact": {
+        "s": "0138/001",
+        "scale": 2
+      },
+      "projectile": "0127/002"
+    },
+    "iciclecrash": {
+      "impact": {
+        "s": "0138/001",
+        "scale": 2
+      },
+      "projectile": "0127/000"
+    },
+    "icepunch": {
+      "impact": {
+        "s": "0138/001",
+        "scale": 2
+      }
+    },
+    "psychic": {
+      "impact": {
+        "s": "0075/000",
+        "scale": 2,
+        "tpf": 4
+      }
+    },
+    "psybeam": {
+      "projectile": {
+        "s": "0178/000",
+        "scale": 2,
+        "tpf": 1
+      }
+    },
+    "confusion": {
+      "impact": {
+        "s": "0075/000",
+        "scale": 2,
+        "tpf": 4
+      }
+    },
+    "confuseray": {
+      "debuff": "0003/000"
+    },
+    "supersonic": {
+      "debuff": "0081/000"
+    },
+    "shadowball": {
+      "impact": {
+        "s": "0201/000",
+        "scale": 2,
+        "tpf": 1
+      }
+    },
+    "shadowclaw": {
+      "impact": {
+        "s": "0163/000",
+        "scale": 2,
+        "tpf": 1
+      }
+    },
+    "nightshade": {
+      "impact": {
+        "s": "0046/000",
+        "scale": 2
+      }
+    },
+    "bite": {
+      "impact": "0122/000"
+    },
+    "crunch": {
+      "impact": "0122/000"
+    },
+    "nightslash": {
+      "impact": {
+        "s": "0170/001",
+        "tpf": 3
+      }
+    },
+    "knockoff": {
+      "impact": {
+        "s": "0241/000",
+        "scale": 2,
+        "tpf": 3
+      }
+    },
+    "dragonclaw": {
+      "impact": {
+        "s": "0070/000",
+        "scale": 2,
+        "tpf": 3
+      }
+    },
+    "sludgebomb": {
+      "projectile": {
+        "s": "0203/000",
+        "tpf": 1
+      },
+      "impact": {
+        "s": "0144/000",
+        "scale": 2
+      }
+    },
+    "sludgewave": {
+      "projectile": {
+        "s": "0203/000",
+        "tpf": 1
+      },
+      "impact": {
+        "s": "0144/000",
+        "scale": 2
+      }
+    },
+    "sludge": {
+      "projectile": {
+        "s": "0203/000",
+        "tpf": 1
+      },
+      "impact": {
+        "s": "0144/000",
+        "scale": 2
+      }
+    },
+    "poisonjab": {
+      "impact": {
+        "s": "0179/000",
+        "scale": 2
+      }
+    },
+    "earthquake": {
+      "impact": {
+        "s": "0034/001",
+        "scale": 3
+      }
+    },
+    "rockslide": {
+      "impact": {
+        "s": "0139/000",
+        "scale": 2
+      }
+    },
+    "stoneedge": {
+      "impact": {
+        "s": "0182/002",
+        "scale": 2
+      }
+    },
+    "rocktomb": {
+      "impact": {
+        "s": "0139/000",
+        "scale": 2
+      }
+    },
+    "hurricane": {
+      "impact": {
+        "s": "0135/000",
+        "scale": 2,
+        "tpf": 1
+      }
+    },
+    "gust": {
+      "impact": {
+        "s": "0135/000",
+        "scale": 2,
+        "tpf": 1
+      }
+    },
+    "twister": {
+      "impact": {
+        "s": "0135/000",
+        "scale": 2,
+        "tpf": 1
+      }
+    },
+    "airslash": {
+      "impact": {
+        "s": "0232/000",
+        "scale": 2
+      }
+    },
+    "swift": {
+      "projectile": "0107/000",
+      "impact": "0236/002"
+    },
+    "triattack": {
+      "projectile": {
+        "s": "0124/001",
+        "tpf": 3
+      }
+    },
+    "hypervoice": {
+      "cast": {
+        "s": "0162/000",
+        "scale": 2
+      },
+      "projectile": "0081/000"
+    },
+    "boomburst": {
+      "cast": {
+        "s": "0162/000",
+        "scale": 2
+      },
+      "projectile": "0081/000"
+    },
+    "round": {
+      "cast": {
+        "s": "0162/000",
+        "scale": 2
+      },
+      "projectile": "0081/000"
+    },
+    "sing": {
+      "debuff": {
+        "s": "0007/005",
+        "scale": 2
+      },
+      "cast": "0007/000"
+    },
+    "growl": {
+      "debuff": {
+        "s": "0121/000",
+        "scale": 2
+      }
+    },
+    "screech": {
+      "debuff": {
+        "s": "0121/000",
+        "scale": 2
+      }
+    },
+    "metalsound": {
+      "debuff": {
+        "s": "0121/000",
+        "scale": 2
+      }
+    },
+    "leer": {
+      "debuff": "0064/000"
+    },
+    "scaryface": {
+      "debuff": "0234/000",
+      "cast": "0064/000"
+    },
+    "glare": {
+      "debuff": "0119/001",
+      "cast": "0065/000"
+    },
+    "smokescreen": {
+      "debuff": {
+        "s": "0097/000",
+        "scale": 2
+      }
+    },
+    "swordsdance": {
+      "buff": {
+        "s": "0130/000",
+        "tpf": 1
+      }
+    },
+    "agility": {
+      "buff": {
+        "s": "0228/000",
+        "scale": 2,
+        "tpf": 1
+      }
+    },
+    "softboiled": {
+      "buff": "0116/000"
+    },
+    "moonlight": {
+      "buff": {
+        "s": "0125/001",
+        "scale": 2,
+        "tpf": 1
+      }
+    },
+    "cut": {
+      "impact": {
+        "s": "0054/000",
+        "tpf": 3
+      }
+    },
+    "scratch": {
+      "impact": {
+        "s": "0050/000",
+        "tpf": 3
+      }
+    },
+    "quickattack": {
+      "impact": {
+        "s": "0149/000",
+        "scale": 2
+      },
+      "cast": "0242/000"
+    },
+    "extremespeed": {
+      "impact": "0244/000"
+    },
+    "megapunch": {
+      "impact": "0180/000"
+    },
+    "explosion": {
+      "impact": {
+        "s": "0005/001",
+        "scale": 6
+      },
+      "projectile": "0005/001"
+    },
+    "selfdestruct": {
+      "impact": {
+        "s": "0223/000",
+        "scale": 3
+      },
+      "projectile": "0005/001"
+    },
+    "hyperbeam": {
+      "impact": {
+        "s": "0087/000",
+        "scale": 2
+      },
+      "projectile": {
+        "s": "0237/000",
+        "scale": 6
+      }
+    },
+    "gigaimpact": {
+      "cast": "0224/001",
+      "impact": "0239/003"
+    },
+    "crosschop": {
+      "impact": {
+        "s": "0166/000",
+        "scale": 2,
+        "tpf": 1
+      }
+    },
+    "xscissor": {
+      "impact": {
+        "s": "0166/000",
+        "scale": 2,
+        "tpf": 1
+      }
+    },
+    "dynamicpunch": {
+      "impact": {
+        "s": "0243/000",
+        "scale": 2,
+        "tpf": 1
+      }
+    },
+    "focuspunch": {
+      "impact": {
+        "s": "0243/000",
+        "scale": 2,
+        "tpf": 1
+      }
+    },
+    "closecombat": {
+      "impact": {
+        "s": "0231/000",
+        "scale": 2,
+        "tpf": 3
+      }
+    },
+    "bulletpunch": {
+      "impact": {
+        "s": "0231/000",
+        "scale": 2,
+        "tpf": 3
+      }
+    },
+    "metalclaw": {
+      "impact": "0104/000"
+    },
+    "moonblast": {
+      "impact": {
+        "s": "0202/000",
+        "scale": 2
+      }
+    },
+    "spikecannon": {
+      "projectile": "0136/002"
+    },
+    "rapidspin": {
+      "cast": "0068/000",
+      "impact": "0110/002"
+    },
+    "wrap": {
+      "impact": "0154/000"
+    },
+    "shellsmash": {
+      "buff": "0099/010"
+    },
+    "harden": {
+      "buff": "0099/003"
+    },
+    "doublehit": {
+      "impact": "0020/005"
+    },
+    "rockclimb": {
+      "impact": "0181/001",
+      "cast": {
+        "s": "0182/000",
+        "scale": 2.5
+      }
+    },
+    "furyattack": {
+      "impact": "0076/000"
+    },
+    "furyswipes": {
+      "impact": "0012/000"
+    },
+    "megakick": {
+      "impact": "0079/000"
+    },
+    "slash": {
+      "impact": "0099/000"
+    },
+    "workup": {
+      "buff": "0090/000"
+    },
+    "crushclaw": {
+      "impact": "0101/000"
+    },
+    "bloodmoon": {
+      "projectile": "0204/000"
+    },
+    "secretpower": {
+      "impact": "0091/000",
+      "projectile": "0094/000"
+    },
+    "tailslap": {
+      "impact": {
+        "s": "0200/000",
+        "scale": 2
+      }
+    },
+    "judgment": {
+      "projectile": {
+        "s": "0239/001",
+        "scale": 6
+      }
+    },
+    "facade": {
+      "cast": "0015/001"
+    },
+    "slackoff": {
+      "buff": "0007/004",
+      "charge": "0041/002"
+    },
+    "doubleteam": {
+      "buff": "0170/012"
+    },
+    "thrash": {
+      "cast": "0224/000"
+    },
+    "tearfullook": {
+      "cast": "0082/000"
+    },
+    "takedown": {
+      "impact": "0110/002"
+    },
+    "skullbash": {
+      "charge": {
+        "s": "0051/004",
+        "scale": 5
+      }
+    },
+    "bellydrum": {
+      "buff": "none",
+      "charge": "0059/005"
+    },
+    "howl": {
+      "charge": "0211/000",
+      "buff": "none"
+    },
+    "tackle": {
+      "impact": {
+        "s": "0198/001",
+        "scale": 1.5
+      }
+    },
+    "morningsun": {
+      "charge": "0208/000",
+      "buff": "none"
+    },
+    "flash": {
+      "cast": "0164/000"
+    },
+    "hyperfang": {
+      "cast": "0098/000",
+      "impact": "0122/000"
+    },
+    "constrict": {
+      "impact": "0095/000"
+    },
+    "slam": {
+      "impact": "0099/005"
+    },
+    "flamecharge": {
+      "cast": "0030/000"
+    },
+    "willowisp": {
+      "debuff": "0099/001",
+      "charge": "0256/000"
+    },
+    "ember": {
+      "projectile": {
+        "s": "0028/003",
+        "scale": 1.5
+      }
+    },
+    "firepledge": {
+      "impact": {
+        "s": "0113/000",
+        "tint": true
+      }
+    },
+    "fierydance": {
+      "cast": "0051/001",
+      "projectile": "0090/001"
+    },
+    "flameburst": {
+      "projectile": "0005/000"
+    },
+    "incinerate": {
+      "projectile": {
+        "s": "0028/000",
+        "scale": 1
+      }
+    },
+    "blastburn": {
+      "projectile": "0005/001"
+    },
+    "sacredfire": {
+      "projectile": "0009/000",
+      "cast": "0053/003"
+    },
+    "minimize": {
+      "charge": "0020/002"
+    },
+    "mysticalfire": {
+      "projectile": "0029/000"
+    },
+    "lavaplume": {
+      "projectile": "0028/003"
+    },
+    "torchsong": {
+      "projectile": "0030/000",
+      "cast": "0007/001"
+    },
+    "pyroball": {
+      "projectile": {
+        "s": "0024/000",
+        "scale": 2
+      }
+    },
+    "searingshot": {
+      "projectile": "0008/000"
+    },
+    "vcreate": {
+      "cast": "0009/000"
+    },
+    "originpulse": {
+      "projectile": "0173/001"
+    },
+    "clamp": {
+      "cast": "0141/001",
+      "impact": {
+        "s": "0099/010",
+        "tint": true
+      }
+    },
+    "dive": {
+      "cast": "0074/000",
+      "impact": "0109/001",
+      "charge": "0141/001"
+    },
+    "octazooka": {
+      "projectile": "0056/001",
+      "impact": "0056/000"
+    },
+    "sparklingaria": {
+      "cast": "0007/000",
+      "projectile": "0023/010",
+      "impact": "0103/000"
+    },
+    "watergun": {
+      "projectile": "0013/034",
+      "impact": "0023/004"
+    },
+    "watershuriken": {
+      "projectile": {
+        "s": "0028/005",
+        "tint": true
+      },
+      "impact": "0141/000"
+    },
+    "waterpulse": {
+      "projectile": "0081/002",
+      "impact": "0109/001"
+    },
+    "brine": {
+      "projectile": "0102/003"
+    },
+    "surgingstrikes": {
+      "impact": "0141/001"
+    },
+    "steameruption": {
+      "projectile": "0103/000",
+      "impact": "0109/001"
+    },
+    "aquastep": {
+      "impact": "0141/002"
+    },
+    "aquajet": {
+      "cast": "0141/000",
+      "impact": "0141/001"
+    },
+    "aquacutter": {
+      "projectile": {
+        "s": "0100/002",
+        "scale": 2
+      },
+      "impact": "0102/004"
+    },
+    "scald": {
+      "projectile": "0103/000",
+      "impact": "0081/008"
+    },
+    "wavecrash": {
+      "cast": {
+        "s": "0013/040",
+        "tint": true
+      },
+      "impact": "0021/000"
+    },
+    "jetpunch": {
+      "cast": "0141/000",
+      "impact": {
+        "s": "0099/004",
+        "tpf": 8
+      }
+    },
+    "chillingwater": {
+      "projectile": "0141/000"
+    },
+    "flipturn": {
+      "impact": "0141/001"
+    },
+    "muddywater": {
+      "projectile": {
+        "s": "0103/000",
+        "tint": true
+      }
+    },
+    "tripledive": {
+      "cast": "0141/000",
+      "impact": "0141/001"
+    },
+    "surf": {
+      "projectile": "0141/001",
+      "impact": "0141/000"
+    },
+    "hydrosteam": {
+      "projectile": "0013/002"
+    },
+    "hydropump": {
+      "projectile": "0141/001"
+    },
+    "waterspout": {
+      "projectile": "0141/000"
+    },
+    "trailblaze": {
+      "cast": "0137/001"
+    },
+    "synthesis": {
+      "buff": "0151/000"
+    },
+    "grassyglide": {
+      "cast": "0186/001"
+    },
+    "ivycudgel": {
+      "projectile": "0131/000"
+    },
+    "vinewhip": {
+      "impact": "0131/000"
+    },
+    "drumbeating": {
+      "projectile": "0085/000",
+      "cast": "0007/000"
+    },
+    "cottonspore": {
+      "debuff": "0093/002"
+    },
+    "spore": {
+      "debuff": "0093/002"
+    },
+    "appleacid": {
+      "projectile": "0150/001"
+    },
+    "burnup": {
+      "projectile": "0008/000"
+    },
+    "bitterblade": {
+      "impact": "0254/000",
+      "cast": "0090/001"
+    },
+    "blueflare": {
+      "projectile": "0103/000"
+    },
+    "flareblitz": {
+      "cast": {
+        "s": "0214/010",
+        "scale": 5,
+        "tpf": 6
+      }
+    },
+    "flamewheel": {
+      "cast": {
+        "s": "0030/000",
+        "scale": 4.5,
+        "tpf": 6
+      }
+    },
+    "withdraw": {
+      "buff": "0099/010"
+    },
+    "lifedew": {
+      "buff": "0023/002"
+    },
+    "sleeppowder": {
+      "debuff": "0093/002"
+    },
+    "syrupbomb": {
+      "projectile": "0145/000"
+    },
+    "seedbomb": {
+      "projectile": {
+        "s": "0212/000",
+        "scale": 6
+      },
+      "impact": "0212/001"
+    },
+    "energyball": {
+      "projectile": "0186/000"
+    },
+    "hornleech": {
+      "impact": {
+        "s": "0136/002",
+        "scale": 6,
+        "tpf": 6,
+        "tint": true
+      }
+    },
+    "cottonguard": {
+      "buff": {
+        "s": "0067/000",
+        "scale": 2
+      }
+    },
+    "chloroblast": {
+      "projectile": "0067/000"
+    },
+    "tropkick": {
+      "impact": {
+        "s": "0079/000",
+        "tpf": 6
+      },
+      "cast": "0033/003"
+    },
+    "flowertrick": {
+      "projectile": {
+        "s": "0037/005",
+        "scale": 6
+      }
+    },
+    "powerwhip": {
+      "impact": "0131/000"
+    },
+    "grasspledge": {
+      "projectile": "0124/001"
+    },
+    "grasswhistle": {
+      "debuff": "0125/000",
+      "cast": "0007/000"
+    },
+    "frenzyplant": {
+      "impact": {
+        "s": "0148/000",
+        "scale": 6,
+        "tpf": 1
+      }
+    },
+    "matchagotcha": {
+      "projectile": "0150/000"
+    },
+    "strengthsap": {
+      "debuff": "0080/000",
+      "cast": "0043/010"
+    },
+    "gravapple": {
+      "projectile": {
+        "s": "0137/000",
+        "scale": 5
+      },
+      "impact": "0150/002"
+    },
+    "boltstrike": {
+      "cast": {
+        "s": "0215/010",
+        "scale": 6,
+        "tpf": 6
+      }
+    },
+    "electrodrift": {
+      "cast": {
+        "s": "0185/010",
+        "scale": 6
+      }
+    },
+    "spark": {
+      "cast": "0018/002"
+    },
+    "supercellslam": {
+      "cast": "0049/000"
+    },
+    "overdrive": {
+      "projectile": {
+        "s": "0112/000",
+        "tint": true
+      }
+    },
+    "wildcharge": {
+      "cast": "0222/001"
+    },
+    "firespin": {
+      "projectile": "0028/002",
+      "impact": {
+        "s": "0090/000",
+        "tpf": 12
+      }
+    },
+    "stealthrock": {
+      "install": "0181/000"
+    },
+    "leechseed": {
+      "debuff": {
+        "s": "0137/001",
+        "tpf": 6
+      },
+      "cast": "0080/000"
+    },
+    "toxicspikes": {
+      "install": {
+        "s": "0136/020",
+        "tint": true
+      }
+    },
+    "stickyweb": {
+      "install": "0134/002"
+    },
+    "spikes": {
+      "install": "0136/020"
+    },
+    "dracometeor": {
+      "projectile": "0178/000"
+    },
+    "mistyexplosion": {
+      "projectile": "0017/000"
+    },
+    "spikyshield": {
+      "buff": {
+        "s": "0067/000",
+        "scale": 2
+      }
+    },
+    "echoedvoice": {
+      "projectile": "0003/003"
+    },
+    "terablast": {
+      "projectile": "0038/000"
+    },
+    "heatwave": {
+      "projectile": "0029/002"
+    },
+    "fly": {
+      "cast": {
+        "s": "0251/000",
+        "tpf": 6
+      },
+      "impact": "0258/000"
+    },
+    "dig": {
+      "cast": "0002/000"
+    },
+    "healbell": {
+      "buff": "0007/000"
+    },
+    "razorwind": {
+      "projectile": "0100/008"
+    },
+    "hyperdrill": {
+      "cast": {
+        "s": "0178/001",
+        "scale": 5
+      }
+    },
+    "teeterdance": {
+      "cast": "0007/000"
+    },
+    "bonemerang": {
+      "projectile": "0011/000"
+    },
+    "steelbeam": {
+      "projectile": {
+        "s": "0178/001",
+        "scale": 6,
+        "tpf": 6
+      }
+    },
+    "phantomforce": {
+      "cast": "0201/000"
+    },
+    "powergem": {
+      "projectile": "0138/000"
+    },
+    "guillotine": {
+      "impact": {
+        "s": "0254/000",
+        "scale": 6
+      }
+    },
+    "fissure": {
+      "impact": {
+        "s": "0219/000",
+        "scale": 6,
+        "tpf": 6
+      },
+      "projectile": "0219/000"
+    },
+    "sheercold": {
+      "impact": "0164/000",
+      "projectile": {
+        "s": "0021/001",
+        "scale": 6
+      }
+    }
+  },
+  "common": {
+    "dash": {
+      "s": "0244/000",
+      "scale": 3,
+      "tpf": 1
+    },
+    "charge": "0257/001",
+    "cast": {
+      "s": "0020/000",
+      "scale": 2,
+      "tint": true
+    },
+    "buff": {
+      "s": "0208/000",
+      "scale": 2,
+      "tpf": 1
+    },
+    "debuff": {
+      "s": "0121/000",
+      "scale": 2
+    },
+    "heal": {
+      "s": "0161/000",
+      "scale": 2,
+      "tpf": 1
+    },
+    "brn": {
+      "s": "0224/000",
+      "scale": 2
+    },
+    "psn": {
+      "s": "0093/001",
+      "scale": 2
+    },
+    "tox": {
+      "s": "0093/001",
+      "scale": 2
+    },
+    "par": {
+      "s": "0213/000",
+      "scale": 2,
+      "tpf": 1
+    },
+    "slp": {
+      "s": "0078/000",
+      "scale": 2,
+      "tpf": 40
+    },
+    "frz": {
+      "s": "0207/001",
+      "scale": 2,
+      "tpf": 3
+    },
+    "confusion": {
+      "s": "0174/000",
+      "scale": 2,
+      "tpf": 1
+    }
+  },
+  "dropFrom": {
+    "frenzyplant": "ground"
+  }
+}

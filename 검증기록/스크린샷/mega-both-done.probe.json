@@ -1,0 +1,77 @@
+{
+  "pairs": [
+    [
+      "abomasite",
+      "메가눈설왕"
+    ],
+    [
+      "absolite",
+      "메가앱솔"
+    ]
+  ],
+  "req": [
+    true,
+    true
+  ],
+  "started": [
+    true,
+    true
+  ],
+  "fxAfter": [
+    null,
+    null
+  ],
+  "megaed": [
+    true,
+    true
+  ],
+  "tick": 351,
+  "labelCalls": 0,
+  "castCount": 4,
+  "casts": [
+    {
+      "side": "R",
+      "name": "메가혼",
+      "type": "bug",
+      "tick": 182,
+      "state": "attack",
+      "charging": false,
+      "chargeLeft": 0,
+      "attackTick": 0,
+      "windup": 12
+    },
+    {
+      "side": "L",
+      "name": "우드해머",
+      "type": "grass",
+      "tick": 189,
+      "state": "attack",
+      "charging": false,
+      "chargeLeft": 0,
+      "attackTick": 0,
+      "windup": 16
+    },
+    {
+      "side": "L",
+      "name": "고드름침",
+      "type": "ice",
+      "tick": 221,
+      "state": "attack",
+      "charging": false,
+      "chargeLeft": 0,
+      "attackTick": 0,
+      "windup": 16
+    },
+    {
+      "side": "R",
+      "name": "이판사판태클",
+      "type": "normal",
+      "tick": 320,
+      "state": "attack",
+      "charging": false,
+      "chargeLeft": 0,
+      "attackTick": 0,
+      "windup": 12
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "_comment": [
+    "배틀이 유지하는 효과(날씨·필드·설치기·장막·상태이상 등)의 지속시간 설정.",
+    "이 파일은 게임의 개발자 모드(F2, npm run dev 로 실행했을 때만 보임)의 '지속시간'·'상태연출' 탭에서 고치면 자동으로 저장된다.",
+    "durations = 유지 시간(틱), damage = 상태이상·접촉 피해량(비율 또는 위력), ailmentFx = 걸려 있는 동안 도는 연출.",
+    "값의 단위는 틱(1/60초)이고, 화면에서는 초로 보여 준다. 수면·얼음·혼란은 [최소, 최대] 범위다.",
+    "영구는 -1 로 적는다. 교체하면 풀리는 효과(랭크 변화·도발·앙코르·록온·하품·멸망의노래 등)는 영구여도 교체할 때 사라진다.",
+    "여기에 적힌 값만 기본값(src/game/stats.ts · damage.ts · ailmentFx.ts)을 덮어쓴다. 지우면 그 항목은 기본값으로 돌아간다.",
+    "ailmentFx 는 { enabled, mode: 'timed'|'permanent', ticks } 꼴이다. 비어 있으면 전부 꺼짐(기본값)이다.",
+    "저장하면 게임이 읽는 public/assets/data/durations.json 도 같이 갱신된다.",
+    "이 파일을 손으로 고쳤다면 npm run assets 를 실행해야 public/assets/data/durations.json 에 반영된다."
+  ],
+  "durations": {
+    "weatherTicks": 1800,
+    "terrainTicks": 1800,
+    "hazardTicks": -1,
+    "tailwindTicks": 1800,
+    "trickRoomTicks": 1800,
+    "turnTicks": 600,
+    "stageTicks": 1800,
+    "sureCritTicks": 600,
+    "tauntTicks": 1800,
+    "encoreTicks": 1800,
+    "magicRoomTicks": 1800,
+    "yawnTicks": 600,
+    "perishTicks": 1800,
+    "fairyLockTicks": 600
+  },
+  "ailmentFx": {
+    "brn": {
+      "enabled": true,
+      "mode": "permanent",
+      "ticks": 120
+    },
+    "psn": {
+      "enabled": true,
+      "mode": "permanent",
+      "ticks": 120
+    },
+    "tox": {
+      "enabled": true,
+      "mode": "permanent",
+      "ticks": 120
+    },
+    "par": {
+      "enabled": true,
+      "mode": "permanent",
+      "ticks": 120
+    },
+    "slp": {
+      "enabled": true,
+      "mode": "permanent",
+      "ticks": 120
+    },
+    "frz": {
+      "enabled": true,
+      "mode": "permanent",
+      "ticks": 120
+    },
+    "confusion": {
+      "enabled": true,
+      "mode": "permanent",
+      "ticks": 120
+    }
+  },
+  "damage": {
+    "poisonDamage": 0.0625,
+    "leechDamage": 0.125
+  }
+}

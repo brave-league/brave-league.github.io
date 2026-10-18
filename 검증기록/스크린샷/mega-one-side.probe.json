@@ -1,0 +1,17 @@
+{
+  "req": [
+    true,
+    false
+  ],
+  "fxSides": [
+    0,
+    null
+  ],
+  "hidden": [
+    0
+  ],
+  "visible": [
+    1
+  ],
+  "tick": 108
+}

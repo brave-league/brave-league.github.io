@@ -1,0 +1,18 @@
+{
+  "load.weather": {
+    "pass": true,
+    "detail": 180
+  },
+  "reset.status": {
+    "pass": true,
+    "detail": {
+      "ok": true
+    }
+  },
+  "reset.file": {
+    "pass": true,
+    "detail": {
+      "durations": {}
+    }
+  }
+}

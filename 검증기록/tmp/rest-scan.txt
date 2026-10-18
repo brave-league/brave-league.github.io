@@ -1,0 +1,4 @@
+﻿src\game\durations.ts:37  | 'restTicks'
+src\game\durations.ts:206  key: 'restTicks',
+src\game\game.ts:2788  user.rest(STATS.restTicks);
+src\game\stats.ts:443  restTicks: 600,

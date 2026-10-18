@@ -1,0 +1,35 @@
+{
+  "moveName": "솔라빔",
+  "samples": [
+    {
+      "label": "0ms",
+      "tick": 163,
+      "chargeLeft": 59,
+      "texts": [
+        "테라버스트"
+      ]
+    },
+    {
+      "label": "250ms",
+      "tick": 178,
+      "chargeLeft": 44,
+      "texts": [
+        "테라버스트"
+      ]
+    },
+    {
+      "label": "450ms",
+      "tick": 190,
+      "chargeLeft": 32,
+      "texts": [
+        "테라버스트"
+      ]
+    }
+  ],
+  "cast": {
+    "name": "테라버스트",
+    "tick": 139,
+    "charging": false,
+    "texts": []
+  }
+}

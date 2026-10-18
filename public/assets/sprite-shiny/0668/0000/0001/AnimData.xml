@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='utf-8'?>
+<AnimData>
+  <ShadowSize>1</ShadowSize>
+  <Anims>
+    <Anim>
+      <Name>Walk</Name>
+      <Index>0</Index>
+      <FrameWidth>40</FrameWidth>
+      <FrameHeight>56</FrameHeight>
+      <Durations>
+        <Duration>10</Duration>
+        <Duration>10</Duration>
+        <Duration>10</Duration>
+        <Duration>10</Duration>
+      </Durations>
+    </Anim>
+    <Anim>
+      <Name>Hurt</Name>
+      <CopyOf>Walk</CopyOf>
+    </Anim>
+    <Anim>
+      <Name>Attack</Name>
+      <CopyOf>Walk</CopyOf>
+    </Anim>
+    <Anim>
+      <Name>Idle</Name>
+      <CopyOf>Walk</CopyOf>
+    </Anim>
+  </Anims>
+</AnimData>

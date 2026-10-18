@@ -1,0 +1,46 @@
+﻿moveText.ts:34  const TURN = (): string => secs(STATS.turnTicks);
+moveText.ts:49  const range = (ticks: readonly number[]): string => `${secs(ticks[0])}~${secs(ticks[1])}`;
+moveText.ts:115  `${secs(STATS.weatherTicks)} 동안 날씨를 ${ro(weatherKo(env.setWeather))} 바꾼다: ${WEATHER_TEXT[env.setWeather]()}.`,
+moveText.ts:120  `${secs(STATS.terrainTicks)} 동안 ${TERRAIN_INFO[env.setTerrain].ko}를 깐다 (땅에 닿아 있는 포켓몬에게만): ${TERRAIN_TEXT[env.setTerrain]()}.`,
+moveText.ts:153  if (item.embargo) out.push(`${secs(STATS.magicRoomTicks)} 동안 상대가 지닌 도구의 효과가 사라진다.`);
+moveText.ts:154  if (item.magicRoom) out.push(`${secs(STATS.magicRoomTicks)} 동안 모든 도구의 효과가 사라진다. 걸려 있을 때 다시 쓰면 풀린다.`);
+moveText.ts:163  `깔린 뒤 ${secs(STATS.hazardTicks)}가 지나면 전부 사라지고, 한 겹 더 깔면 시간이 다시 찬다.`;
+moveText.ts:165  `깔린 뒤 ${secs(STATS.hazardTicks)}가 지나면 사라지고, 깔려 있는 동안에는 다시 깔 수 없다.`;
+moveText.ts:184  const stun = secs(STATS.switchStun);
+moveText.ts:190  `상대를 벤치의 다른 포켓몬(무작위)으로 강제로 바꾼다. 끌려 나온 포켓몬은 ${secs(STATS.forcedSwitchStun)} 동안 경직된다. 상대의 벤치가 비어 있으면 일어나지 않는다.`,
+moveText.ts:202  if (what.block === 'all') out.push(`${secs(STATS.fairyLockTicks)} 동안 아무도 스스로 교체하지 못한다.`);
+moveText.ts:208  if (what.retaliate) out.push(`동료가 쓰러진 뒤 ${secs(STATS.retaliateTicks)} 안에 쓰면 위력이 2배가 된다.`);
+moveText.ts:220  if (what.perish) out.push(`필드의 두 포켓몬 모두 ${secs(STATS.perishTicks)} 뒤에 쓰러진다. 그 전에 교체해 나가면 풀린다.`);
+moveText.ts:222  out.push(`상대가 ${secs(STATS.yawnTicks)} 뒤에 잠든다. 그 전에 교체해 나가면 풀리고, 이미 상태이상이면 걸리지 않는다.`);
+moveText.ts:258  `자신을 조준해, ${secs(STATS.lockOnTicks)} 안에 쓰는 다음 기술이 반드시 맞게 한다. 기술을 쓰면 조준은 소모되고, 그 전에 교체해 나가면 풀린다. 이미 조준 중이면 실패한다.`,
+moveText.ts:282  `힘을 모으느라 발동까지 ${secs(before)} 걸린다 (보통 기술은 ${secs(STATS.attackWindup)}. 스피드가 빠르면 줄어든다). 그 전에 맞으면 끊긴다.`,
+moveText.ts:286  out.push(`쓴 뒤 ${secs(after)} 동안 움직이지 못한다 (보통 기술은 ${secs(STATS.attackRecover)}. 스피드가 빠르면 줄어든다).`);
+moveText.ts:289  if (move.firstTurnOnly) out.push(`필드에 나온 뒤 ${secs(STATS.firstTurnTicks)} 안에만 쓸 수 있다.`);
+moveText.ts:294  const time = secs(moveGuardTicks(move));
+moveText.ts:314  out.push(`${chanceText(move.flinch)}상대를 풀죽게 한다 (쓰던 기술이 끊기고 ${secs(STATS.flinchTicks)} 동안 아무것도 못 함).`);
+moveText.ts:317  out.push(`${secs(STATS.stageTicks)} 동안 자신의 급소율이 ${move.critBoost}단계 오른다 (1/24 → ${move.critBoost >= 2 ? '1/2' : '1/8'}).`);
+moveText.ts:319  if (move.sureCrit) out.push(`${secs(STATS.sureCritTicks)} 동안 자신의 기술이 반드시 급소에 맞는다.`);
+moveText.ts:338  `맞은 상대를 ${secs(moveTrapTicks(move))} 동안 묶어 이동하지 못하게 하고, ${secs(STATS.trapDotTicks)}마다 최대 HP 의 ${frac(STATS.trapDamage)} 피해를 준다. 묶인 동안에는 스스로 교체하지 못한다.`,
+moveText.ts:341  out.push(`상대를 ${secs(moveTrapTicks(move))} 동안 묶어 이동하지 못하게 한다. 묶인 동안에는 스스로 교체하지 못한다.`);
+moveText.ts:343  out.push(`맞은 상대가 ${secs(moveBindTicks(move))} 동안 이동하지 못한다 (기술은 쓸 수 있다. 스스로 교체하지는 못한다).`);
+moveText.ts:362  if (move.stages.length > 0) out.push(`(랭크 변화는 ${secs(STATS.stageTicks)} 뒤 풀리고, 교체해 나가도 풀린다.)`);
+abilityText.ts:20  const TURN = (): string => secs(STATS.turnTicks);
+abilityText.ts:22  const stageNote = (): string => `(${secs(STATS.stageTicks)} 뒤 풀린다)`;
+abilityText.ts:49  `${ENTRY} 날씨를 ${WEATHER_INFO[weather].ko}${weather === 'rain' ? '로' : '으로'} 바꾼다 (${secs(STATS.weatherTicks)} 동안 이어진다).`;
+abilityText.ts:51  `${ENTRY} ${TERRAIN_INFO[terrain].ko}를 깐다 (${secs(STATS.terrainTicks)} 동안 이어진다).`;
+abilityText.ts:55  `공격기에 맞아 HP 가 절반 아래로 내려가면 벤치의 포켓몬과 교체한다 (교체 쿨타임·봉쇄와 상관없다. 나온 포켓몬은 ${secs(STATS.switchStun)} 경직). 벤치가 비어 있으면 발동하지 않는다.`;
+abilityText.ts:87  slowstart: () => `필드에 나온 뒤 ${secs(STATS.turnTicks * 5)} 동안 공격과 스피드가 절반이 된다 (나올 때마다 다시 센다).`,
+abilityText.ts:162  cursedbody: () => `공격기에 맞으면 30% 확률로 그 기술의 쿨타임을 ${secs(STATS.turnTicks * 2)} 늘린다.`,
+abilityText.ts:246  `${TURN()}마다 스피드가 1랭크 오른다. 다른 랭크 변화처럼 처음 오른 뒤 ${secs(STATS.stageTicks)}가 지나면 풀리고 다시 오르기 시작한다.`,
+abilityText.ts:289  stench: () => `풀죽음 효과가 없는 공격기를 맞히면 10% 확률로 상대를 풀죽게 한다 (${secs(STATS.flinchTicks)} 동안 아무것도 못 함).`,
+abilityText.ts:302  sandspit: () => `공격기에 맞으면 날씨를 모래바람으로 바꾼다 (${secs(STATS.weatherTicks)} 동안 이어진다).`,
+abilityText.ts:327  seedsower: () => `공격기에 맞으면 그래스필드를 깐다 (${secs(STATS.terrainTicks)} 동안 이어진다).`,
+abilityText.ts:362  `교체해 들어온 지 ${secs(STATS.stakeoutTicks)}가 안 된 상대에게 주는 피해가 ${times(STATS.stakeoutPower)}가 된다. 쓰러진 포켓몬 대신 나온 상대는 해당하지 않는다.`,
+items.ts:731  const TURN = secs(STATS.turnTicks);
+items.ts:732  const STAGE_TIME = secs(STATS.stageTicks);
+items.ts:751  `자신이 기술이나 특성으로 부른 ${weather} ${secs(STATS.weatherTicks * STATS.climateExtend)} 동안 이어진다 (보통은 ${secs(STATS.weatherTicks)}).`;
+items.ts:873  `자신이 기술이나 특성으로 깐 필드가 ${secs(STATS.terrainTicks * STATS.climateExtend)} 동안 이어진다 (보통은 ${secs(STATS.terrainTicks)}).`,
+items.ts:896  ejectbutton: () => onceText('공격기에 맞으면', `다음 포켓몬과 교체하고 (교체 쿨타임·봉쇄와 상관없다. 나온 포켓몬은 ${secs(STATS.switchStun)} 경직)`),
+items.ts:897  ejectpack: () => onceText('랭크가 내려가면', `다음 포켓몬과 교체하고 (교체 쿨타임·봉쇄와 상관없다. 나온 포켓몬은 ${secs(STATS.switchStun)} 경직)`),
+items.ts:899  onceText('공격기에 맞으면', `때린 상대를 벤치의 다른 포켓몬으로 강제로 바꾸고 (나온 포켓몬은 ${secs(STATS.forcedSwitchStun)} 경직)`),
+items.ts:905  `자신의 구속기가 상대를 1.5배 오래 묶는다 (${secs(STATS.trapTicks)} → ${secs(STATS.trapTicks * 1.5)}).`,

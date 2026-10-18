@@ -1,0 +1,121 @@
+{
+  "checks": {
+    "initial.only-current-map": {
+      "pass": true,
+      "detail": {
+        "before": [
+          "기본.png"
+        ],
+        "currentFile": "기본.png"
+      }
+    },
+    "initial.current-image": {
+      "pass": true,
+      "detail": {
+        "image": true
+      }
+    },
+    "modal.loads-more": {
+      "pass": true,
+      "detail": {
+        "before": 1,
+        "opened": 24
+      }
+    },
+    "choose.loads-image": {
+      "pass": true,
+      "detail": {
+        "key": "가을 낙엽숲",
+        "image": true
+      }
+    },
+    "choose.adds-request": {
+      "pass": true,
+      "detail": {
+        "chosen": [
+          "가을 낙엽숲.png",
+          "꽃밭.png",
+          "노을 언덕.png",
+          "눈꽃 광장.png",
+          "대나무숲.png",
+          "도장.png",
+          "빌딩 옥상.png",
+          "상트안느호.png",
+          "마을.png",
+          "사막.png",
+          "브레이브 리그.png",
+          "슈퍼 리그.png",
+          "습지.png",
+          "쓰레기장.png",
+          "연구소.png",
+          "야시장.png",
+          "야외 체육관.png",
+          "얼음동굴.png",
+          "용의 둥지.png",
+          "주니어 리그.png",
+          "하이퍼 리그.png",
+          "풀숲.png",
+          "해변.png",
+          "화산지대.png"
+        ]
+      }
+    }
+  },
+  "before": [
+    "기본.png"
+  ],
+  "opened": [
+    "가을 낙엽숲.png",
+    "꽃밭.png",
+    "노을 언덕.png",
+    "눈꽃 광장.png",
+    "대나무숲.png",
+    "도장.png",
+    "빌딩 옥상.png",
+    "상트안느호.png",
+    "마을.png",
+    "사막.png",
+    "브레이브 리그.png",
+    "슈퍼 리그.png",
+    "습지.png",
+    "쓰레기장.png",
+    "연구소.png",
+    "야시장.png",
+    "야외 체육관.png",
+    "얼음동굴.png",
+    "용의 둥지.png",
+    "주니어 리그.png",
+    "하이퍼 리그.png",
+    "풀숲.png",
+    "해변.png",
+    "화산지대.png"
+  ],
+  "chosen": [
+    "가을 낙엽숲.png",
+    "꽃밭.png",
+    "노을 언덕.png",
+    "눈꽃 광장.png",
+    "대나무숲.png",
+    "도장.png",
+    "빌딩 옥상.png",
+    "상트안느호.png",
+    "마을.png",
+    "사막.png",
+    "브레이브 리그.png",
+    "슈퍼 리그.png",
+    "습지.png",
+    "쓰레기장.png",
+    "연구소.png",
+    "야시장.png",
+    "야외 체육관.png",
+    "얼음동굴.png",
+    "용의 둥지.png",
+    "주니어 리그.png",
+    "하이퍼 리그.png",
+    "풀숲.png",
+    "해변.png",
+    "화산지대.png"
+  ],
+  "current": "가을 낙엽숲",
+  "resourceCount": 250
+}

@@ -1,0 +1,133 @@
+{
+  "defaults.level-friendship": {
+    "pass": true,
+    "detail": {
+      "level": 50,
+      "friendship": 255
+    }
+  },
+  "sleep.damage-keeps-sleep": {
+    "pass": true,
+    "detail": {
+      "ailment": "slp",
+      "ticks": 200
+    }
+  },
+  "multihit.stop-on-miss": {
+    "pass": true,
+    "detail": {
+      "eachHitMiss": true,
+      "hitsLeft": 0,
+      "remainingHits": 0
+    }
+  },
+  "repeat.outrage": {
+    "pass": true,
+    "detail": {
+      "exists": true,
+      "id": "outrage",
+      "repeat": {
+        "min": 2,
+        "max": 3,
+        "confuse": true
+      }
+    }
+  },
+  "repeat.started-and-confused": {
+    "pass": true,
+    "detail": {
+      "outrageLeft": 0,
+      "outrageConfuse": false,
+      "confusionTicks": 578
+    }
+  },
+  "lock.only-one-move": {
+    "pass": true,
+    "detail": {
+      "locked": "tackle"
+    }
+  },
+  "curse.ghost": {
+    "pass": true,
+    "detail": {
+      "cursedBy": "리자몽",
+      "userHp": 76,
+      "maxHp": 153
+    }
+  },
+  "curse.normal": {
+    "pass": true,
+    "detail": {
+      "cursedBy": null,
+      "stages": {
+        "atk": 1,
+        "def": 1,
+        "spa": 0,
+        "spd": 0,
+        "spe": -1,
+        "accuracy": 0,
+        "evasion": 0
+      }
+    }
+  },
+  "repeat.one-pp-at-1s": {
+    "pass": true,
+    "detail": {
+      "ppAtStart": 1,
+      "ppAfterFirst": 0,
+      "ppEnd": 0,
+      "hits": 2,
+      "hitGap": 60,
+      "hitAges": [
+        15,
+        75
+      ]
+    }
+  },
+  "repeat.ignores-cooldown": {
+    "pass": true,
+    "detail": {
+      "cooldownAtSecond": 949,
+      "moveCooldownAtSecond": 949,
+      "hits": 2
+    }
+  },
+  "repeat.cooldown-after": {
+    "pass": true,
+    "detail": {
+      "cooldownInWait": 0,
+      "moveCooldownInWait": 0,
+      "cooldownAfter": 73,
+      "moveCooldownAfter": 400
+    }
+  },
+  "repeat.hit-does-not-cancel": {
+    "pass": true,
+    "detail": {
+      "stateBeforeStrikeHit": "attack",
+      "hitBeforeStrikeKeptAttack": true,
+      "flinchBeforeStrike": false,
+      "hitInWaitKeptState": true,
+      "flinchInWait": false
+    }
+  },
+  "repeat.finished-and-confused": {
+    "pass": true,
+    "detail": {
+      "outrageActive": false,
+      "outrageLeft": 0,
+      "confusionTicks": 366,
+      "moveCooldown": 400,
+      "state": "idle",
+      "age": 85,
+      "outrageNextAt": 0,
+      "cooldown": 73,
+      "pp": 0,
+      "attackTick": 24,
+      "recoverTicks": 10,
+      "hitDone": true,
+      "hitsLeft": 0,
+      "currentMove": null
+    }
+  }
+}

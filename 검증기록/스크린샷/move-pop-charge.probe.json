@@ -1,0 +1,60 @@
+{
+  "chargeIds": [
+    "solarbeam",
+    "dig",
+    "focuspunch"
+  ],
+  "casts": [
+    {
+      "side": "R",
+      "name": "꽃잎댄스",
+      "tick": 173,
+      "charging": false,
+      "chargeLeft": 0,
+      "chargeTicks": 0,
+      "chargeLeftAtStart": null,
+      "textsAtChargeStart": null,
+      "textsDuringCharge": null,
+      "moves": [
+        "꽃잎댄스",
+        "오물폭탄",
+        "테라버스트",
+        "광합성"
+      ]
+    },
+    {
+      "side": "L",
+      "name": "솔라빔",
+      "tick": 314,
+      "charging": false,
+      "chargeLeft": 0,
+      "chargeTicks": 58,
+      "chargeLeftAtStart": 59,
+      "textsAtChargeStart": 1,
+      "textsDuringCharge": 1,
+      "moves": [
+        "솔라빔",
+        "꽃잎댄스",
+        "오물폭탄",
+        "테라버스트"
+      ]
+    },
+    {
+      "side": "R",
+      "name": "꽃잎댄스",
+      "tick": 629,
+      "charging": false,
+      "chargeLeft": 0,
+      "chargeTicks": 0,
+      "chargeLeftAtStart": null,
+      "textsAtChargeStart": null,
+      "textsDuringCharge": null,
+      "moves": [
+        "꽃잎댄스",
+        "오물폭탄",
+        "테라버스트",
+        "광합성"
+      ]
+    }
+  ]
+}

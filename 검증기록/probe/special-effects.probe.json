@@ -1,0 +1,200 @@
+{
+  "checks": {
+    "screen.brickbreak": {
+      "pass": true,
+      "detail": {
+        "reflect": 0,
+        "lightscreen": 0
+      }
+    },
+    "spectralthief.steal": {
+      "pass": true,
+      "detail": {
+        "user": {
+          "atk": 2,
+          "def": 1
+        },
+        "target": {
+          "atk": 0,
+          "def": 0
+        }
+      }
+    },
+    "psychicnoise.heal-block": {
+      "pass": true,
+      "detail": {
+        "ticks": 1200,
+        "healed": 0
+      }
+    },
+    "throatchop.sound-block": {
+      "pass": true,
+      "detail": {
+        "ticks": 1200,
+        "usable": false
+      }
+    },
+    "eeriespell.pp-3": {
+      "pass": true,
+      "detail": {
+        "pp": 7
+      }
+    },
+    "coreenforcer.suppress": {
+      "pass": true,
+      "detail": {
+        "tick": 2000,
+        "recent": true,
+        "recentTick": 1900,
+        "old": false,
+        "oldTick": 200
+      }
+    },
+    "thousandarrows.ground": {
+      "pass": true,
+      "detail": {
+        "dealt": 9,
+        "ticks": 600,
+        "grounded": true,
+        "immune": false
+      }
+    },
+    "gravapple.def-gravity": {
+      "pass": true,
+      "detail": {
+        "def": -1,
+        "basePower": 90,
+        "gravityPower": 135
+      }
+    },
+    "strengthsap.heal-atk": {
+      "pass": true,
+      "detail": {
+        "healed": 83,
+        "atk": 90,
+        "targetAtkStage": -1
+      }
+    },
+    "status-boost.cures": {
+      "pass": true,
+      "detail": {
+        "wake": {
+          "normal": 70,
+          "boosted": 140,
+          "after": null
+        },
+        "salts": {
+          "normal": 70,
+          "boosted": 140,
+          "after": null
+        }
+      }
+    },
+    "cure-moves.burn-freeze": {
+      "pass": true,
+      "detail": {
+        "afterBurn": null,
+        "matchaAilment": "brn",
+        "matchaHeal": 6
+      }
+    },
+    "scaleshot.after-last": {
+      "pass": true,
+      "detail": {
+        "before": {
+          "state": "attack",
+          "remaining": 0,
+          "alive": true
+        },
+        "def": -1,
+        "spe": 1,
+        "state": "attack",
+        "remaining": 0
+      }
+    },
+    "triplearrows.secondary": {
+      "pass": true,
+      "detail": {
+        "def": -1,
+        "state": "hurt"
+      }
+    },
+    "bulldoze.speed": {
+      "pass": true,
+      "detail": {
+        "spe": -1
+      }
+    },
+    "triattack-direclaw.ailment": {
+      "pass": true,
+      "detail": {
+        "tri": "par",
+        "direclaw": "slp"
+      }
+    },
+    "ficklebeam.double-roll": {
+      "pass": true,
+      "detail": {
+        "one": 80,
+        "two": 160
+      }
+    },
+    "gigatonhammer.lock": {
+      "pass": true,
+      "detail": {
+        "cooldown": 600
+      }
+    },
+    "charge-boosts.skullbash-meteorbeam": {
+      "pass": true,
+      "detail": {
+        "skullDef": 1,
+        "meteorSpa": 1
+      }
+    },
+    "rage-ragefist": {
+      "pass": true,
+      "detail": {
+        "rageTicks": 600,
+        "rageAtk": 1,
+        "fistPower": 200
+      }
+    },
+    "glaiverush.exposed": {
+      "pass": true,
+      "detail": {
+        "exposed": 600,
+        "normal": 1.5,
+        "doubled": 3,
+        "sure": true
+      }
+    },
+    "uproar.no-sleep": {
+      "pass": true,
+      "detail": {
+        "ticks": 1800,
+        "slept": false
+      }
+    },
+    "tags.doubles-unimplemented": {
+      "pass": true,
+      "detail": {
+        "pledge": true,
+        "flameburst": true,
+        "pollenpuff": true,
+        "snipeshot": true,
+        "paydayUsable": false,
+        "brickbreakPartial": false,
+        "psychicnoisePartial": false,
+        "gigatonPartial": false,
+        "matchaDrain": 0.5,
+        "matchaAilments": [
+          {
+            "ailment": "brn",
+            "chance": 0.2
+          }
+        ]
+      }
+    }
+  }
+}

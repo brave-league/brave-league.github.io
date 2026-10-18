@@ -1,0 +1,87 @@
+{
+  "checks": {
+    "selfdestruct.cast-alive": {
+      "pass": true,
+      "detail": {
+        "userAlive": true,
+        "targetHp": 170,
+        "waves": 1
+      }
+    },
+    "selfdestruct.hits-then-faints": {
+      "pass": true,
+      "detail": {
+        "userAlive": false,
+        "targetHp": 152,
+        "dealt": 18
+      }
+    },
+    "explosion.hits-then-faints": {
+      "pass": true,
+      "detail": {
+        "userAlive": false,
+        "targetHp": 145,
+        "dealt": 25
+      }
+    },
+    "mistyexplosion.hits-then-faints": {
+      "pass": true,
+      "detail": {
+        "userAlive": false,
+        "targetHp": 158,
+        "dealt": 12
+      }
+    },
+    "selfdestruct.expires-faints": {
+      "pass": true,
+      "detail": {
+        "userAlive": false,
+        "targetHp": 170,
+        "dealt": 0
+      }
+    },
+    "mindblown.cast-alive": {
+      "pass": true,
+      "detail": {
+        "userAlive": true,
+        "targetHp": 170,
+        "projectiles": 1
+      }
+    },
+    "mindblown.hits-then-half-hp": {
+      "pass": true,
+      "detail": {
+        "userAlive": true,
+        "hp": 83,
+        "targetHp": 147,
+        "hpBefore": 166,
+        "dealt": 23
+      }
+    },
+    "mindblown.low-hp-still-hits": {
+      "pass": true,
+      "detail": {
+        "userAlive": false,
+        "targetHp": 144,
+        "dealt": 26
+      }
+    },
+    "control.no-self-damage": {
+      "pass": true,
+      "detail": {
+        "userAlive": true,
+        "hp": 166,
+        "hpBefore": 166,
+        "dealt": 10,
+        "target": "픽시"
+      }
+    },
+    "battle.1500ticks": {
+      "pass": true,
+      "detail": {
+        "tick": 1380,
+        "error": null
+      }
+    }
+  }
+}

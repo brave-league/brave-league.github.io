@@ -1,0 +1,584 @@
+/* 개발자 모드 화면. 색 변수는 index.html 의 :root 것을 쓴다. */
+.dev {
+  --accent: #ffd84a;
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  box-sizing: border-box;
+  background: #0a1330;
+}
+.dev-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.dev-title {
+  margin: 0;
+  font-size: 18px;
+}
+.dev-status {
+  flex: 1;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: right;
+}
+.dev-status.error {
+  color: #ffb3ab;
+}
+.dev-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 250px 330px minmax(0, 1fr);
+  gap: 10px;
+}
+.dev-column,
+.dev-detail {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.dev-detail {
+  overflow-y: auto;
+}
+.dev-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+.dev-filters .segment {
+  padding: 3px 8px;
+}
+.dev-check {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.dev-moves {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-right: 4px;
+}
+.dev-move {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.04);
+  border: 2px solid transparent;
+  border-radius: 5px;
+}
+.dev-move:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.dev-move.selected {
+  border-color: var(--accent);
+  background: rgba(255, 255, 255, 0.14);
+}
+.dev-move-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* 따로 지정한 설정이 있는 기술 */
+.dev-move.changed .dev-move-name::after {
+  content: ' ●';
+  color: var(--accent);
+}
+.dev-move-tags {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.dev-detail-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dev-detail-name {
+  flex: 1;
+  font-size: 20px;
+  font-weight: bold;
+}
+.dev-desc,
+.dev-hint,
+.dev-note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.dev-subtitle {
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+.dev-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.dev-field-label {
+  color: var(--muted);
+}
+.dev-field .num {
+  width: 60px;
+}
+
+.dev-tuning {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 6px;
+}
+.dev-tuning .dev-field-label {
+  width: 76px;
+}
+
+.dev-role {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px solid transparent;
+  border-radius: 6px;
+}
+.dev-role.active {
+  border-color: var(--accent);
+  background: rgba(255, 255, 255, 0.12);
+}
+.dev-role-pick {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px;
+  text-align: left;
+  background: transparent;
+  border: none;
+}
+.dev-role .btn-small {
+  margin-right: 6px;
+  white-space: nowrap;
+}
+.dev-role-label {
+  font-size: 13px;
+  font-weight: bold;
+}
+.dev-role-ref {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.dev-role-source {
+  font-size: 12px;
+  color: var(--muted);
+}
+.dev-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 6px;
+}
+
+.dev-canvas {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  image-rendering: pixelated;
+  /* 흰 이펙트도 검은 이펙트도 보이도록 중간 밝기의 바탕을 쓴다. */
+  background: #46506e;
+  border-radius: 4px;
+}
+.dev-gallery {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  align-content: start;
+  gap: 6px;
+  padding-right: 4px;
+}
+.dev-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 2px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 2px solid transparent;
+  border-radius: 6px;
+}
+.dev-tile:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+/* 지금 고른 칸에 적용돼 있는 애니메이션 */
+.dev-tile.current {
+  border-color: var(--accent);
+  background: rgba(255, 216, 74, 0.18);
+}
+/* 목록 맨 앞의 '없음 (투명)' 칸: 투명을 뜻하는 체크무늬 */
+.dev-tile-none .dev-canvas {
+  background: repeating-conic-gradient(#5a6485 0% 25%, #3a4260 0% 50%) 0 0 / 16px 16px;
+}
+.dev-tile-label {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+/* 선택 화면의 개발자 모드 버튼 */
+.btn-dev {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
+
+/* ---- 탭 (기술 / 맵). 숨긴 화면은 display 로 확실히 감춘다 ---- */
+.dev-tabs {
+  flex: none;
+}
+.dev-body[hidden],
+.dev-map[hidden],
+.dev-durations[hidden] {
+  display: none;
+}
+
+/* ---- '맵' 탭: 맵마다 이동 범위(벽)와 카메라 기본 배율을 정한다 ---- */
+.dev-map {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 10px;
+}
+.dev-map-side {
+  flex: none;
+  width: 220px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dev-map-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-right: 4px;
+}
+.dev-map-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.04);
+  border: 2px solid transparent;
+  border-radius: 6px;
+}
+.dev-map-item:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+/* 지금 고치고 있는(= 배틀에 쓰는) 맵 */
+.dev-map-item.selected {
+  border-color: var(--accent);
+  background: rgba(255, 216, 74, 0.18);
+}
+.dev-map-item-art {
+  flex: none;
+  width: 84px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 4px;
+  background: #46506e;
+}
+.dev-map-item-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.dev-map-item-name {
+  font-size: 13px;
+}
+.dev-map-item-key {
+  font-size: 11px;
+  color: var(--muted);
+}
+.dev-map-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.dev-map-views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.dev-map-view {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+/* 캔버스의 논리 크기는 mapPanel.ts 가 정한다. 좁은 화면에서는 css 로 줄여 보여 준다. */
+.dev-map-canvas {
+  max-width: 100%;
+  height: auto;
+  background: #46506e;
+  border-radius: 6px;
+  touch-action: none;
+}
+.dev-map-whole {
+  cursor: crosshair;
+}
+.dev-map-caption {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.dev-map-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 6px;
+}
+.dev-map-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.dev-map .num {
+  width: 72px;
+}
+/* 게임에 보이는 이름 (한글 이름이 길어도 들어가게) */
+.dev-map-name {
+  width: 200px;
+}
+.dev-map-name-key {
+  font-size: 11px;
+}
+.dev-map-range {
+  width: 200px;
+}
+.dev-map-zoom {
+  font-variant-numeric: tabular-nums;
+}
+.dev-map-status {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.dev-map-status.error {
+  color: #ffb3ab;
+}
+
+/* ---- '지속시간' 탭: 날씨·필드·설치기·상태이상 등이 유지되는 시간 ---- */
+.dev-durations {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.dev-duration-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.dev-duration-lead {
+  min-width: 0;
+  max-width: 900px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.dev-duration-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dev-duration-summary {
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.dev-duration-summary.changed {
+  color: var(--accent);
+}
+.dev-duration-grid {
+  display: grid;
+  /* 1400px 창에서 2단, 아주 넓은 화면에서만 3단이 되게 한다 (한 줄이 너무 좁아지지 않도록) */
+  grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+  align-items: start;
+  gap: 10px;
+}
+.dev-duration-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.dev-duration-title {
+  margin: 0;
+  font-size: 15px;
+}
+.dev-duration-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border-left: 3px solid transparent;
+  border-radius: 6px;
+}
+/* 기본값과 다른 항목: 왼쪽에 노란 줄을 세운다 */
+.dev-duration-row.changed {
+  border-left-color: var(--accent);
+  background: rgba(255, 216, 74, 0.1);
+}
+.dev-duration-name {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.dev-duration-label {
+  font-size: 13px;
+  font-weight: bold;
+}
+.dev-duration-inputs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.dev-duration-inputs .num {
+  width: 72px;
+}
+/* '영구'를 켜면 초 입력은 잠긴다 (마지막 값은 체크를 풀 때 돌아온다). */
+.dev-duration-inputs .num:disabled {
+  opacity: 0.35;
+}
+.dev-duration-tilde,
+.dev-duration-unit {
+  font-size: 12px;
+  color: var(--muted);
+}
+.dev-duration-permanent {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 4px;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.dev-duration-permanent-box {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.dev-duration-permanent-box:checked + span {
+  color: var(--accent);
+  font-weight: bold;
+}
+.dev-duration-default {
+  white-space: nowrap;
+}
+.dev-duration-reset[hidden] {
+  display: none;
+}
+.dev-duration-status {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.dev-duration-status.error {
+  color: #ffb3ab;
+}
+
+/* ---- '상태연출' 탭: 걸려 있는 동안 도는 연출 ---- */
+.dev-ailment-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 5px;
+  vertical-align: baseline;
+  border-radius: 50%;
+}
+/* 표시 방식을 고르는 select — 숫자 입력(.num)과 같은 높이로 맞춘다 */
+.dev-ailment-mode {
+  padding: 2px 4px;
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.dev-ailment-mode:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+

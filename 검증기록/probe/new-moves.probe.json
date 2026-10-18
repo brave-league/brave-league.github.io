@@ -1,0 +1,218 @@
+{
+  "checks": {
+    "weights.loaded": {
+      "pass": true,
+      "detail": {
+        "heatran": 430,
+        "kangaskhanMega": 100,
+        "falinksMega": 99,
+        "heatranMega": 570,
+        "delphoxMega": 39,
+        "clefableMega": 42.3,
+        "feraligatrMega": 108.8,
+        "slowbroMega": 120,
+        "floetteEternal": 0.9
+      }
+    },
+    "weights.pokemon": {
+      "pass": true,
+      "detail": {
+        "heatran": 430,
+        "pikachu": 6
+      }
+    },
+    "weight.heavyslam": {
+      "pass": true,
+      "detail": {
+        "heatran": 120,
+        "pikachu": 40,
+        "heatcrash": 120
+      }
+    },
+    "weight.grassknot": {
+      "pass": true,
+      "detail": {
+        "vsHeatran": 120,
+        "vsClefable": 60,
+        "lowkickVsHeatran": 120
+      }
+    },
+    "ability.heavymetal": {
+      "pass": true,
+      "detail": 860
+    },
+    "ability.lightmetal": {
+      "pass": true,
+      "detail": 3
+    },
+    "move.autotomize": {
+      "pass": true,
+      "detail": {
+        "before": 860,
+        "after": 430,
+        "weightScale": 0.5
+      }
+    },
+    "move.rest": {
+      "pass": true,
+      "detail": {
+        "before": 51,
+        "hp": 155,
+        "maxHp": 155,
+        "ailment": "slp",
+        "ticks": 600
+      }
+    },
+    "move.substitute": {
+      "pass": true,
+      "detail": {
+        "cost": 38,
+        "subBefore": 38,
+        "subAfter": 34,
+        "hp": 117
+      }
+    },
+    "move.taunt": {
+      "pass": true,
+      "detail": {
+        "ticks": 1800,
+        "statusBlocked": true,
+        "attackAllowed": true
+      }
+    },
+    "move.encore": {
+      "pass": true,
+      "detail": {
+        "move": "reflect",
+        "ticks": 1800,
+        "otherBlocked": true
+      }
+    },
+    "move.screens": {
+      "pass": true,
+      "detail": {
+        "reflectTicks": 1800,
+        "physical": [
+          0.5,
+          0.25
+        ],
+        "special": [
+          2,
+          1
+        ]
+      }
+    },
+    "move.safeguard": {
+      "pass": true,
+      "detail": {
+        "ticks": 1800,
+        "foeParalysis": false,
+        "selfParalysis": true
+      }
+    },
+    "move.tailwind": {
+      "pass": true,
+      "detail": {
+        "ticks": 1800,
+        "before": 97,
+        "after": 194
+      }
+    },
+    "move.trickroom": {
+      "pass": true,
+      "detail": {
+        "ticks": 1800,
+        "slow": [
+          "픽시",
+          14,
+          13
+        ],
+        "fast": [
+          "히드런",
+          13,
+          15
+        ]
+      }
+    },
+    "move.haze": {
+      "pass": true,
+      "detail": {
+        "heavy": {
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 0,
+          "accuracy": 0,
+          "evasion": 0
+        },
+        "target": {
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 0,
+          "accuracy": 0,
+          "evasion": 0
+        }
+      }
+    },
+    "move.sleeptalk": {
+      "pass": true,
+      "detail": {
+        "failedWhenAwake": true,
+        "talked": true,
+        "hp": 155
+      }
+    },
+    "battle.1500ticks": {
+      "pass": true,
+      "detail": {
+        "tick": 1500,
+        "error": null
+      }
+    },
+    "battle.newMovesUsed": {
+      "pass": true,
+      "detail": {
+        "seen": [
+          [
+            [
+              "substitute",
+              "rest",
+              "trickroom"
+            ],
+            [],
+            []
+          ],
+          [
+            [
+              "reflect",
+              "lightscreen",
+              "safeguard",
+              "tailwind"
+            ],
+            [
+              "reflect",
+              "lightscreen",
+              "safeguard",
+              "tailwind"
+            ],
+            []
+          ]
+        ]
+      }
+    }
+  },
+  "weights": {
+    "heatran": 430,
+    "kangaskhanMega": 100,
+    "falinksMega": 99,
+    "heatranMega": 570,
+    "delphoxMega": 39,
+    "clefableMega": 42.3,
+    "feraligatrMega": 108.8,
+    "slowbroMega": 120,
+    "floetteEternal": 0.9
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "text.plain": {
+    "pass": true,
+    "detail": {
+      "span": "2.5초",
+      "during": "2초~4.3초 동안"
+    }
+  },
+  "text.permanent": {
+    "pass": true,
+    "detail": {
+      "span": "배틀이 끝날 때까지",
+      "during": "배틀이 끝날 때까지",
+      "interval": "1년"
+    }
+  },
+  "text.permanent-range": {
+    "pass": true,
+    "detail": {
+      "all": true,
+      "half": false
+    }
+  },
+  "normal.seconds": {
+    "pass": true,
+    "detail": "30초 동안 날씨를 쾌청으로 바꾼다: 불꽃타입 기술 1.5배, 물타입 기술 0.5배, 아무도 얼지 않는다."
+  },
+  "scan.covered": {
+    "pass": true,
+    "detail": {
+      "moves": 790,
+      "abilities": 242,
+      "items": 168
+    }
+  },
+  "permanent.no-huge-seconds": {
+    "pass": true,
+    "detail": []
+  },
+  "permanent.no-awkward": {
+    "pass": true,
+    "detail": []
+  },
+  "permanent.places": {
+    "pass": true,
+    "detail": []
+  },
+  "restore.identical": {
+    "pass": true,
+    "detail": {
+      "diff": [],
+      "savedWeather": 1800
+    }
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "parse.ohko": {
+    "pass": true,
+    "detail": {
+      "usable": true,
+      "ohko": true,
+      "immuneType": null,
+      "partial": false,
+      "unparsed": []
+    }
+  },
+  "parse.sheercold": {
+    "pass": true,
+    "detail": {
+      "usable": true,
+      "ohko": true,
+      "immuneType": "Ice",
+      "partial": false,
+      "unparsed": []
+    }
+  },
+  "parse.lockon": {
+    "pass": true,
+    "detail": {
+      "usable": true,
+      "lockOn": true,
+      "selfTarget": false,
+      "partial": false,
+      "unparsed": []
+    }
+  },
+  "parse.mindreader": {
+    "pass": true,
+    "detail": {
+      "usable": true,
+      "lockOn": true,
+      "selfTarget": false
+    }
+  },
+  "stats.ohko": {
+    "pass": true,
+    "detail": {
+      "base": 30,
+      "nonIce": 20
+    }
+  },
+  "stats.lockon": {
+    "pass": true,
+    "detail": 600
+  },
+  "text.ohko": {
+    "pass": true,
+    "detail": {
+      "guillotine": "맞히면 상대를 바로 기절시킨다. 명중률은 30%로 고정되고, 명중·회피 랭크의 영향을 받지 않는다. 자신보다 레벨이 높은 상대에게는 통하지 않는다.",
+      "sheercold": "맞히면 상대를 바로 기절시킨다. 명중률은 30%로 고정되고, 명중·회피 랭크의 영향을 받지 않는다. 얼음타입이 아닌 포켓몬이 쓰면 명중률이 20%가 된다. 얼음타입에게는 통하지 않는다. 자신보다 레벨이 높은 상대에게는 통하지 않는다."
+    }
+  },
+  "text.lockon": {
+    "pass": true,
+    "detail": "자신을 조준해, 10초 안에 쓰는 다음 기술이 반드시 맞게 한다. 기술을 쓰면 조준은 소모되고, 그 전에 교체해 나가면 풀린다. 이미 조준 중이면 실패한다."
+  },
+  "accuracy.equal": {
+    "pass": true,
+    "detail": {
+      "guillotine": 30,
+      "sheercoldIceUser": 30
+    }
+  },
+  "accuracy.ice-immune": {
+    "pass": true,
+    "detail": 0
+  },
+  "accuracy.non-ice": {
+    "pass": true,
+    "detail": 20
+  },
+  "accuracy.level": {
+    "pass": true,
+    "detail": {
+      "lowerUser": 0,
+      "higherUser": 30
+    }
+  },
+  "panel.lockon-row": {
+    "pass": true,
+    "detail": {
+      "rows": 22,
+      "value": "10"
+    }
+  }
+}

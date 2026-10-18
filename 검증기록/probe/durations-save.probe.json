@@ -1,0 +1,19 @@
+{
+  "save.status": {
+    "pass": true,
+    "detail": {
+      "status": 200,
+      "result": {
+        "ok": true
+      }
+    }
+  },
+  "save.file": {
+    "pass": true,
+    "detail": {
+      "durations": {
+        "weatherTicks": 180
+      }
+    }
+  }
+}

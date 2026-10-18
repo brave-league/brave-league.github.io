@@ -1,0 +1,12 @@
+{
+  "name": "오물폭탄",
+  "type": "poison",
+  "tick": 12,
+  "charging": false,
+  "state": "attack",
+  "texts": [
+    "오물폭탄"
+  ],
+  "rings": 1,
+  "pops": 1
+}

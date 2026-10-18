@@ -1,0 +1,43 @@
+{
+  "pairs": [
+    [
+      "abomasite",
+      "메가눈설왕"
+    ],
+    [
+      "absolite",
+      "메가앱솔"
+    ]
+  ],
+  "before": {
+    "phase": "fight",
+    "canMega": [
+      true,
+      true
+    ]
+  },
+  "req": [
+    true,
+    true
+  ],
+  "both": [
+    true,
+    true
+  ],
+  "again": [
+    false,
+    false
+  ],
+  "fxSides": [
+    0,
+    1
+  ],
+  "megaUsed": [
+    true,
+    true
+  ],
+  "megaed": [
+    false,
+    false
+  ]
+}

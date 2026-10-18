@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- 이 파일은 검증기록/킷/ 안에 있다. 자산은 프로젝트 루트의 public/ 에서 읽는다. -->
+    <base href="../../public/" />
+    <title>kit assets</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 12px;
+        background: #0b1530;
+        color: #eef4ff;
+        font: 12px sans-serif;
+      }
+      h2 {
+        margin: 10px 0 6px;
+        font-size: 14px;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        align-items: flex-start;
+      }
+      .cell {
+        text-align: center;
+      }
+      .cell img {
+        display: block;
+        image-rendering: pixelated;
+        background: #22306a;
+      }
+      .x8 img {
+        image-rendering: pixelated;
+      }
+      .cell span {
+        display: block;
+        margin-top: 4px;
+        color: #9fb3dc;
+      }
+      /* 9-slice 목업: 1u = 4px 로 크게 보이게 */
+      .mock {
+        --pu: 4px;
+        position: relative;
+        width: calc(164 * var(--pu));
+        height: calc(46 * var(--pu));
+        background: #5fbd48;
+        box-sizing: border-box;
+      }
+      .f-hp {
+        border: calc(4 * var(--pu)) solid transparent;
+        border-image: url('assets/hud/1x/hp_frame.png') 4 / calc(4 * var(--pu));
+        border-image-repeat: repeat;
+        image-rendering: pixelated;
+      }
+      .f-portrait {
+        border: calc(4 * var(--pu)) solid transparent;
+        border-image: url('assets/hud/1x/portrait_frame.png') 4 / calc(4 * var(--pu));
+        border-image-repeat: repeat;
+        image-rendering: pixelated;
+      }
+      .f-trainer {
+        border: calc(3 * var(--pu)) solid transparent;
+        border-image: url('assets/hud/1x/trainer_frame_blue.png') 3 / calc(3 * var(--pu));
+        border-image-repeat: repeat;
+        image-rendering: pixelated;
+      }
+      .f-hp-fill {
+        border: calc(4 * var(--pu)) solid transparent;
+        border-image: url('assets/hud/1x/hp_frame.png') 4 fill / calc(4 * var(--pu));
+        border-image-repeat: repeat;
+        image-rendering: pixelated;
+      }
+      .tile-bg {
+        background: url('assets/hud/1x/hp_bg.png') repeat-x;
+        image-rendering: pixelated;
+        height: calc(10 * var(--pu));
+        width: calc(164 * var(--pu));
+      }
+      .tile-fill {
+        background: url('assets/hud/1x/hp_fill_green.png') repeat-x;
+        image-rendering: pixelated;
+        height: calc(10 * var(--pu));
+        width: calc(120 * var(--pu));
+      }
+      .strip-face-mock {
+        --pu: 3px;
+        width: calc(66 * var(--pu));
+        height: calc(66 * var(--pu));
+        box-sizing: border-box;
+        background: #0a1233 url('assets/hud/1x/portrait_bg.png');
+        background-size: 100% 100%;
+        image-rendering: pixelated;
+        border: calc(4 * var(--pu)) solid transparent;
+        border-image: url('assets/hud/1x/portrait_frame.png') 4 fill / calc(4 * var(--pu));
+      }
+    </style>
+  </head>
+  <body>
+    <h2>9-slice 목업 (164×46, 1u = 4px): hp_frame / portrait_frame / trainer_frame_blue / hp_frame+fill</h2>
+    <div class="row">
+      <div class="cell"><div class="mock f-hp"></div><span>hp_frame</span></div>
+      <div class="cell"><div class="mock f-portrait"></div><span>portrait_frame</span></div>
+      <div class="cell"><div class="mock f-trainer"></div><span>trainer_frame_blue</span></div>
+      <div class="cell"><div class="mock f-hp-fill"></div><span>hp_frame fill</span></div>
+    </div>
+
+    <h2>타일</h2>
+    <div class="row">
+      <div class="cell"><div class="tile-bg"></div><span>hp_bg (repeat-x)</span></div>
+      <div class="cell"><div class="tile-fill"></div><span>hp_fill_green</span></div>
+      <div class="cell"><div class="strip-face-mock"></div><span>팀줄 얼굴 목업 66px (portrait 9-slice fill)</span></div>
+    </div>
+
+    <h2>1x 자산 8배</h2>
+    <div class="row x8" id="assets"></div>
+    <script>
+      // [이름, 1x 너비, 1x 높이]
+      const names = [
+        ['hp_frame', 16, 14],
+        ['hp_bg', 4, 10],
+        ['hp_fill_green', 4, 10],
+        ['hp_fill_yellow', 4, 10],
+        ['hp_fill_red', 4, 10],
+        ['hp_fill_damage', 4, 10],
+        ['hp_fill_heal', 4, 10],
+        ['portrait_frame', 42, 42],
+        ['portrait_bg', 42, 42],
+        ['trainer_frame_blue', 32, 23],
+        ['trainer_bg_blue', 32, 23],
+        ['trainer_frame_red', 32, 23],
+        ['ball_active', 9, 9],
+        ['ball_alive', 9, 9],
+        ['ball_fainted', 9, 9],
+        ['ball_empty', 9, 9],
+        ['type_fire', 38, 12],
+        ['type_blank_fire', 38, 12],
+      ];
+      const host = document.getElementById('assets');
+      for (const [name, w, h] of names) {
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+        const img = document.createElement('img');
+        img.src = `assets/hud/1x/${name}.png`;
+        img.style.width = `${w * 8}px`;
+        img.style.height = `${h * 8}px`;
+        cell.append(img);
+        const label = document.createElement('span');
+        label.textContent = name;
+        cell.append(label);
+        host.append(cell);
+      }
+      // 그림이 다 뜨면 알린다 (캡처 타이밍용)
+      window.addEventListener('load', () => {
+        document.body.dataset.ready = '1';
+      });
+    </script>
+  </body>
+</html>

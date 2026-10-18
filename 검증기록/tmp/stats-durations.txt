@@ -1,0 +1,31 @@
+﻿70: sureCritTicks: 300,
+79: lockOnTicks: 600,
+92: firstTurnTicks: 300,
+102: trapTicks: 120,
+107: /** 씨뿌리기: turnTicks 마다 잃는 최대 HP 비율. 그 절반(healScale)을 건 쪽이 회복한다 (1/16 이면 68%, 1/24 면 55%) */
+109: /** 소금절이: turnTicks 마다 잃는 최대 HP 비율 (강철·물 타입은 두 배) 과, 몇 번 이어지는지 (1/32 면 66%, 1/48 이면 57%) */
+117: weatherTicks: 900,
+118: terrainTicks: 900,
+124: /** 모래바람: turnTicks 마다 바위·땅·강철 타입이 아닌 포켓몬이 잃는 최대 HP 비율 */
+126: /** 그래스필드: turnTicks 마다 땅에 닿아 있는 포켓몬이 회복하는 최대 HP 비율 (regenScale 을 곱한다) */
+149: /** 끈적끈적바늘·검은오물(독 타입이 아닐 때): turnTicks 마다 잃는 최대 HP 비율 */
+152: /** 먹다남은음식·검은오물(독 타입): turnTicks 마다 회복하는 최대 HP 비율. 1/24 면 71%, 1/40 이면 53% 다 */
+160: magicRoomTicks: 900,
+288: bindTicks: 120,
+332: stageTicks: 600,
+334: // ---- 상태이상 (원작의 1턴 = turnTicks 로 환산) ----
+335: turnTicks: 300,
+337: sleepTicks: [120, 260],
+338: freezeTicks: [120, 300],
+339: confusionTicks: [300, 600],
+395: hazardTicks: 900,
+424: perishTicks: 900,
+426: yawnTicks: 300,
+428: fairyLockTicks: 300,
+430: * 이번에 구현한 변화기들이 이어지는 시간 (틱). 원작은 3~5턴인데, 이 게임의 1턴(turnTicks 300틱)을
+434: screenTicks: 900,
+436: tailwindTicks: 900,
+438: trickRoomTicks: 900,
+440: tauntTicks: 900,
+441: encoreTicks: 900,
+443: restTicks: 600,

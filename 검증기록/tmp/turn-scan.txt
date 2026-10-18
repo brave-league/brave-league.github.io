@@ -1,0 +1,83 @@
+﻿moveText.ts:34  const TURN = (): string => secs(STATS.turnTicks);
+moveText.ts:39  return code >= 0xac00 && code <= 0xd7a3 && (code - 0xac00) % 28 !== 0;
+moveText.ts:52  return `${name} (${TURN()}마다 최대 HP 의 1/16 피해, 물리 기술로 주는 피해 절반)`;
+moveText.ts:54  return `${name} (${TURN()}마다 최대 HP 의 1/8 피해)`;
+moveText.ts:56  return `${name} (${TURN()}마다 최대 HP 의 1/16, 2/16, 3/16… 으로 늘어나는 피해)`;
+moveText.ts:58  return `${name} (스피드 절반, 기술을 쓸 때 ${pct(STATS.paralysisFailChance)} 확률로 실패)`;
+moveText.ts:60  return `${name} (${range(STATS.sleepTicks)} 동안 아무것도 못 함, 공격을 맞으면 바로 깬다)`;
+moveText.ts:62  return `${name} (${range(STATS.freezeTicks)} 동안 아무것도 못 함, 맞아도 풀리지 않는다)`;
+moveText.ts:64  return `${name} (${range(STATS.confusionTicks)}, 기술을 쓸 때 ${pct(STATS.confusionSelfHitChance)} 확률로 자신을 공격)`;
+moveText.ts:80  return [...groups.values()].map(({ change, stats }) => {
+moveText.ts:86  return `${chanceText(change.chance)}${who}의 ${iga(names)} ${size} ${verb}.`;
+moveText.ts:96  `바위·땅·강철타입이 아니면 ${TURN()}마다 최대 HP 의 ${frac(STATS.sandDamage)} 피해, 바위타입의 특방 ${times(STATS.weatherDefense)}`,
+moveText.ts:103  `${typeKo('Grass')} 기술 ${times(STATS.terrainBoost)}, ${TURN()}마다 최대 HP 의 ${frac(STATS.grassyHeal * STATS.regenScale)} 회복, 지진·땅고르기의 피해 절반`,
+moveText.ts:136  return out;
+moveText.ts:158  return out;
+moveText.ts:170  return `상대 쪽에 압정을 한 겹 깐다 (최대 3겹). 그쪽 포켓몬이 필드에 나올 때마다 최대 HP 의 ${layers} 을 잃는다 (겹 수에 따라). 떠 있는 포켓몬은 밟지 않는다. ${LAYERED_TIME()}`;
+moveText.ts:231  return out;
+moveText.ts:239  if (!move.usable) return move.descKo ?? move.desc;
+moveText.ts:289  if (move.firstTurnOnly) out.push(`필드에 나온 뒤 ${secs(STATS.firstTurnTicks)} 안에만 쓸 수 있다.`);
+moveText.ts:347  `상대에게 씨앗을 심어 ${TURN()}마다 최대 HP 의 ${frac(STATS.leechDamage)} 을 빼앗고, 빼앗은 양의 ${pct(STATS.healScale)} 만큼 자기 쪽의 나와 있는 포켓몬이 회복한다. 상대가 교체해 나가면 풀리고, 풀타입에게는 심을 수 없다.`,
+moveText.ts:352  `맞은 상대가 ${TURN()}마다 최대 HP 의 ${frac(STATS.saltDamage)} 을 잃는다 (강철·물타입은 2배). ${STATS.saltTurns}번 이어진다.`,
+moveText.ts:356  out.push(`${TURN()}마다 최대 HP 의 ${frac(move.regen * STATS.regenScale)} 을 회복한다 (교체해 나가면 풀린다).`);
+moveText.ts:364  if (!attack) return move.descKo ?? move.desc;
+moveText.ts:366  return move.partial ? '추가 효과 없음 (원작의 부가효과는 이 게임에 구현되지 않았다).' : '추가 효과 없음.';
+moveText.ts:368  return out.join(' ');
+abilityText.ts:7  // - 매 턴 → STATS.turnTicks 마다
+abilityText.ts:20  const TURN = (): string => secs(STATS.turnTicks);
+abilityText.ts:87  slowstart: () => `필드에 나온 뒤 ${secs(STATS.turnTicks * 5)} 동안 공격과 스피드가 절반이 된다 (나올 때마다 다시 센다).`,
+abilityText.ts:124  `${typeKo('Water')} 기술을 받지 않고 대신 최대 HP 의 1/4 을 회복한다. 받는 ${typeKo('Fire')} 기술의 피해는 1.25배가 된다. 비가 오면 ${TURN()}마다 최대 HP 의 1/8 을 회복하고, 쾌청이면 ${TURN()}마다 1/8 을 잃는다.`,
+abilityText.ts:162  cursedbody: () => `공격기에 맞으면 30% 확률로 그 기술의 쿨타임을 ${secs(STATS.turnTicks * 2)} 늘린다.`,
+abilityText.ts:213  shedskin: () => `${TURN()}마다 1/3 확률로 상태이상이 낫는다.`,
+abilityText.ts:215  poisonheal: () => `독·맹독 상태일 때 피해를 입는 대신 ${TURN()}마다 최대 HP 의 1/8 을 회복한다.`,
+abilityText.ts:218  baddreams: () => `${TURN()}마다 잠든 상대가 최대 HP 의 1/8 을 잃는다.`,
+abilityText.ts:244  moody: () => `${TURN()}마다 공격·방어·특공·특방·스피드 가운데 하나가 2랭크 오르고 다른 하나가 1랭크 내려간다 ${stageNote()}.`,
+abilityText.ts:246  `${TURN()}마다 스피드가 1랭크 오른다. 다른 랭크 변화처럼 처음 오른 뒤 ${secs(STATS.stageTicks)}가 지나면 풀리고 다시 오르기 시작한다.`,
+abilityText.ts:310  solarpower: () => `쾌청일 때 특공이 1.5배가 되지만, ${TURN()}마다 최대 HP 의 1/8 을 잃는다.`,
+abilityText.ts:314  raindish: () => `비가 올 때 ${TURN()}마다 최대 HP 의 1/16 을 회복한다.`,
+abilityText.ts:315  icebody: () => `눈이 내릴 때 ${TURN()}마다 최대 HP 의 1/16 을 회복한다.`,
+abilityText.ts:316  hydration: () => `비가 올 때 ${TURN()}마다 상태이상이 낫는다.`,
+abilityText.ts:345  cudchew: () => `나무열매를 먹으면 ${TURN()} 뒤에 그 열매를 한 번 더 먹는다.`,
+abilityText.ts:346  harvest: () => `먹은 나무열매가 ${TURN()}마다 50% 확률로 (쾌청이면 반드시) 다시 생긴다.`,
+abilityText.ts:347  pickup: () => `도구가 없을 때, 상대가 써서 없앤 도구를 ${TURN()}마다 주워 온다.`,
+abilityText.ts:377  return ABILITY_TEXT[id]?.() ?? null;
+items.ts:5  // - 매 턴 → STATS.turnTicks 마다 (onTurn)
+items.ts:115  if (!when(hit)) return;
+items.ts:132  if (terrainNow() !== terrain || !self.alive) return;
+items.ts:243  if (!user.alive || user.itemState.orb === user.useSerial) return;
+items.ts:311  onTurn: (self, _foe, battle) => {
+items.ts:312  if (self.hp >= self.maxHp) return;
+items.ts:320  onTurn: (self, _foe, battle) => {
+items.ts:322  if (self.hp >= self.maxHp) return;
+items.ts:335  if (!hit.user.alive || hit.user.hp >= hit.user.maxHp || hit.damage <= 0) return;
+items.ts:379  if (lowered.length === 0 || !self.alive) return;
+items.ts:425  if (!hit.contact || !hit.user.alive) return;
+items.ts:497  onTurn: (self, _foe, battle) => {
+items.ts:531  onTurn: (self, _foe, battle) => {
+items.ts:542  onTurn: (self, _foe, battle) => {
+items.ts:568  if (!hasCat(move, 'sound')) return;
+items.ts:586  if (!self.alive) return;
+items.ts:613  if (!self.alive || !STAGE_KEYS.some((stat) => self.stages[stat] < 0)) return;
+items.ts:641  if (self.abilityState.booster) return;
+items.ts:642  if (self.ability !== 'protosynthesis' && self.ability !== 'quarkdrive') return;
+items.ts:651  if (!self.alive) return;
+items.ts:665  return hash;
+items.ts:672  return DATA.items[id]?.kind === 'megaStone';
+items.ts:677  return DATA.items[id]?.mega ?? null;
+items.ts:694  return `지니게 해도 이 게임에는 메가진화하는 모습(스프라이트)이 없어서 효과가 없다.`;
+items.ts:697  return (
+items.ts:731  const TURN = secs(STATS.turnTicks);
+items.ts:745  return word + (code >= 0 && code % 28 !== 0 ? '이' : '가');
+items.ts:808  leftovers: () => `${TURN}마다 최대 HP 의 ${frac(STATS.leftoversHeal)} 을 회복한다.`,
+items.ts:810  `독타입이면 ${TURN}마다 최대 HP 의 ${frac(STATS.leftoversHeal)} 을 회복하고, 아니면 ${frac(STATS.itemChip)} 을 잃는다.`,
+items.ts:866  `${TURN}마다 최대 HP 의 ${frac(STATS.itemChip)} 을 잃는다. 접촉해 온 상대가 도구가 없으면 그쪽으로 옮겨 붙는다.`,
+items.ts:882  flameorb: () => `배틀이 시작되고 ${TURN} 뒤에 화상을 입는다.`,
+items.ts:883  toxicorb: () => `배틀이 시작되고 ${TURN} 뒤에 맹독에 걸린다.`,
+items.ts:913  if (ITEMS[id]) return DESCRIPTIONS[id]?.() ?? null;
+items.ts:915  return isMegaStone(id) ? megaStoneText(id) : null;
+items.ts:926  if (def) return { state: 'implemented', note: null };
+items.ts:928  if (reason) return { state: 'blocked', note: reason };
+items.ts:931  return megaFormKey(id) === null ? { state: 'blocked', note: MEGA_STONE_MISSING } : { state: 'implemented', note: null };
+items.ts:933  return { state: 'none', note: null };
+items.ts:948  if (!id) return 0;
+items.ts:949  return FLING_POWER[id] ?? (isBerry ? 10 : 30);

@@ -1,0 +1,52 @@
+{
+  "battle.started": {
+    "pass": true,
+    "detail": {
+      "phase": "fight",
+      "user": [
+        "guillotine",
+        "sheercold",
+        "thunder",
+        "tackle"
+      ],
+      "target": [
+        "tackle"
+      ]
+    }
+  },
+  "battle.ohko-damage": {
+    "pass": true,
+    "detail": {
+      "hp": 0,
+      "maxHp": 165,
+      "types": [
+        "Fighting"
+      ]
+    }
+  },
+  "battle.sheercold-ice": {
+    "pass": true,
+    "detail": {
+      "hp": 165,
+      "maxHp": 165,
+      "types": [
+        "Ice"
+      ]
+    }
+  },
+  "battle.lockon-hit": {
+    "pass": true,
+    "detail": {
+      "lockedHit": true,
+      "afterLock": 0,
+      "nextHit": false
+    }
+  },
+  "battle.lockon-ohko": {
+    "pass": true,
+    "detail": {
+      "lockedOhko": true,
+      "lockOnTicks": 0
+    }
+  }
+}

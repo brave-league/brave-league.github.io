@@ -1,0 +1,17 @@
+{
+  "hasGame": true,
+  "demoOpen": true,
+  "move": "솔라빔",
+  "state": "attack",
+  "charging": false,
+  "chargeLeft": 0,
+  "floats": [
+    {
+      "text": "솔라빔",
+      "color": "#ffe27a",
+      "size": 20,
+      "age": 3,
+      "y": 456
+    }
+  ]
+}

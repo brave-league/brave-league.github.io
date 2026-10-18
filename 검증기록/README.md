@@ -1,0 +1,291 @@
+# 검증기록 — 화면 확인용 산출물 모음
+
+작업하면서 눈으로 확인하려고 찍은 스크린샷·진단값·잘라낸 그림을 한 곳에 모아 둔 폴더다.
+**게임이 읽는 파일이 하나도 없다.** 이 폴더를 통째로 지워도 `npm run dev` / `npm run build` 는 그대로 돌아간다.
+
+루트에 흩어져 있던 것을 2026-10-17 에 모았다 (루트에는 `index.html`·`package.json`·`package-lock.json`·`tsconfig.json`·`vite.config.ts`·`.gitignore` 만 남긴다).
+
+## 묶음
+
+| 폴더 | 무엇 | 만들어진 경로 |
+| --- | --- | --- |
+| `스크린샷/` | 실제 게임 화면 캡처 (선택 화면·팀 줄·탭·기술시연·배틀·FX) | `npx electron scripts/shot-main.cjs <이름>.png …` |
+| `hud-크롭/` | 캡처에서 HUD 부분만 잘라 정수배로 키운 확인용 그림 | `node scripts/crop.cjs <원본.png> <저장.png> <x> <y> <가로> <세로> [배율]` |
+| `probe/` | 캡처할 때 페이지가 돌려준 진단값(`.probe.json`)과 페이지 로그(`.log.txt`) | `shot-main.cjs` 가 png 옆에 같이 남긴다 |
+| `킷/` | 포켓몬 HUD 킷 자산이 제 눈금에 물렸는지 보는 하네스(`kit-shot.html`)와 그 캡처 | `npx electron scripts/kit-shot-main.cjs` |
+| `로그/` | vite 개발 서버 출력(`vite.log`, `dev.log`) | `npm run dev` 를 파일로 넘겨 받을 때 |
+| `tmp/` | 작업 중에 돌린 임시 스캔 결과 — 그때의 코드를 그대로 적은 것이라 **낡았을 수 있다** (지워도 된다) | 필요할 때 `node -e …` 로 남긴다 |
+
+## 다시 만들기
+
+```powershell
+# 킷 자산 하네스 (검증기록/킷/kit-shot.html 을 찍는다)
+npx electron scripts/kit-shot-main.cjs
+
+# 게임 화면 캡처 — 인자를 빼면 검증기록/스크린샷/app-shot.png 로 간다
+npx electron scripts/shot-main.cjs
+npx electron scripts/shot-main.cjs 검증기록/스크린샷/battle-shot.png 1280 760 scripts/shot-battle.js 1500
+
+# 지속시간 '영구' 문구 검증 (기술·특성·도구 설명 전부)
+npx electron scripts/shot-main.cjs 검증기록/probe/permanent-text.png 1400 900 검증기록/probe/permanent-text.setup.js 800
+
+# HP 비례 피해·가변 위력·카운터·상태이상/랭크/HP 변화기 검증
+npx electron scripts/shot-main.cjs 검증기록/probe/simple-moves.png 1280 760 검증기록/probe/simple-moves.setup.js 800
+
+# 상태연출 탭(상태이상이 걸려 있는 동안 도는 이펙트) 검증
+npx electron scripts/shot-main.cjs 검증기록/probe/ailment-fx.png 1400 900 검증기록/probe/ailment-fx.setup.js 800
+
+# 메가진화 그래픽 21종(새 그림 크기 그대로) 검증
+npx electron scripts/shot-main.cjs 검증기록/probe/mega-graphics.png 1280 760 검증기록/probe/mega-graphics.setup.js 800
+
+# 자폭기(자폭·대폭발·미스트버스트·깜짝헤드) 판정 검증
+npx electron scripts/shot-main.cjs 검증기록/probe/explosion.png 1280 760 검증기록/probe/explosion.setup.js 500
+
+# 벽 파괴·HP/PP/회복 봉인·턴/반동 기술 검증
+npx electron scripts/shot-main.cjs 검증기록/probe/special-effects.png 1280 760 검증기록/probe/special-effects.setup.js 500
+
+# 변신 기술·괴짜 특성 검증
+npx electron scripts/shot-main.cjs 검증기록/probe/transform.png 1280 760 검증기록/probe/transform.setup.js 500
+
+# 대타출동 인형 그래픽·이동 잠금 검증
+npx electron scripts/shot-main.cjs 검증기록/probe/substitute.png 1280 760 검증기록/probe/substitute.setup.js 500
+
+# 미구현 기술 목록 다시 뽑기 → 검증기록/미구현-기술.md, 검증기록/tmp/move-gaps.json
+node scripts/move-gaps.mjs
+```
+
+`shot-main.cjs` 는 자기 안에서 vite 개발 서버를 띄운다. `vite.config.ts` 가 `strictPort: true` 라서
+**다른 개발 서버가 5173 을 잡고 있으면 캡처가 실패한다** — 그때는 먼저 서버를 끄고 돌린다.
+
+## 남아 있는 캔버스 글자 (킷 미지원, 의도된 것)
+
+`src/game/game.ts` 의 FX 는 이제 데미지·회복·급소·효과·능력치·상태이상·특성·기절·빗나감·기술명(발동 순간 머리 위 팝업)을 모두 킷(`src/ui/battleFx.ts`)으로 그린다.
+그래도 캔버스 글자로 남는 것은 도구/특성 교체 알림, "잠에서 깼다", 방어·조이기·입장 안내, 화면 위쪽 큰 공지처럼 **킷에 대응 자산이 없는 것들**뿐이다.
+
+## 지속시간 '영구' 문구 (2026-10-17)
+
+개발자 모드의 '지속시간' 탭에서 **영구**를 켜면 그 값은 `src/game/durations.ts` 의
+`PERMANENT_TICKS`(1년 = 31536000틱, 525600초)가 된다. 그대로 초로 적으면 "525600초"라 읽을 수 없으므로
+`src/game/durationText.ts` 가 자리에 맞는 말로 바꿔 준다 (`moveText.ts`·`abilityText.ts`·`items.ts`·`game.ts` 가 쓴다).
+
+| 자리 | 영구일 때 | 예 |
+| --- | --- | --- |
+| `duringText()` — "~동안" | 배틀이 끝날 때까지 | `배틀이 끝날 때까지 날씨를 쾌청으로 바꾼다` |
+| `spanText()` — 그 밖의 자리 | 배틀이 끝날 때까지 | `(배틀이 끝날 때까지, 기술을 쓸 때 33% 확률로 자신을 공격)` |
+| `intervalText()` — "~마다"·"~뒤" | 1년 | `1년마다 최대 HP 의 1/40 을 회복한다` |
+
+"배틀이 끝날 때까지마다"처럼 말이 겹치므로 `~마다`·`~뒤`·`~안에` 자리만 "1년"으로 적는다.
+
+확인용 캡처·진단값은 `probe/permanent-text.png`, `probe/permanent-text.probe.json` 이다.
+`probe/permanent-text.setup.js` 는 지속시간을 전부 영구로 바꾼 뒤 기술 666·특성 242·도구 168개의 설명을 만들어
+
+- 5자리 이상 초(`525600초`)가 남아 있지 않은지
+- "…동안"·"…마다"·"…뒤"가 겹친 문구가 없는지
+- 자리별 기대 문구(약 30곳)가 들어 있는지
+- 되돌렸을 때 설명이 처음과 **글자 하나까지** 같은지
+
+를 확인하고, 마지막에 화면에 견본을 띄운다. 지속시간 파일(`public/assets/data/durations.json`)은 건드리지 않고
+`STATS` 값만 바꿨다가 되돌린다 (`restore.identical` 로 확인).
+
+2026-10-17 실행 결과: **9개 항목 모두 통과** (`restore.identical` 포함, 지속시간 파일 변화 없음).
+
+## 복구·추가 검증 (2026-10-18)
+
+- `src/game/game.ts`·`pokemon.ts`·`hit.ts` 의 한글 깨짐과 줄 손실을 복구했다. 복구 뒤
+  `npm run typecheck`·`npm run build` 가 통과하고, 기존 probe 4종(총 58검사)이 전부 통과한다.
+- `moveParser.ts` 의 `if (special)` 블록이 너무 일찍 닫히지 않아 `repeat`(역린류)·`rollout`·
+  `leavesOneHp`·`defenseNotSpDef`·`usesUserDef`·`powerPerBoost` 등이 특수 기술에만 적용되던 문제를 고쳤다.
+- 새 probe `probe/lock-sleep.setup.js` — 잠듦 피해가 잠을 깨지 않는지, 연속 공격이 빗나가면 남은 타격을
+  취소하는지, 역린류가 되풀이 뒤 혼란을 남기는지, 고정 기술, 친밀도/레벨 기본값, 저주 두 종류를 확인한다.
+  실행: `npx electron scripts/shot-main.cjs 검증기록/probe/lock-sleep.png 1280 760 검증기록/probe/lock-sleep.setup.js 500`
+  (2026-10-18: 13검사 전부 통과)
+
+### 역린류 되풀이 타이밍 수정 (2026-10-18)
+
+- `src/game/pokemon.ts` 에 `outrageActive`(되풀이 진행 중)·`outrageContinuing`(첫 사용이 아닌 되풀이)을 추가했다.
+- 첫 사용에서만 PP 를 1 깎고, 되풀이 타격은 PP·공통 쿨타임·기술 쿨타임을 보지 않고 `STATS.repeatInterval`(60틱 = 1초)
+  간격으로 나간다. 마지막 PP 로 시작해도 끝까지 나간다 (pp 0 이 되어도 중간에 끊기지 않는다).
+- 공통 쿨타임과 기술 쿨타임은 **마지막 타격이 끝난 뒤 한 번만** 건다. 마지막에는 `finishOutrage()` 가 혼란을 건다.
+- `takeHit()`·`flinch()`·`interruptMove()` 가 되풀이 중에는 기술을 끊지 않는다 (피해는 그대로 받고, 넉백·경직·풀죽음만 없다).
+- probe 검사: `repeat.one-pp-at-1s`(1 PP·60틱 간격), `repeat.ignores-cooldown`(쿨타임을 크게 남겨도 다음 타격),
+  `repeat.cooldown-after`(시퀀스 중 쿨타임 0 → 끝난 뒤에만 걸림), `repeat.hit-does-not-cancel`(선딜/대기 중 피격·풀죽음),
+  `repeat.finished-and-confused`(마지막 혼란·되풀이 해제).
+
+## 미구현 기술 목록 (2026-10-18)
+
+`검증기록/미구현-기술.md` 는 배울 수 있는 기술 780개를 `parseMove()` 로 해석한 결과에서
+**아예 쓸 수 없는 기술 3개**와 **부가효과 일부 미구현 77개**를 뽑아 적은 목록이다.
+`node scripts/move-gaps.mjs` 로 언제든 다시 뽑는다 (기계용 값은 `tmp/move-gaps.json`).
+
+| 분류 | 전체 | 쓸 수 있음 | 부가효과 일부 미구현 | 쓸 수 없음 |
+| --- | --- | --- | --- | --- |
+| 물리 | 313 | 268 | 43 | 2 |
+| 특수 | 215 | 183 | 32 | 0 |
+| 변화 | 252 | 249 | 2 | 1 |
+| 전체 | 780 | 700 | 77 | 3 |
+
+- **쓸 수 없음** — 선택 화면에서 흐리게 보이고 배틀에서 고를 수 없다. 다크홀(잠든 상대 전용이라
+  효과 문구를 해석하지 못함), 자연의은혜(나무열매에 따라 위력·타입이 바뀌는 효과), 고양이돈받기
+  (이 게임에 돈 시스템이 없어 2026-10-18 에 미구현으로 막음) 셋이다.
+- **부가효과 일부 미구현** — 쓸 수는 있고 첫 효과는 동작하지만, 설명 문구 한 줄 이상을 해석하지 못해
+  선택 화면에 `부가효과 일부 미구현` 딱지가 붙는다. 목록은 빠진 효과별로 묶어 두었다 (77개).
+- `moveParser.ts` 의 `if (special)` 블록이 일찍 닫히지 않아 `repeat`·`leavesOneHp`·`defenseNotSpDef`·
+  `usesUserDef`·`powerPerBoost` 등이 특수 기술에만 적용되던 문제를 2026-10-18 에 고쳤다.
+
+### 2026-10-18 에 추가로 구현한 묶음 (34개가 '쓸 수 있음'으로 이동)
+
+- **벽 파괴·맹세**: 깨뜨리다·사이코팽·레이징불의 장막 파괴(레이징불의 폼 타입은 아직 남음).
+  물의맹세·불꽃의맹세·풀의맹세·불꽃튀기기·꽃가루경단·노려맞히기는 `더블 전용` 표시.
+- **능력치·HP·PP·회복 봉인**: G의힘(방어 -1·중력 1.5배), 힘흡수(상대 실효 공격만큼 회복·공격 -1),
+  섀도스틸(올라간 랭크만 훔침), 사이코노이즈(2턴=20초 회복 봉인), 지옥찌르기(2턴=20초 소리 봉인),
+  섬뜩한주문(마지막 기술 PP -3), 코어퍼니셔(최근 10초 안에 움직였으면 특성 봉인).
+- **턴·반동·기타**: 거대해머(10초 재선택 불가), 로켓박치기(등장 첫 10초 방어 +1), 메테오빔(특수공격 +1),
+  스케일샷(마지막 타격 뒤 방어 -1·스피드 +1), 3연화살(50% 방어 -1·30% 풀죽음), 땅고르기(스피드 -1),
+  사우전드애로(비행·부유 관통·10초 지면화), 대검돌격(10초 피해 2배·확정 명중), 분노(10초 피격 시 공격 +1),
+  분노의주먹(피격당 +50, 최대 6), 소란피기(30초 수면 방지), 잠깨움뺨치기·정신차리기(2배·상태 회복),
+  물거품아리아(화상 회복), 휘적휘적포(50% 흡수·20% 화상·해동), 트라이어택·페이탈클로(상태이상),
+  변덕레이저(30% 위력 2배), 받아던지기(우선도 -1).
+- 확인: `npx electron scripts/shot-main.cjs 검증기록/probe/special-effects.png 1280 760 검증기록/probe/special-effects.setup.js 500`
+  — 22검사 전부 통과. `npm run typecheck`·`npm run build` 통과.
+
+
+### 이번에 채운 23종 (2026-10-17)
+
+`검증기록/probe/simple-moves.setup.js` 가 한 판에서 직접 확인한다 (25개 검사 전부 통과 — 해석·위력·피해·카운터·
+상태/랭크/HP·설명 문구·1500틱 시뮬레이션).
+
+| 묶음 | 기술 | 동작 |
+| --- | --- | --- |
+| HP 비례 피해 | 분노의앞니·자연의분노·카타스트로피 | 상대의 남은 HP 의 1/2 (고정 피해) |
+| | 죽기살기 | 상대의 HP 를 내 HP 까지 낮춘다 |
+| | 목숨걸기 | 내 남은 HP 만큼 주고 자신은 쓰러진다 (투사체 대신 그 자리에서 판정) |
+| | 사이코웨이브 | 레벨 × 0.5~1.5 (다른 피해와 같은 비율) |
+| 가변 위력 | 기사회생·바둥바둥 | 내 HP 가 적을수록 20→200 |
+| | 일렉트릭볼 | 내가 빠를수록 40→150 |
+| | 자이로볼 | 내가 느릴수록 25 × 상대 스피드 ÷ 내 스피드 (최대 150) |
+| | 묵사발·쥐어짜기·하드프레스 | 상대 HP 비율만큼 (최대 120 / 100) |
+| 카운터 | 카운터·미러코트 | 1턴 안에 맞은 물리/특수 피해의 2배 |
+| | 메탈버스트·앙갚음 | 1턴 안에 맞은 피해의 1.5배 |
+| 상태·랭크·HP | 리프레시 | 자신의 화상·독·마비를 고친다 |
+| | 브레이브차지 | 자신의 모든 상태이상을 고치고 특수공격·특수방어 +1 |
+| | 자기암시 | 상대의 랭크 변화를 복사 |
+| | 뒤집어엎기 | 상대의 랭크 변화를 뒤집는다 |
+| | 아픔나누기 | 둘의 남은 HP 를 평균으로 |
+| | 클리어스모그 | 피해를 주고 상대의 랭크 변화를 전부 되돌린다 |
+
+- 카운터 계열은 `Pokemon.lastTaken`(마지막으로 맞은 피해·분류)과 `counterTicks`(`STATS.counterTicks` = 1턴)로
+  판정한다. 맞은 기록이 없거나 분류가 다르면 실패하고, 한 번 돌려주면 그 기록을 지운다 (카운터로 받은 피해는
+  다시 돌려주지 않는다).
+- 목숨걸기는 맞고 나서 자신이 쓰러지는 기술이라, 기절하면 쏘아 둔 투사체가 지워지는 규칙(`checkFaints`)에
+  걸리지 않도록 `resolveStrike` 에서 그 자리에서 판정한다.
+- `은혜갚기`·`화풀이`는 `Build.friendship`(0~255, 기본 255)으로 위력을 정하고, `프레젠트`는 10% 회복·
+  나머지 피해로 동작한다. `참기`·`원한`은 `bideTicks`·`grudgeTicks` 상태로 구현돼 있다.
+- 남은 것: `가드셰어`·`파워셰어`·`스왑` 계열(능력치 실수치 교환), 다크홀·자연의은혜의 세부 효과.
+
+## 상태연출 — 걸려 있는 동안 도는 상태이상 이펙트 (2026-10-18)
+
+지금까지 상태이상은 **걸릴 때 한 번** 나오는 이펙트뿐이었다. 개발자 모드 F2 의 **'상태연출' 탭**에서
+화상·독·맹독·마비·잠듦·얼음·혼란마다 그 위에 **계속 도는 연출**을 켤 수 있다.
+
+| 항목 | 내용 |
+| --- | --- |
+| 표시 | 체크박스로 켜고 끈다. 처음에는 전부 꺼짐(지금까지의 화면과 같다) |
+| 방식 | `초 동안`(timed) = 걸린 뒤 정한 시간만큼, `영구 반복`(permanent) = 풀릴 때까지 |
+| 초 | 0.05 ~ 30초 (3 ~ 1800틱). 범위를 넘으면 `src/game/ailmentFx.ts` 가 자른다 |
+| 저장 | `scripts/duration-settings.json` 의 `ailmentFx` + 게임이 읽는 `public/assets/data/durations.json` |
+| 적용 | `src/game/data.ts` → `applyAilmentFx()` → `renderer.ts` 의 `drawAilmentFx()` |
+| 나이 | `Pokemon.ailmentAge` · `confusionAge` (걸린 뒤 지난 틱). timed 는 이 값으로 끝을 판단한다 |
+
+- timed 연출은 끝나기 직전 0.5초 동안 서서히 흐려진다. permanent 는 상태이상이 풀리거나 교체·치료되면 사라진다.
+- 잠듦·혼란은 머리 위, 나머지는 몸 중앙에 그린다. 걸릴 때 나오는 이펙트와 같은 시트를 쓰되 프레임은 0 부터 다시 센다.
+- 저장은 '지속시간' 탭과 같은 엔드포인트(`POST /__dev/duration-settings`)를 쓴다. 보내지 않은 묶음
+  (`durations`·`damage`)은 파일에 있던 값을 그대로 둔다.
+- probe `검증기록/probe/ailment-fx.setup.js` — 탭·7줄·켜기·초/영구 전환·초 입력 잠금·하한(3틱)·
+  `ailmentFxActive()` 경계(89/90틱)·파일 저장·다른 묶음 보존·전부 끄기까지 **19검사 전부 통과**.
+  산출물은 `probe/ailment-fx.png`·`.probe.json`·`.log.txt`.
+
+## 메가진화 그래픽 21종 교체 (2026-10-18)
+
+`자료/sprite/<번호>/mega/Walk-Anim.png` 의 새 메가 그래픽으로 `public/assets/sprite/<번호>/<폼>` 의 옛 그림을
+교체했다. 새 그림 21종 = 캥카·대여르·마폭시·픽시·메가니움·번치코·쁘사이저·아쿠스타·칼라마네로·헤라크로스·
+눈설왕·대짱이·보스로라·야도란·이상해꽃·장크로다일·전룡·찌르호크·피죤투·히드런·뮤츠X.
+**새 그림의 크기는 일부러 키운 것**이라, 칸 크기를 새 그림 그대로 써서 게임에서도 커진 크기로 그린다
+(예전 칸 높이 대비 1.2~2배, 대여르·야도란은 그대로, 뮤츠X는 새 그림이 0.7배로 작다).
+
+- 예전 `copy-assets.mjs` 는 준비된 시트가 팩과 **칸 크기가 같을 때만** 갈아 끼웠다. 새 그림은 칸이 커서
+  19종이 옛 팩을 그대로 쓰고 있었다. 이제 크기가 다르면 그 한 장으로 모습을 다시 짓는다:
+  AnimData 의 칸 크기·그림자 시트를 새 그림에 맞추고, 팩이 남긴 옛 시트(Attack·Hurt 등)는
+  `pruneUnusedSheets()` 로 치운다. 화면 배율 `<SpriteScale>` 통로는 남겨 두었지만 지금 자료에는 쓰지 않는다.
+- `src/assets/animData.ts` 가 `<SpriteScale>` 을 읽고, `pokemon.ts`(머리 위치·그림자)·`renderer.ts`(몸·흔들기·교체 연출)·
+  `megaFx.ts`(메가진화 연출 크기)가 `meta.scale` 을 함께 곱한다. 지금은 모두 1 이라 칸 크기가 곧 화면 크기다.
+- 대여르·야도란은 새 그림이 예전과 같은 크기라 그림만 갈아 끼웠다. 나머지 19종은 새 칸 크기 그대로다.
+- 대여르·야도란을 뺀 19종은 Walk 한 장으로 Attack·Hurt·Idle·Faint 를 절차 모션으로 그린다 (옛 팩의 개별 모션
+  그림은 쓰지 않는다). 이로치는 자료에 새 그림이 없어 **옛 이로치 그림을 그대로** 쓴다 (칸 높이는 예전 그대로).
+- 확인: `npx electron scripts/shot-main.cjs 검증기록/probe/mega-graphics.png 1280 760 검증기록/probe/mega-graphics.setup.js 800`
+  — 21종 로드·칸/이미지 일치·새 크기 그대로(scale 1)·18종이 예전보다 큼·이로치(눈설왕)·전투 속 메가캥카가
+  기본캥카보다 큼 **8검사 전부 통과**. 산출물 `probe/mega-graphics.png`·`.probe.json`·`.log.txt`.
+  `npm run typecheck`·`npm run build` 도 통과.
+- 2026-10-18 01:30 자료가 한 번 더 갱신되어(크기는 같고 그림 내용이 바뀜) public 의 21종 메가 폴더와 이로치
+  19종 폴더를 지우고 다시 구웠다. 21/21 의 `Walk-Anim.png` 가 자료 원본과 해시까지 일치한다.
+
+## 자폭기 판정 수정 (2026-10-18)
+
+자폭·대폭발·미스트버스트·깜짝헤드가 **자신의 기절을 먼저 처리해서** 기술이 나가지 않던 문제를 고쳤다.
+`useMove()` 가 쏘는 순간 `selfDamage` 로 자신을 먼저 기절시켰고, 같은 틱의 `checkFaints()` 가
+날아가던 파동·투사체를 전부 지워 버렸다.
+
+- `Game.paySelfDamage()` — 기술을 쓴 대가로 자신이 잃는 HP(자폭기면 기절).
+- `Game.settleSelfDamage()` — 투사체·파동·부채꼴·낙하가 **맞았거나 사라졌을 때** 대가를 한 번만 낸다.
+  `WeakSet` 으로 효과 객체마다 한 번만 내게 해서 두 번 깎이지 않는다.
+- `Game.checkFaints()` — 다른 이유로 상대가 먼저 쓰러져 아래에서 효과를 지워야 할 때, 지우기 전에
+  아직 남은 자폭 기술의 대가를 먼저 내고 `down` 을 다시 센다.
+- 근거리·레이저·변화기·목숨걸기처럼 그 자리에서 판정이 끝나는 기술은 예전처럼 바로 낸다.
+- 확인: `npx electron scripts/shot-main.cjs 검증기록/probe/explosion.png 1280 760 검증기록/probe/explosion.setup.js 500`
+  — 자폭·대폭발·미스트버스트가 상대를 때린 뒤 자신이 기절, 범위 밖이면 상대 피해 없이 자신만 기절,
+  깜짝헤드 정상/저HP, 일반 기술 대조군, 1500틱 시뮬레이션 **10검사 전부 통과**.
+  `npm run typecheck`·`npm run build` 도 통과.
+
+## 변신 기술·괴짜 특성 개편 (2026-10-18)
+
+`자료/data/변신.json` 기준으로 `Pokemon.transformInto()` 와 `Game` 의 변신/괴짜 발동을 다시 짰다.
+
+- **복사**: 현재 모습·폼(entry·스프라이트·이름), 타입·기본 타입, 특성, HP 외 최종 능력치, 기술 4개
+  (PP 각 5, 원래 최대 PP가 5보다 작으면 그 값), 랭크(명중·회피 포함)·랭크 타이머, 급소율 상승·확정 급소,
+  분노의주먹 피격 횟수, 현재 몸무게(weightScale 포함), 성별, 이로치.
+- **유지**: HP·최대 HP, 레벨, 도구, 친밀도, 상태이상. 교체·기절하면 원래 메타몽으로 돌아간다.
+  위액 같은 특성 봉인은 ID만 복사하고 봉인은 풀린다.
+- **실패**: 대타 뒤, 이미 변신한 상대/자신, 일루전, 구멍파기·공중날기 등으로 사라진 턴,
+  트릭가드·방어 태세, 황금몸.
+- **기술 잠금**: 사슬묶기는 해제, 트집은 유지, 앙코르는 유지. 앙코르가 가리키는 기술이 새 목록에 없으면
+  앙코르가 끝날 때까지 발버둥만 쓰고, 끝나면 복사 기술이 돌아온다. 구애 시리즈의 변신 잠금은 풀어
+  첫 복사 기술을 고를 수 있게 한다.
+- **괴짜**: 구현체를 `abilities.ts` 에 넣고 '폼체인지·변신이 없음' 이유 목록에서 뺐다. 등장 즉시(설치기 전)
+  앞의 상대에게 변신하고, 베낀 특성의 등장 효과는 같은 등장에서 다시 발동하지 않는다.
+- 확인: `npx electron scripts/shot-main.cjs 검증기록/probe/transform.png 1280 760 검증기록/probe/transform.setup.js 500`
+  — 변신 복사 항목·HP/레벨/도구 유지·사슬묶기/트집/앙코르·교체 복귀·기절 복귀·괴짜 자동 발동·실패 조건
+  **12검사 전부 통과**. 산출물 `probe/transform.png`·`.probe.json`·`.log.txt`.
+  `npm run typecheck`·`npm run build` 도 통과.
+
+## 대타출동 인형 그래픽·이동 잠금 (2026-10-18)
+
+`자료/move_VFX/0300/Substitute.png`(107×30, 5방향)를 `public/assets/sprite/substitute.png` 로 복사하고,
+대타출동 중에는 포켓몬 대신 인형 그림을 그린다.
+
+- **그림**: `src/assets/substitute.ts` 가 알파 경계로 5프레임(앞·앞측·옆·뒤측·뒤)을 자른다. 게임의 8방향으로
+  매핑하고 오른쪽 계열은 좌우를 뒤집는다. `Renderer.drawSprite()` 의 `subHp > 0` 분기가 원본 픽셀 밀도
+  (3배)로 인형을 그리고, 항상 상대 쪽을 바라본다. HUD 이름·HP·초상화는 원래 포켓몬 유지, 머리 위 표시는
+  인형 키에 맞춰 낮춘다.
+- **이동 잠금**: `Pokemon.immobile`(뿌리박기 또는 subHp > 0)로 이동·대쉬·공격 중 접근/유턴/순간이동을
+  막고, 넉백도 밀리지 않는다. 기술은 그대로 쓸 수 있고, 근접기는 인형 자리에서 손이 닿는 거리에만 닿는다.
+  강제 교체는 기존 규칙대로 허용한다.
+- **복귀**: subHp가 0이 되면 즉시 원래 모습·이동으로 돌아온다. 교체하면 대타가 사라지고, 기절하면 인형도
+  사라진다.
+- 확인: `npx electron scripts/shot-main.cjs 검증기록/probe/substitute.png 1280 760 검증기록/probe/substitute.setup.js 500`
+  — 시트 로드·5→8방향·대타 생성·이동/대쉬/넉백 잠금·기술 사용·깨짐 후 이동 복귀·교체/기절 소멸
+  **9검사 전부 통과**. 산출물 `probe/substitute.png`·`.probe.json`·`.log.txt`.
+  `npm run typecheck`·`npm run build` 도 통과.
+
+
+
+
+

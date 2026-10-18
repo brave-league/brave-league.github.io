@@ -1,0 +1,197 @@
+{
+  "checks": {
+    "transform.activates": {
+      "pass": true,
+      "detail": {
+        "userTransformed": true,
+        "afterTransform": true
+      }
+    },
+    "transform.form-types-ability": {
+      "pass": true,
+      "detail": {
+        "name": "캥카",
+        "entry": "0115",
+        "targetEntry": "0115",
+        "types": [
+          "Normal"
+        ],
+        "ability": "scrappy",
+        "targetAbility": "scrappy",
+        "suppressed": false
+      }
+    },
+    "transform.stats-moves": {
+      "pass": true,
+      "detail": {
+        "stats": {
+          "hp": 170,
+          "atk": 104,
+          "def": 90,
+          "spa": 54,
+          "spd": 90,
+          "spe": 99
+        },
+        "targetStats": {
+          "hp": 163,
+          "atk": 104,
+          "def": 90,
+          "spa": 54,
+          "spd": 90,
+          "spe": 99
+        },
+        "hp": 118,
+        "maxHp": 170,
+        "level": 50,
+        "item": "choicescarf",
+        "moves": [
+          "earthquake",
+          "crunch",
+          "protect",
+          "rest"
+        ],
+        "targetMoves": [
+          "earthquake",
+          "crunch",
+          "protect",
+          "rest"
+        ],
+        "pp": [
+          5,
+          5,
+          5,
+          5
+        ],
+        "forcedStruggle": [
+          "struggle"
+        ]
+      }
+    },
+    "transform.boosts-crit-hits": {
+      "pass": true,
+      "detail": {
+        "stages": {
+          "atk": 2,
+          "def": -1,
+          "spa": 0,
+          "spd": 0,
+          "spe": 0,
+          "accuracy": 1,
+          "evasion": 0
+        },
+        "targetStages": {
+          "atk": 2,
+          "def": -1,
+          "spa": 0,
+          "spd": 0,
+          "spe": 0,
+          "accuracy": 1,
+          "evasion": 0
+        },
+        "crit": 2,
+        "sureCrit": 400,
+        "timesHit": 4
+      }
+    },
+    "transform.gender-shiny-weight": {
+      "pass": true,
+      "detail": {
+        "gender": "female",
+        "shiny": true,
+        "weight": 40,
+        "targetWeight": 40
+      }
+    },
+    "transform.disable-clear-torment-keep": {
+      "pass": true,
+      "detail": {
+        "disabled": null,
+        "disabledTicks": 0,
+        "torment": 400,
+        "locked": null
+      }
+    },
+    "transform.encore-struggle": {
+      "pass": true,
+      "detail": {
+        "struggling": true,
+        "move": "struggle"
+      }
+    },
+    "encore.restores-moves": {
+      "pass": true,
+      "detail": {
+        "encoreTicks": 0,
+        "moves": [
+          "earthquake",
+          "crunch",
+          "protect",
+          "rest"
+        ]
+      }
+    },
+    "transform.restores-on-leave": {
+      "pass": true,
+      "detail": {
+        "name": "픽시",
+        "types": [
+          "Fairy"
+        ],
+        "ability": "limber",
+        "moves": [
+          "transform",
+          "tackle",
+          "moonblast",
+          "protect"
+        ],
+        "pp": [
+          10,
+          35,
+          15,
+          5
+        ],
+        "gender": "male",
+        "shiny": false
+      }
+    },
+    "imposter.auto-on-entry": {
+      "pass": true,
+      "detail": {
+        "transformed": true,
+        "name": "캥카",
+        "ability": "scrappy",
+        "types": [
+          "Normal"
+        ],
+        "moves": [
+          "earthquake",
+          "crunch",
+          "protect",
+          "rest"
+        ]
+      }
+    },
+    "transform.failure-conditions": {
+      "pass": true,
+      "detail": {
+        "already": false,
+        "subFail": false,
+        "invulnFail": false,
+        "goldFail": false,
+        "guardFail": false,
+        "transformedFail": false,
+        "illusionFail": false,
+        "suppressedFail": false,
+        "success": true
+      }
+    },
+    "transform.restores-on-faint": {
+      "pass": true,
+      "detail": {
+        "transformedName": "캥카",
+        "name": "픽시",
+        "transformed": false
+      }
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "normalize.scalar": {
+    "pass": true,
+    "detail": 1892160000
+  },
+  "normalize.range": {
+    "pass": true,
+    "detail": [
+      1892160000,
+      1892160000
+    ]
+  },
+  "serialize.scalar": {
+    "pass": true,
+    "detail": -1
+  },
+  "serialize.range": {
+    "pass": true,
+    "detail": -1
+  },
+  "panel.permanent": {
+    "pass": true,
+    "detail": {
+      "checked": true,
+      "disabled": true,
+      "rows": 22
+    }
+  },
+  "stats.permanent": {
+    "pass": true,
+    "detail": 1892160000
+  },
+  "start.gap": {
+    "pass": true,
+    "detail": {
+      "startGap": 920,
+      "startPos": [
+        [
+          186.5,
+          602
+        ],
+        [
+          1106.5,
+          602
+        ]
+      ]
+    }
+  },
+  "swap.release": {
+    "pass": true,
+    "detail": {
+      "swap": {
+        "kind": "release",
+        "tick": 0,
+        "wait": 0
+      },
+      "state": "idle"
+    }
+  },
+  "swap.blocks-attack": {
+    "pass": true,
+    "detail": {
+      "blockedState": "not-attack",
+      "allowed": true
+    }
+  }
+}
