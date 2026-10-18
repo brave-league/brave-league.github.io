@@ -1,0 +1,32 @@
+{
+  "exists": true,
+  "bodyLoginOpen": true,
+  "background": {
+    "image": "url(\"http://127.0.0.1:5173/assets/ui/title-screen.png\")",
+    "size": "cover",
+    "position": "50% 50%"
+  },
+  "logo": {
+    "loaded": true,
+    "natural": [
+      2172,
+      886
+    ],
+    "rect": [
+      640,
+      261
+    ],
+    "filter": "none"
+  },
+  "panel": {
+    "width": 560,
+    "height": 418,
+    "border": "rgb(168, 85, 247)"
+  },
+  "buttons": [
+    "로그인",
+    "등록",
+    "게스트로 플레이"
+  ],
+  "focused": true
+}

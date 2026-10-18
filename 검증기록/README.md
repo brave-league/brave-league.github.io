@@ -53,12 +53,35 @@ npx electron scripts/shot-main.cjs 검증기록/probe/substitute.png 1280 760 �
 # 맵 지연 로딩 검증 (부팅 때 지금 맵 하나만 받고, 고르기 창을 열 때 나머지를 받는지)
 npx electron scripts/shot-main.cjs 검증기록/probe/map-lazy.png 1280 760 검증기록/probe/map-lazy.setup.js 300
 
+# 로그인 화면 (배경·로고·버튼) — shot-main 은 기본적으로 로그인을 건너뛴다.
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/login-screen.png 1672 941 검증기록/probe/login-screen.setup.js 1200
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/login-screen-720.png 1280 720 검증기록/probe/login-screen.setup.js 800
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/login-screen-mobile.png 390 844 검증기록/probe/login-screen.setup.js 800
+
+# 게스트 버튼이 로그인 화면을 걷고 선택 화면을 드러내는지
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/login-guest.png 1280 720 검증기록/probe/login-guest.setup.js 700
+
 # 미구현 기술 목록 다시 뽑기 → 검증기록/미구현-기술.md, 검증기록/tmp/move-gaps.json
 node scripts/move-gaps.mjs
 ```
 
 `shot-main.cjs` 는 자기 안에서 vite 개발 서버를 띄운다. `vite.config.ts` 가 `strictPort: true` 라서
 **다른 개발 서버가 5173 을 잡고 있으면 캡처가 실패한다** — 그때는 먼저 서버를 끄고 돌린다.
+
+## 로그인 화면 (2026-10-18)
+
+- 사이트 진입 시 `src/ui/loginScreen.ts`가 `#login-screen`을 덮는다. 배경은
+  `자료/ui/title screen.png` → `public/assets/ui/title-screen.png`, 로고는
+  `자료/ui/title logo.png` → `public/assets/ui/title-logo.png`.
+- 로고 뒤의 금빛 호흡 후광은 뺐다. 배경 그림 자체에 흩어진 금빛 픽셀이 있어 CSS 사각형도 쓰지 않는다.
+- `게스트로 플레이`만 동작한다: 오버레이를 걷고 `#stage`·선택 화면을 보여 준다.
+  로그인·등록은 아직 기능이 없어 “준비 중입니다” 문구만 표시한다.
+- 기존 probe가 로그인에 가리지 않도록 `shot-main.cjs`는 기본으로 `?skipLogin=1`을 붙인다.
+  로그인 화면을 찍을 때만 `PBL_SHOW_LOGIN=1`을 준다.
+- 확인값: 1672×941에서 로고 640×261·판 560×418, 배경 `cover`, 로고 `filter: none`.
+  게스트 클릭 후 `#login-screen` 제거, `body.login-open` 해제, `#stage` visible, `.select` visible.
+- 캡처: `probe/login-screen.png`, `probe/login-screen-720.png`, `probe/login-screen-mobile.png`,
+  `probe/login-guest.png`, `probe/login-screen-prod.png`(빌드본).
 
 ## 웹 배포·맵 지연 로딩 (2026-10-18)
 

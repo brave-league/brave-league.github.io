@@ -3,6 +3,8 @@
 // 사용법: npx electron scripts/shot-main.cjs <저장할 png> <가로> <세로> [setup.js] [대기ms]
 //   setup.js 는 페이지에서 실행할 코드 (없으면 선택 화면 그대로 찍는다).
 //   <저장할 png> 를 빼면 검증기록/스크린샷/app-shot.png 로 간다 (진단값도 그 옆에 남는다).
+//   기본은 ?skipLogin=1 로 열어 로그인 화면을 건너뛴다. 로그인 화면을 찍으려면
+//   PBL_SHOW_LOGIN=1 을 환경 변수로 준다.
 const { app, BrowserWindow } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -12,6 +14,7 @@ const WIDTH = Number(process.argv[3] ?? 1280);
 const HEIGHT = Number(process.argv[4] ?? 760);
 const SETUP = process.argv[5] ? fs.readFileSync(process.argv[5], 'utf8') : '';
 const WAIT = Number(process.argv[6] ?? 1500);
+const SHOW_LOGIN = process.env.PBL_SHOW_LOGIN === '1';
 // 파워셸에서 stdout 이 안 잡히는 경우가 있어 진단값은 파일로도 남긴다.
 const PROBE = OUT.replace(/\.png$/i, '') + '.probe.json';
 const LOG = OUT.replace(/\.png$/i, '') + '.log.txt';
@@ -45,7 +48,7 @@ app.commandLine.appendSwitch('force-device-scale-factor', '1');
     pageLog.push(String(message));
     console.log('[page]', message);
   });
-  await win.loadURL(url);
+  await win.loadURL(SHOW_LOGIN ? url : `${url}?skipLogin=1`);
   // 게임이 다 뜰 때까지 (개발 훅 window.__pbl)
   for (let tries = 0; tries < 80; tries++) {
     if (await page.executeJavaScript('!!window.__pbl')) break;

@@ -7,6 +7,16 @@
 > **리그 경영 게임(FM 매니저식)으로 확장하는 작업은 [`리그게임.md`](./리그게임.md)를 먼저 읽는다.**
 > 이 파일은 배틀 엔진·기술·VFX의 현재 상태를, `리그게임.md`는 저장·메뉴·숙소·리그 루프·웹 구조를 맡는다.
 
+## 최근 작업 (2026-10-18): 로그인 화면 (비주얼)
+- `src/ui/loginScreen.ts`·`loginScreen.css`: 사이트 진입 시 로고·아이디/비밀번호·로그인/등록/
+  게스트 버튼을 덮는 오버레이. 배경은 `자료/ui/title screen.png`(→`public/assets/ui/title-screen.png`),
+  로고는 `자료/ui/title logo.png`(→`title-logo.png`). 로고 금빛 후광은 뺐다.
+- `게스트로 플레이`만 오버레이를 걷고 기존 선택 화면을 보여 준다. 로그인/등록은 “준비 중” 표시만.
+- `scripts/shot-main.cjs`는 기본으로 `?skipLogin=1`을 붙여 기존 probe를 보호한다.
+  로그인 화면 캡처는 `PBL_SHOW_LOGIN=1`로 한다.
+- 검증: `typecheck`·`build` 통과, `검증기록/probe/login-screen.setup.js`·`login-guest.setup.js` 통과,
+  1672×941/1280×720/390×844 캡처와 빌드본 캡처 확인.
+
 ## 최근 작업 (2026-10-18): 웹 배포 + 맵 지연 로딩
 - 공개 주소: https://killerdooly-source.github.io/pokemon-brave-league/
   저장소: https://github.com/killerdooly-source/pokemon-brave-league (**private**, GitHub Pro)

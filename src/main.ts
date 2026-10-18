@@ -26,12 +26,16 @@ import type { DevTools } from './ui/devTools';
 import { MegaButton } from './ui/megaButton';
 import { MoveDemo } from './ui/moveDemo';
 import { MovePanel } from './ui/movePanel';
+import { LoginScreen, shouldShowLogin } from './ui/loginScreen';
 import { SelectScreen, type Pick, type TeamPick } from './ui/selectScreen';
 import { TeamBar } from './ui/teamBar';
 
 const MAX_STEPS_PER_FRAME = 5;
 
 async function main(): Promise<void> {
+  // 사이트에 들어오면 로그인 화면을 먼저 보여 준다. 아래 로딩(맵·로스터·기술)이 끝날 때까지
+  // 덮고 있다가, 게스트를 고르면 걷힌다. 검증 캡처는 ?skipLogin=1 로 건너뛴다.
+  const login = shouldShowLogin() ? new LoginScreen() : null;
   const canvas = document.getElementById('game') as HTMLCanvasElement;
   // 맵 목록(맵 그림까지)과 포켓몬 목록·기술 데이터를 함께 받아 온다. 맵이 정해진 다음에야
   // 배경을 까는 렌더러와 카메라(맵 크기·맵별 확대 비율을 쓴다)를 만들 수 있다.
@@ -184,6 +188,8 @@ async function main(): Promise<void> {
     chooseMap,
     import.meta.env.DEV ? () => void toggleDevTools() : undefined,
   );
+  // 선택 화면까지 준비됐다. 게스트를 먼저 눌렀으면 이때 로그인 화면이 걷힌다.
+  login?.markReady();
 
   // 개발 중 콘솔에서 상태를 들여다보거나 수동으로 진행시키기 위한 훅
   if (import.meta.env.DEV) {

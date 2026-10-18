@@ -2053,6 +2053,15 @@ for (const [id, stone] of megaStones) {
   megaForms[id] = { fromKey: before.key, form: entry };
 }
 
+// 로그인 화면의 타이틀 로고·배경 (자료/ui). 파일 이름의 공백을 피해 하이픈 이름으로 둔다.
+copy(
+  path.join(SRC, 'ui', 'title logo.png'),
+  path.join(OUT, 'ui', 'title-logo.png'),
+);
+copy(
+  path.join(SRC, 'ui', 'title screen.png'),
+  path.join(OUT, 'ui', 'title-screen.png'),
+);
 // 배틀 화면의 메가진화 아이콘 (자료/ui)
 copy(
   path.join(SRC, 'ui', 'mega evolution.webp'),
