@@ -17,7 +17,7 @@
 - 검증: `typecheck`·`build` 통과, `cloud-sync.setup.js` 9검사, `save-layer.setup.js` 7검사,
   `login-guest`·`login-continue` probe 통과(빈 지도 화면). 실제 Supabase 읽기/쓰기는
   새 게임/커리어 UI를 붙일 때 Google 세션으로 확인한다.
-- 이 변경은 2026-10-18에 커밋·GitHub Pages 배포했다. (최신 커밋은 `git log -1`)
+- 커밋 `81fe1b14`, GitHub Pages 배포 성공(run 39122170926). 라이브에서 게스트 → 빈 지도 화면 확인.
 
 ## 최근 작업 (2026-10-18): brave-league.github.io 주소 변경 + Google 로그인 배포
 - GitHub 계정 `killerdooly-source` → **`brave-league`**, 저장소 →
@@ -27,9 +27,7 @@
 - GitHub Actions secrets `VITE_SUPABASE_URL`·`VITE_SUPABASE_PUBLISHABLE_KEY` 설정.
 - Google-only 로그인·개인정보/약관 페이지·Supabase 연결을 새 주소에 배포했다.
   Electron으로 새 주소를 열어 로그인 화면·`authConfigured=true`·배경/법적 링크를 확인했다.
-- **남은 설정**: Supabase Authentication > URL Configuration의 Site URL/Redirect URLs에
-  `https://brave-league.github.io/` 추가, Google OAuth Authorized JavaScript origins에 새 주소 추가,
-  OAuth 동의 화면 privacy/terms URL을 새 주소로 변경. 게스트 세이브는 출처가 바뀌므로 내보내기/가져오기.
+- Google 로그인은 새 주소에서 성공 확인. 게스트 세이브는 출처가 바뀌므로 내보내기/가져오기 필요.
 
 ## 최근 작업 (2026-10-18): Google 로그인 + 저장 계층 초안
 - 로그인 방식은 **Google OAuth 하나**로 정했다. 아이디/비밀번호·복구 코드는 쓰지 않는다.
