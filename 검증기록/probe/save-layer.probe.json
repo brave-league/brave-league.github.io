@@ -1,0 +1,47 @@
+{
+  "checks": {
+    "save-load": {
+      "pass": true,
+      "detail": {
+        "name": "세이브 테스트",
+        "saveId": "a48d7005-c7bc-4612-880b-0f7def0cec79"
+      }
+    },
+    "export": {
+      "pass": true,
+      "detail": {
+        "kind": "pbl-save",
+        "formatVersion": 1
+      }
+    },
+    "import-other-slot": {
+      "pass": true,
+      "detail": {
+        "saveId": "a48d7005-c7bc-4612-880b-0f7def0cec79"
+      }
+    },
+    "list-two-slots": {
+      "pass": true,
+      "detail": {
+        "slots": [
+          1,
+          0
+        ]
+      }
+    },
+    "reject-invalid": {
+      "pass": true,
+      "detail": {}
+    },
+    "reject-future-version": {
+      "pass": true,
+      "detail": {}
+    },
+    "delete": {
+      "pass": true,
+      "detail": {
+        "after": null
+      }
+    }
+  }
+}

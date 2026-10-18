@@ -1,2 +1,8 @@
 node_modules/
 dist/
+
+# Supabase/로컬 비밀 값 (anon key 도 환경별로 다르므로 커밋하지 않는다)
+.env
+.env.local
+.env.*.local
+supabase/.temp/

@@ -61,6 +61,16 @@ $env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/l
 # 게스트 버튼이 로그인 화면을 걷고 선택 화면을 드러내는지
 $env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/login-guest.png 1280 720 검증기록/probe/login-guest.setup.js 700
 
+# 로그인된 세션 UI(이어하기·다른 계정)와 이어하기 동작
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/login-signed-in.png 1280 720 검증기록/probe/login-signed-in.setup.js 700
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/login-continue.png 1280 720 검증기록/probe/login-continue.setup.js 700
+
+# Electron에서 Google 버튼이 웹 로그인 안내를 내는지
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/login-google.png 1280 720 검증기록/probe/login-google.setup.js 500
+
+# IndexedDB 세이브 계층 (저장/불러오기/내보내기/다른 슬롯 가져오기/삭제)
+npx electron scripts/shot-main.cjs 검증기록/probe/save-layer.png 1280 720 검증기록/probe/save-layer.setup.js 200
+
 # 미구현 기술 목록 다시 뽑기 → 검증기록/미구현-기술.md, 검증기록/tmp/move-gaps.json
 node scripts/move-gaps.mjs
 ```
@@ -68,24 +78,36 @@ node scripts/move-gaps.mjs
 `shot-main.cjs` 는 자기 안에서 vite 개발 서버를 띄운다. `vite.config.ts` 가 `strictPort: true` 라서
 **다른 개발 서버가 5173 을 잡고 있으면 캡처가 실패한다** — 그때는 먼저 서버를 끄고 돌린다.
 
-## 로그인 화면 (2026-10-18)
+## 로그인 화면 (Google OAuth, 2026-10-18)
 
 - 사이트 진입 시 `src/ui/loginScreen.ts`가 `#login-screen`을 덮는다. 배경은
   `자료/ui/title screen.png` → `public/assets/ui/title-screen.png`, 로고는
   `자료/ui/title logo.png` → `public/assets/ui/title-logo.png`.
 - 로고 뒤의 금빛 호흡 후광은 뺐다. 배경 그림 자체에 흩어진 금빛 픽셀이 있어 CSS 사각형도 쓰지 않는다.
-- `게스트로 플레이`만 동작한다: 오버레이를 걷고 `#stage`·선택 화면을 보여 준다.
-  로그인·등록은 아직 기능이 없어 “준비 중입니다” 문구만 표시한다.
+- `Google로 로그인`은 Supabase OAuth로 이동하고, 돌아오면 세션을 복원해 `이어하기`를 보여 준다.
+  `게스트로 플레이`는 로컬 저장으로 기존 선택 화면에 들어간다. `다른 계정으로 로그인`은 로그아웃한다.
+- 환경 변수가 없으면 Google 버튼은 “서버 연결이 아직 설정되지 않았습니다”로 안내한다.
+  Supabase/Google 설정은 `인수인계/구글로그인.md` 참고.
+- Electron은 Google OAuth 임베디드 웹뷰 제한 때문에 웹 로그인 안내를 낸다.
 - 기존 probe가 로그인에 가리지 않도록 `shot-main.cjs`는 기본으로 `?skipLogin=1`을 붙인다.
   로그인 화면을 찍을 때만 `PBL_SHOW_LOGIN=1`을 준다.
-- 확인값: 1672×941에서 로고 640×261·판 560×418, 배경 `cover`, 로고 `filter: none`.
-  게스트 클릭 후 `#login-screen` 제거, `body.login-open` 해제, `#stage` visible, `.select` visible.
-- 캡처: `probe/login-screen.png`, `probe/login-screen-720.png`, `probe/login-screen-mobile.png`,
-  `probe/login-guest.png`, `probe/login-screen-prod.png`(빌드본).
+- 확인값: 1672×941에서 로고 640×261·판 560×351, 배경 `cover`, 로고 `filter: none`,
+  Google 버튼·G 로고·게스트 버튼·법적 링크 표시.
+  게스트/이어하기 클릭 후 `#login-screen` 제거, `body.login-open` 해제, `#stage` visible,
+  `.select` visible.
+- 캡처: `probe/login-screen.png`, `probe/login-screen-mobile.png`, `probe/login-guest.png`,
+  `probe/login-signed-in.png`, `probe/login-continue.png`, `probe/login-google.png`.
+
+## 세이브 계층 (2026-10-18)
+
+- `probe/save-layer.setup.js` → **7검사 통과**: 저장/불러오기, JSON 내보내기, 다른 슬롯 가져오기,
+  슬롯 목록, 잘못된 파일 거부, 미래 버전 거부, 삭제.
+- IndexedDB 이름은 `pbl-career`, 저장소는 `saves`, 키는 `slot`이다. `CareerSaveV1`의
+  `version`이 1이 아니면 거부하고, JSON 크기는 512KB로 제한한다.
 
 ## 웹 배포·맵 지연 로딩 (2026-10-18)
 
-- 공개 주소: https://killerdooly-source.github.io/pokemon-brave-league/
+- 공개 주소: https://brave-league.github.io/
 - `probe/map-lazy.setup.js` → **5검사 통과**: 부팅 때 지금 맵 1장만 요청, 그 그림 로드,
   고르기 창을 열면 추가 요청(24장, 화면에 보이는 만큼), 다른 맵을 고르면 그 그림 로드·요청 추가.
 - `probe/live-deploy.png`: 배포 주소를 Electron으로 열어 초기 맵 요청 1장·캔버스 표시·콘솔 오류 없음을 확인.

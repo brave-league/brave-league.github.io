@@ -1,5 +1,6 @@
 {
   "exists": true,
+  "authConfigured": "true",
   "bodyLoginOpen": true,
   "background": {
     "image": "url(\"http://127.0.0.1:5173/assets/ui/title-screen.png\")",
@@ -20,13 +21,22 @@
   },
   "panel": {
     "width": 560,
-    "height": 418,
-    "border": "rgb(168, 85, 247)"
+    "height": 351
   },
-  "buttons": [
-    "로그인",
-    "등록",
-    "게스트로 플레이"
+  "google": {
+    "text": "Google로 로그인",
+    "logo": true,
+    "hidden": false
+  },
+  "guest": {
+    "text": "게스트로 플레이",
+    "hidden": false
+  },
+  "continueHidden": true,
+  "legalLinks": [
+    "개인정보 처리방침",
+    "이용약관"
   ],
+  "status": "",
   "focused": true
 }

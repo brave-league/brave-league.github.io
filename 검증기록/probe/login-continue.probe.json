@@ -1,0 +1,11 @@
+{
+  "loginRemoved": true,
+  "bodyLoginOpen": false,
+  "stageVisibility": "visible",
+  "selectVisible": true,
+  "profile": {
+    "id": "test",
+    "email": "test@example.com",
+    "displayName": "테스트 트레이너"
+  }
+}

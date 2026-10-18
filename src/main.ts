@@ -5,6 +5,7 @@ import { preloadRings } from './assets/ring';
 import { loadMegaForms, loadRoster } from './assets/roster';
 import { loadSpriteSet } from './assets/spriteSet';
 import { preloadVfx } from './assets/vfx';
+import { createAuthService } from './app/auth';
 import { TICK_MS, VIEW_H, VIEW_W } from './config';
 import { ABILITIES } from './game/abilities';
 import { ABILITY_TEXT } from './game/abilityText';
@@ -29,13 +30,26 @@ import { MovePanel } from './ui/movePanel';
 import { LoginScreen, shouldShowLogin } from './ui/loginScreen';
 import { SelectScreen, type Pick, type TeamPick } from './ui/selectScreen';
 import { TeamBar } from './ui/teamBar';
+import type { AuthProfile } from './shared/types';
 
 const MAX_STEPS_PER_FRAME = 5;
 
 async function main(): Promise<void> {
   // 사이트에 들어오면 로그인 화면을 먼저 보여 준다. 아래 로딩(맵·로스터·기술)이 끝날 때까지
-  // 덮고 있다가, 게스트를 고르면 걷힌다. 검증 캡처는 ?skipLogin=1 로 건너뛴다.
-  const login = shouldShowLogin() ? new LoginScreen() : null;
+  // 덮고 있다가, Google 로그인/게스트를 고르면 걷힌다. 검증 캡처는 ?skipLogin=1 로 건너뛴다.
+  const auth = createAuthService();
+  let profile: AuthProfile | null = null;
+  const login = shouldShowLogin()
+    ? new LoginScreen({
+        auth,
+        onGuest: () => {
+          profile = null;
+        },
+        onSignedIn: (next) => {
+          profile = next;
+        },
+      })
+    : null;
   const canvas = document.getElementById('game') as HTMLCanvasElement;
   // 맵 목록(맵 그림까지)과 포켓몬 목록·기술 데이터를 함께 받아 온다. 맵이 정해진 다음에야
   // 배경을 까는 렌더러와 카메라(맵 크기·맵별 확대 비율을 쓴다)를 만들 수 있다.
@@ -205,6 +219,11 @@ async function main(): Promise<void> {
         startBattle,
         demo,
         select,
+        auth,
+        login,
+        get profile() {
+          return profile;
+        },
         data: DATA,
         stats: STATS,
         // 개발자 모드에서 바꾼 피해량·상태연출 (검증용 probe 가 읽는다)

@@ -7,19 +7,32 @@
 > **리그 경영 게임(FM 매니저식)으로 확장하는 작업은 [`리그게임.md`](./리그게임.md)를 먼저 읽는다.**
 > 이 파일은 배틀 엔진·기술·VFX의 현재 상태를, `리그게임.md`는 저장·메뉴·숙소·리그 루프·웹 구조를 맡는다.
 
-## 최근 작업 (2026-10-18): 로그인 화면 (비주얼)
-- `src/ui/loginScreen.ts`·`loginScreen.css`: 사이트 진입 시 로고·아이디/비밀번호·로그인/등록/
-  게스트 버튼을 덮는 오버레이. 배경은 `자료/ui/title screen.png`(→`public/assets/ui/title-screen.png`),
-  로고는 `자료/ui/title logo.png`(→`title-logo.png`). 로고 금빛 후광은 뺐다.
-- `게스트로 플레이`만 오버레이를 걷고 기존 선택 화면을 보여 준다. 로그인/등록은 “준비 중” 표시만.
+## 최근 작업 (2026-10-18): Google 로그인 + 저장 계층 초안
+- 로그인 방식은 **Google OAuth 하나**로 정했다. 아이디/비밀번호·복구 코드는 쓰지 않는다.
+  설정 방법은 **`인수인계/구글로그인.md`** 에 따로 적었다.
+- `src/ui/loginScreen.ts`·`loginScreen.css`: 사이트 진입 시 로고·Google 로그인·게스트·
+  `이어하기`·`다른 계정`·개인정보/약관 링크를 덮는 오버레이. 배경은
+  `자료/ui/title screen.png`(→`public/assets/ui/title-screen.png`), 로고는
+  `자료/ui/title logo.png`(→`title-logo.png`). 로고 금빛 후광은 뺐다.
+- `src/app/supabase.ts`·`auth.ts`: Supabase 클라이언트, Google OAuth, 세션 복원/로그아웃,
+  OAuth 오류 파싱. 환경 변수가 없으면 게스트만 동작한다.
+- `src/shared/types.ts`·`src/app/save.ts`·`career.ts`: `CareerSaveV1`/`OwnedPokemon` 타입,
+  IndexedDB 저장/불러오기/내보내기/가져오기, 새 게임 생성. 아직 게임 화면과 연결하지 않았다.
+- `supabase/migrations/0001_init.sql`: `profiles`·`career_saves`·RLS·가입 트리거.
+- `public/privacy.html`·`terms.html`: Google OAuth 동의 화면용 문서 초안.
 - `scripts/shot-main.cjs`는 기본으로 `?skipLogin=1`을 붙여 기존 probe를 보호한다.
   로그인 화면 캡처는 `PBL_SHOW_LOGIN=1`로 한다.
-- 검증: `typecheck`·`build` 통과, `검증기록/probe/login-screen.setup.js`·`login-guest.setup.js` 통과,
-  1672×941/1280×720/390×844 캡처와 빌드본 캡처 확인.
+- 검증: `typecheck`·`build` 통과, 로그인/게스트/이어하기 화면 probe 통과,
+  1672×941/1280×720/390×844 캡처 확인. 실제 Google OAuth는 Supabase/Google 프로젝트
+  설정 후 검증해야 한다.
+- **아직 안 된 것**: 클라우드 세이브 동기화(`SupabaseCareerStore`), 게스트 세이브 업로드,
+  계정 삭제, 로그인 후 메인 메뉴/커리어 화면. Electron은 Google OAuth를 막고 게스트만 허용.
+
+## 최근 작업 (2026-10-18): 로그인 화면 (비주얼)
 
 ## 최근 작업 (2026-10-18): 웹 배포 + 맵 지연 로딩
-- 공개 주소: https://killerdooly-source.github.io/pokemon-brave-league/
-  저장소: https://github.com/killerdooly-source/pokemon-brave-league (**private**, GitHub Pro)
+- 공개 주소: https://brave-league.github.io/
+  저장소: https://github.com/brave-league/brave-league.github.io (**private**, GitHub Pro)
 - 저장소는 비공개지만 Pages 사이트는 공개다. 링크를 아는 사람은 플레이·에셋 다운로드가 가능하다.
 - GitHub Pages + Actions(`.github/workflows/deploy.yml`)로 `main` push 시 자동 배포한다.
   빌드는 312MB / 37,184파일이라 Cloudflare Pages(2만 파일)·Vercel(1.5만 파일/100MB)은 못 쓰고,
