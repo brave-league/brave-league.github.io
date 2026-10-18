@@ -9,7 +9,8 @@
 
 ## 최근 작업 (2026-10-18): 웹 배포 + 맵 지연 로딩
 - 공개 주소: https://killerdooly-source.github.io/pokemon-brave-league/
-  저장소: https://github.com/killerdooly-source/pokemon-brave-league (public)
+  저장소: https://github.com/killerdooly-source/pokemon-brave-league (**private**, GitHub Pro)
+- 저장소는 비공개지만 Pages 사이트는 공개다. 링크를 아는 사람은 플레이·에셋 다운로드가 가능하다.
 - GitHub Pages + Actions(`.github/workflows/deploy.yml`)로 `main` push 시 자동 배포한다.
   빌드는 312MB / 37,184파일이라 Cloudflare Pages(2만 파일)·Vercel(1.5만 파일/100MB)은 못 쓰고,
   GitHub Pages(1GB / 월 100GB soft)가 현재 빌드를 그대로 받는 무료 호스팅이다.
