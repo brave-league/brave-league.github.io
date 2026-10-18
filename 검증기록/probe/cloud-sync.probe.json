@@ -1,0 +1,52 @@
+{
+  "checks": {
+    "download-newer-remote": {
+      "pass": true,
+      "detail": {
+        "player": "클라우드"
+      }
+    },
+    "download-written-local": {
+      "pass": true,
+      "detail": {}
+    },
+    "upload-newer-local": {
+      "pass": true,
+      "detail": {
+        "player": "로컬최신",
+        "revision": 2
+      }
+    },
+    "upload-only-local": {
+      "pass": true,
+      "detail": {
+        "player": "로컬만"
+      }
+    },
+    "download-only-remote": {
+      "pass": true,
+      "detail": {}
+    },
+    "save-local-and-remote": {
+      "pass": true,
+      "detail": {
+        "local": "저장",
+        "remote": "저장"
+      }
+    },
+    "save-conflict": {
+      "pass": true,
+      "detail": {}
+    },
+    "promote-guest": {
+      "pass": true,
+      "detail": {
+        "promoted": "게스트"
+      }
+    },
+    "promote-conflict": {
+      "pass": true,
+      "detail": {}
+    }
+  }
+}

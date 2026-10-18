@@ -7,6 +7,30 @@
 > **리그 경영 게임(FM 매니저식)으로 확장하는 작업은 [`리그게임.md`](./리그게임.md)를 먼저 읽는다.**
 > 이 파일은 배틀 엔진·기술·VFX의 현재 상태를, `리그게임.md`는 저장·메뉴·숙소·리그 루프·웹 구조를 맡는다.
 
+## 최근 작업 (2026-10-18): 클라우드 세이브 계층 + 빈 지도 화면
+- `src/app/cloudSave.ts`: `SupabaseCareerStore`(revision 충돌 감지)와 `SyncedCareerStore`
+  (로컬 캐시+클라우드, 최신 updatedAt, 오프라인 pending, 게스트 승격). 로그인 시 계정별
+  `pbl-career-user-<id>` 로컬 DB와 Supabase를 연결하고 `sync()`를 시작한다.
+- `src/ui/mapScreen.ts`·`mapScreen.css`: 로그인/게스트 후 `자료/ui/map screen.png` →
+  `public/assets/ui/map-screen.png`를 깔고 **UI 없는 빈 지도 화면**을 보여 준다.
+  `#stage`·`.select`는 `body.map-open`으로 숨긴다. “게임 시작” 버튼은 아직 없다.
+- 검증: `typecheck`·`build` 통과, `cloud-sync.setup.js` 9검사, `save-layer.setup.js` 7검사,
+  `login-guest`·`login-continue` probe 통과(빈 지도 화면). 실제 Supabase 읽기/쓰기는
+  새 게임/커리어 UI를 붙일 때 Google 세션으로 확인한다.
+- 이 변경은 2026-10-18에 커밋·GitHub Pages 배포했다. (최신 커밋은 `git log -1`)
+
+## 최근 작업 (2026-10-18): brave-league.github.io 주소 변경 + Google 로그인 배포
+- GitHub 계정 `killerdooly-source` → **`brave-league`**, 저장소 →
+  **`brave-league/brave-league.github.io`** (비공개, GitHub Pro 유지).
+- 공개 주소: **https://brave-league.github.io/** (옛 `killerdooly-source.github.io/...`는 404).
+- 로컬 git remote를 새 저장소로 변경했고, Pages workflow도 새 주소에서 성공했다.
+- GitHub Actions secrets `VITE_SUPABASE_URL`·`VITE_SUPABASE_PUBLISHABLE_KEY` 설정.
+- Google-only 로그인·개인정보/약관 페이지·Supabase 연결을 새 주소에 배포했다.
+  Electron으로 새 주소를 열어 로그인 화면·`authConfigured=true`·배경/법적 링크를 확인했다.
+- **남은 설정**: Supabase Authentication > URL Configuration의 Site URL/Redirect URLs에
+  `https://brave-league.github.io/` 추가, Google OAuth Authorized JavaScript origins에 새 주소 추가,
+  OAuth 동의 화면 privacy/terms URL을 새 주소로 변경. 게스트 세이브는 출처가 바뀌므로 내보내기/가져오기.
+
 ## 최근 작업 (2026-10-18): Google 로그인 + 저장 계층 초안
 - 로그인 방식은 **Google OAuth 하나**로 정했다. 아이디/비밀번호·복구 코드는 쓰지 않는다.
   설정 방법은 **`인수인계/구글로그인.md`** 에 따로 적었다.
@@ -18,13 +42,13 @@
   OAuth 오류 파싱. 환경 변수가 없으면 게스트만 동작한다.
 - `src/shared/types.ts`·`src/app/save.ts`·`career.ts`: `CareerSaveV1`/`OwnedPokemon` 타입,
   IndexedDB 저장/불러오기/내보내기/가져오기, 새 게임 생성. 아직 게임 화면과 연결하지 않았다.
+- `src/app/cloudSave.ts`: `SupabaseCareerStore`(revision 기반 읽기/쓰기)와 `SyncedCareerStore`(로컬 캐시+클라우드, 충돌·게스트 승격). `cloud-sync.setup.js` 9검사 통과.
 - `supabase/migrations/0001_init.sql`: `profiles`·`career_saves`·RLS·가입 트리거.
 - `public/privacy.html`·`terms.html`: Google OAuth 동의 화면용 문서 초안.
 - `scripts/shot-main.cjs`는 기본으로 `?skipLogin=1`을 붙여 기존 probe를 보호한다.
   로그인 화면 캡처는 `PBL_SHOW_LOGIN=1`로 한다.
 - 검증: `typecheck`·`build` 통과, 로그인/게스트/이어하기 화면 probe 통과,
-  1672×941/1280×720/390×844 캡처 확인. 실제 Google OAuth는 Supabase/Google 프로젝트
-  설정 후 검증해야 한다.
+  1672×941/1280×720/390×844 캡처 확인. Google OAuth는 테스트 사용자로 로그인 성공 확인.
 - **아직 안 된 것**: 클라우드 세이브 동기화(`SupabaseCareerStore`), 게스트 세이브 업로드,
   계정 삭제, 로그인 후 메인 메뉴/커리어 화면. Electron은 Google OAuth를 막고 게스트만 허용.
 

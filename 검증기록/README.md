@@ -58,7 +58,7 @@ $env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/l
 $env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/login-screen-720.png 1280 720 검증기록/probe/login-screen.setup.js 800
 $env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/login-screen-mobile.png 390 844 검증기록/probe/login-screen.setup.js 800
 
-# 게스트 버튼이 로그인 화면을 걷고 선택 화면을 드러내는지
+# 게스트 버튼이 로그인 화면을 걷고 빈 지도 화면을 띄우는지
 $env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/login-guest.png 1280 720 검증기록/probe/login-guest.setup.js 700
 
 # 로그인된 세션 UI(이어하기·다른 계정)와 이어하기 동작
@@ -70,6 +70,9 @@ $env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/l
 
 # IndexedDB 세이브 계층 (저장/불러오기/내보내기/다른 슬롯 가져오기/삭제)
 npx electron scripts/shot-main.cjs 검증기록/probe/save-layer.png 1280 720 검증기록/probe/save-layer.setup.js 200
+
+# 클라우드 동기화 로직 (실제 서버 대신 메모리 가짜 서버로 다운로드/업로드/충돌/게스트 승격)
+npx electron scripts/shot-main.cjs 검증기록/probe/cloud-sync.png 1280 720 검증기록/probe/cloud-sync.setup.js 200
 
 # 미구현 기술 목록 다시 뽑기 → 검증기록/미구현-기술.md, 검증기록/tmp/move-gaps.json
 node scripts/move-gaps.mjs
@@ -85,7 +88,7 @@ node scripts/move-gaps.mjs
   `자료/ui/title logo.png` → `public/assets/ui/title-logo.png`.
 - 로고 뒤의 금빛 호흡 후광은 뺐다. 배경 그림 자체에 흩어진 금빛 픽셀이 있어 CSS 사각형도 쓰지 않는다.
 - `Google로 로그인`은 Supabase OAuth로 이동하고, 돌아오면 세션을 복원해 `이어하기`를 보여 준다.
-  `게스트로 플레이`는 로컬 저장으로 기존 선택 화면에 들어간다. `다른 계정으로 로그인`은 로그아웃한다.
+  `게스트로 플레이`는 로컬 저장으로 빈 지도 화면에 들어간다. `다른 계정으로 로그인`은 로그아웃한다.
 - 환경 변수가 없으면 Google 버튼은 “서버 연결이 아직 설정되지 않았습니다”로 안내한다.
   Supabase/Google 설정은 `인수인계/구글로그인.md` 참고.
 - Electron은 Google OAuth 임베디드 웹뷰 제한 때문에 웹 로그인 안내를 낸다.
@@ -93,10 +96,11 @@ node scripts/move-gaps.mjs
   로그인 화면을 찍을 때만 `PBL_SHOW_LOGIN=1`을 준다.
 - 확인값: 1672×941에서 로고 640×261·판 560×351, 배경 `cover`, 로고 `filter: none`,
   Google 버튼·G 로고·게스트 버튼·법적 링크 표시.
-  게스트/이어하기 클릭 후 `#login-screen` 제거, `body.login-open` 해제, `#stage` visible,
+  게스트/이어하기 클릭 후 `#login-screen` 제거, `body.map-open` 추가, `#map-screen` 표시, `#stage`/`.select` hidden,
   `.select` visible.
 - 캡처: `probe/login-screen.png`, `probe/login-screen-mobile.png`, `probe/login-guest.png`,
   `probe/login-signed-in.png`, `probe/login-continue.png`, `probe/login-google.png`.
+- **빈 지도 화면**: 로그인/게스트 후 `public/assets/ui/map-screen.png`(자료/ui/map screen.png)를 깔고 UI 없이 보여 준다. `login-guest`·`login-continue` probe 통과.
 
 ## 세이브 계층 (2026-10-18)
 
@@ -104,6 +108,16 @@ node scripts/move-gaps.mjs
   슬롯 목록, 잘못된 파일 거부, 미래 버전 거부, 삭제.
 - IndexedDB 이름은 `pbl-career`, 저장소는 `saves`, 키는 `slot`이다. `CareerSaveV1`의
   `version`이 1이 아니면 거부하고, JSON 크기는 512KB로 제한한다.
+
+## 클라우드 동기화 (2026-10-18)
+
+- `probe/cloud-sync.setup.js` → **9검사 통과**: 최신 클라우드 다운로드, 최신 로컬 업로드,
+  로컬만/클라우드만일 때 복사, 로컬+클라우드 저장, revision 충돌(`SaveConflictError`),
+  게스트 세이브 승격, 승격 충돌.
+- 실제 서버 대신 메모리 `FakeRemote`를 써서 `SyncedCareerStore` 로직만 검증했다.
+  `SupabaseCareerStore`의 실제 읽기/쓰기는 메인 메뉴/새 게임을 붙일 때 Google 세션으로 확인한다.
+- 계정별 로컬 캐시 DB는 `pbl-career-user-<id>`, 게스트는 `pbl-career`를 쓴다.
+  저장은 로컬 먼저, 서버는 revision으로 충돌을 감지하고, 네트워크 오류면 pending으로 남긴다.
 
 ## 웹 배포·맵 지연 로딩 (2026-10-18)
 

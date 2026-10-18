@@ -17,25 +17,36 @@ export interface CareerStore {
   import(file: SaveFile, slot?: number): Promise<CareerSaveV1>;
 }
 
-const DB_NAME = 'pbl-career';
+const DEFAULT_DB_NAME = 'pbl-career';
 const DB_VERSION = 1;
 const STORE = 'saves';
+
+/** 게스트(로그인 없음) 세이브 DB 이름 */
+export function guestDbName(): string {
+  return DEFAULT_DB_NAME;
+}
+
+/** 계정별 로컬 캐시 DB 이름. 같은 브라우저에서 여러 Google 계정을 섞지 않는다. */
+export function accountDbName(userId: string): string {
+  return `${DEFAULT_DB_NAME}-user-${userId}`;
+}
 
 interface StoredSave {
   slot: number;
   career: CareerSaveV1;
 }
 
-let dbPromise: Promise<IDBDatabase> | null = null;
+const dbPromises = new Map<string, Promise<IDBDatabase>>();
 
-function openDb(): Promise<IDBDatabase> {
-  if (dbPromise) return dbPromise;
-  dbPromise = new Promise((resolve, reject) => {
+function openDb(dbName: string): Promise<IDBDatabase> {
+  const existing = dbPromises.get(dbName);
+  if (existing) return existing;
+  const promise = new Promise<IDBDatabase>((resolve, reject) => {
     if (typeof indexedDB === 'undefined') {
       reject(new Error('이 브라우저에서는 IndexedDB를 쓸 수 없습니다.'));
       return;
     }
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
+    const request = indexedDB.open(dbName, DB_VERSION);
     request.onupgradeneeded = () => {
       const db = request.result;
       if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'slot' });
@@ -44,7 +55,8 @@ function openDb(): Promise<IDBDatabase> {
     request.onerror = () => reject(request.error ?? new Error('IndexedDB를 열지 못했습니다.'));
     request.onblocked = () => reject(new Error('다른 탭이 저장 공간을 붙잡고 있습니다.'));
   });
-  return dbPromise;
+  dbPromises.set(dbName, promise);
+  return promise;
 }
 
 function requestToPromise<T>(request: IDBRequest<T>): Promise<T> {
@@ -117,10 +129,12 @@ export function summaryOf(slot: number, career: CareerSaveV1): SaveSummary {
   };
 }
 
-/** 이 기기(브라우저)에만 저장하는 게스트 저장소 */
+/** 이 기기(브라우저)에만 저장하는 게스트/계정 캐시 저장소 */
 export class LocalCareerStore implements CareerStore {
+  constructor(private readonly dbName: string = DEFAULT_DB_NAME) {}
+
   async list(): Promise<SaveSummary[]> {
-    const db = await openDb();
+    const db = await openDb(this.dbName);
     const tx = db.transaction(STORE, 'readonly');
     const rows = await requestToPromise(tx.objectStore(STORE).getAll() as IDBRequest<StoredSave[]>);
     return rows
@@ -129,7 +143,7 @@ export class LocalCareerStore implements CareerStore {
   }
 
   async load(slot: number): Promise<CareerSaveV1 | null> {
-    const db = await openDb();
+    const db = await openDb(this.dbName);
     const tx = db.transaction(STORE, 'readonly');
     const row = await requestToPromise(
       tx.objectStore(STORE).get(slot) as IDBRequest<StoredSave | undefined>,
@@ -141,19 +155,22 @@ export class LocalCareerStore implements CareerStore {
 
   async save(career: CareerSaveV1, slot = DEFAULT_SLOT): Promise<void> {
     validateCareer(career);
-    const db = await openDb();
+    const db = await openDb(this.dbName);
     const tx = db.transaction(STORE, 'readwrite');
     const value: StoredSave = { slot, career };
-    await requestToPromise(tx.objectStore(STORE).put(value));
-    await new Promise<void>((resolve, reject) => {
+    // 트랜잭션 완료 핸들러는 요청을 넣기 전에 붙여야 한다. 요청 성공 뒤에 붙이면
+    // 이미 complete가 지나가서 영원히 기다릴 수 있다.
+    const done = new Promise<void>((resolve, reject) => {
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error ?? new Error('세이브를 쓰지 못했습니다.'));
       tx.onabort = () => reject(tx.error ?? new Error('세이브 쓰기가 취소되었습니다.'));
     });
+    await requestToPromise(tx.objectStore(STORE).put(value));
+    await done;
   }
 
   async delete(slot: number): Promise<void> {
-    const db = await openDb();
+    const db = await openDb(this.dbName);
     const tx = db.transaction(STORE, 'readwrite');
     await requestToPromise(tx.objectStore(STORE).delete(slot));
   }
@@ -170,7 +187,7 @@ export class LocalCareerStore implements CareerStore {
     }
     validateCareer(file.career);
     const career = touchCareer(file.career);
-    const db = await openDb();
+    const db = await openDb(this.dbName);
     const tx = db.transaction(STORE, 'readwrite');
     await requestToPromise(tx.objectStore(STORE).put({ slot, career } satisfies StoredSave));
     return career;

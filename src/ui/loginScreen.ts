@@ -201,23 +201,24 @@ export class LoginScreen {
 
   private playAsGuest(): void {
     if (this.busy) return;
+    // 준비가 끝나기 전에 눌러도 게스트 저장소/빈 지도 화면은 바로 준비한다.
+    this.options.onGuest?.();
     if (!this.ready) {
       this.pending = 'guest';
       this.setBusy(true, '게임을 불러오는 중입니다...');
       return;
     }
-    this.options.onGuest?.();
     this.close();
   }
 
   private continueGame(): void {
     if (this.busy || !this.profile) return;
+    this.options.onSignedIn?.(this.profile);
     if (!this.ready) {
       this.pending = 'continue';
       this.setBusy(true, '게임을 불러오는 중입니다...');
       return;
     }
-    this.options.onSignedIn?.(this.profile);
     this.close();
   }
 

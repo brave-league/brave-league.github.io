@@ -6,6 +6,8 @@ import { loadMegaForms, loadRoster } from './assets/roster';
 import { loadSpriteSet } from './assets/spriteSet';
 import { preloadVfx } from './assets/vfx';
 import { createAuthService } from './app/auth';
+import { SupabaseCareerStore, SyncedCareerStore } from './app/cloudSave';
+import { accountDbName, guestDbName, LocalCareerStore, type CareerStore } from './app/save';
 import { TICK_MS, VIEW_H, VIEW_W } from './config';
 import { ABILITIES } from './game/abilities';
 import { ABILITY_TEXT } from './game/abilityText';
@@ -28,6 +30,7 @@ import { MegaButton } from './ui/megaButton';
 import { MoveDemo } from './ui/moveDemo';
 import { MovePanel } from './ui/movePanel';
 import { LoginScreen, shouldShowLogin } from './ui/loginScreen';
+import { MapScreen } from './ui/mapScreen';
 import { SelectScreen, type Pick, type TeamPick } from './ui/selectScreen';
 import { TeamBar } from './ui/teamBar';
 import type { AuthProfile } from './shared/types';
@@ -39,17 +42,35 @@ async function main(): Promise<void> {
   // 덮고 있다가, Google 로그인/게스트를 고르면 걷힌다. 검증 캡처는 ?skipLogin=1 로 건너뛴다.
   const auth = createAuthService();
   let profile: AuthProfile | null = null;
+  let careerStore: CareerStore | null = null;
+  let syncedCareer: SyncedCareerStore | null = null;
+  const mapScreen = new MapScreen();
   const login = shouldShowLogin()
     ? new LoginScreen({
         auth,
         onGuest: () => {
           profile = null;
+          syncedCareer = null;
+          careerStore = new LocalCareerStore(guestDbName());
+          mapScreen.show();
         },
         onSignedIn: (next) => {
           profile = next;
+          const local = new LocalCareerStore(accountDbName(next.id));
+          const synced = new SyncedCareerStore(local, new SupabaseCareerStore());
+          syncedCareer = synced;
+          careerStore = synced;
+          mapScreen.show();
+          // 로그인 직후 로컬/클라우드 세이브를 맞춘다. 실패해도 로컬로 플레이는 계속된다.
+          void synced.sync().catch((error) => console.warn('세이브 동기화 실패', error));
         },
       })
     : null;
+  /** 로그인/게스트 저장소의 로컬·클라우드 세이브를 맞춘다 (개발 콘솔·다음 화면에서 쓴다). */
+  async function syncCareer() {
+    return syncedCareer ? syncedCareer.sync() : null;
+  }
+
   const canvas = document.getElementById('game') as HTMLCanvasElement;
   // 맵 목록(맵 그림까지)과 포켓몬 목록·기술 데이터를 함께 받아 온다. 맵이 정해진 다음에야
   // 배경을 까는 렌더러와 카메라(맵 크기·맵별 확대 비율을 쓴다)를 만들 수 있다.
@@ -221,6 +242,9 @@ async function main(): Promise<void> {
         select,
         auth,
         login,
+        careerStore,
+        syncedCareer,
+        syncCareer,
         get profile() {
           return profile;
         },

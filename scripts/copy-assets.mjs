@@ -2062,6 +2062,11 @@ copy(
   path.join(SRC, 'ui', 'title screen.png'),
   path.join(OUT, 'ui', 'title-screen.png'),
 );
+// 로그인 후 빈 화면에 깔리는 초원 배경 (자료/ui/map screen.png)
+copy(
+  path.join(SRC, 'ui', 'map screen.png'),
+  path.join(OUT, 'ui', 'map-screen.png'),
+);
 // 배틀 화면의 메가진화 아이콘 (자료/ui)
 copy(
   path.join(SRC, 'ui', 'mega evolution.webp'),

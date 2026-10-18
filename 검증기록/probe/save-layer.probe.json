@@ -4,7 +4,7 @@
       "pass": true,
       "detail": {
         "name": "세이브 테스트",
-        "saveId": "a48d7005-c7bc-4612-880b-0f7def0cec79"
+        "saveId": "f8bc9aa6-195a-458a-ad16-0370cafec831"
       }
     },
     "export": {
@@ -17,7 +17,7 @@
     "import-other-slot": {
       "pass": true,
       "detail": {
-        "saveId": "a48d7005-c7bc-4612-880b-0f7def0cec79"
+        "saveId": "f8bc9aa6-195a-458a-ad16-0370cafec831"
       }
     },
     "list-two-slots": {

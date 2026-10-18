@@ -1,8 +1,11 @@
 {
   "loginRemoved": true,
   "bodyLoginOpen": false,
-  "stageVisibility": "visible",
-  "selectVisible": true,
+  "bodyMapOpen": true,
+  "mapVisible": true,
+  "mapBackground": "url(\"http://127.0.0.1:5173/assets/ui/map-screen.png\")",
+  "stageVisibility": "hidden",
+  "selectVisibility": "hidden",
   "profile": {
     "id": "test",
     "email": "test@example.com",

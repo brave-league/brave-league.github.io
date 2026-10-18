@@ -1,0 +1,278 @@
+// 클라우드 세이브(Supabase)와 로컬 캐시(IndexedDB)를 잇는 계층.
+//
+// - 로그인한 사용자는 계정별 로컬 캐시 + Supabase `career_saves`를 함께 쓴다.
+// - 저장은 항상 로컬에 먼저 쓰고, 서버에는 revision을 붙여 올린다.
+//   다른 기기가 먼저 저장했으면 SaveConflictError를 던져 UI가 선택하게 한다.
+// - 로그인 직후 sync()로 최신 세이브를 맞춘다. 오프라인이면 로컬에 남기고 다음 sync에서 재시도한다.
+
+import type { CareerSaveV1, SaveFile, SaveSummary } from '../shared/types';
+import {
+  DEFAULT_SLOT,
+  SaveFormatError,
+  nowIso,
+  summaryOf,
+  touchCareer,
+  validateCareer,
+  type CareerStore,
+} from './save';
+import { supabase } from './supabase';
+
+export interface RemoteSave {
+  career: CareerSaveV1;
+  revision: number;
+  /** 서버가 찍은 updated_at (ISO) */
+  updatedAt: string;
+}
+
+export interface RemoteCareerStore {
+  list(): Promise<SaveSummary[]>;
+  load(slot: number): Promise<RemoteSave | null>;
+  /**
+   * expectedRevision이 undefined면 캐시된 revision을 쓴다.
+   * null이면 새 행(insert), 숫자면 그 revision에서만 update한다.
+   */
+  save(career: CareerSaveV1, slot?: number, expectedRevision?: number | null): Promise<RemoteSave>;
+  delete(slot: number): Promise<void>;
+}
+
+/** 다른 기기에서 먼저 저장했을 때 */
+export class SaveConflictError extends Error {
+  constructor(readonly remote: RemoteSave | null) {
+    super('다른 기기에서 더 최근에 저장한 세이브가 있습니다.');
+    this.name = 'SaveConflictError';
+  }
+}
+
+function parseTime(iso: string): number {
+  const time = Date.parse(iso);
+  return Number.isFinite(time) ? time : 0;
+}
+
+/** Supabase `career_saves` 구현. RLS가 본인 행만 보이게 한다. */
+export class SupabaseCareerStore implements RemoteCareerStore {
+  private readonly revisions = new Map<number, number>();
+
+  private client() {
+    if (!supabase) throw new Error('Supabase 연결이 설정되지 않았습니다.');
+    return supabase;
+  }
+
+  async list(): Promise<SaveSummary[]> {
+    const { data, error } = await this.client()
+      .from('career_saves')
+      .select('slot, schema_version, revision, data, updated_at')
+      .order('slot', { ascending: true });
+    if (error) throw new Error(`클라우드 세이브 목록을 읽지 못했습니다: ${error.message}`);
+    return (data ?? []).map((row) => {
+      if (row.schema_version !== 1) throw new SaveFormatError('지원하지 않는 세이브 버전입니다.');
+      validateCareer(row.data);
+      this.revisions.set(row.slot, row.revision);
+      return summaryOf(row.slot, row.data);
+    });
+  }
+
+  async load(slot = DEFAULT_SLOT): Promise<RemoteSave | null> {
+    const { data, error } = await this.client()
+      .from('career_saves')
+      .select('slot, schema_version, revision, data, updated_at')
+      .eq('slot', slot)
+      .maybeSingle();
+    if (error) throw new Error(`클라우드 세이브를 읽지 못했습니다: ${error.message}`);
+    if (!data) return null;
+    if (data.schema_version !== 1) throw new SaveFormatError('지원하지 않는 세이브 버전입니다.');
+    validateCareer(data.data);
+    this.revisions.set(slot, data.revision);
+    return { career: data.data, revision: data.revision, updatedAt: data.updated_at };
+  }
+
+  async save(
+    career: CareerSaveV1,
+    slot = DEFAULT_SLOT,
+    expectedRevision?: number | null,
+  ): Promise<RemoteSave> {
+    validateCareer(career);
+    const client = this.client();
+    const { data: sessionData } = await client.auth.getSession();
+    const userId = sessionData.session?.user.id;
+    if (!userId) throw new Error('Google 로그인이 필요합니다.');
+    const expected =
+      expectedRevision === undefined ? (this.revisions.get(slot) ?? null) : expectedRevision;
+
+    if (expected === null) {
+      const { data, error } = await client
+        .from('career_saves')
+        .insert({
+          user_id: userId,
+          slot,
+          schema_version: career.version,
+          revision: 0,
+          data: career,
+        })
+        .select('revision, updated_at')
+        .single();
+      if (error) {
+        if (error.code === '23505') throw new SaveConflictError(await this.load(slot));
+        throw new Error(`클라우드에 세이브를 올리지 못했습니다: ${error.message}`);
+      }
+      this.revisions.set(slot, data.revision);
+      return { career, revision: data.revision, updatedAt: data.updated_at };
+    }
+
+    const { data, error } = await client
+      .from('career_saves')
+      .update({
+        schema_version: career.version,
+        revision: expected + 1,
+        data: career,
+      })
+      .eq('user_id', userId)
+      .eq('slot', slot)
+      .eq('revision', expected)
+      .select('revision, updated_at')
+      .maybeSingle();
+    if (error) throw new Error(`클라우드 세이브를 갱신하지 못했습니다: ${error.message}`);
+    if (!data) throw new SaveConflictError(await this.load(slot));
+    this.revisions.set(slot, data.revision);
+    return { career, revision: data.revision, updatedAt: data.updated_at };
+  }
+
+  async delete(slot = DEFAULT_SLOT): Promise<void> {
+    const { error } = await this.client().from('career_saves').delete().eq('slot', slot);
+    if (error) throw new Error(`클라우드 세이브를 지우지 못했습니다: ${error.message}`);
+    this.revisions.delete(slot);
+  }
+}
+
+/**
+ * 로컬 캐시 + 클라우드를 함께 쓰는 저장소.
+ * 저장은 로컬에 먼저 하고, 네트워크 오류면 pending에 남겨 다음 sync에서 재시도한다.
+ */
+export class SyncedCareerStore implements CareerStore {
+  private readonly pending = new Set<number>();
+
+  constructor(
+    private readonly local: CareerStore,
+    private readonly remote: RemoteCareerStore,
+  ) {}
+
+  async list(): Promise<SaveSummary[]> {
+    return this.local.list();
+  }
+
+  async load(slot = DEFAULT_SLOT): Promise<CareerSaveV1 | null> {
+    return this.local.load(slot);
+  }
+
+  async save(career: CareerSaveV1, slot = DEFAULT_SLOT): Promise<void> {
+    const stamped = touchCareer(career);
+    await this.local.save(stamped, slot);
+    await this.push(stamped, slot);
+  }
+
+  async delete(slot = DEFAULT_SLOT): Promise<void> {
+    await this.local.delete(slot);
+    this.pending.delete(slot);
+    try {
+      await this.remote.delete(slot);
+    } catch (error) {
+      console.warn('클라우드 세이브 삭제 실패', error);
+    }
+  }
+
+  async export(slot = DEFAULT_SLOT): Promise<SaveFile> {
+    const career = await this.local.load(slot);
+    if (career) {
+      return { kind: 'pbl-save', formatVersion: 1, exportedAt: nowIso(), career };
+    }
+    const remote = await this.remote.load(slot);
+    if (!remote) throw new SaveFormatError('내보낼 세이브가 없습니다.');
+    return { kind: 'pbl-save', formatVersion: 1, exportedAt: nowIso(), career: remote.career };
+  }
+
+  async import(file: SaveFile, slot = DEFAULT_SLOT): Promise<CareerSaveV1> {
+    const career = await this.local.import(file, slot);
+    const remote = await this.remote.load(slot);
+    await this.remote.save(career, slot, remote?.revision ?? null);
+    this.pending.delete(slot);
+    return career;
+  }
+
+  /**
+   * 로그인 직후 로컬/클라우드를 맞춘다.
+   * 둘 다 있으면 updatedAt이 더 최신인 쪽을 쓰고, 한쪽만 있으면 그쪽을 복사한다.
+   */
+  async sync(slot = DEFAULT_SLOT): Promise<CareerSaveV1 | null> {
+    const local = await this.local.load(slot);
+    let remote: RemoteSave | null = null;
+    try {
+      remote = await this.remote.load(slot);
+    } catch (error) {
+      // 오프라인이면 로컬로 계속 플레이하고 다음에 다시 시도한다.
+      console.warn('클라우드 세이브를 읽지 못했습니다. 로컬 세이브로 계속합니다.', error);
+      return local;
+    }
+
+    if (!local && !remote) return null;
+    if (!local && remote) {
+      await this.local.save(remote.career, slot);
+      return remote.career;
+    }
+    if (local && !remote) {
+      try {
+        await this.remote.save(local, slot, null);
+        this.pending.delete(slot);
+      } catch (error) {
+        if (error instanceof SaveConflictError) throw error;
+        this.pending.add(slot);
+        console.warn('클라우드에 세이브를 올리지 못했습니다. 로컬에 보관합니다.', error);
+      }
+      return local;
+    }
+
+    if (!local || !remote) return local;
+
+    const localTime = parseTime(local.updatedAt);
+    const remoteTime = parseTime(remote.updatedAt);
+    if (localTime > remoteTime) {
+      try {
+        await this.remote.save(local, slot, remote.revision);
+        this.pending.delete(slot);
+      } catch (error) {
+        if (error instanceof SaveConflictError) throw error;
+        this.pending.add(slot);
+        console.warn('최신 로컬 세이브를 올리지 못했습니다.', error);
+      }
+      return local;
+    }
+
+    await this.local.save(remote.career, slot);
+    return remote.career;
+  }
+
+  /**
+   * 게스트 세이브를 계정으로 가져온다.
+   * 클라우드에 이미 세이브가 있고 overwrite=false면 SaveConflictError를 던진다.
+   */
+  async promote(localCareer: CareerSaveV1, slot = DEFAULT_SLOT, overwrite = false): Promise<CareerSaveV1> {
+    const remote = await this.remote.load(slot);
+    if (remote && !overwrite) throw new SaveConflictError(remote);
+    const stamped = touchCareer(localCareer);
+    await this.local.save(stamped, slot);
+    await this.remote.save(stamped, slot, remote?.revision ?? null);
+    this.pending.delete(slot);
+    return stamped;
+  }
+
+  private async push(career: CareerSaveV1, slot: number): Promise<void> {
+    try {
+      const remote = await this.remote.load(slot);
+      await this.remote.save(career, slot, remote?.revision ?? null);
+      this.pending.delete(slot);
+    } catch (error) {
+      if (error instanceof SaveConflictError) throw error;
+      // 충돌이 아닌 네트워크 오류는 로컬 세이브를 지키고 다음 sync에서 재시도한다.
+      this.pending.add(slot);
+      console.warn('클라우드 세이브 저장 실패. 로컬에 보관합니다.', error);
+    }
+  }
+}
