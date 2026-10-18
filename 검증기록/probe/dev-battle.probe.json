@@ -1,0 +1,17 @@
+{
+  "checks": {
+    "devButton": true,
+    "menuOpen": true,
+    "battleOption": true,
+    "loginRemoved": true,
+    "bodyLoginOpen": true,
+    "bodyMapOpen": true,
+    "mapSceneRemoved": true,
+    "devHomeHidden": true,
+    "stageVisible": true,
+    "selectVisible": true,
+    "noGuestStore": true
+  },
+  "failed": [],
+  "pass": true
+}

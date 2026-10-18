@@ -288,6 +288,117 @@ body.login-open #stage {
   color: #e9d5ff;
 }
 
+/* 개발 서버 전용 DEV 버튼과 메뉴 (로그인 화면 우측 하단) */
+.login-dev {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.login-dev-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 268px;
+  padding: 10px;
+  background: rgba(17, 8, 32, 0.96);
+  border: 2px solid #7c3aed;
+  border-radius: 4px;
+  box-shadow:
+    0 0 0 2px rgba(168, 85, 247, 0.14),
+    0 10px 24px rgba(0, 0, 0, 0.45);
+}
+
+.login-dev-menu[hidden],
+.login-dev-option[hidden] {
+  display: none !important;
+}
+
+.login-dev-title {
+  margin: 2px 4px 4px;
+  color: #ffd93d;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.login-dev-option {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 10px;
+  background: #251340;
+  border: 1px solid #6d28d9;
+  border-radius: 3px;
+  color: #f5f3ff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.login-dev-option:hover {
+  background: #331a56;
+  border-color: #a855f7;
+}
+
+.login-dev-option:focus-visible,
+.login-dev-toggle:focus-visible {
+  outline: 2px solid #fde68a;
+  outline-offset: 2px;
+}
+
+.login-dev-option-name {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.login-dev-option-desc {
+  color: #b9a7d9;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.login-dev-toggle {
+  width: 52px;
+  height: 40px;
+  background: #1a0b2e;
+  border: 2px solid #a855f7;
+  border-radius: 4px;
+  color: #c084fc;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  opacity: 0.85;
+}
+
+.login-dev-toggle:hover {
+  opacity: 1;
+  color: #f5f3ff;
+}
+
+.login-dev-toggle:disabled {
+  cursor: wait;
+  opacity: 0.4;
+}
+
+@media (max-width: 720px) {
+  .login-dev {
+    right: 12px;
+    bottom: 12px;
+  }
+
+  .login-dev-menu {
+    width: min(268px, calc(100vw - 24px));
+  }
+}
+
 /* 720p 처럼 높이가 짧은 화면: 로고·판·버튼을 줄여 한 화면에 넣는다 */
 @media (max-height: 800px) and (min-width: 721px) {
   .login-content {

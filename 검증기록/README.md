@@ -58,7 +58,7 @@ $env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/l
 $env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/login-screen-720.png 1280 720 검증기록/probe/login-screen.setup.js 800
 $env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/login-screen-mobile.png 390 844 검증기록/probe/login-screen.setup.js 800
 
-# 게스트 버튼이 로그인 화면을 걷고 빈 지도 화면을 띄우는지
+# 게스트 버튼이 로그인 화면을 유지하고 지도 씬을 띄우지 않는지
 $env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/login-guest.png 1280 720 검증기록/probe/login-guest.setup.js 700
 
 # 로그인된 세션 UI(이어하기·다른 계정)와 이어하기 동작
@@ -68,6 +68,12 @@ $env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/l
 # Electron에서 Google 버튼이 웹 로그인 안내를 내는지
 $env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/login-google.png 1280 720 검증기록/probe/login-google.setup.js 500
 
+# DEV 런처 → 홈 UI 개발 화면 (불러오기·검색·드래그·휴지통·개발용 저장)
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/dev-home.png 1280 760 검증기록/probe/dev-home.setup.js 1000
+
+# DEV 런처 → 배틀 시뮬레이터(기존 선택/배틀 화면)
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/dev-battle.png 1280 760 검증기록/probe/dev-battle.setup.js 600
+
 # IndexedDB 세이브 계층 (저장/불러오기/내보내기/다른 슬롯 가져오기/삭제)
 npx electron scripts/shot-main.cjs 검증기록/probe/save-layer.png 1280 720 검증기록/probe/save-layer.setup.js 200
 
@@ -76,6 +82,9 @@ npx electron scripts/shot-main.cjs 검증기록/probe/cloud-sync.png 1280 720 �
 
 # 미구현 기술 목록 다시 뽑기 → 검증기록/미구현-기술.md, 검증기록/tmp/move-gaps.json
 node scripts/move-gaps.mjs
+
+# 지도 배경 1920px 축소본 다시 만들기 → public/assets/ui/map-screen-1920.png
+node scripts/resize-map-bg.mjs
 ```
 
 `shot-main.cjs` 는 자기 안에서 vite 개발 서버를 띄운다. `vite.config.ts` 가 `strictPort: true` 라서
@@ -88,7 +97,7 @@ node scripts/move-gaps.mjs
   `자료/ui/title logo.png` → `public/assets/ui/title-logo.png`.
 - 로고 뒤의 금빛 호흡 후광은 뺐다. 배경 그림 자체에 흩어진 금빛 픽셀이 있어 CSS 사각형도 쓰지 않는다.
 - `Google로 로그인`은 Supabase OAuth로 이동하고, 돌아오면 세션을 복원해 `이어하기`를 보여 준다.
-  `게스트로 플레이`는 로컬 저장으로 빈 지도 화면에 들어간다. `다른 계정으로 로그인`은 로그아웃한다.
+  `게스트로 플레이`는 로컬 저장을 준비하고 로그인 화면을 유지한다. `다른 계정으로 로그인`은 로그아웃한다.
 - 환경 변수가 없으면 Google 버튼은 “서버 연결이 아직 설정되지 않았습니다”로 안내한다.
   Supabase/Google 설정은 `인수인계/구글로그인.md` 참고.
 - Electron은 Google OAuth 임베디드 웹뷰 제한 때문에 웹 로그인 안내를 낸다.
@@ -96,11 +105,51 @@ node scripts/move-gaps.mjs
   로그인 화면을 찍을 때만 `PBL_SHOW_LOGIN=1`을 준다.
 - 확인값: 1672×941에서 로고 640×261·판 560×351, 배경 `cover`, 로고 `filter: none`,
   Google 버튼·G 로고·게스트 버튼·법적 링크 표시.
-  게스트/이어하기 클릭 후 `#login-screen` 제거, `body.map-open` 추가, `#map-screen` 표시, `#stage`/`.select` hidden,
-  `.select` visible.
+  게스트/이어하기 클릭 후에도 `#login-screen` 유지, `#map-screen` 없음, `body.map-open` 없음,
+  커리어 저장소 준비. `login-guest`·`login-continue` probe 가 이 동작을 확인한다.
 - 캡처: `probe/login-screen.png`, `probe/login-screen-mobile.png`, `probe/login-guest.png`,
   `probe/login-signed-in.png`, `probe/login-continue.png`, `probe/login-google.png`.
-- **빈 지도 화면**: 로그인/게스트 후 `public/assets/ui/map-screen.png`(자료/ui/map screen.png)를 깔고 UI 없이 보여 준다. `login-guest`·`login-continue` probe 통과.
+- **지도 씬 삭제**: 로그인 후 빈 지도로 넘어가던 `MapScreen`(`mapScreen.ts`/`mapScreen.css`)은 삭제됐다.
+  `public/assets/ui/map-screen-1920.png`는 이제 홈 UI 배경으로만 쓰인다.
+
+## DEV 런처·홈 UI 편집 화면 (2026-10-18)
+
+- **개발 서버 전용**: 로그인 화면 우측 하단 `DEV` 버튼(`src/ui/loginScreen.ts`)은
+  `import.meta.env.DEV` 일 때만 만든다. 빌드본에는 버튼이 없다.
+- 메뉴 두 갈래: **배틀 시뮬레이터**는 로그인만 걷고 기존 선택/배틀 화면으로 들어간다.
+  **홈 UI 개발중**은 `src/ui/devHomeScreen.ts` 를 열고 `body.dev-home-open` 을 쓴다.
+- **로그인 씬 삭제**: 게스트/이어하기는 로그인 화면을 그대로 유지하고(무반응) 저장소만 준비한다.
+  지도 배경은 `src/ui/mapBackground.ts`의 `MAP_SCREEN_BACKGROUND`(1920px 축소본)로
+  홈 UI 루트가 직접 쓴다.
+- 홈 UI: 지도 배경 위에 우측 상단 **포켓몬 불러오기**, 우측 하단 **휴지통 아이콘**.
+  목록은 로스터 1083마리(초상화 지연 로딩, 이름·번호 검색, 2열 스크롤), 고르면 지도에 놓인다.
+  그림은 배틀 `loadSpriteSet`의 Idle/Walk/Hurt `Anim`을 그대로 쓴다.
+  마우스로 끌어 옮기고, 휴지통에 놓으면 삭제된다.
+- **배틀식 모션**: 배틀과 같은 60틱 진행, `frameStarts` 프레임 계산, 8방향 row,
+  빌려 쓴 Idle 의 절차적 호흡을 쓴다. 잡고 있는 동안은 정면(0행) Hurt 모션과 흔들기를 재생하고,
+  놓으면 Idle/Walk 로 돌아간다. 클릭/드래그 때 네모 테두리는 없다(`filter`/`outline` 제거).
+- **개발용 저장**: `localStorage['pbl-dev-home-v1']` 에 `{id,key,x,y}` 배열을 저장한다.
+  로그인/게스트의 커리어 IndexedDB·Supabase 세이브와 완전히 별개다. 위치는 화면 백분율이라
+  창 크기가 바뀌어도 같은 자리에 놓인다.
+- **닫기/배포**: 홈 UI 좌측 상단 `나가기`는 화면을 닫고 새로고침해 로그인 화면으로 돌아간다.
+  DEV 홈 화면은 메뉴에서 처음 열 때 `import('./ui/devHomeScreen')` 로 불러오므로,
+  빌드본 엔트리 CSS에는 `.dev-home-*`가 들어가지 않는다(빌드 후 `dist/assets/*.css` 확인).
+- **전환/배경**: 홈 UI 청크가 도착할 때까지 `#dev-home-pending`에 같은 지도 배경을 깔아
+  남색이 비치지 않게 하고, 홈 UI가 뜨면 지운다. 루트는 CSS·inline `100vw/100vh`,
+  html·body 초록 fallback, 지도 배경은 루트 한 겹. 지도 PNG는 1920×1071(3.1MB) 축소본이다.
+- **클릭 튐 방지**: 지도는 루트 CSS 배경이 아니라 별도 `<img class="dev-home-bg">` 레이어
+  (`translateZ(0)`)로 그리고, 루트는 `overflow: clip`·탭 하이라이트 제거, 검색 focus 는
+  `preventScroll` 로 잡아 클릭/포커스 때 화면이 1px씩 튀지 않게 한다.
+- **산책/대기**: 한 개의 `requestAnimationFrame` 루프에서 10~20px/초로 현재 위치 주변
+  80~320px를 향해 걷고, 도착하면 1.2~3.5초(20% 확률로 +3초) Idle 프레임을 재생한다.
+  드래그 중에는 그 개체만 멈추고, 놓으면 다시 대기→산책을 반복한다. 위치 저장은 3초 간격/상태 전환 때만.
+- **검증**: `probe/dev-home.setup.js` **33검사 통과** — DEV 버튼/메뉴, 홈 진입, `#dev-home-pending`
+  지도 배경, body 전체 높이·html 초록 배경, 커리어 저장소 미생성, 목록 스크롤·검색(피카츄),
+  추가·저장, 드래그 이동·저장, 드래그 중 Hurt, 휴지통 강조·삭제·저장, 스프라이트 로드·확대,
+  filter/outline 없음, `#map-screen` 없음, 위치 이동·프레임 애니메이션.
+  `probe/dev-battle.setup.js` **11검사 통과** — 로그인 제거, 지도 씬/DEV 홈 숨김, 기존 선택 화면 표시,
+  게스트 저장소 미생성. `login-guest`·`login-continue` probe 는 로그인 유지/지도 씬 없음/저장소 준비를 확인한다.
+  `npm run typecheck`·`npm run build` 통과.
 
 ## 세이브 계층 (2026-10-18)
 

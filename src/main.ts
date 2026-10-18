@@ -2,7 +2,7 @@ import { preloadItemIcons } from './assets/itemIcon';
 import { preloadMegaFx } from './assets/megaFx';
 import { preloadSwapFx } from './assets/releaseFx';
 import { preloadRings } from './assets/ring';
-import { loadMegaForms, loadRoster } from './assets/roster';
+import { loadMegaForms, loadRoster, type RosterEntry } from './assets/roster';
 import { loadSpriteSet } from './assets/spriteSet';
 import { preloadVfx } from './assets/vfx';
 import { createAuthService } from './app/auth';
@@ -29,8 +29,9 @@ import type { DevTools } from './ui/devTools';
 import { MegaButton } from './ui/megaButton';
 import { MoveDemo } from './ui/moveDemo';
 import { MovePanel } from './ui/movePanel';
+import type { DevHomeScreen } from './ui/devHomeScreen';
 import { LoginScreen, shouldShowLogin } from './ui/loginScreen';
-import { MapScreen } from './ui/mapScreen';
+import { MAP_SCREEN_BACKGROUND } from './ui/mapBackground';
 import { SelectScreen, type Pick, type TeamPick } from './ui/selectScreen';
 import { TeamBar } from './ui/teamBar';
 import type { AuthProfile } from './shared/types';
@@ -44,7 +45,34 @@ async function main(): Promise<void> {
   let profile: AuthProfile | null = null;
   let careerStore: CareerStore | null = null;
   let syncedCareer: SyncedCareerStore | null = null;
-  const mapScreen = new MapScreen();
+  // DEV 홈 청크가 도착할 때까지 로그인 화면 뒤에 깔아 둘 지도 배경.
+  let devPending: HTMLElement | null = null;
+  function showDevHomePending(): void {
+    if (devPending) return;
+    const pending = document.createElement('div');
+    pending.id = 'dev-home-pending';
+    pending.style.cssText = `position:fixed;inset:0;z-index:949;background:#6cbf3a url("${MAP_SCREEN_BACKGROUND}") center/cover no-repeat;`;
+    document.body.append(pending);
+    devPending = pending;
+  }
+  function clearDevHomePending(): void {
+    devPending?.remove();
+    devPending = null;
+  }
+  // 개발 서버 전용 홈 UI 편집 화면. 로그인 지도와 저장 데이터를 섞지 않는다.
+  // DEV 메뉴에서 처음 열 때 동적 import 해서 빌드본의 엔트리 CSS/JS에 섞이지 않게 한다.
+  // 변수 자체를 클로저 안에서 대입하면 TS 가 바깥에서 null 로 좁혀 버리므로 홀더를 쓴다.
+  const devScreen: { home: DevHomeScreen | null } = { home: null };
+  let devRoster: RosterEntry[] = [];
+  async function openDevHome(): Promise<void> {
+    if (!devScreen.home) {
+      const { DevHomeScreen: Screen } = await import('./ui/devHomeScreen');
+      devScreen.home = new Screen();
+      if (devRoster.length > 0) devScreen.home.setRoster(devRoster);
+    }
+    devScreen.home.show();
+    clearDevHomePending();
+  }
   const login = shouldShowLogin()
     ? new LoginScreen({
         auth,
@@ -52,7 +80,6 @@ async function main(): Promise<void> {
           profile = null;
           syncedCareer = null;
           careerStore = new LocalCareerStore(guestDbName());
-          mapScreen.show();
         },
         onSignedIn: (next) => {
           profile = next;
@@ -60,10 +87,25 @@ async function main(): Promise<void> {
           const synced = new SyncedCareerStore(local, new SupabaseCareerStore());
           syncedCareer = synced;
           careerStore = synced;
-          mapScreen.show();
           // 로그인 직후 로컬/클라우드 세이브를 맞춘다. 실패해도 로컬로 플레이는 계속된다.
           void synced.sync().catch((error) => console.warn('세이브 동기화 실패', error));
         },
+        // DEV 메뉴는 개발 서버에서만 만든다. 배틀은 기존 선택/배틀 화면을 그대로 쓰고,
+        // 홈 UI는 로그인 지도와 별개의 편집 화면을 연다.
+        dev: import.meta.env.DEV
+          ? {
+              onBattle: () => {},
+              onHome: () => {
+                // DEV 홈 청크를 불러오는 동안 뒤의 선택 화면(남색)이 비치지 않도록
+                // 같은 지도 배경을 먼저 띄운다. 홈 UI가 뜨면 이 배경은 지운다.
+                showDevHomePending();
+                void openDevHome().catch((error) => {
+                  clearDevHomePending();
+                  console.error('홈 UI 개발 화면을 열지 못했습니다', error);
+                });
+              },
+            }
+          : undefined,
       })
     : null;
   /** 로그인/게스트 저장소의 로컬·클라우드 세이브를 맞춘다 (개발 콘솔·다음 화면에서 쓴다). */
@@ -75,6 +117,9 @@ async function main(): Promise<void> {
   // 맵 목록(맵 그림까지)과 포켓몬 목록·기술 데이터를 함께 받아 온다. 맵이 정해진 다음에야
   // 배경을 까는 렌더러와 카메라(맵 크기·맵별 확대 비율을 쓴다)를 만들 수 있다.
   const [, roster] = await Promise.all([loadMaps(), loadRoster(), loadGameData()]);
+  // DEV 홈 UI는 로스터가 준비된 뒤부터 목록을 채운다 (먼저 열었으면 이때 채워진다).
+  devRoster = roster;
+  devScreen.home?.setRoster(roster);
   // 메가스톤 -> 메가진화한 모습 (스톤 92개 중 이 게임에 그 모습이 있는 것만)
   const megaForms = await loadMegaForms();
   preloadVfx();
@@ -242,8 +287,15 @@ async function main(): Promise<void> {
         select,
         auth,
         login,
-        careerStore,
-        syncedCareer,
+        get devHome() {
+          return devScreen.home;
+        },
+        get careerStore() {
+          return careerStore;
+        },
+        get syncedCareer() {
+          return syncedCareer;
+        },
         syncCareer,
         get profile() {
           return profile;

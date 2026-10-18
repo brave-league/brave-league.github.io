@@ -1,10 +1,10 @@
 {
   "guestClicked": true,
-  "loginRemoved": true,
-  "bodyLoginOpen": false,
-  "bodyMapOpen": true,
-  "mapVisible": true,
-  "mapBackground": "url(\"http://127.0.0.1:5173/assets/ui/map-screen.png\")",
+  "loginVisible": true,
+  "bodyLoginOpen": true,
+  "bodyMapOpen": false,
+  "mapSceneRemoved": true,
+  "guestStoreReady": true,
   "stageVisibility": "hidden",
-  "selectVisibility": "hidden"
+  "selectVisibility": "visible"
 }

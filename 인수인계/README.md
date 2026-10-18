@@ -7,12 +7,31 @@
 > **리그 경영 게임(FM 매니저식)으로 확장하는 작업은 [`리그게임.md`](./리그게임.md)를 먼저 읽는다.**
 > 이 파일은 배틀 엔진·기술·VFX의 현재 상태를, `리그게임.md`는 저장·메뉴·숙소·리그 루프·웹 구조를 맡는다.
 
-## 최근 작업 (2026-10-18): 클라우드 세이브 계층 + 빈 지도 화면
+## 최근 작업 (2026-10-18): DEV 런처 + 홈 UI 편집 화면
+- 개발 서버에서만 보이는 로그인 화면 우측 하단 `DEV` 버튼 → **배틀 시뮬레이터** /
+  **홈 UI 개발중** 선택. 빌드본에는 버튼이 없다.
+- 홈 UI: `src/ui/devHomeScreen.ts`·`devHomeScreen.css`. 지도 배경 위 우측 상단
+  `포켓몬 불러오기`(1083마리 검색·스크롤 목록), 우측 하단 휴지통. 고른 포켓몬은 지도에 놓이고
+  배틀 `SpriteSet`의 Idle/Walk/Hurt 모션으로 **주변을 천천히 산책하다가 가끔 멈춰 대기**한다.
+  잡고 있는 동안은 정면 Hurt 모션 + 흔들기, 놓으면 산책/대기로 복귀한다. 클릭/드래그 때
+  네모 테두리는 없다. 좌측 상단 `나가기`는 새로고침으로 로그인 화면에 돌아간다.
+- **로그인 씬 삭제**: 게스트/이어하기는 로그인 화면을 유지하고(무반응) 저장소만 준비한다.
+  로그인 후 빈 지도로 넘어가던 `MapScreen`은 삭제했고, 지도 배경은
+  `src/ui/mapBackground.ts`의 1920px 축소본을 홈 UI가 직접 쓴다. DEV 화면은 동적 import라
+  프로덕션 엔트리 번들에 포함되지 않는다.
+- 배치는 `localStorage['pbl-dev-home-v1']` 에만 저장하는 **개발용 데이터**다. 로그인/게스트의
+  커리어 IndexedDB·Supabase 세이브와 섞이지 않는다.
+- 검증: `probe/dev-home.setup.js` 33검사, `probe/dev-battle.setup.js` 11검사,
+  `login-guest`·`login-continue` probe, `npm run typecheck`·`npm run build` 통과.
+  자세한 내용은 `리그게임.md`·`검증기록/README.md`.
+
+## 최근 작업 (2026-10-18): 클라우드 세이브 계층 + 빈 지도 화면 (이후 로그인 씬 삭제)
+> 아래 빈 지도 씬은 이후 삭제됐다. 지금은 게스트/이어하기 후에도 로그인 화면을 유지한다.
 - `src/app/cloudSave.ts`: `SupabaseCareerStore`(revision 충돌 감지)와 `SyncedCareerStore`
   (로컬 캐시+클라우드, 최신 updatedAt, 오프라인 pending, 게스트 승격). 로그인 시 계정별
   `pbl-career-user-<id>` 로컬 DB와 Supabase를 연결하고 `sync()`를 시작한다.
 - `src/ui/mapScreen.ts`·`mapScreen.css`: 로그인/게스트 후 `자료/ui/map screen.png` →
-  `public/assets/ui/map-screen.png`를 깔고 **UI 없는 빈 지도 화면**을 보여 준다.
+  `public/assets/ui/map-screen-1920.png`(1920px 축소본)를 깔고 **UI 없는 빈 지도 화면**을 보여 준다.
   `#stage`·`.select`는 `body.map-open`으로 숨긴다. “게임 시작” 버튼은 아직 없다.
 - 검증: `typecheck`·`build` 통과, `cloud-sync.setup.js` 9검사, `save-layer.setup.js` 7검사,
   `login-guest`·`login-continue` probe 통과(빈 지도 화면). 실제 Supabase 읽기/쓰기는

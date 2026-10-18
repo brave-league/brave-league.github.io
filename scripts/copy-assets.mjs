@@ -2062,7 +2062,7 @@ copy(
   path.join(SRC, 'ui', 'title screen.png'),
   path.join(OUT, 'ui', 'title-screen.png'),
 );
-// 로그인 후 빈 화면에 깔리는 초원 배경 (자료/ui/map screen.png)
+// 홈 UI 지도 배경 원본 (자료/ui/map screen.png). 1920px 축소본은 scripts/resize-map-bg.mjs 로 만든다.
 copy(
   path.join(SRC, 'ui', 'map screen.png'),
   path.join(OUT, 'ui', 'map-screen.png'),

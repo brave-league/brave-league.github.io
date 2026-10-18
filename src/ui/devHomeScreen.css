@@ -1,0 +1,451 @@
+/* 개발 서버 전용 홈 UI 편집 화면. 로그인 후 지도 화면과 같은 배경을 쓰되 배치는 따로 저장한다. */
+body.dev-home-open #stage,
+body.dev-home-open .select {
+  visibility: hidden;
+}
+
+.dev-home-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  width: 100vw;
+  height: 100vh;
+  min-width: 100vw;
+  min-height: 100vh;
+  overflow: hidden;
+  /* overflow:hidden 은 스크롤 컨테이너라 포커스 때 1px 튈 수 있다. clip 은 스크롤 자체를 막는다. */
+  overflow: clip;
+  contain: paint;
+  background: #6cbf3a;
+  color: #f2ffe4;
+  font-family: 'Galmuri11B', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  tap-highlight-color: transparent;
+}
+
+/* 지도 그림은 별도 레이어로 고정한다. 클릭/포커스 때 루트의 다른 요소와 같이 흔들리지 않게. */
+.dev-home-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+.dev-home-screen[hidden] {
+  display: none !important;
+}
+
+.dev-home-screen *,
+.dev-home-screen *::before,
+.dev-home-screen *::after {
+  box-sizing: border-box;
+}
+
+/* 지도 위에 놓인 포켓몬들이 깔리는 층 */
+.dev-home-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.dev-home-bar {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dev-home-badge {
+  padding: 7px 10px;
+  border: 1px solid rgba(190, 255, 150, 0.45);
+  border-radius: 3px;
+  background: rgba(10, 20, 6, 0.72);
+  color: #eaffd2;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 0 #000;
+  pointer-events: none;
+}
+
+.dev-home-exit {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid rgba(190, 255, 150, 0.55);
+  border-radius: 3px;
+  background: rgba(10, 20, 6, 0.82);
+  color: #eaffd2;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dev-home-exit:hover {
+  background: rgba(160, 220, 110, 0.2);
+  color: #ffffff;
+}
+
+/* 우측 상단 포켓몬 불러오기 */
+.dev-home-top {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  z-index: 4;
+}
+
+.dev-home-open {
+  height: 44px;
+  padding: 0 18px;
+  border: 2px solid #a8e063;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #2f7d1f 0%, #1e5a12 100%);
+  box-shadow:
+    0 3px 0 #123f0a,
+    0 0 18px rgba(0, 0, 0, 0.25);
+  color: #ffffff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dev-home-open:hover {
+  /* filter 는 합성 레이어를 새로 만들어 배경 리페인트를 유발할 수 있어 색만 바꾼다. */
+  background: linear-gradient(180deg, #3a9226 0%, #256f17 100%);
+}
+
+.dev-home-open:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 1px 0 #123f0a,
+    0 0 18px rgba(0, 0, 0, 0.25);
+}
+
+.dev-home-open:focus-visible,
+.dev-home-close:focus-visible,
+.dev-home-exit:focus-visible,
+.dev-home-pick:focus-visible {
+  outline: 2px solid #ffe680;
+  outline-offset: 2px;
+}
+
+/* 지도 위 포켓몬 한 마리 */
+.dev-home-mon {
+  position: absolute;
+  z-index: 2;
+  width: clamp(56px, 7vw, 104px);
+  height: clamp(56px, 7vw, 104px);
+  transform: translate(-50%, -50%);
+  cursor: grab;
+  touch-action: none;
+}
+
+/* 시트 전체를 확대해 첫 프레임만 보이도록 자르는 창 */
+.dev-home-mon-art {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  overflow: hidden;
+  transform: translate(-50%, -50%);
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.dev-home-mon-art.is-fallback {
+  image-rendering: pixelated;
+}
+
+.dev-home-mon-sheet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  max-width: none;
+  image-rendering: pixelated;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* 클릭/드래그 때 네모 테두리가 보이지 않게 한다 (filter·outline 모두 쓰지 않는다). */
+.dev-home-mon.is-dragging {
+  z-index: 20;
+  cursor: grabbing;
+}
+
+/* 포켓몬 목록 판 */
+.dev-home-picker {
+  position: absolute;
+  top: 72px;
+  right: 18px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  width: min(460px, calc(100vw - 36px));
+  /* 아래쪽 휴지통을 가리지 않게 목록 판의 높이를 줄인다. */
+  max-height: calc(100vh - 170px);
+  overflow: hidden;
+  border: 2px solid #8fce4f;
+  border-radius: 5px;
+  background: linear-gradient(180deg, rgba(24, 34, 16, 0.97) 0%, rgba(12, 20, 8, 0.97) 100%);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+}
+
+.dev-home-picker[hidden] {
+  display: none !important;
+}
+
+.dev-home-picker-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px 10px;
+  border-bottom: 1px solid rgba(160, 220, 110, 0.25);
+}
+
+.dev-home-picker-title h2 {
+  margin: 0;
+  color: #f8ffe9;
+  font-size: 17px;
+  line-height: 1.3;
+}
+
+.dev-home-picker-title p {
+  margin: 3px 0 0;
+  color: #b9d9a1;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.dev-home-close {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(160, 220, 110, 0.35);
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #d7edc4;
+  font: inherit;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.dev-home-close:hover {
+  background: rgba(160, 220, 110, 0.16);
+  color: #ffffff;
+}
+
+.dev-home-search {
+  flex: none;
+  height: 36px;
+  margin: 10px 14px 8px;
+  padding: 0 10px;
+  border: 1px solid #4e6b3a;
+  border-radius: 3px;
+  background: #0b1307;
+  color: #f2ffe4;
+  font: inherit;
+  font-size: 13px;
+}
+
+.dev-home-search::placeholder {
+  color: #7f9d6b;
+}
+
+.dev-home-search:focus {
+  outline: 1px solid #a8e063;
+  border-color: #a8e063;
+}
+
+/* 목록: 스크롤되는 격자. 1083마리 전체를 한 번에 그리되 그림은 지연 로딩한다. */
+.dev-home-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  /* 두 칸으로 두어 이름이 잘리지 않게 한다 (1083마리라 스크롤은 길다). */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 0 12px 10px;
+  scrollbar-width: thin;
+  scrollbar-color: #5f8f3d #101a0b;
+}
+
+.dev-home-pick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 5px 7px;
+  border: 1px solid rgba(160, 220, 110, 0.18);
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #ecffdc;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dev-home-pick:hover {
+  border-color: #8fce4f;
+  background: rgba(160, 220, 110, 0.16);
+}
+
+.dev-home-pick img {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  image-rendering: pixelated;
+}
+
+.dev-home-pick-name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dev-home-pick-no {
+  flex: none;
+  margin-left: auto;
+  color: #9bbd85;
+  font-size: 10px;
+}
+
+.dev-home-loading {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 24px 8px;
+  color: #b9d9a1;
+  font-size: 13px;
+  text-align: center;
+}
+
+.dev-home-picker-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 14px 10px;
+  border-top: 1px solid rgba(160, 220, 110, 0.25);
+  background: rgba(0, 0, 0, 0.2);
+  color: #a8c993;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.dev-home-picker-foot span:first-child {
+  flex: none;
+  color: #ffe680;
+  font-weight: 700;
+}
+
+/* 우측 하단 휴지통: 끌어다 놓으면 그 자리에서 삭제된다. */
+.dev-home-trash {
+  position: absolute;
+  right: 22px;
+  bottom: 20px;
+  z-index: 5;
+  display: grid;
+  width: 68px;
+  height: 68px;
+  place-items: center;
+  border: 2px dashed rgba(190, 230, 150, 0.55);
+  border-radius: 50%;
+  background: rgba(20, 32, 14, 0.82);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  color: #cfe8b8;
+  pointer-events: none;
+  transition:
+    background 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease,
+    transform 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.dev-home-trash svg {
+  display: block;
+  width: 34px;
+  height: 34px;
+}
+
+.dev-home-trash.is-over {
+  border-color: #ff8a8a;
+  background: rgba(120, 20, 20, 0.88);
+  box-shadow: 0 0 26px rgba(255, 80, 80, 0.6);
+  color: #ffffff;
+  transform: scale(1.08);
+}
+
+@media (max-width: 720px) {
+  .dev-home-bar {
+    top: 12px;
+    left: 12px;
+  }
+
+  .dev-home-badge {
+    font-size: 11px;
+  }
+
+  .dev-home-exit {
+    height: 30px;
+    padding: 0 8px;
+    font-size: 11px;
+  }
+
+  .dev-home-top {
+    top: 12px;
+    right: 12px;
+  }
+
+  .dev-home-open {
+    height: 40px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+
+  .dev-home-picker {
+    top: 62px;
+    right: 12px;
+    width: calc(100vw - 24px);
+    max-height: calc(100vh - 150px);
+  }
+
+  .dev-home-trash {
+    right: 14px;
+    bottom: 14px;
+    width: 58px;
+    height: 58px;
+  }
+
+  .dev-home-trash svg {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dev-home-trash {
+    transition: none;
+  }
+}

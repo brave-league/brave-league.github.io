@@ -8,12 +8,22 @@ import {
 } from '../app/auth';
 import './loginScreen.css';
 
+/** 개발 서버에서만 보이는 DEV 메뉴. 로그인/세이브 흐름과 무관하게 화면만 고른다. */
+export interface LoginDevOptions {
+  /** 기존 배틀 시뮬레이터(선택 화면)로 들어간다. */
+  onBattle: () => void;
+  /** 홈 UI 개발용 지도 편집 화면으로 들어간다. */
+  onHome: () => void;
+}
+
 export interface LoginScreenOptions {
   auth: AuthService;
   /** '게스트로 플레이'를 골랐을 때 */
   onGuest?: () => void;
   /** 로그인된 프로필로 게임에 들어갈 때 */
   onSignedIn?: (profile: AuthProfile) => void;
+  /** 개발 서버에서만 넘긴다. 없으면 DEV 버튼도 만들지 않는다. */
+  dev?: LoginDevOptions;
 }
 
 /**
@@ -31,9 +41,9 @@ export class LoginScreen {
   private readonly switchButton: HTMLButtonElement;
   private readonly auth: AuthService;
   private readonly options: LoginScreenOptions;
+  private devMenu: HTMLElement | null = null;
+  private devToggle: HTMLButtonElement | null = null;
   private profile: AuthProfile | null = null;
-  private ready = false;
-  private pending: 'guest' | 'continue' | null = null;
   private busy = false;
   private closed = false;
 
@@ -96,6 +106,9 @@ export class LoginScreen {
         </div>
       </div>
     `;
+    // DEV 메뉴는 개발 서버에서만 만든다. 빌드본에는 버튼도, 콜백도 넘어오지 않는다.
+    const devOptions = import.meta.env.DEV ? options.dev : undefined;
+    if (devOptions) this.buildDevMenu(devOptions);
     document.body.append(this.root);
     document.body.classList.add('login-open');
 
@@ -116,7 +129,17 @@ export class LoginScreen {
     this.switchButton = switchButton;
 
     // 입력 중에 뒤쪽 선택 화면의 키보드 단축키가 같이 반응하지 않게 막는다.
-    this.root.addEventListener('keydown', (event) => event.stopPropagation());
+    this.root.addEventListener('keydown', (event) => {
+      event.stopPropagation();
+      if (event.code === 'Escape') this.closeDevMenu();
+    });
+    // DEV 메뉴 바깥을 누르면 접는다 (로그인 판을 가리지 않게).
+    this.root.addEventListener('pointerdown', (event) => {
+      if (!this.devMenu || this.devMenu.hidden) return;
+      const target = event.target as Node;
+      if (this.devMenu.contains(target) || this.devToggle?.contains(target)) return;
+      this.closeDevMenu();
+    });
     google.addEventListener('click', () => void this.startGoogle());
     guest.addEventListener('click', () => this.playAsGuest());
     continueButton.addEventListener('click', () => this.continueGame());
@@ -126,11 +149,67 @@ export class LoginScreen {
     void this.restoreSession();
   }
 
-  /** 게임 쪽 준비가 끝났다는 신호. 미리 고른 동작이 있으면 그때 화면을 닫는다. */
+  /** 개발 서버에서만 쓰는 우측 하단 DEV 버튼과 두 갈래 메뉴. */
+  private buildDevMenu(dev: LoginDevOptions): void {
+    this.root.insertAdjacentHTML(
+      'beforeend',
+      `
+      <div class="login-dev">
+        <div class="login-dev-menu" hidden>
+          <p class="login-dev-title">개발자 모드</p>
+          <button class="login-dev-option" type="button" data-dev="battle">
+            <span class="login-dev-option-name">배틀 시뮬레이터</span>
+            <span class="login-dev-option-desc">기존 배틀 화면으로 들어갑니다</span>
+          </button>
+          <button class="login-dev-option" type="button" data-dev="home">
+            <span class="login-dev-option-name">홈 UI 개발중</span>
+            <span class="login-dev-option-desc">지도에 포켓몬을 풀어 놓는 편집 화면</span>
+          </button>
+        </div>
+        <button class="login-dev-toggle" type="button" data-dev-toggle aria-expanded="false" aria-haspopup="true">DEV</button>
+      </div>
+    `,
+    );
+    const menu = this.root.querySelector<HTMLElement>('.login-dev-menu');
+    const toggle = this.root.querySelector<HTMLButtonElement>('[data-dev-toggle]');
+    const battle = this.root.querySelector<HTMLButtonElement>('[data-dev="battle"]');
+    const home = this.root.querySelector<HTMLButtonElement>('[data-dev="home"]');
+    if (!menu || !toggle || !battle || !home) {
+      throw new Error('DEV 메뉴 DOM 을 만들지 못했습니다');
+    }
+    this.devMenu = menu;
+    this.devToggle = toggle;
+
+    toggle.addEventListener('click', () => {
+      const open = menu.hidden;
+      menu.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+      if (open) battle.focus();
+    });
+    const choose = (action: 'battle' | 'home'): void => {
+      this.closeDevMenu();
+      this.dismiss();
+      if (action === 'battle') dev.onBattle();
+      else dev.onHome();
+    };
+    battle.addEventListener('click', () => choose('battle'));
+    home.addEventListener('click', () => choose('home'));
+  }
+
+  private closeDevMenu(): void {
+    if (!this.devMenu || this.devMenu.hidden) return;
+    this.devMenu.hidden = true;
+    this.devToggle?.setAttribute('aria-expanded', 'false');
+  }
+
+  /** 로그인/게스트 흐름을 거치지 않고 화면을 걷는다 (DEV 메뉴 전용). */
+  dismiss(): void {
+    this.close();
+  }
+
+  /** 게임 쪽 준비가 끝났다는 신호. 로그인 후 화면 전환은 홈 UI 이식 전까지 하지 않는다. */
   markReady(): void {
-    if (this.closed) return;
-    this.ready = true;
-    if (this.pending) this.close();
+    // 로그인/게스트를 골라도 로그인 화면을 유지한다. DEV 메뉴만 dismiss() 로 닫는다.
   }
 
   private async restoreSession(): Promise<void> {
@@ -153,15 +232,13 @@ export class LoginScreen {
   }
 
   private showSignedIn(profile: AuthProfile): void {
-    // 게스트로 먼저 들어가기로 했으면, 늦게 도착한 세션이 화면을 바꾸지 않게 한다.
-    if (this.pending === 'guest' || this.closed) return;
+    if (this.closed) return;
     this.profile = profile;
     this.setLead(`${profile.displayName}님, 다시 오셨네요.`, 'Google 계정으로 로그인되어 있습니다.');
     this.googleButton.hidden = true;
     this.continueButton.hidden = false;
     this.switchButton.hidden = false;
     this.continueButton.focus();
-    if (this.pending === 'continue') this.close();
   }
 
   private resetSignedOut(): void {
@@ -201,25 +278,14 @@ export class LoginScreen {
 
   private playAsGuest(): void {
     if (this.busy) return;
-    // 준비가 끝나기 전에 눌러도 게스트 저장소/빈 지도 화면은 바로 준비한다.
+    // 홈 UI 이식 전까지는 게스트를 골라도 화면을 바꾸지 않는다.
     this.options.onGuest?.();
-    if (!this.ready) {
-      this.pending = 'guest';
-      this.setBusy(true, '게임을 불러오는 중입니다...');
-      return;
-    }
-    this.close();
   }
 
   private continueGame(): void {
     if (this.busy || !this.profile) return;
+    // 홈 UI 이식 전까지는 로그인 후에도 로그인 화면을 유지한다.
     this.options.onSignedIn?.(this.profile);
-    if (!this.ready) {
-      this.pending = 'continue';
-      this.setBusy(true, '게임을 불러오는 중입니다...');
-      return;
-    }
-    this.close();
   }
 
   private async switchAccount(): Promise<void> {
@@ -246,6 +312,7 @@ export class LoginScreen {
     ]) {
       button.disabled = busy;
     }
+    if (this.devToggle) this.devToggle.disabled = busy;
     if (text) this.setStatus(text);
   }
 

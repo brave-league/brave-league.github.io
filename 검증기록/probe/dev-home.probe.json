@@ -1,0 +1,84 @@
+{
+  "homeGeometry": {
+    "inner": [
+      1280,
+      760
+    ],
+    "rect": [
+      0,
+      0,
+      1280,
+      760
+    ],
+    "position": "fixed",
+    "inset": "0px",
+    "size": [
+      "1280px",
+      "760px"
+    ],
+    "overflow": "clip",
+    "zIndex": "950",
+    "bodyHeight": "760px",
+    "docClientHeight": 760
+  },
+  "finalVisible": 1,
+  "dom": {
+    "mon": [
+      128,
+      160
+    ],
+    "art": [
+      128,
+      160
+    ],
+    "artStyle": [
+      "128px",
+      "160px"
+    ],
+    "sheetStyle": [
+      "",
+      ""
+    ],
+    "sheetNatural": [
+      240,
+      320
+    ]
+  },
+  "checks": {
+    "devButton": true,
+    "devMenuOpen": true,
+    "menuHasBattle": true,
+    "menuHasHome": true,
+    "loginRemoved": true,
+    "homeVisible": true,
+    "bodyDevHome": true,
+    "devPendingDuringLoad": true,
+    "devPendingUsesMap": true,
+    "bodyFillsViewport": true,
+    "htmlGreen": true,
+    "noCareerStore": true,
+    "pickerOpen": true,
+    "pickCount": true,
+    "listScrollable": true,
+    "searchWorks": true,
+    "searchHasPikachu": true,
+    "added": true,
+    "savedAfterAdd": true,
+    "pickerClosed": true,
+    "hurtDuringDrag": true,
+    "dragged": true,
+    "savedAfterDrag": true,
+    "trashHighlight": true,
+    "removedOnTrash": true,
+    "savedAfterTrash": true,
+    "spriteLoaded": true,
+    "spriteScaled": true,
+    "noMonFilter": true,
+    "noMonOutline": true,
+    "mapSceneRemoved": true,
+    "motionMoves": true,
+    "animationRuns": true
+  },
+  "failed": [],
+  "pass": true
+}
