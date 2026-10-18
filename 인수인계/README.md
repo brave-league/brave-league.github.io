@@ -7,6 +7,19 @@
 > **리그 경영 게임(FM 매니저식)으로 확장하는 작업은 [`리그게임.md`](./리그게임.md)를 먼저 읽는다.**
 > 이 파일은 배틀 엔진·기술·VFX의 현재 상태를, `리그게임.md`는 저장·메뉴·숙소·리그 루프·웹 구조를 맡는다.
 
+## 최근 작업 (2026-10-18): 웹 배포 + 맵 지연 로딩
+- 공개 주소: https://killerdooly-source.github.io/pokemon-brave-league/
+  저장소: https://github.com/killerdooly-source/pokemon-brave-league (public)
+- GitHub Pages + Actions(`.github/workflows/deploy.yml`)로 `main` push 시 자동 배포한다.
+  빌드는 312MB / 37,184파일이라 Cloudflare Pages(2만 파일)·Vercel(1.5만 파일/100MB)은 못 쓰고,
+  GitHub Pages(1GB / 월 100GB soft)가 현재 빌드를 그대로 받는 무료 호스팅이다.
+- `src/game/maps.ts`: `loadMaps()`가 지금 맵 그림 하나만 받고, 나머지는 `ensureMapImage()`로
+  배틀장을 고를 때 받는다. 선택 화면의 배틀장 목록 썸네일도 창을 열 때 처음 `src`를 붙인다.
+  첫 로딩에서 맵 26장(≈51MB)을 받지 않는다.
+- `src/ui/moveDemo.ts`·`src/main.ts`도 맵 그림이 필요할 때 `ensureMapImage()`를 거친다.
+- 검증: `npm run typecheck`·`npm run build` 통과, `검증기록/probe/map-lazy.setup.js` 5검사 통과,
+  배포 주소를 Electron으로 열어 초기 맵 요청 1장·콘솔 오류 없음 확인(`검증기록/probe/live-deploy.png`).
+
 ## 최근 작업 (2026-10-18): POKEMON BRAVE LEAGUE 이름 변경 + 리그 게임 인수인계
 - Electron 프로그램 표시 이름을 **POKEMON BRAVE LEAGUE**로 바꿨다:
   `electron/main.cjs`의 `app.setName`·창 title, `index.html`의 `<title>`, `package.json`의 `productName`.

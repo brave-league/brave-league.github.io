@@ -50,12 +50,23 @@ npx electron scripts/shot-main.cjs 검증기록/probe/transform.png 1280 760 검
 # 대타출동 인형 그래픽·이동 잠금 검증
 npx electron scripts/shot-main.cjs 검증기록/probe/substitute.png 1280 760 검증기록/probe/substitute.setup.js 500
 
+# 맵 지연 로딩 검증 (부팅 때 지금 맵 하나만 받고, 고르기 창을 열 때 나머지를 받는지)
+npx electron scripts/shot-main.cjs 검증기록/probe/map-lazy.png 1280 760 검증기록/probe/map-lazy.setup.js 300
+
 # 미구현 기술 목록 다시 뽑기 → 검증기록/미구현-기술.md, 검증기록/tmp/move-gaps.json
 node scripts/move-gaps.mjs
 ```
 
 `shot-main.cjs` 는 자기 안에서 vite 개발 서버를 띄운다. `vite.config.ts` 가 `strictPort: true` 라서
 **다른 개발 서버가 5173 을 잡고 있으면 캡처가 실패한다** — 그때는 먼저 서버를 끄고 돌린다.
+
+## 웹 배포·맵 지연 로딩 (2026-10-18)
+
+- 공개 주소: https://killerdooly-source.github.io/pokemon-brave-league/
+- `probe/map-lazy.setup.js` → **5검사 통과**: 부팅 때 지금 맵 1장만 요청, 그 그림 로드,
+  고르기 창을 열면 추가 요청(24장, 화면에 보이는 만큼), 다른 맵을 고르면 그 그림 로드·요청 추가.
+- `probe/live-deploy.png`: 배포 주소를 Electron으로 열어 초기 맵 요청 1장·캔버스 표시·콘솔 오류 없음을 확인.
+- 빌드 312MB / 37,184파일, GitHub Pages 무료 한도(1GB / 월 100GB soft) 안에 들어간다.
 
 ## 남아 있는 캔버스 글자 (킷 미지원, 의도된 것)
 
