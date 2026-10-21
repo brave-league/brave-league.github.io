@@ -1,4 +1,12 @@
-export const ASSET_BASE = `${import.meta.env.BASE_URL}assets/`;
+/**
+ * 게임 그림·데이터의 기준 주소. **절대 주소**로 만든다 (2026-10-21):
+ * CSS 변수에 넣은 url("./assets/...") 은 그 변수를 쓰는 CSS 파일 기준으로 풀려서, 빌드본(CSS 가 assets/ 안)에서는
+ * assets/assets/... 가 되어 스카이 UI 등 그림이 전부 빠졌다 (개발 서버는 CSS 가 문서에 바로 붙어 멀쩡했다).
+ */
+export const ASSET_BASE =
+  typeof document !== 'undefined'
+    ? new URL(`${import.meta.env.BASE_URL}assets/`, document.baseURI).href
+    : `${import.meta.env.BASE_URL}assets/`;
 
 /** 그림 한 벌의 모션 정보. 색(일반·이로치)과 성별(수컷·암컷)마다 따로 적는다 */
 export interface ArtInfo {

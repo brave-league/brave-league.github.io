@@ -77,6 +77,11 @@
   - 몇몇 파일은 CRLF다. 고칠 때 줄 끝을 그대로 둔다.
   - 레벨업 기술표·성비처럼 인터넷이 필요한 자료는 `npm run fetch-*`로 한 번 받아 `scripts/*.json`에 둔다.
 
+## 최근 작업 (2026-10-21): 웹 배포본에서 스카이 UI 그림이 전부 빠지던 문제
+- 원인: 그림 주소를 `url("./assets/...")` 처럼 **상대 주소로 CSS 변수**에 넣는데(skyArt·movebox·카지노/타이틀 배경 등), CSS 변수 안의 상대 url 은 그 변수를 쓰는 **CSS 파일 기준**으로 풀린다. 빌드본은 CSS 가 `assets/index-*.css` 라 `assets/assets/...`(404)가 됐다. 개발 서버는 CSS 가 문서에 붙어 멀쩡했다.
+- 고침: `ASSET_BASE`(src/assets/roster.ts)를 `new URL(BASE_URL + 'assets/', document.baseURI)` 로 **절대 주소**로. 빌드본을 vite preview 로 띄워 스카이 대화창·메뉴 버튼·사파리 판 그림이 다시 나오는 것(그림 200)을 확인.
+- 앞으로 CSS 변수에 그림 주소를 넣을 때도 ASSET_BASE 를 쓰면 된다.
+
 ## 최근 작업 (2026-10-21): 전체화면(주소창 숨기기) · 홈 화면 앱(PWA)
 - **로그인 화면 오른쪽 위 끝 [전체화면]**(`src/ui/loginScreen.ts`·`.css` `.login-fullscreen`, 사용자 지시):
   - PC 웹·모바일 모두 누르면 전체화면(+가로 고정 시도), 다시 누르면 원래대로. 글자는 '전체화면' ↔ '창 모드'.

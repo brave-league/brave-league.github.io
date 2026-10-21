@@ -43,24 +43,24 @@
   ],
   "confirm": "숲을 1,500G에 해금할까요?",
   "mons": [
-    "분이벌레 Lv.8",
-    "뿔충이 Lv.5",
-    "과사삭벌레 Lv.8",
-    "해너츠 Lv.10",
-    "체리버 Lv.5",
-    "아노딥스 Lv.9",
-    "릴링 Lv.8",
-    "네오비트 Lv.6",
-    "캡싸이 Lv.8",
-    "아노딥스 Lv.5"
+    "파쪼옥 Lv.10",
+    "꼬시레 Lv.5",
+    "태우지네 Lv.5",
+    "치릴리 Lv.5",
+    "아라리 Lv.9",
+    "나무지기 Lv.9",
+    "흥나숭 Lv.7",
+    "베라카스 Lv.10",
+    "파라스 Lv.5",
+    "헤라크로스 Lv.5"
   ],
   "zoomOut": 0.46,
   "zoomMin": 0.46,
   "pan": {
     "from": 2160,
-    "to": 1309.8822903027065
+    "to": 1214.299632183016
   },
-  "shinySheet": "sprite-shiny/0283/0000/0001/Walk-Anim.png",
+  "shinySheet": "sprite-shiny/0013/0000/0001/Walk-Anim.png",
   "checks": {
     "tenMaps": true,
     "fieldIsFree": true,
