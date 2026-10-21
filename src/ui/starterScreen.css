@@ -6,7 +6,7 @@
   position: fixed;
   inset: 0;
   z-index: 1100;
-  background: #0b0716 center / cover no-repeat;
+  background: #000 center / cover no-repeat;
   color: #f5f6fa;
   font-family: var(--brave-font, 'Malgun Gothic', sans-serif);
   overflow: hidden;

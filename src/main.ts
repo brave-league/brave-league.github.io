@@ -108,7 +108,8 @@ async function main(): Promise<void> {
     if (devPending) return;
     const pending = document.createElement('div');
     pending.id = 'dev-home-pending';
-    pending.style.cssText = `position:fixed;inset:0;z-index:949;background:#6cbf3a url("${MAP_SCREEN_BACKGROUND}") center/cover no-repeat;`;
+    // 배경색은 검정 (fixed 요소의 배경색은 아이패드 상태 표시줄 띠 색이 된다, index.html body 참고). 지도 그림이 다 덮는다.
+    pending.style.cssText = `position:fixed;inset:0;z-index:949;background:#000 url("${MAP_SCREEN_BACKGROUND}") center/cover no-repeat;`;
     document.body.append(pending);
     devPending = pending;
   }

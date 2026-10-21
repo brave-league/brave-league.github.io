@@ -6,7 +6,7 @@
   position: fixed;
   inset: 0;
   z-index: 2000;
-  background: #0b0716 center / cover no-repeat;
+  background: #000 center / cover no-repeat;
   opacity: 0;
   transition: opacity var(--curtain-in, 250ms) ease-out;
   pointer-events: auto;

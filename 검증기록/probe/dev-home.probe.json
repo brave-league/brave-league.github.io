@@ -22,15 +22,15 @@
     "bodyHeight": "720px",
     "docClientHeight": 760
   },
-  "finalVisible": 1,
+  "finalVisible": 2,
   "dom": {
     "mon": [
-      82,
-      102
+      88,
+      110
     ],
     "art": [
-      82,
-      102
+      88,
+      110
     ],
     "artStyle": [
       "122.307px",

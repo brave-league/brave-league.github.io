@@ -20,7 +20,7 @@ body.login-open #stage {
   place-items: center;
   overflow: auto;
   padding: 32px 16px;
-  background: #0b0716 center / cover no-repeat;
+  background: #000 center / cover no-repeat;
   color: var(--login-text);
   font-family: 'Galmuri11B', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
   box-sizing: border-box;

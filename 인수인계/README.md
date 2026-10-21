@@ -77,6 +77,14 @@
   - 몇몇 파일은 CRLF다. 고칠 때 줄 끝을 그대로 둔다.
   - 레벨업 기술표·성비처럼 인터넷이 필요한 자료는 `npm run fetch-*`로 한 번 받아 `scripts/*.json`에 둔다.
 
+## 최근 작업 (2026-10-21): 아이패드 홈 화면 앱에서 위아래 띠가 초록으로 칠해지던 문제
+- 아이패드 사파리(새 iPadOS, 홈 화면 앱)는 위 상태 표시줄·아래 홈 바 띠를 **화면에 고정된(position: fixed) 요소의 배경색**으로 칠한다. 게임판 `body`(fixed)를 목장에서 초록(#6cbf3a)으로 칠해서 띠가 초록이 됐다(다른 화면은 남색 #0b1530). 갤럭시·옛 아이폰은 영향 없음.
+- 고침: fixed 요소의 **배경색은 검정**으로 두고, 보이는 바탕색은 안쪽 한 겹(::before, z-index -1)에 칠한다.
+  - `body`: background #000, 바탕은 `body::before` 의 `--game-bg`(기본 #0b1530, 목장이면 devHomeScreen 이 #6cbf3a 로 바꿈).
+  - `.dev-home-screen`: 초록을 `::before` 로. 로딩용 `#dev-home-pending`·카지노·타이틀 매치·로그인·스타터·로딩 막은 그림이 다 덮으므로 바탕색만 #000.
+  - 앞으로 화면 전체를 덮는 fixed 요소를 만들 때도 배경색은 검정(또는 투명)으로 두고 색은 안쪽 층에 칠한다.
+- 실제 아이패드에서는 아직 확인하지 않았다(사용자 확인). 검증: `dev-home`(--game-bg)·`home-menu`·`title-match`·`free-battle`·`safari`·`box`·`mobile-input`·`fullscreen`·`battle-speed` 화면 그대로.
+
 ## 최근 작업 (2026-10-21): 웹 배포본에서 스카이 UI 그림이 전부 빠지던 문제
 - 원인: 그림 주소를 `url("./assets/...")` 처럼 **상대 주소로 CSS 변수**에 넣는데(skyArt·movebox·카지노/타이틀 배경 등), CSS 변수 안의 상대 url 은 그 변수를 쓰는 **CSS 파일 기준**으로 풀린다. 빌드본은 CSS 가 `assets/index-*.css` 라 `assets/assets/...`(404)가 됐다. 개발 서버는 CSS 가 문서에 붙어 멀쩡했다.
 - 고침: `ASSET_BASE`(src/assets/roster.ts)를 `new URL(BASE_URL + 'assets/', document.baseURI)` 로 **절대 주소**로. 빌드본을 vite preview 로 띄워 스카이 대화창·메뉴 버튼·사파리 판 그림이 다시 나오는 것(그림 200)을 확인.

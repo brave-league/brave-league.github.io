@@ -59,7 +59,7 @@
     const bodyRect = document.body.getBoundingClientRect();
     checks.bodyIs16by9Frame = Math.abs(bodyRect.width / bodyRect.height - 16 / 9) < 0.01;
     checks.frameGreenBarsBlack =
-      getComputedStyle(document.body).backgroundColor === 'rgb(108, 191, 58)' &&
+      getComputedStyle(document.body).getPropertyValue('--game-bg').trim() === '#6cbf3a' &&
       getComputedStyle(document.documentElement).backgroundColor === 'rgb(0, 0, 0)';
     checks.noCareerStore = !window.__pbl?.careerStore;
     // 화면이 창을 꽉 채우는지 진단 (네이비 바디가 비치면 여기서 드러난다).

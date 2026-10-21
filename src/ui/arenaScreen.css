@@ -7,7 +7,7 @@
   inset: 0;
   z-index: 1100;
   overflow: hidden;
-  background: #121216 var(--arena-bg) center / cover no-repeat;
+  background: #000 var(--arena-bg) center / cover no-repeat;
   color: #f3ead0;
   font-family: var(--font-ui);
   user-select: none;

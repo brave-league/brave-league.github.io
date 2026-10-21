@@ -4,6 +4,15 @@ body.dev-home-open .select {
   visibility: hidden;
 }
 
+.dev-home-screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #6cbf3a;
+  pointer-events: none;
+}
+
 .dev-home-screen {
   position: fixed;
   inset: 0;
@@ -15,7 +24,7 @@ body.dev-home-open .select {
   /* overflow:hidden 은 스크롤 컨테이너라 포커스 때 1px 튈 수 있다. clip 은 스크롤 자체를 막는다. */
   overflow: clip;
   contain: paint;
-  background: #6cbf3a;
+  /* 바탕 초록은 ::before 한 겹에 (fixed 요소의 배경색은 아이패드 상태 표시줄 띠 색이 된다, index.html body 참고) */
   color: #f2ffe4;
   font-family: 'Galmuri11B', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
   touch-action: none;

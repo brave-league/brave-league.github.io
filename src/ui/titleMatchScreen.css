@@ -7,7 +7,7 @@
   inset: 0;
   z-index: 1100;
   overflow: hidden;
-  background: #0d1420 var(--title-bg) center / cover no-repeat;
+  background: #000 var(--title-bg) center / cover no-repeat;
   color: #e8f0ff;
   font-family: var(--font-ui);
   user-select: none;
@@ -417,7 +417,7 @@
 /* ---- 밝은 테마 (08_monochrome, data-theme="light") ----
    가운데가 짙은 회색 띠, 양옆이 흰 바탕인 배경이라 판은 흰 카드 + 짙은 글자, 강조는 배경의 하늘색/파랑을 따른다. */
 .title-screen[data-theme='light'] {
-  background-color: #e9ecf0;
+  background-color: #000;
   color: #141a24;
 }
 .title-screen[data-theme='light'] .title-heading {

@@ -649,11 +649,12 @@ export class DevHomeScreen {
     this.root.style.height = '100%';
     this.root.style.zIndex = '950';
     // 지도 그림은 별도 <img> 레이어가 그린다 (클릭/포커스 때 배경이 같이 리페인트되지 않게).
-    this.root.style.backgroundColor = '#6cbf3a';
+    // 바탕 초록은 CSS .dev-home-screen::before 가 칠한다 (루트 배경색은 아이패드 상태 표시줄 띠 색이 되므로 비운다).
     this.root.hidden = false;
     // 지도 레이어가 리페인트 중 잠깐 빠져도 body 의 남색(#0b1530)이 드러나지 않게 게임 화면을 초록으로 칠한다.
     // (화면 바깥 html 은 검은 띠 그대로 둔다.)
-    document.body.style.backgroundColor = '#6cbf3a';
+    // body 배경색이 아니라 body::before 의 --game-bg 로 칠한다 (아이패드 상태 표시줄 띠가 초록이 되지 않게, index.html)
+    document.body.style.setProperty('--game-bg', '#6cbf3a');
     document.body.classList.add('dev-home-open');
     if (this.byKey.size > 0) this.renderMons();
     this.updateCount();
@@ -669,7 +670,7 @@ export class DevHomeScreen {
     this.setPickerOpen(false);
     this.setBuildOpen(false);
     document.body.classList.remove('dev-home-open');
-    document.body.style.removeProperty('background-color');
+    document.body.style.removeProperty('--game-bg');
   }
 
   /**
