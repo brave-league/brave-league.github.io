@@ -77,6 +77,13 @@
   - 몇몇 파일은 CRLF다. 고칠 때 줄 끝을 그대로 둔다.
   - 레벨업 기술표·성비처럼 인터넷이 필요한 자료는 `npm run fetch-*`로 한 번 받아 `scripts/*.json`에 둔다.
 
+## 최근 작업 (2026-10-21): 목장 지도·스카이 UI 미리 받기 (웹)
+- 웹에서 처음 목장에 들어가면 지도(4320×2640, 계절마다 ~6MB)와 스카이 UI 조각이 늦게 떠 어색했다(사용자 지시).
+- `src/ui/preload.ts`(`preloadImages`·`preloadWithin`): 받아서 decode 하고 Image 를 붙잡아 둔다.
+- main.ts 시작 때(로그인 화면 동안): 스카이 조각 24장(`skyArtUrls()`, skyArt.ts) + **지난번 계절** 지도(`seasonMapUrl`, mapBackground.ts, localStorage `pbl:lastSeason`, 없으면 봄) + 목장 화면 코드(`import('./ui/devHomeScreen')`).
+- `openFarm`: 로딩 막 뒤에서 이 세이브 계절의 지도·스카이 조각을 다 받을 때까지 기다린다(최대 8초). 나머지 계절은 원래대로 첫 지도가 뜬 1.5초 뒤 받는다.
+- 확인: 개발 서버에서 로그인 화면만 띄운 상태로 스카이 24장·spring.png·목장 코드가 받아진 것. 회귀 `free-battle`·`home-menu`·`safari`·`title-match`·`game-time`·`dev-home-hud`·`build`.
+
 ## 최근 작업 (2026-10-21): 아이패드 홈 화면 앱에서 위아래 띠가 초록으로 칠해지던 문제
 - 아이패드 사파리(새 iPadOS, 홈 화면 앱)는 위 상태 표시줄·아래 홈 바 띠를 **화면에 고정된(position: fixed) 요소의 배경색**으로 칠한다. 게임판 `body`(fixed)를 목장에서 초록(#6cbf3a)으로 칠해서 띠가 초록이 됐다(다른 화면은 남색 #0b1530). 갤럭시·옛 아이폰은 영향 없음.
 - 고침: fixed 요소의 **배경색은 검정**으로 두고, 보이는 바탕색은 안쪽 한 겹(::before, z-index -1)에 칠한다.

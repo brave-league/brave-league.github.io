@@ -8,6 +8,15 @@ import './skyArt.css';
 const BUTTON_PIECES = ['tl', 't', 'tr', 'l', 'c', 'r', 'bl', 'b', 'br'] as const;
 const PANEL_PIECES = ['l', 'm', 'r'] as const;
 
+/** 스카이 UI 조각 그림 전부 (버튼 9조각 + 펼친 메뉴 1~5칸 × 3조각). 처음 시작할 때 미리 받는다 (main.ts, preload.ts) */
+export function skyArtUrls(): string[] {
+  const urls = BUTTON_PIECES.map((piece) => `${ASSET_BASE}ui/home/sky/button-${piece}.png`);
+  for (let rows = 1; rows <= 5; rows++) {
+    for (const piece of PANEL_PIECES) urls.push(`${ASSET_BASE}ui/home/sky/expanded_${rows}-${piece}.png`);
+  }
+  return urls;
+}
+
 /** 버튼 그림 9조각 주소(--skyb-<조각>)를 이 요소에 넣는다. 안의 .sky-button·.sky-dialog·.home-menu-button 이 쓴다. */
 export function useSkyArt(root: HTMLElement): void {
   for (const piece of BUTTON_PIECES) {

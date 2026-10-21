@@ -81,12 +81,34 @@ import { disableTooltips } from './ui/noTooltips';
 import { installDragScroll } from './ui/dragScroll';
 import { installTouchSupport } from './ui/touchInput';
 import { installMobileFullscreen } from './ui/fullscreen';
+import { preloadImages, preloadWithin } from './ui/preload';
+import { skyArtUrls } from './ui/skyArt';
+import { seasonMapUrl } from './ui/mapBackground';
 import { SelectScreen, type Pick, type TeamPick } from './ui/selectScreen';
 import { StarterScreen } from './ui/starterScreen';
 import { TeamBar } from './ui/teamBar';
 import type { AuthProfile, CareerSaveV1, OwnedPokemon } from './shared/types';
 
 const MAX_STEPS_PER_FRAME = 5;
+
+/** 지난번 목장 계절 (처음 목장 지도를 미리 받을 때 쓴다). 저장소를 못 쓰면 봄 */
+const LAST_SEASON_KEY = 'pbl:lastSeason';
+function lastSeason(): '봄' | '여름' | '가을' | '겨울' {
+  try {
+    const value = localStorage.getItem(LAST_SEASON_KEY);
+    if (value === '봄' || value === '여름' || value === '가을' || value === '겨울') return value;
+  } catch {
+    // 저장소를 못 쓰는 브라우저(사생활 보호 모드 등)
+  }
+  return '봄';
+}
+function rememberSeason(season: '봄' | '여름' | '가을' | '겨울'): void {
+  try {
+    localStorage.setItem(LAST_SEASON_KEY, season);
+  } catch {
+    // 무시
+  }
+}
 
 async function main(): Promise<void> {
   // 마우스를 올려도 브라우저 기본 말풍선(title)이 어느 화면에서도 뜨지 않게 한다.
@@ -96,6 +118,9 @@ async function main(): Promise<void> {
   installTouchSupport();
   // 모바일 브라우저: 첫 터치에 전체화면(주소창 숨김)·가로 고정
   installMobileFullscreen();
+  // 웹: 목장 지도(지난번 계절)·스카이 UI 그림·목장 화면 코드를 로그인 화면 동안 미리 받는다 (2026-10-21, 사용자 지시)
+  preloadImages([...skyArtUrls(), seasonMapUrl(lastSeason())]);
+  void import('./ui/devHomeScreen');
   // 사이트에 들어오면 로그인 화면을 먼저 보여 준다. 아래 로딩(맵·로스터·기술)이 끝날 때까지
   // 덮고 있다가, Google 로그인/게스트를 고르면 걷힌다. 검증 캡처는 ?skipLogin=1 로 건너뛴다.
   const auth = createAuthService();
@@ -176,6 +201,10 @@ async function main(): Promise<void> {
    * 위 HUD 에 세이브의 계절·날·때·등급·돈을 띄운다.
    */
   async function openFarm(roster: RosterEntry[], nextCareer: CareerSaveV1, store: CareerStore): Promise<void> {
+    // 로딩 막 뒤에서 이 세이브 계절의 지도·스카이 UI 를 다 받을 때까지 기다린다 (최대 8초, 처음 들어갈 때 그림이 늦게 뜨지 않게)
+    const season = seasonNameOf(nextCareer.player.season);
+    rememberSeason(season);
+    await preloadWithin([seasonMapUrl(season), ...skyArtUrls()], 8000);
     rosterByKey = new Map(roster.map((entry) => [entry.key, entry]));
     activeCareer = nextCareer;
     activeStore = store;

@@ -48,6 +48,7 @@ import {
   type Facility,
   type FacilityParts,
 } from './homeFacilities';
+import { SEASON_MAP_IMAGE, seasonMapUrl } from './mapBackground';
 import { PobreHud, type PobreHudState, type PobrePeriod, type PobreSeason } from './pobreHud';
 import { createDevOwned } from '../app/career';
 import type { OwnedPokemon } from '../shared/types';
@@ -136,12 +137,7 @@ const PAN_THRESHOLD = 4;
 /** 휠 한 칸(deltaY 100)당 줌 배율 */
 const WHEEL_STEP = 1.2;
 /** 계절 → 지도 그림 (자료/ui/home ui 의 *_3840x2160.png 를 copy-assets 가 옮겨 둔다) */
-const SEASON_IMAGE: Record<PobreSeason, string> = {
-  봄: 'spring',
-  여름: 'summer',
-  가을: 'autumn',
-  겨울: 'winter',
-};
+const SEASON_IMAGE: Record<PobreSeason, string> = SEASON_MAP_IMAGE;
 const SEASON_FADE_MS = 450;
 const TICK_MS = 1000 / 60;
 /**
@@ -242,7 +238,7 @@ function safariSpot(placed: Point[]): Point {
 }
 
 function seasonImageUrl(season: PobreSeason): string {
-  return `${ASSET_BASE}ui/home/${SEASON_IMAGE[season]}.png`;
+  return seasonMapUrl(season);
 }
 
 export class DevHomeScreen {

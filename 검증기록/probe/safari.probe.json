@@ -43,24 +43,24 @@
   ],
   "confirm": "숲을 1,500G에 해금할까요?",
   "mons": [
-    "들눈해 Lv.7",
-    "체리버 Lv.5",
-    "통통코 Lv.8",
-    "비구술 Lv.10",
-    "비구술 Lv.5",
-    "물거미 Lv.7",
-    "딱충이 Lv.9",
-    "차데스 Lv.9",
-    "두르보 Lv.7",
-    "연꽃몬 Lv.8"
+    "나무지기 Lv.10",
+    "들눈해 Lv.10",
+    "세꿀버리 Lv.8",
+    "타타륜 Lv.8",
+    "대로트 Lv.10",
+    "치코리타 Lv.5",
+    "메이클 Lv.6",
+    "소미안 Lv.8",
+    "아노딥스 Lv.9",
+    "페이검 Lv.5"
   ],
   "zoomOut": 0.46,
   "zoomMin": 0.46,
   "pan": {
     "from": 2160,
-    "to": 1386.475412123225
+    "to": 1225.37510729841
   },
-  "shinySheet": "sprite-shiny/0313/0000/0001/Walk-Anim.png",
+  "shinySheet": "sprite-shiny/0708/0000/0001/Walk-Anim.png",
   "checks": {
     "tenMaps": true,
     "fieldIsFree": true,
