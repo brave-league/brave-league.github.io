@@ -1,0 +1,718 @@
+{
+  "trainers": [
+    {
+      "id": "trainer-1",
+      "name": "",
+      "image": null,
+      "color": "#d83a3a",
+      "startLeague": "junior",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-2",
+      "name": "",
+      "image": null,
+      "color": "#2f7fd8",
+      "startLeague": "junior",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-3",
+      "name": "",
+      "image": null,
+      "color": "#2e9e4f",
+      "startLeague": "junior",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-4",
+      "name": "",
+      "image": null,
+      "color": "#e0a51c",
+      "startLeague": "junior",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-5",
+      "name": "",
+      "image": null,
+      "color": "#8a4fd6",
+      "startLeague": "junior",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-6",
+      "name": "",
+      "image": null,
+      "color": "#e06b1c",
+      "startLeague": "junior",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-7",
+      "name": "",
+      "image": null,
+      "color": "#2bb3b3",
+      "startLeague": "junior",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-8",
+      "name": "",
+      "image": null,
+      "color": "#c2477f",
+      "startLeague": "super",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-9",
+      "name": "",
+      "image": null,
+      "color": "#d83a3a",
+      "startLeague": "super",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-10",
+      "name": "",
+      "image": null,
+      "color": "#2f7fd8",
+      "startLeague": "super",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-11",
+      "name": "",
+      "image": null,
+      "color": "#2e9e4f",
+      "startLeague": "super",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-12",
+      "name": "",
+      "image": null,
+      "color": "#e0a51c",
+      "startLeague": "super",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-13",
+      "name": "",
+      "image": null,
+      "color": "#8a4fd6",
+      "startLeague": "super",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-14",
+      "name": "",
+      "image": null,
+      "color": "#e06b1c",
+      "startLeague": "super",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-15",
+      "name": "",
+      "image": null,
+      "color": "#2bb3b3",
+      "startLeague": "super",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-16",
+      "name": "",
+      "image": null,
+      "color": "#c2477f",
+      "startLeague": "hyper",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-17",
+      "name": "",
+      "image": null,
+      "color": "#d83a3a",
+      "startLeague": "hyper",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-18",
+      "name": "",
+      "image": null,
+      "color": "#2f7fd8",
+      "startLeague": "hyper",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-19",
+      "name": "",
+      "image": null,
+      "color": "#2e9e4f",
+      "startLeague": "hyper",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-20",
+      "name": "",
+      "image": null,
+      "color": "#e0a51c",
+      "startLeague": "hyper",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-21",
+      "name": "",
+      "image": null,
+      "color": "#8a4fd6",
+      "startLeague": "hyper",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-22",
+      "name": "",
+      "image": null,
+      "color": "#e06b1c",
+      "startLeague": "hyper",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-23",
+      "name": "",
+      "image": null,
+      "color": "#2bb3b3",
+      "startLeague": "hyper",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-24",
+      "name": "",
+      "image": null,
+      "color": "#c2477f",
+      "startLeague": "hyper",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-25",
+      "name": "",
+      "image": null,
+      "color": "#d83a3a",
+      "startLeague": "hyper",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-26",
+      "name": "",
+      "image": null,
+      "color": "#2f7fd8",
+      "startLeague": "hyper",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-27",
+      "name": "",
+      "image": null,
+      "color": "#2e9e4f",
+      "startLeague": "hyper",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-28",
+      "name": "",
+      "image": null,
+      "color": "#e0a51c",
+      "startLeague": "master",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-29",
+      "name": "",
+      "image": null,
+      "color": "#8a4fd6",
+      "startLeague": "master",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-30",
+      "name": "",
+      "image": null,
+      "color": "#e06b1c",
+      "startLeague": "master",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-31",
+      "name": "",
+      "image": null,
+      "color": "#2bb3b3",
+      "startLeague": "master",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-32",
+      "name": "",
+      "image": null,
+      "color": "#c2477f",
+      "startLeague": "master",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-33",
+      "name": "",
+      "image": null,
+      "color": "#d83a3a",
+      "startLeague": "master",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-34",
+      "name": "",
+      "image": null,
+      "color": "#2f7fd8",
+      "startLeague": "master",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-35",
+      "name": "",
+      "image": null,
+      "color": "#2e9e4f",
+      "startLeague": "master",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-36",
+      "name": "",
+      "image": null,
+      "color": "#e0a51c",
+      "startLeague": "master",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-37",
+      "name": "",
+      "image": null,
+      "color": "#8a4fd6",
+      "startLeague": "master",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-38",
+      "name": "",
+      "image": null,
+      "color": "#e06b1c",
+      "startLeague": "master",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-39",
+      "name": "",
+      "image": null,
+      "color": "#2bb3b3",
+      "startLeague": "master",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-40",
+      "name": "",
+      "image": null,
+      "color": "#c2477f",
+      "startLeague": "brave",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-41",
+      "name": "",
+      "image": null,
+      "color": "#d83a3a",
+      "startLeague": "brave",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-42",
+      "name": "",
+      "image": null,
+      "color": "#2f7fd8",
+      "startLeague": "brave",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-43",
+      "name": "",
+      "image": null,
+      "color": "#2e9e4f",
+      "startLeague": "brave",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-44",
+      "name": "",
+      "image": null,
+      "color": "#e0a51c",
+      "startLeague": "brave",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-45",
+      "name": "",
+      "image": null,
+      "color": "#8a4fd6",
+      "startLeague": "brave",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-46",
+      "name": "",
+      "image": null,
+      "color": "#e06b1c",
+      "startLeague": "brave",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-47",
+      "name": "",
+      "image": null,
+      "color": "#2bb3b3",
+      "startLeague": "brave",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-48",
+      "name": "",
+      "image": null,
+      "color": "#c2477f",
+      "startLeague": "brave",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-49",
+      "name": "",
+      "image": null,
+      "color": "#d83a3a",
+      "startLeague": "brave",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-50",
+      "name": "",
+      "image": null,
+      "color": "#2f7fd8",
+      "startLeague": "brave",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    },
+    {
+      "id": "trainer-51",
+      "name": "",
+      "image": null,
+      "color": "#2e9e4f",
+      "startLeague": "brave",
+      "rosters": {
+        "junior": [],
+        "super": [],
+        "hyper": [],
+        "master": [],
+        "brave": []
+      }
+    }
+  ]
+}

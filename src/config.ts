@@ -58,17 +58,21 @@ export const CAMERA = {
 } as const;
 
 /**
- * 화면 아래의 기술 패널. renderer.ts 가 그리고, 배틀 화면의 메가진화 아이콘(index.html 의 .mega-evo)도
- * 이 자리를 기준으로 놓는다 (캔버스가 1080×720 이라 값에 0.703 을 곱해서 쓴다).
+ * 화면 아래의 기술 패널 (ui/movePanel.ts). 값은 캔버스 px(VIEW 1536×1024)이고, 무대에서는 0.703 을 곱해 쓴다.
+ * 기술 버튼(브레이브 UI 알약) 4개를 2×2 로 쌓아, 왼쪽 팀은 왼쪽 끝 쪽·오른쪽 팀은 오른쪽 끝 쪽에 둔다.
+ * 배틀 화면의 메가진화 아이콘(index.html 의 .mega-evo)도 이 자리를 기준으로 놓는다.
  */
 export const PANEL_SLOTS = 4;
-export const PANEL_BOX_W = 164;
-export const PANEL_BOX_H = 46;
+/** 한 줄에 놓는 기술 버튼 수 (2 → 2×2) */
+export const PANEL_COLS = 2;
+/** 칸 가로 (사용자 요청으로 164 → 230: 기술명 칸을 넓혀 긴 이름도 큰 글자로. 그림은 가운데만 늘린다) */
+export const PANEL_BOX_W = 230;
+export const PANEL_BOX_H = 42;
 export const PANEL_GAP = 6;
-/** 화면 좌우 끝에서 떨어진 거리 */
-export const PANEL_MARGIN = 60;
-/** 기술 상자의 윗변 (그 위에 이름 한 줄이 놓인다) */
-export const PANEL_TOP = VIEW_H - 66;
+/** 화면 좌우 끝에서 떨어진 거리 (사용자 요청으로 60 → 20: 양 끝에 더 붙인다) */
+export const PANEL_MARGIN = 20;
+/** 화면 아래끝에서 패널 아래끝까지 */
+export const PANEL_BOTTOM = 20;
 
 // 피격
 export const HURT_TICKS = 20;

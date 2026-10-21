@@ -117,6 +117,8 @@ export interface TeamSetup {
   autoSend: boolean;
   /** 메가진화를 사람이 정하는지(선택), AI 가 정하는지(자동) */
   mega: MegaMode;
+  /** AI 가 스스로 교체하지 않는다 (프리배틀 야생, 2026-10-21). 쓰러진 뒤 내보내기·기술로 인한 교체는 그대로 */
+  noSwitch?: boolean;
 }
 
 /** 한쪽의 출전 설정. 포켓몬 한 마리만 넘기면 한 마리짜리 팀으로 친다 */
@@ -1214,7 +1216,7 @@ export class Game implements Battle {
       if (this.megaMode(side) === 'auto' && this.canMega(side) && chooseMega(active, this.fighters[1 - side])) {
         this.requestMega(side);
       }
-      if (this.setups[side].control !== 'ai' || this.tick % AI_SWITCH_INTERVAL !== 0) continue;
+      if (this.setups[side].control !== 'ai' || this.setups[side].noSwitch || this.tick % AI_SWITCH_INTERVAL !== 0) continue;
       if (!this.canSwitch(side)) continue;
       const index = chooseSwitch(this.teams[side], active, this.fighters[1 - side], this.entryCost(side));
       if (index !== null) this.requestSwitch(side, index);

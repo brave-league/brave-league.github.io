@@ -1,0 +1,23 @@
+{
+  "grid": [
+    812,
+    563
+  ],
+  "party": [
+    "7158f421-a5c4-4153-8549-5e6a56cebe43",
+    "440fa8e9-504d-4a3f-90ca-d4acaaeaa297",
+    "73e68d1e-2e19-4bb4-9945-eb89a08dab69",
+    "5ddfba23-2b27-4b69-bb73-62ee57d49b25"
+  ],
+  "checks": {
+    "ranchOverflows": true,
+    "tapSelects": true,
+    "shortDragNoLift": true,
+    "longPressLifts": true,
+    "scrollBlockedWhileHeld": true,
+    "moved": true,
+    "scrollFreeWhenIdle": true,
+    "mouseDragImmediate": true
+  },
+  "failed": []
+}

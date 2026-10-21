@@ -1,0 +1,327 @@
+/* 개발자 모드 '리그 설정' 탭 (src/ui/leagueEditor.ts). 다른 탭(.dev-durations)과 같은 판 */
+.dev-league {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.dev-league[hidden] {
+  display: none;
+}
+.dev-league-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.dev-league-head .dev-hint {
+  flex-basis: 100%;
+  margin: 0;
+}
+.dev-league-status {
+  font-size: 13px;
+}
+.dev-league-status[data-tone='ok'] {
+  color: #6fd18a;
+}
+.dev-league-status[data-tone='warn'] {
+  color: #ffd166;
+}
+.dev-league-status[data-tone='error'] {
+  color: #ff7a6e;
+}
+.dev-league-save {
+  font-weight: 700;
+}
+.dev-league-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 10px;
+}
+.dev-league-trainers {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+}
+.dev-league-count {
+  margin: 0 0 2px;
+  font-size: 12px;
+  opacity: 0.8;
+}
+.dev-league-trainer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--trainer-color);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.dev-league-trainer[aria-pressed='true'] {
+  background: rgba(255, 255, 255, 0.14);
+  outline: 1px solid var(--trainer-color);
+}
+.dev-league-thumb {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.3);
+  font-weight: 700;
+}
+.dev-league-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.dev-league-trainer-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 12px;
+}
+.dev-league-trainer-text strong {
+  overflow: hidden;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dev-league-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.dev-league-top {
+  display: flex;
+  gap: 12px;
+}
+.dev-league-image {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 120px;
+  height: 120px;
+  overflow: hidden;
+  border: 2px dashed var(--line);
+  border-radius: 10px;
+  font-size: 12px;
+  text-align: center;
+  white-space: pre-line;
+  cursor: pointer;
+}
+.dev-league-image.is-over {
+  border-color: #ffd166;
+}
+.dev-league-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.dev-league-image input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.dev-league-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 8px;
+}
+.dev-league-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+}
+.dev-league-field input[type='text'] {
+  width: 180px;
+}
+.dev-league-field.is-small input[type='text'] {
+  width: 160px;
+}
+.dev-league-field.is-small input[type='number'] {
+  width: 56px;
+}
+.dev-league-members {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.dev-league-member {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+}
+.dev-league-member-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.dev-league-member-head input {
+  flex: 1;
+  min-width: 0;
+}
+.dev-league-face {
+  display: block;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.3);
+}
+.dev-league-face img {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.dev-league-member-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 6px;
+}
+.dev-league-check {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+}
+.dev-league-moves {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+.dev-league-moves input {
+  min-width: 0;
+}
+.dev-league-stats summary {
+  font-size: 12px;
+  cursor: pointer;
+}
+.dev-league-stat-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 4px;
+  margin-top: 4px;
+}
+.dev-league-stat-title {
+  width: 44px;
+  font-size: 12px;
+}
+.dev-league-add {
+  align-self: flex-start;
+}
+.dev-league-warnings {
+  margin: 0;
+  padding: 8px 8px 8px 24px;
+  border-radius: 8px;
+  background: rgba(255, 209, 102, 0.12);
+  color: #ffd166;
+  font-size: 12px;
+}
+.dev-league-warnings[hidden] {
+  display: none;
+}
+/* 시작 리그 정원이 맞지 않는 탭 */
+.dev-league-tabs .segment.is-off {
+  color: #ffd166;
+}
+.dev-league-roster-tabs {
+  align-self: flex-start;
+}
+.dev-league-roster-note {
+  margin: 0;
+}
+
+/* 검색 고르기 칸 (datalist 대신 — 앱 창에서 휠 스크롤이 되게) */
+.dev-pick {
+  position: relative;
+  min-width: 0;
+}
+.dev-league-member-head .dev-pick {
+  flex: 1;
+}
+.dev-pick input {
+  box-sizing: border-box;
+  width: 100%;
+}
+.dev-pick-list {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  z-index: 50;
+  box-sizing: border-box;
+  min-width: 100%;
+  width: max-content;
+  max-width: 340px;
+  max-height: 260px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #0d1530;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+}
+.dev-pick-list[hidden] {
+  display: none;
+}
+.dev-pick-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.dev-pick-item small {
+  flex: none;
+  opacity: 0.6;
+  font-size: 11px;
+}
+.dev-pick-item:hover,
+.dev-pick-item.is-active {
+  background: rgba(255, 216, 74, 0.18);
+}
+.dev-pick-more {
+  margin: 4px 8px;
+  font-size: 11px;
+  opacity: 0.7;
+}
+.dev-league-field.is-small .dev-pick {
+  width: 160px;
+}

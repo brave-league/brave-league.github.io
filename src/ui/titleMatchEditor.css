@@ -1,0 +1,59 @@
+/* 개발자 모드 '타이틀 매치' 탭 (src/ui/titleMatchEditor.ts). 판 모양은 리그 설정(leagueEditor.css dev-league-*)을 같이 쓴다. */
+.dev-title-stars {
+  flex-wrap: nowrap;
+}
+.dev-title-tools {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.dev-title-row .dev-league-trainer-text span {
+  white-space: nowrap;
+}
+.dev-title-fields {
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+.dev-title-id {
+  align-self: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(127, 196, 255, 0.15);
+  font-family: monospace;
+  font-size: 12px;
+}
+.dev-title-desc {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 8px 0;
+}
+.dev-title-desc textarea {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  font: inherit;
+}
+.dev-title-rules {
+  margin-bottom: 8px;
+  padding: 8px;
+  border: 1px solid rgba(127, 196, 255, 0.25);
+  border-radius: 8px;
+}
+.dev-title-types {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  margin-top: 6px;
+}
+.dev-title-types-label {
+  min-width: 120px;
+  font-size: 12px;
+  opacity: 0.8;
+}
+.dev-title-rules-title {
+  margin: 0 0 6px;
+  font-size: 13px;
+  opacity: 0.85;
+}

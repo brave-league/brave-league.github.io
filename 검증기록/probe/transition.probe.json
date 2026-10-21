@@ -1,0 +1,60 @@
+{
+  "timings": {
+    "loginToFarm": {
+      "opaqueAt": 323,
+      "total": 1141
+    },
+    "farmToBattle": {
+      "opaqueAt": 263,
+      "total": 1126
+    },
+    "battleToFarm": {
+      "opaqueAt": 283,
+      "total": 1085
+    },
+    "farmToSafari": {
+      "opaqueAt": 270,
+      "total": 1115
+    },
+    "safariToFarm": {
+      "opaqueAt": 275,
+      "total": 1085
+    }
+  },
+  "order": [
+    "a-start",
+    "a-end",
+    "b-start"
+  ],
+  "checks": {
+    "loginToFarmShown": true,
+    "loginToFarmSwapUnderCover": true,
+    "loginToFarmRhythm": true,
+    "loginToFarmPaused": true,
+    "farmAfter": true,
+    "curtainLook": true,
+    "farmToBattleShown": true,
+    "farmToBattleSwapUnderCover": true,
+    "farmToBattleRhythm": true,
+    "farmToBattlePaused": true,
+    "battleAfter": true,
+    "battleToFarmShown": true,
+    "battleToFarmSwapUnderCover": true,
+    "battleToFarmRhythm": true,
+    "battleToFarmPaused": true,
+    "farmAgain": true,
+    "farmToSafariShown": true,
+    "farmToSafariSwapUnderCover": true,
+    "farmToSafariRhythm": true,
+    "farmToSafariPaused": true,
+    "safariAfter": true,
+    "safariToFarmShown": true,
+    "safariToFarmSwapUnderCover": true,
+    "safariToFarmRhythm": true,
+    "safariToFarmPaused": true,
+    "farmFinal": true,
+    "queued": true,
+    "hiddenAtEnd": true
+  },
+  "failed": []
+}

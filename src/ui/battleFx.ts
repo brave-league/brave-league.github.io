@@ -396,6 +396,24 @@ export class BattleFX {
     });
   }
 
+  /**
+   * 기술명과 같은 팝업으로 아무 글을 띄운다 (사파리 포획: '대성공! 포획률 +50%!' · '포획 성공!' · '도망쳤다!' 등).
+   * 흰 글자 + color 외곽선, 머리 위에 링이 퍼진다.
+   */
+  announce(target: FxTarget, text: string, color = '#ffd94a', { size = 34, life = 1100 } = {}): Promise<void> {
+    const at = this._screen(target);
+    this._ring(at, color, 0.7);
+    return this._pop(at, text, {
+      size,
+      fill: '#ffffff',
+      stroke: color,
+      outline: OUTLINE,
+      enter: 'cast',
+      life,
+      layer: 'world',
+    });
+  }
+
   // =====================================================
   // 3) 한 대 맞았을 때 한꺼번에 (킷의 hit)
   //    차례: 히트스톱 → 숫자 → 급소 → 효과 → (기절)

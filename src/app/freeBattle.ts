@@ -1,0 +1,270 @@
+// 프리배틀: 난이도별 야생 팀 생성, 승리 보상(경험치·레벨업·기술 대기열), 기술 습득/교체.
+// 배틀 엔진은 커리어를 모르므로, 배틀이 끝난 뒤 main.ts 가 이 함수들로 세이브를 갱신한다.
+import type { RosterEntry } from '../assets/roster';
+import { DATA, levelUpMovesBetween } from '../game/data';
+import { expForLevel, expGainForDefeat, expProfileOf, levelForExp, wildEligible } from '../game/exp';
+import type { CareerSaveV1, OwnedPokemon } from '../shared/types';
+import { createWildOwned, healParty, normalizeOwned, ownedStats, withUpdatedAt } from './career';
+import { evolutionTarget, withNotice } from './evolution';
+import { levelCapOf, rankOf } from './ranks';
+
+export type FreeBattleTierId = 'beginner' | 'intermediate' | 'advanced';
+
+export interface FreeBattleTier {
+  id: FreeBattleTierId;
+  ko: string;
+  minLevel: number;
+  maxLevel: number;
+  /** 화면에 그대로 보여 주는 설명 */
+  desc: string;
+}
+
+export const FREE_BATTLE_TIERS: FreeBattleTier[] = [
+  {
+    id: 'beginner',
+    ko: '초급 배틀',
+    minLevel: 1,
+    maxLevel: 5,
+    desc: '초급 배틀 (LV.1~5 야생의 랜덤한 포켓몬과 대결합니다.)',
+  },
+  {
+    id: 'intermediate',
+    ko: '중급 배틀',
+    minLevel: 10,
+    maxLevel: 20,
+    desc: '중급 배틀 (LV.10~20의 야생의 랜덤한 포켓몬과 대결합니다.)',
+  },
+  {
+    id: 'advanced',
+    ko: '고급 배틀',
+    minLevel: 20,
+    maxLevel: 30,
+    desc: '고급 배틀 (LV.20~30의 야생의 랜덤한 포켓몬과 대결합니다.)',
+  },
+];
+
+/** 야생 한 마리: 목록 항목과 그 레벨로 만든 개체 */
+export interface WildOpponent {
+  entry: RosterEntry;
+  owned: OwnedPokemon;
+  level: number;
+}
+
+export function tierById(id: FreeBattleTierId): FreeBattleTier {
+  return FREE_BATTLE_TIERS.find((tier) => tier.id === id) ?? FREE_BATTLE_TIERS[0];
+}
+
+/**
+ * 선택한 마리 수만큼 야생 팀을 만든다.
+ * - 티어 범위의 정수 레벨을 뽑고, 그 레벨에 맞는 진화 단계의 기본 모습만 고른다.
+ * - 전설·환상·울트라비스트(와 진화 전)·패러독스는 제외된다 (src/game/exp.ts 의 wildEligible).
+ * - 아이템 사용·통신으로 진화한 종도 뺀다 — 레벨대에 비해 너무 강하다 (사용자 결정 2026-10-20, 사파리는 그대로).
+ * - 같은 팀 안에서 같은 종은 되도록 피한다.
+ * @param random 테스트에서 결과를 고정하려고 넘길 수 있다.
+ */
+export function rollWildTeam(
+  roster: RosterEntry[],
+  count: number,
+  tier: FreeBattleTier,
+  random: () => number = Math.random,
+): WildOpponent[] {
+  const wanted = Math.max(1, Math.min(3, Math.floor(count)));
+  const base = roster.filter((entry) => entry.available && entry.key === entry.no);
+  const used = new Set<string>();
+  const out: WildOpponent[] = [];
+  for (let i = 0; i < wanted; i++) {
+    const level = Math.max(
+      tier.minLevel,
+      Math.min(tier.maxLevel, tier.minLevel + Math.floor(random() * (tier.maxLevel - tier.minLevel + 1))),
+    );
+    const candidates = base.filter((entry) => wildEligible(entry, level) && !expProfileOf(entry).tradeOrItemEvo);
+    if (candidates.length === 0) {
+      throw new Error(`LV.${level} 야생 포켓몬 후보를 찾지 못했습니다.`);
+    }
+    const fresh = candidates.filter((entry) => !used.has(entry.no));
+    const pool = fresh.length > 0 ? fresh : candidates;
+    const entry = pool[Math.min(pool.length - 1, Math.floor(random() * pool.length))];
+    used.add(entry.no);
+    out.push({ entry, owned: createWildOwned(entry, level), level });
+  }
+  return out;
+}
+
+/** 쓰러뜨린 야생들의 경험치 합 (원작 획득 공식 × 3) */
+export function battleExpReward(wilds: WildOpponent[]): number {
+  return wilds.reduce((sum, wild) => sum + expGainForDefeat(wild.entry, wild.level), 0);
+}
+
+/** 결과 화면 한 줄 */
+export interface BattleRewardRow {
+  id: string;
+  speciesKey: string;
+  name: string;
+  shiny: boolean;
+  gender: 'male' | 'female' | 'none';
+  beforeLevel: number;
+  afterLevel: number;
+  beforeExp: number;
+  afterExp: number;
+  /** 실제로 오른 경험치 (등급 성장 제한에 닿아 있으면 0 — 넘친 경험치는 버린다) */
+  gain: number;
+  /** 이 배틀 때 트레이너 등급의 성장 레벨 제한과 그 등급 */
+  levelCap: number;
+  capRank: string;
+  /** 이번에 새로 대기열에 들어간 기술 */
+  newMoves: string[];
+  /** 처리해야 할 대기 기술 전체 */
+  pendingMoves: string[];
+}
+
+export interface AppliedBattleResult {
+  career: CareerSaveV1;
+  rows: BattleRewardRow[];
+  /** 이번 배틀에서 상대가 준 경험치 합 (나누기 전) */
+  totalGain: number;
+}
+
+/**
+ * 배틀 결과를 세이브에 반영한다.
+ * - 이겼을 때만 야생들의 경험치 합을 출전 마리 수로 나눠 한 마리씩 받는다.
+ *   나눠떨어지지 않는 나머지는 출전 순서가 빠른 포켓몬부터 1씩 더 받는다.
+ *   기절한 개체도 받는다.
+ * - 레벨업하면 그 사이에 배우는 기술을 pendingMoves 에 쌓는다.
+ * - 결과와 상관없이 파티 전원을 회복한다 (사용자 결정).
+ */
+export function applyBattleResult(
+  career: CareerSaveV1,
+  byKey: Map<string, RosterEntry>,
+  selectedIds: string[],
+  wilds: WildOpponent[],
+  won: boolean,
+): AppliedBattleResult {
+  const totalGain = won ? battleExpReward(wilds) : 0;
+  // 등급별 성장 레벨 제한 (주니어 20 … 챔피언 100). 제한 레벨의 시작 경험치를 넘게는 쌓이지 않는다(버려진다).
+  const capRank = rankOf(career.player.rank);
+  const levelCap = levelCapOf(capRank);
+  // 상대 경험치 합을 출전 수로 나눈다. 나머지는 앞 순서부터 1씩 (합계를 버리지 않는다).
+  const shareBase = selectedIds.length > 0 ? Math.floor(totalGain / selectedIds.length) : 0;
+  const remainder = selectedIds.length > 0 ? totalGain % selectedIds.length : 0;
+  const shareById = new Map(
+    selectedIds.map((id, index) => [id, shareBase + (index < remainder ? 1 : 0)]),
+  );
+  const selected = new Set(selectedIds);
+  const rows: BattleRewardRow[] = [];
+  // 이번 배틀에서 생긴 목장 알림의 시각 (새 기술 → 진화 순으로 1ms 차이: 같은 배틀이면 진화 말풍선이 먼저 뜬다)
+  const now = Date.now();
+  const owned = career.owned.map((source) => {
+    const entry = byKey.get(source.speciesKey);
+    if (!entry || !selected.has(source.id)) return source;
+    const gain = shareById.get(source.id) ?? 0;
+    const mon = normalizeOwned(source, entry);
+    const beforeLevel = mon.level;
+    const beforeExp = mon.exp;
+    const maxExp = expForLevel(entry.no, levelCap);
+    const afterExp = Math.max(beforeExp, Math.min(maxExp, beforeExp + gain));
+    const afterLevel = levelForExp(entry.no, afterExp);
+    const pending = [...(mon.pendingMoves ?? [])];
+    const newMoves = levelUpMovesBetween(entry.dataId, beforeLevel, afterLevel).filter(
+      (id) => !mon.moves.includes(id) && !pending.includes(id),
+    );
+    pending.push(...newMoves);
+    let next: OwnedPokemon = {
+      ...mon,
+      level: afterLevel,
+      exp: afterExp,
+      pendingMoves: pending,
+    };
+    // 목장 알림: 새 기술이 생겼으면 전구, 이번 레벨업으로 처음 진화할 수 있게 되었으면 별.
+    if (newMoves.length > 0) next = withNotice(next, 'learn', now);
+    if (afterLevel > beforeLevel && !evolutionTarget(entry, mon, byKey) && evolutionTarget(entry, next, byKey)) {
+      next = withNotice(next, 'evolve', now + 1);
+    }
+    rows.push({
+      id: next.id,
+      speciesKey: next.speciesKey,
+      name: next.nickname || entry.ko,
+      shiny: next.shiny,
+      gender: next.gender,
+      beforeLevel,
+      afterLevel,
+      beforeExp,
+      afterExp,
+      gain: Math.max(0, afterExp - beforeExp),
+      levelCap,
+      capRank,
+      newMoves,
+      pendingMoves: pending,
+    });
+    return next;
+  });
+  // 결과 창은 출전 순서대로 보여 준다.
+  rows.sort((a, b) => selectedIds.indexOf(a.id) - selectedIds.indexOf(b.id));
+  // 회복은 경험치·레벨을 반영한 뒤에 한다 (레벨업으로 최대 HP 가 늘 수 있다).
+  const healed = healParty({ ...career, owned }, byKey);
+  return { career: healed, rows, totalGain };
+}
+
+/**
+ * 대기 중인 기술을 배운다.
+ * - 4칸 미만이면 뒤에 추가한다.
+ * - 4칸이면 replaceIndex 자리를 잊고 그 자리에 넣는다.
+ * - 새 기술의 PP 는 최대 PP 로 채운다.
+ */
+export function learnPendingMove(
+  career: CareerSaveV1,
+  byKey: Map<string, RosterEntry>,
+  monId: string,
+  moveId: string,
+  replaceIndex: number | null,
+): CareerSaveV1 {
+  const move = DATA.moves[moveId];
+  if (!move?.usable) return career;
+  let changed = false;
+  const owned = career.owned.map((source) => {
+    if (source.id !== monId) return source;
+    const entry = byKey.get(source.speciesKey);
+    const mon = normalizeOwned(source, entry);
+    if (!mon.moves.includes(moveId) && !(mon.pendingMoves ?? []).includes(moveId)) return mon;
+    if (mon.moves.includes(moveId)) {
+      changed = true;
+      return { ...mon, pendingMoves: (mon.pendingMoves ?? []).filter((id) => id !== moveId) };
+    }
+    let moves = [...mon.moves];
+    let pp = [...mon.pp];
+    if (moves.length < 4) {
+      moves.push(moveId);
+      pp.push(move.pp);
+    } else if (replaceIndex !== null && replaceIndex >= 0 && replaceIndex < 4) {
+      moves[replaceIndex] = moveId;
+      pp[replaceIndex] = move.pp;
+    } else {
+      return mon;
+    }
+    changed = true;
+    // 잊은 기술이 대기열에 남아 있지 않게 정리한다 (보통은 대기열에 없다).
+    const pending = (mon.pendingMoves ?? []).filter((id) => id !== moveId && !moves.includes(id));
+    return { ...mon, moves, pp, pendingMoves: pending };
+  });
+  if (!changed) return career;
+  return withUpdatedAt({
+    ...career,
+    owned: owned.map((mon) => {
+      if (mon.id !== monId) return mon;
+      const entry = byKey.get(mon.speciesKey);
+      return entry ? { ...mon, hp: Math.min(ownedStats(entry, mon).hp, mon.hp) } : mon;
+    }),
+  });
+}
+
+/** 대기 중인 기술을 그만둔다 (대기열에서 지운다). */
+export function discardPendingMove(career: CareerSaveV1, monId: string, moveId: string): CareerSaveV1 {
+  let changed = false;
+  const owned = career.owned.map((mon) => {
+    if (mon.id !== monId) return mon;
+    const pending = (mon.pendingMoves ?? []).filter((id) => id !== moveId);
+    if (pending.length === (mon.pendingMoves ?? []).length) return mon;
+    changed = true;
+    return { ...mon, pendingMoves: pending };
+  });
+  return changed ? withUpdatedAt({ ...career, owned }) : career;
+}

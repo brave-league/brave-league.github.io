@@ -2,12 +2,31 @@ import { preloadItemIcons } from './assets/itemIcon';
 import { preloadMegaFx } from './assets/megaFx';
 import { preloadSwapFx } from './assets/releaseFx';
 import { preloadRings } from './assets/ring';
-import { loadMegaForms, loadRoster, type RosterEntry } from './assets/roster';
+import { ASSET_BASE, loadMegaForms, loadRoster, type RosterEntry } from './assets/roster';
 import { loadSpriteSet } from './assets/spriteSet';
 import { preloadVfx } from './assets/vfx';
 import { createAuthService } from './app/auth';
 import { SupabaseCareerStore, SyncedCareerStore } from './app/cloudSave';
+import {
+  buildOfOwned,
+  createStarterCareer,
+  hasChosenStarter,
+  normalizeOwned,
+  partyMons,
+  withUpdatedAt,
+} from './app/career';
+import {
+  applyBattleResult,
+  battleExpReward,
+  discardPendingMove,
+  FREE_BATTLE_TIERS,
+  learnPendingMove,
+  rollWildTeam,
+  type FreeBattleTier,
+  type WildOpponent,
+} from './app/freeBattle';
 import { accountDbName, guestDbName, LocalCareerStore, type CareerStore } from './app/save';
+import { loadStarters } from './assets/starters';
 import { TICK_MS, VIEW_H, VIEW_W } from './config';
 import { ABILITIES } from './game/abilities';
 import { ABILITY_TEXT } from './game/abilityText';
@@ -15,6 +34,14 @@ import { ailmentFxSetting, ailmentFxSettings } from './game/ailmentFx';
 import { defaultBuild } from './game/build';
 import { DATA, loadGameData } from './game/data';
 import { DAMAGE_DEFS, damageValue } from './game/damage';
+import {
+  EXP,
+  EXP_LEVEL_MAX,
+  expForLevel,
+  expProgress,
+  levelForExp,
+  wildEligible,
+} from './game/exp';
 import { Game, type TeamSetup } from './game/game';
 import { FIELD } from './game/field';
 import { hitInfo } from './game/hit';
@@ -25,20 +52,47 @@ import { BattleCamera } from './render/camera';
 import { Renderer } from './render/renderer';
 import { BattleFX } from './ui/battleFx';
 import { BattleHud } from './ui/battleHud';
+import { BattleLobby } from './ui/battleLobby';
+import { BattleResultScreen } from './ui/battleResultScreen';
+import { BattleSpeedBox, normalizeBattleSpeed, type BattleSpeed } from './ui/battleSpeedBox';
+import { applyBraveTheme, BRAVE_THEMES, savedBraveTheme, type BraveArea } from './ui/braveTheme';
 import type { DevTools } from './ui/devTools';
 import { MegaButton } from './ui/megaButton';
 import { MoveDemo } from './ui/moveDemo';
+import { MoveLearnPanel } from './ui/moveLearnPanel';
+import { EvolvePanel } from './ui/evolvePanel';
+import { evolutionTarget, evolveOwned, snoozeNotice } from './app/evolution';
+import type { PokemonNoticeKind } from './shared/types';
+import { advanceTime, periodOf, seasonNameOf, yearOf } from './app/gameTime';
+import { loadSafariMaps, rollSafariMons, safariMapImage, unlockSafari, type SafariMap } from './app/safari';
+import { addCaught, loadCatchRules } from './app/safariCatch';
+import type { SafariLobby } from './ui/safariLobby';
+import type { BoxScreen } from './ui/boxScreen';
+import type { TrainingScreen } from './ui/trainingScreen';
+import type { PartTimeScreen } from './ui/partTimeScreen';
+import type { CasinoLobby } from './ui/casinoLobby';
+import type { ArenaScreen } from './ui/arenaScreen';
+import { loadingCurtainState, preloadLoadingCurtain, runTransition } from './ui/loadingCurtain';
 import { MovePanel } from './ui/movePanel';
 import type { DevHomeScreen } from './ui/devHomeScreen';
 import { LoginScreen, shouldShowLogin } from './ui/loginScreen';
 import { MAP_SCREEN_BACKGROUND } from './ui/mapBackground';
+import { disableTooltips } from './ui/noTooltips';
+import { installDragScroll } from './ui/dragScroll';
+import { installTouchSupport } from './ui/touchInput';
 import { SelectScreen, type Pick, type TeamPick } from './ui/selectScreen';
+import { StarterScreen } from './ui/starterScreen';
 import { TeamBar } from './ui/teamBar';
-import type { AuthProfile } from './shared/types';
+import type { AuthProfile, CareerSaveV1, OwnedPokemon } from './shared/types';
 
 const MAX_STEPS_PER_FRAME = 5;
 
 async function main(): Promise<void> {
+  // 마우스를 올려도 브라우저 기본 말풍선(title)이 어느 화면에서도 뜨지 않게 한다.
+  disableTooltips();
+  // 모바일 대응 (2026-10-21): 목록은 끌어서 스크롤, 길게 누르기 메뉴 막기
+  installDragScroll();
+  installTouchSupport();
   // 사이트에 들어오면 로그인 화면을 먼저 보여 준다. 아래 로딩(맵·로스터·기술)이 끝날 때까지
   // 덮고 있다가, Google 로그인/게스트를 고르면 걷힌다. 검증 캡처는 ?skipLogin=1 로 건너뛴다.
   const auth = createAuthService();
@@ -64,6 +118,946 @@ async function main(): Promise<void> {
   // 변수 자체를 클로저 안에서 대입하면 TS 가 바깥에서 null 로 좁혀 버리므로 홀더를 쓴다.
   const devScreen: { home: DevHomeScreen | null } = { home: null };
   let devRoster: RosterEntry[] = [];
+  // 맵 목록(맵 그림까지)과 포켓몬 목록·기술 데이터. 로그인 화면이 떠 있는 동안 받아 두고,
+  // 게스트/로그인으로 들어갈 때(파트너 고르기·목장)도 이 준비를 기다린다.
+  const gameReady = Promise.all([
+    loadMaps(),
+    loadRoster(),
+    loadGameData(),
+    // 캔버스 글자(도트 글꼴)가 첫 프레임부터 대체 글꼴로 그려지지 않게 미리 받는다 (실패해도 진행).
+    document.fonts.load('15px "Galmuri11B"').catch(() => []),
+  ]);
+
+  // 지금 플레이 중인 커리어·목장·배틀 로비/결과/기술 습득 창. 목장은 한 번 만들고 계속 쓴다.
+  let activeCareer: CareerSaveV1 | null = null;
+  let activeStore: CareerStore | null = null;
+  let farm: DevHomeScreen | null = null;
+  let rosterByKey = new Map<string, RosterEntry>();
+  let battleLobby: BattleLobby | null = null;
+  let resultScreen: BattleResultScreen | null = null;
+  let moveLearn: MoveLearnPanel | null = null;
+  let evolvePanel: EvolvePanel | null = null;
+  /** 외출 > 사파리존: 맵 목록 창, 사파리 화면(한 번 만들어 맵마다 다시 쓴다), 지금 사파리 안인지 */
+  let safariLobby: SafariLobby | null = null;
+  let safariScreen: DevHomeScreen | null = null;
+  let inSafari = false;
+  /** 포켓몬 > 박스 화면 */
+  let boxScreen: BoxScreen | null = null;
+  /** 훈련 팝업 */
+  let trainingScreen: TrainingScreen | null = null;
+  /** 아르바이트 팝업 */
+  let partTimeScreen: PartTimeScreen | null = null;
+  /** 카지노 판 · 지하 투기장 화면 */
+  let casinoLobby: CasinoLobby | null = null;
+  let arenaScreen: ArenaScreen | null = null;
+  /** 배틀 > 타이틀 매치 화면 (src/ui/titleMatchScreen.ts) */
+  let titleScreen: import('./ui/titleMatchScreen').TitleMatchScreen | null = null;
+  /** 투기장 결과 창 (뜬 동안은 다시 띄우지 않는다) */
+  let arenaResult: HTMLElement | null = null;
+  /** 지금 프리배틀 중인지 (Esc·R 로 선택 화면에 돌아가거나 리셋하지 않게) */
+  let careerBattle = false;
+  /** 배틀 배속 (1 · 1.5 · 2 · 2.5). 세이브 player.battleSpeed 에서 읽고, 버튼을 누르면 저장한다. */
+  let battleSpeed: BattleSpeed = 1;
+  /** 배속 저장은 눌린 순서대로 줄 세운다 (배틀 결과 저장과 순서가 뒤집혀 옛 세이브를 덮지 않게). */
+  let battleSpeedSave: Promise<void> = Promise.resolve();
+  // 로그인 화면이 먼저 뜨면 목장이 배틀 화면(select·fx·카메라)보다 먼저 열릴 수 있다.
+  // 외출 > 배틀은 이 약속이 풀린 뒤에 시작한다.
+  const battleReadyHolder: { resolve: (() => void) | null } = { resolve: null };
+  const battleReady = new Promise<void>((resolve) => {
+    battleReadyHolder.resolve = resolve;
+  });
+
+  /**
+   * 플레이어 목장(홈 화면 플레이어 모드)을 연다: 개발용 UI 없이 세이브 파티의 포켓몬(개체 정보 그대로)만 세우고,
+   * 위 HUD 에 세이브의 계절·날·때·등급·돈을 띄운다.
+   */
+  async function openFarm(roster: RosterEntry[], nextCareer: CareerSaveV1, store: CareerStore): Promise<void> {
+    rosterByKey = new Map(roster.map((entry) => [entry.key, entry]));
+    activeCareer = nextCareer;
+    activeStore = store;
+    battleSpeed = normalizeBattleSpeed(nextCareer.player.battleSpeed);
+    let created = false;
+    if (!farm) {
+      const { DevHomeScreen: Screen } = await import('./ui/devHomeScreen');
+      farm = new Screen({
+        mode: 'player',
+        partners: partyMons(nextCareer, rosterByKey),
+        hudState: hudStateOf(nextCareer),
+        // 테스트용: 확인 없이 세이브를 지우고 타이틀(로그인 화면)로 돌아간다.
+        onReset: async () => {
+          try {
+            await store.delete(0);
+          } catch (error) {
+            console.warn('세이브를 지우지 못했습니다', error);
+          }
+          window.location.reload();
+        },
+        // 배틀 > 프리배틀: 프리배틀 로비(난이도 고르기부터)를 연다.
+        onMenuSelect: (menuId, label) => {
+          if (menuId === 'battle' && label === '프리배틀') void openBattleLobby();
+          if (menuId === 'battle' && label === '타이틀 매치') void openTitleMatch();
+          if (menuId === 'outing' && label === '사파리존') void openSafariLobby();
+          if (menuId === 'pokemon' && label === '박스') void openBoxScreen();
+          if (menuId === 'training' && label === '트레이닝') void openTraining();
+          if (menuId === 'outing' && label === '아르바이트') void openPartTime();
+          if (menuId === 'outing' && label === '카지노') void openCasino();
+        },
+        // 레벨업 기술이 쌓인 포켓몬의 전구 말풍선(또는 오른쪽 전구 목록).
+        onLearnMoves: (owned) => openMoveLearn(owned),
+        // 진화할 수 있는 포켓몬의 별 말풍선(또는 오른쪽 별 목록).
+        onEvolve: (owned) => openEvolve(owned),
+      });
+      farm.setRoster(roster);
+      created = true;
+    } else {
+      farm.setRoster(roster);
+    }
+    login?.dismiss();
+    // 새로 만든 목장은 setRoster 가 이미 파티를 세웠다. 다시 열었거나 배틀 뒤면 새 세이브로 다시 세운다.
+    if (!created) {
+      farm.refreshPartners(partyMons(nextCareer, rosterByKey));
+      farm.setHudState(hudStateOf(nextCareer));
+    }
+    farm.show();
+  }
+
+  // 로딩 막 모션은 배경에서 장식을 떼어 내는 계산이 처음 한 번 있어 첫 전환이 늦지 않게 부팅 뒤 한가할 때 미리 만든다.
+  window.setTimeout(() => void preloadLoadingCurtain(), 1200);
+
+  /**
+   * 화면 전환: 로딩 막(src/ui/loadingCurtain.ts)으로 덮고 work 로 화면을 바꾼다.
+   * 바꾸기가 끝나면 막이 아직 덮인 채로 돌려준다 — 그래서 부른 쪽(결과 창·로비 등)이 막 뒤에서 닫히고,
+   * 막은 최소 시간을 채운 뒤 혼자 걷힌다. work 가 실패하면 그 오류를 던진다(막은 걷힌다).
+   */
+  function switchScreen(work: () => void | Promise<void>): Promise<void> {
+    return new Promise<void>((resolve, reject) => {
+      runTransition(async () => {
+        try {
+          await work();
+          resolve();
+        } catch (error) {
+          reject(error);
+        }
+      }).catch(() => undefined);
+    });
+  }
+
+  /** 세이브 → 목장 위 HUD 값 (계절·년차·날·때·등급·돈). 계절 이름·년차는 계절 차례(player.season)에서 나온다. */
+  function hudStateOf(career: CareerSaveV1) {
+    const { player } = career;
+    return {
+      season: seasonNameOf(player.season),
+      year: yearOf(player.season),
+      day: player.day,
+      period: periodOf(player),
+      rank: (player.rank as '주니어' | undefined) ?? '주니어',
+      money: player.money,
+    };
+  }
+
+  /** 배속 버튼 → 즉시 적용하고 세이브에 남긴다 (다음에 켜도 유지). */
+  function setBattleSpeed(speed: BattleSpeed): void {
+    battleSpeed = speed;
+    if (!activeCareer) return;
+    const next = withUpdatedAt({
+      ...activeCareer,
+      player: { ...activeCareer.player, battleSpeed: speed },
+    });
+    activeCareer = next;
+    const store = activeStore;
+    if (!store) return;
+    // 연속으로 눌러도 저장 순서가 뒤집히지 않게 앞 저장이 끝난 뒤에 쓴다.
+    battleSpeedSave = battleSpeedSave
+      .then(() => store.save(next))
+      .catch((error) => {
+        console.warn('배속 설정을 저장하지 못했습니다', error);
+      });
+  }
+
+  /** 세이브 개체를 배틀용 Pick 으로 (경험치·레벨이 옛 세이브면 여기서 맞춘다). */
+  function pickOf(mon: OwnedPokemon): Pick {
+    const entry = rosterByKey.get(mon.speciesKey);
+    if (!entry) throw new Error(`${mon.speciesKey} 종족 정보를 찾지 못했습니다.`);
+    const normalized = normalizeOwned(mon, entry);
+    return {
+      entry,
+      build: buildOfOwned(entry, normalized),
+      shiny: normalized.shiny,
+      gender: normalized.gender,
+    };
+  }
+
+  /**
+   * 배틀 > 타이틀 매치: 지금 계절의 매치 목록(★1~5) → 상세·출전 선택 → 배틀 (src/app/titleMatch.ts).
+   * [나가기]는 턴을 쓰지 않는다. 막 뒤에서 목장을 숨기고 화면을 연다.
+   */
+  async function openTitleMatch(): Promise<void> {
+    const current = activeCareer;
+    const home = farm;
+    const store = activeStore;
+    if (!current || !home || !store || titleScreen || battleLobby || resultScreen || moveLearn || evolvePanel || safariLobby || inSafari || careerBattle) return;
+    const [{ TitleMatchScreen }, data] = await Promise.all([import('./ui/titleMatchScreen'), import('./app/titleMatchData')]);
+    const { matches } = await data.loadTitleMatches(ASSET_BASE);
+    const leave = async (): Promise<void> => {
+      const screen = titleScreen;
+      await switchScreen(() => {
+        screen?.close();
+        titleScreen = null;
+        home.show();
+        home.setPaused(false);
+      });
+    };
+    const screen = new TitleMatchScreen({
+      matches,
+      season: seasonNameOf(current.player.season),
+      career: current,
+      party: partyMons(current, rosterByKey),
+      byKey: rosterByKey,
+      onExit: () => void leave(),
+      onStart: (match, ids) => startTitleMatch(match, ids),
+    });
+    home.setPaused(true);
+    await switchScreen(() => {
+      titleScreen = screen;
+      screen.show();
+      home.hide();
+    });
+  }
+
+  /** 타이틀 매치 시작: 내 팀은 규정대로(레벨 고정·Lv.50 보정·도구/메가 금지) 경기용 사본, 상대는 매치 팀 (AI) */
+  async function startTitleMatch(match: import('./app/titleMatchData').TitleMatch, ids: string[]): Promise<void> {
+    const current = activeCareer;
+    const store = activeStore;
+    if (!current || !store) throw new Error('세이브를 찾지 못했습니다.');
+    await battleReady;
+    const title = await import('./app/titleMatch');
+    const selected = ids
+      .map((id) => current.owned.find((mon) => mon.id === id))
+      .filter((mon): mon is OwnedPokemon => Boolean(mon));
+    if (selected.length !== ids.length || selected.length === 0) throw new Error('출전할 포켓몬을 찾지 못했습니다.');
+    if (selected.length > match.playerCount) throw new Error(`이 매치는 최대 ${match.playerCount}마리까지 나갈 수 있습니다.`);
+    for (const mon of selected) {
+      const entry = rosterByKey.get(mon.speciesKey);
+      const reason = entry ? title.ineligibleReason(entry, mon, match.rules) : '종족 정보 없음';
+      if (reason) throw new Error(`${entry?.ko ?? mon.speciesKey}: ${reason}`);
+    }
+    const foes = title.enemyTeam(match, rosterByKey);
+    if (foes.length === 0) throw new Error('상대 팀이 비어 있습니다.');
+    const playerTeam: TeamPick = {
+      members: selected.map((mon) => pickOf(title.playerBattleOwned(mon, rosterByKey.get(mon.speciesKey)!, match.rules))),
+      control: 'manual',
+      autoSend: false,
+      // 메가 금지면 playerBattleOwned 가 메가스톤을 뺀다
+      mega: 'select',
+    };
+    const foeTeam: TeamPick = {
+      members: foes.map((foe) => pickOf(foe.owned)),
+      control: 'ai',
+      autoSend: true,
+      mega: 'auto',
+    };
+    careerBattle = true;
+    try {
+      await switchScreen(async () => {
+        await startBattle(playerTeam, foeTeam, () => {
+          void finishTitleMatch(match, foes, ids, store);
+        });
+        titleScreen?.close();
+        titleScreen = null;
+      });
+    } catch (error) {
+      careerBattle = false;
+      throw error;
+    }
+  }
+
+  /**
+   * 타이틀 매치가 끝났다: 첫 클리어 승리면 골드·경험치·클리어 기록, 아니면(패배·무승부·연습 경기) 보상 없음.
+   * 회복은 프리배틀과 같고, 승패와 상관없이 턴이 흐른다. 결과 창 [확인] → 목장.
+   */
+  async function finishTitleMatch(
+    match: import('./app/titleMatchData').TitleMatch,
+    foes: WildOpponent[],
+    ids: string[],
+    store: CareerStore,
+  ): Promise<void> {
+    if (resultScreen || !activeCareer) return;
+    const title = await import('./app/titleMatch');
+    const winner = game?.winnerSide ?? null;
+    const won = winner === 0;
+    const outcome = title.titleOutcome(activeCareer, match, won);
+    const rewarded = won && !outcome.practice;
+    const result = applyBattleResult(activeCareer, rosterByKey, ids, foes, rewarded);
+    let career = result.career;
+    if (rewarded) {
+      career = title.markCleared({ ...career, player: { ...career.player, money: career.player.money + outcome.gold } }, match.id);
+    }
+    career = advanceTime(career);
+    activeCareer = career;
+    let saved = false;
+    let saveError = '';
+    try {
+      await battleSpeedSave;
+      await store.save(career);
+      saved = true;
+    } catch (error) {
+      console.error('타이틀 매치 결과를 저장하지 못했습니다', error);
+      saveError = error instanceof Error ? error.message : '타이틀 매치 결과를 저장하지 못했습니다.';
+    }
+    const screen = new BattleResultScreen({
+      win: won,
+      draw: winner === null,
+      wilds: foes,
+      rows: result.rows,
+      totalGain: result.totalGain,
+      byKey: rosterByKey,
+      saveError,
+      title: { name: match.name, gold: outcome.gold, practice: outcome.practice },
+      onConfirm: async () => {
+        if (!activeCareer) throw new Error('세이브를 찾지 못했습니다.');
+        if (!saved) {
+          await store.save(activeCareer);
+          saved = true;
+        }
+        const after = activeCareer;
+        await switchScreen(() => {
+          careerBattle = false;
+          game = null;
+          fx.reset();
+          resultScreen = null;
+          if (farm) {
+            farm.refreshPartners(partyMons(after, rosterByKey));
+            farm.setHudState(hudStateOf(after));
+            farm.show();
+            farm.setPaused(false);
+          }
+        });
+      },
+    });
+    resultScreen = screen;
+    screen.show();
+  }
+
+  /** 배틀 > 프리배틀: 스카이 로비(난이도 → 출전 선택)를 연다. */
+  async function openBattleLobby(): Promise<void> {
+    const current = activeCareer;
+    const home = farm;
+    if (!current || !home || battleLobby || resultScreen || moveLearn || evolvePanel || safariLobby || inSafari || careerBattle) return;
+    const lobby = new BattleLobby({
+      party: partyMons(current, rosterByKey),
+      byKey: rosterByKey,
+      onStart: (tier, ids) => startFreeBattle(tier, ids),
+      onClose: () => {
+        battleLobby = null;
+        if (!careerBattle && !resultScreen) home.setPaused(false);
+      },
+    });
+    battleLobby = lobby;
+    home.setPaused(true);
+    lobby.show();
+  }
+
+  /** 로비에서 고른 파티로 프리배틀을 시작한다. 야생도 같은 수만큼 나온다. */
+  async function startFreeBattle(tier: FreeBattleTier, ids: string[]): Promise<void> {
+    const current = activeCareer;
+    const home = farm;
+    const store = activeStore;
+    if (!current || !home || !store) throw new Error('세이브를 찾지 못했습니다.');
+    // 목장이 배틀 화면보다 먼저 열렸을 수 있다 (로그인 화면에서 바로 들어온 경우).
+    await battleReady;
+    const selected = ids
+      .map((id) => current.owned.find((mon) => mon.id === id))
+      .filter((mon): mon is OwnedPokemon => Boolean(mon));
+    if (selected.length !== ids.length || selected.length === 0) {
+      throw new Error('출전할 포켓몬을 찾지 못했습니다.');
+    }
+    const wilds: WildOpponent[] = rollWildTeam([...rosterByKey.values()], selected.length, tier);
+    const playerTeam: TeamPick = {
+      members: selected.map((mon) => pickOf(mon)),
+      control: 'manual',
+      autoSend: false,
+      mega: 'select',
+    };
+    const wildTeam: TeamPick = {
+      members: wilds.map((wild) => pickOf(wild.owned)),
+      control: 'ai',
+      autoSend: true,
+      mega: 'auto',
+      // 야생은 스스로 교체하지 않는다 (사용자 지시 2026-10-21)
+      noSwitch: true,
+    };
+    careerBattle = true;
+    try {
+      // 로딩 막 뒤에서 배틀을 세우고 목장을 숨긴다 (로비는 막 뒤에서 닫힌다)
+      await switchScreen(async () => {
+        await startBattle(playerTeam, wildTeam, () => {
+          void finishFreeBattle(wilds, current, ids, store);
+        });
+        home.hide();
+      });
+    } catch (error) {
+      careerBattle = false;
+      throw error;
+    }
+  }
+
+  /**
+   * 배틀이 끝나면 경험치·레벨업·기술 대기열을 세이브에 반영하고 결과 창을 띄운다.
+   * 확인을 누르면 결과 창을 닫고 목장으로 돌아간다.
+   */
+  async function finishFreeBattle(
+    wilds: WildOpponent[],
+    snapshot: CareerSaveV1,
+    ids: string[],
+    store: CareerStore,
+  ): Promise<void> {
+    if (resultScreen) return;
+    const winner = game?.winnerSide ?? null;
+    const won = winner === 0;
+    const draw = winner === null;
+    // 배틀 중에 바꾼 배속도 activeCareer 에 들어 있으므로, 그 최신 세이브를 기준으로 보상을 계산한다.
+    const result = applyBattleResult(activeCareer ?? snapshot, rosterByKey, ids, wilds, won);
+    // 배틀 한 판 = 행동 한 번: 낮 → 황혼 → 밤 → 다음 날 낮 (승패와 상관없이). 21일 밤을 넘기면 다음 계절 1일.
+    result.career = advanceTime(result.career);
+    activeCareer = result.career;
+    let saved = false;
+    let saveError = '';
+    try {
+      // 배속 버튼으로 예약된 저장이 있으면 먼저 끝낸다 (결과 저장이 그 뒤를 잇게).
+      await battleSpeedSave;
+      await store.save(result.career);
+      saved = true;
+    } catch (error) {
+      console.error('배틀 결과를 저장하지 못했습니다', error);
+      saveError = error instanceof Error ? error.message : '배틀 결과를 저장하지 못했습니다.';
+    }
+    const screen = new BattleResultScreen({
+      win: won,
+      draw,
+      wilds,
+      rows: result.rows,
+      totalGain: result.totalGain,
+      byKey: rosterByKey,
+      saveError,
+      onConfirm: async () => {
+        if (!activeCareer) throw new Error('세이브를 찾지 못했습니다.');
+        // 처음 저장이 실패했으면 여기서 다시 시도한다. 성공한 뒤에는 클라우드 재전송으로 막지 않는다.
+        if (!saved) {
+          await store.save(activeCareer);
+          saved = true;
+        }
+        // 로딩 막 뒤에서 배틀을 치우고 목장을 다시 세운다 (결과 창은 막 뒤에서 닫힌다)
+        const after = activeCareer;
+        await switchScreen(() => {
+          careerBattle = false;
+          game = null;
+          fx.reset();
+          resultScreen = null;
+          if (farm) {
+            farm.refreshPartners(partyMons(after, rosterByKey));
+            farm.setHudState(hudStateOf(after));
+            farm.show();
+          }
+        });
+      },
+    });
+    resultScreen = screen;
+    screen.show();
+  }
+
+  /** 레벨업 기술이 쌓인 포켓몬의 전구 말풍선 → 기술 배우기/교체 창. */
+  function openMoveLearn(owned: OwnedPokemon): void {
+    const currentCareer = activeCareer;
+    const home = farm;
+    const store = activeStore;
+    if (!currentCareer || !home || !store || moveLearn || evolvePanel || safariLobby || inSafari || battleLobby || resultScreen || careerBattle) return;
+    const entry = rosterByKey.get(owned.speciesKey);
+    const current = currentCareer.owned.find((mon) => mon.id === owned.id);
+    if (!entry || !current) return;
+    const normalized = normalizeOwned(current, entry);
+    if ((normalized.pendingMoves ?? []).length === 0) return;
+    const panel = new MoveLearnPanel({
+      mon: normalized,
+      entry,
+      onLearn: async (moveId, replaceIndex) => {
+        if (!activeCareer) throw new Error('세이브를 찾지 못했습니다.');
+        const next = learnPendingMove(activeCareer, rosterByKey, owned.id, moveId, replaceIndex);
+        if (next !== activeCareer) {
+          await store.save(next);
+          activeCareer = next;
+        }
+        const updated = activeCareer.owned.find((mon) => mon.id === owned.id);
+        if (!updated) throw new Error('포켓몬을 찾지 못했습니다.');
+        const refreshed = normalizeOwned(updated, entry);
+        home.updateOwned(refreshed);
+        return refreshed;
+      },
+      onDiscard: async (moveId) => {
+        if (!activeCareer) throw new Error('세이브를 찾지 못했습니다.');
+        const next = discardPendingMove(activeCareer, owned.id, moveId);
+        if (next !== activeCareer) {
+          await store.save(next);
+          activeCareer = next;
+        }
+        const updated = activeCareer.owned.find((mon) => mon.id === owned.id);
+        if (!updated) throw new Error('포켓몬을 찾지 못했습니다.');
+        const refreshed = normalizeOwned(updated, entry);
+        home.updateOwned(refreshed);
+        return refreshed;
+      },
+      onClose: (later) => {
+        moveLearn = null;
+        if (!careerBattle) home.setPaused(false);
+        // '나중에': 전구 말풍선을 내리고 오른쪽 전구 목록에만 남긴다.
+        if (later) void snoozeAndRefresh(owned.id, 'learn');
+      },
+    });
+    moveLearn = panel;
+    home.setPaused(true);
+    panel.show();
+  }
+
+  /**
+   * 외출 > 사파리존: 맵 목록 창(가격 오름차순, 해금·입장). 입장하면 사파리 화면으로 가고, [퇴장]할 때 턴을 한 번 쓴다.
+   * 야생 10마리는 들어갈 때마다 새로 뽑는다 (src/app/safari.ts). [퇴장]하면 목장으로 돌아온다.
+   */
+  async function openSafariLobby(): Promise<void> {
+    const current = activeCareer;
+    const home = farm;
+    const store = activeStore;
+    if (!current || !home || !store || battleLobby || resultScreen || moveLearn || evolvePanel || safariLobby || inSafari || careerBattle) {
+      return;
+    }
+    home.setPaused(true);
+    let maps: SafariMap[];
+    let Lobby: typeof import('./ui/safariLobby').SafariLobby;
+    try {
+      [maps, { SafariLobby: Lobby }] = await Promise.all([loadSafariMaps(), import('./ui/safariLobby')]);
+    } catch (error) {
+      console.error('사파리존을 열지 못했습니다', error);
+      home.setPaused(false);
+      return;
+    }
+    const lobby = new Lobby({
+      maps,
+      career: activeCareer ?? current,
+      onUnlock: async (map) => {
+        if (!activeCareer) throw new Error('세이브를 찾지 못했습니다.');
+        const next = unlockSafari(activeCareer, map);
+        if (!next) throw new Error('돈이 모자라거나 이미 열린 맵입니다.');
+        await store.save(next);
+        activeCareer = next;
+        home.setHudState(hudStateOf(next));
+        return next;
+      },
+      onEnter: async (map) => {
+        await enterSafari(map);
+      },
+      onClose: () => {
+        safariLobby = null;
+        if (!inSafari) home.setPaused(false);
+      },
+    });
+    safariLobby = lobby;
+    lobby.show();
+  }
+
+  /**
+   * 사파리 맵에 들어간다: 야생 10마리 → 목장을 숨기고 사파리 화면.
+   * 시간은 아직 흐르지 않는다 — 낮에 들어가면 안에서도 낮 조명이다. 턴은 [퇴장]할 때 쓴다 (leaveSafari).
+   */
+  async function enterSafari(map: SafariMap): Promise<void> {
+    const home = farm;
+    const store = activeStore;
+    if (!activeCareer || !home || !store) throw new Error('세이브를 찾지 못했습니다.');
+    const now = activeCareer;
+    const roster = [...rosterByKey.values()];
+    const mons = rollSafariMons(roster, map, now.player.rank);
+    if (!safariScreen) {
+      const { DevHomeScreen: Screen } = await import('./ui/devHomeScreen');
+      await loadCatchRules();
+      safariScreen = new Screen({
+        mode: 'safari',
+        onExit: () => void leaveSafari(),
+        // 잡았다: 목장(등급별 수용량) 또는 박스에 넣고 바로 저장한다
+        onCaught: async (owned) => {
+          const entry = rosterByKey.get(owned.speciesKey);
+          if (!activeCareer || !entry) throw new Error('세이브를 찾지 못했습니다.');
+          const result = addCaught(activeCareer, owned, entry);
+          activeCareer = result.career;
+          try {
+            await activeStore?.save(result.career);
+          } catch (error) {
+            console.error('잡은 포켓몬을 저장하지 못했습니다', error);
+          }
+          return result.place;
+        },
+      });
+      safariScreen.setRoster(roster);
+    }
+    const screen = safariScreen;
+    // 로딩 막 뒤에서 목장을 숨기고 사파리를 세운다 (맵 목록 창은 막 뒤에서 닫힌다)
+    await switchScreen(() => {
+      safariLobby = null;
+      inSafari = true;
+      home.hide();
+      screen.enterSafari({ key: map.id, image: safariMapImage(map) }, mons.map((mon) => mon.owned), periodOf(now.player));
+      screen.show();
+    });
+  }
+
+  /**
+   * [퇴장]: 턴을 한 번 쓰고(낮 → 황혼 …, 사용자 결정 2026-10-20: 들어갔다 나오는 한 번 = 1턴, 나올 때 넘어간다)
+   * 저장한 뒤 사파리 화면을 숨기고 목장으로. 목장 HUD·조명은 넘어간 때를 보여 준다.
+   * (사파리 안에서 창을 닫으면 턴은 쓰이지 않는다.)
+   */
+  async function leaveSafari(): Promise<void> {
+    if (!inSafari) return;
+    inSafari = false;
+    if (activeCareer) {
+      const next = advanceTime(activeCareer);
+      activeCareer = next;
+      try {
+        await activeStore?.save(next);
+      } catch (error) {
+        console.error('사파리 퇴장 시간을 저장하지 못했습니다', error);
+      }
+    }
+    // 로딩 막 뒤에서 사파리를 숨기고 목장을 다시 세운다
+    await switchScreen(() => {
+      safariScreen?.hide();
+      if (farm && activeCareer) {
+        farm.setHudState(hudStateOf(activeCareer));
+        // 사파리에서 잡은 포켓몬이 목장에 서도록 다시 세운다
+        farm.refreshPartners(partyMons(activeCareer, rosterByKey));
+        farm.show();
+      }
+    });
+  }
+
+  /**
+   * 포켓몬 > 박스: 목장(왼쪽 줄)과 박스(6×5, 차면 늘어남)를 오가며 끌어 옮긴다. 옮길 때마다 저장하고,
+   * 닫으면 목장 포켓몬을 새 목록으로 다시 세운다 (src/ui/boxScreen.ts, 규칙 src/app/boxStorage.ts).
+   */
+  async function openBoxScreen(): Promise<void> {
+    const home = farm;
+    const store = activeStore;
+    if (!activeCareer || !home || !store || boxScreen || trainingScreen || partTimeScreen || battleLobby || resultScreen || moveLearn || evolvePanel || safariLobby || inSafari || careerBattle) {
+      return;
+    }
+    const { BoxScreen: Screen } = await import('./ui/boxScreen');
+    home.setPaused(true);
+    const screen = new Screen({
+      career: activeCareer,
+      byKey: rosterByKey,
+      onChange: async (next) => {
+        await store.save(next);
+        activeCareer = next;
+      },
+      onClose: (next) => {
+        boxScreen = null;
+        activeCareer = next;
+        home.refreshPartners(partyMons(next, rosterByKey));
+        home.setPaused(false);
+      },
+    });
+    boxScreen = screen;
+    await screen.show();
+  }
+
+  /**
+   * 훈련: 목장 포켓몬 하나가 샌드백을 치고 받은 노력치를 나눠 넣는다 (src/ui/trainingScreen.ts, 규칙 src/app/training.ts).
+   * [완료]에서 노력치를 저장하고, 결과 창을 [닫기]로 닫을 때 턴을 한 번 넘긴다. 시작 전에 그만두면 턴은 그대로.
+   */
+  async function openTraining(): Promise<void> {
+    const home = farm;
+    const store = activeStore;
+    if (!activeCareer || !home || !store || trainingScreen || partTimeScreen || boxScreen || battleLobby || resultScreen || moveLearn || evolvePanel || safariLobby || inSafari || careerBattle) {
+      return;
+    }
+    const { TrainingScreen: Screen } = await import('./ui/trainingScreen');
+    if (trainingScreen) return;
+    home.setPaused(true);
+    const screen = new Screen({
+      career: activeCareer,
+      byKey: rosterByKey,
+      onSave: async (next) => {
+        await store.save(next);
+        activeCareer = next;
+      },
+      onClose: (outcome) => {
+        trainingScreen = null;
+        if (outcome && activeCareer) {
+          const next = advanceTime(activeCareer);
+          activeCareer = next;
+          void store.save(next).catch((error) => console.error('훈련 뒤 시간을 저장하지 못했습니다', error));
+          home.setHudState(hudStateOf(next));
+          home.refreshPartners(partyMons(next, rosterByKey));
+        }
+        home.setPaused(false);
+      },
+    });
+    trainingScreen = screen;
+    screen.show();
+  }
+
+  /**
+   * 외출 > 아르바이트: 알바 → 포켓몬을 고르고 5초 일한다 (src/ui/partTimeScreen.ts, 규칙 src/app/partTime.ts).
+   * 결과 창을 [닫기]로 닫을 때 번 돈을 넣고 턴을 한 번 넘긴다. 시작 전에 그만두면 아무 일도 없다.
+   */
+  async function openPartTime(): Promise<void> {
+    const home = farm;
+    const store = activeStore;
+    if (!activeCareer || !home || !store || partTimeScreen || trainingScreen || boxScreen || battleLobby || resultScreen || moveLearn || evolvePanel || safariLobby || inSafari || careerBattle) {
+      return;
+    }
+    const [{ PartTimeScreen: Screen }, { applyPartTime }] = await Promise.all([import('./ui/partTimeScreen'), import('./app/partTime')]);
+    if (partTimeScreen) return;
+    home.setPaused(true);
+    const screen = new Screen({
+      career: activeCareer,
+      byKey: rosterByKey,
+      onClose: (outcome) => {
+        partTimeScreen = null;
+        if (outcome && activeCareer) {
+          const next = advanceTime(applyPartTime(activeCareer, outcome.roll.money));
+          activeCareer = next;
+          void store.save(next).catch((error) => console.error('아르바이트 결과를 저장하지 못했습니다', error));
+          home.setHudState(hudStateOf(next));
+        }
+        home.setPaused(false);
+      },
+    });
+    partTimeScreen = screen;
+    screen.show();
+  }
+
+  /**
+   * 외출 > 카지노 (2026-10-21, 규칙 src/app/casino.ts): 판에서 지하 투기장을 고르면 막 뒤에서 투기장 화면으로.
+   * 턴은 흐르지 않고 하루 1회 — [예측 시작]에서 판돈을 빼고 오늘 횟수를 쓴 세이브를 먼저 저장한다.
+   * 배틀은 AI 대 AI(왼쪽 레드·오른쪽 블루)로 관전하고, 끝나면 결과 창 → 정산 저장 → 목장.
+   */
+  async function openCasino(): Promise<void> {
+    const home = farm;
+    const store = activeStore;
+    if (!activeCareer || !home || !store || casinoLobby || arenaScreen || partTimeScreen || trainingScreen || boxScreen || battleLobby || resultScreen || moveLearn || evolvePanel || safariLobby || inSafari || careerBattle) {
+      return;
+    }
+    const [{ CasinoLobby: Lobby }, casino] = await Promise.all([import('./ui/casinoLobby'), import('./app/casino')]);
+    if (casinoLobby) return;
+    home.setPaused(true);
+    const lobby = new Lobby({
+      canPlay: casino.canPlayToday(activeCareer.player),
+      onArena: () => {
+        casinoLobby = null;
+        void openArena().catch((error) => {
+          console.error('지하 투기장을 열지 못했습니다', error);
+          home.setPaused(false);
+        });
+      },
+      onClose: () => {
+        casinoLobby = null;
+        home.setPaused(false);
+      },
+    });
+    casinoLobby = lobby;
+    lobby.show();
+  }
+
+  /** 지하 투기장: 레드·블루를 뽑아 막 뒤에서 예측 화면을 연다. [나가기]는 횟수를 쓰지 않는다. */
+  async function openArena(): Promise<void> {
+    const home = farm;
+    const store = activeStore;
+    if (!activeCareer || !home || !store) return;
+    const [{ ArenaScreen: Screen }, casino] = await Promise.all([import('./ui/arenaScreen'), import('./app/casino')]);
+    const [red, blue] = casino.rollArenaPair([...rosterByKey.values()]);
+    const odds = casino.arenaOdds(red, blue);
+    const leave = async (): Promise<void> => {
+      const screen = arenaScreen;
+      await switchScreen(() => {
+        screen?.close();
+        arenaScreen = null;
+        home.show();
+        home.setPaused(false);
+      });
+    };
+    const screen = new Screen({
+      red,
+      blue,
+      odds,
+      player: activeCareer.player,
+      onExit: () => void leave(),
+      onStart: async (pick, bet) => {
+        if (!activeCareer) throw new Error('세이브를 찾지 못했습니다.');
+        if (!casino.canPlayToday(activeCareer.player)) throw new Error('오늘은 이미 참여했습니다.');
+        // 판돈을 빼고 오늘 횟수를 쓴 세이브를 먼저 저장한다 (관전 중에 꺼도 횟수는 쓴 것)
+        const started = casino.startBet(activeCareer, bet);
+        await store.save(started);
+        activeCareer = started;
+        await battleReady;
+        careerBattle = true;
+        const side = (mon: typeof red): TeamPick => ({ members: [pickOf(mon.owned)], control: 'ai', autoSend: true, mega: 'auto' });
+        try {
+          await switchScreen(async () => {
+            await startBattle(side(red), side(blue), () => void finishArena(pick, bet, odds));
+            screen.close();
+            arenaScreen = null;
+          });
+        } catch (error) {
+          careerBattle = false;
+          throw error;
+        }
+      },
+    });
+    await switchScreen(() => {
+      arenaScreen = screen;
+      screen.show();
+      home.hide();
+    });
+  }
+
+  /** 투기장 배틀이 끝났다: 정산(적중 = 판돈 × 배당, 무승부 = 판돈 반환) 저장 → 결과 창 → 목장 (턴은 그대로) */
+  async function finishArena(pick: 'red' | 'blue', bet: number, odds: import('./app/casino').ArenaOdds): Promise<void> {
+    if (arenaResult) return;
+    const casino = await import('./app/casino');
+    const { showArenaResult } = await import('./ui/casinoLobby');
+    const store = activeStore;
+    const winnerSide = game?.winnerSide ?? null;
+    const winner = winnerSide === 0 ? 'red' : winnerSide === 1 ? 'blue' : null;
+    const paid = casino.payout(pick, winner, bet, odds);
+    let saveError = '';
+    if (activeCareer && paid > 0) {
+      activeCareer = casino.settleBet(activeCareer, paid);
+      try {
+        await battleSpeedSave;
+        await store?.save(activeCareer);
+      } catch (error) {
+        saveError = error instanceof Error ? error.message : String(error);
+      }
+    }
+    arenaResult = showArenaResult({
+      winner,
+      pick,
+      bet,
+      paid,
+      saveError,
+      onConfirm: async () => {
+        const after = activeCareer;
+        await switchScreen(() => {
+          careerBattle = false;
+          game = null;
+          fx.reset();
+          arenaResult = null;
+          if (farm && after) {
+            farm.setHudState(hudStateOf(after));
+            farm.show();
+            farm.setPaused(false);
+          }
+        });
+      },
+    });
+  }
+
+  /** 알림에서 '나중에'를 눌렀다: 세이브에 적고 그 포켓몬의 말풍선을 고친다. */
+  async function snoozeAndRefresh(monId: string, kind: PokemonNoticeKind): Promise<void> {
+    const store = activeStore;
+    if (!activeCareer || !store) return;
+    const next = snoozeNotice(activeCareer, monId, kind);
+    if (next === activeCareer) return;
+    activeCareer = next;
+    const updated = next.owned.find((mon) => mon.id === monId);
+    const entry = updated ? rosterByKey.get(updated.speciesKey) : undefined;
+    if (updated && farm) farm.updateOwned(normalizeOwned(updated, entry));
+    try {
+      await store.save(next);
+    } catch (error) {
+      console.warn('알림 상태를 저장하지 못했습니다', error);
+    }
+  }
+
+  /** 진화할 수 있는 포켓몬의 별 말풍선 → 진화 창 (진화시킨다 / 나중에). */
+  function openEvolve(owned: OwnedPokemon): void {
+    const currentCareer = activeCareer;
+    const home = farm;
+    const store = activeStore;
+    if (!currentCareer || !home || !store || moveLearn || evolvePanel || safariLobby || inSafari || battleLobby || resultScreen || careerBattle) return;
+    const current = currentCareer.owned.find((mon) => mon.id === owned.id);
+    const from = current ? rosterByKey.get(current.speciesKey) : undefined;
+    if (!current || !from) return;
+    const normalized = normalizeOwned(current, from);
+    const to = evolutionTarget(from, normalized, rosterByKey);
+    if (!to) return;
+    let evolved = false;
+    const panel = new EvolvePanel({
+      mon: normalized,
+      from,
+      to,
+      onEvolve: async () => {
+        if (!activeCareer) throw new Error('세이브를 찾지 못했습니다.');
+        const result = evolveOwned(activeCareer, rosterByKey, owned.id);
+        if (!result) throw new Error('지금은 진화할 수 없습니다.');
+        await store.save(result.career);
+        activeCareer = result.career;
+        evolved = true;
+        return result.mon;
+      },
+      onClose: (later) => {
+        evolvePanel = null;
+        if (!careerBattle) home.setPaused(false);
+        // 진화했으면 종(그림)이 바뀌었으므로 그 포켓몬만 같은 자리에 다시 세운다.
+        const after = evolved ? activeCareer?.owned.find((mon) => mon.id === owned.id) : undefined;
+        if (after) home.replaceOwned(normalizeOwned(after, rosterByKey.get(after.speciesKey)));
+        // '나중에': 별 말풍선을 내리고 오른쪽 별 목록에만 남긴다.
+        if (later) void snoozeAndRefresh(owned.id, 'evolve');
+      },
+    });
+    evolvePanel = panel;
+    home.setPaused(true);
+    panel.show();
+  }
+
+  /**
+   * 게스트/로그인 뒤 게임에 들어간다. 파트너를 이미 골랐으면 바로 목장, 처음이면 '어떤 파트너를 고를까?'.
+   * 파트너를 받으면 첫 세이브를 남기고 그 포켓몬과 함께 목장으로 간다.
+   */
+  let entering = false;
+  async function enterGame(): Promise<void> {
+    const store = careerStore;
+    if (!store || entering) return;
+    entering = true;
+    try {
+      const [, roster] = await gameReady;
+      let save = null;
+      try {
+        save = await store.load(0);
+      } catch (error) {
+        console.warn('세이브를 읽지 못했습니다', error);
+      }
+      if (save && hasChosenStarter(save)) {
+        // ① 로그인 → 목장: 로딩 막 뒤에서 (로그인과 같은 배경이라 이음매 없이 넘어간다)
+        await switchScreen(() => openFarm(roster, save!, store));
+        return;
+      }
+      const starters = await loadStarters();
+      const screen = new StarterScreen({
+        starters,
+        roster,
+        onDone: async (partner) => {
+          const next = createStarterCareer(profile?.displayName || '게스트', partner);
+          await store.save(next);
+          // ① 파트너 받기 → 목장: 로딩 막 뒤에서 목장을 열고 파트너 화면을 닫는다
+          await switchScreen(async () => {
+            await openFarm(roster, next, store);
+            screen.close();
+          });
+        },
+      });
+    } catch (error) {
+      entering = false;
+      console.error('게임에 들어가지 못했습니다', error);
+    }
+  }
+
   async function openDevHome(): Promise<void> {
     if (!devScreen.home) {
       const { DevHomeScreen: Screen } = await import('./ui/devHomeScreen');
@@ -80,6 +1074,7 @@ async function main(): Promise<void> {
           profile = null;
           syncedCareer = null;
           careerStore = new LocalCareerStore(guestDbName());
+          void enterGame();
         },
         onSignedIn: (next) => {
           profile = next;
@@ -88,7 +1083,11 @@ async function main(): Promise<void> {
           syncedCareer = synced;
           careerStore = synced;
           // 로그인 직후 로컬/클라우드 세이브를 맞춘다. 실패해도 로컬로 플레이는 계속된다.
-          void synced.sync().catch((error) => console.warn('세이브 동기화 실패', error));
+          // 동기화가 끝난 뒤에 세이브를 읽어 첫 시작인지 본다 (실패해도 로컬 세이브로 들어간다).
+          void synced
+            .sync()
+            .catch((error) => console.warn('세이브 동기화 실패', error))
+            .then(() => enterGame());
         },
         // DEV 메뉴는 개발 서버에서만 만든다. 배틀은 기존 선택/배틀 화면을 그대로 쓰고,
         // 홈 UI는 로그인 지도와 별개의 편집 화면을 연다.
@@ -116,7 +1115,7 @@ async function main(): Promise<void> {
   const canvas = document.getElementById('game') as HTMLCanvasElement;
   // 맵 목록(맵 그림까지)과 포켓몬 목록·기술 데이터를 함께 받아 온다. 맵이 정해진 다음에야
   // 배경을 까는 렌더러와 카메라(맵 크기·맵별 확대 비율을 쓴다)를 만들 수 있다.
-  const [, roster] = await Promise.all([loadMaps(), loadRoster(), loadGameData()]);
+  const [, roster] = await gameReady;
   // DEV 홈 UI는 로스터가 준비된 뒤부터 목록을 채운다 (먼저 열었으면 이때 채워진다).
   devRoster = roster;
   devScreen.home?.setRoster(roster);
@@ -139,8 +1138,17 @@ async function main(): Promise<void> {
     [document.getElementById('team-left')!, document.getElementById('team-right')!],
     canvas,
   );
-  // 배틀 HUD: 필드 위쪽 좌/우에 이름·타입·HP·몬스터볼 판을 얹는다 (ui/battleHud.ts)
+  // 배틀 HUD (hud07): 필드 위쪽 좌/우 이름·레벨·HP 판, 가운데 남은 시간, 판 아래 타입·몬스터볼 (ui/battleHud.ts)
+  // 배틀 UI v2 컬러 테마 (자료/ui/brave_ui_v2_1920x1080). 양옆 교체 줄에 고른 테마를
+  // 무대에 CSS 변수로 입힌다 (개발자 모드 'UI 테마' 탭에서 바꾼다).
+  const stage = document.getElementById('stage')!;
+  applyBraveTheme(stage, 'side', savedBraveTheme('side'));
   const battleHud = new BattleHud(document.getElementById('field')!);
+  // 아래 중앙의 배속 버튼 (타이머 그림 박스). 누를 때마다 1 → 1.5 → 2 → 2.5배.
+  const speedBox = new BattleSpeedBox(document.getElementById('field')!, {
+    getSpeed: () => battleSpeed,
+    onChange: setBattleSpeed,
+  });
   // 기술 패널: 화면 아래 좌/우에 기술 칸과 PP 를 얹는다 (ui/movePanel.ts)
   const movePanel = new MovePanel(document.getElementById('field')!);
   // 기술 패널 가운데 위의 메가진화 아이콘 (필드 칸에 얹는다)
@@ -171,6 +1179,7 @@ async function main(): Promise<void> {
   });
 
   function backToSelect(): void {
+    careerBattle = false;
     game = null;
     // 배틀 화면을 떠나므로 연출(이름표·글자)도 남기지 않는다.
     fx.reset();
@@ -212,7 +1221,7 @@ async function main(): Promise<void> {
         mega: await megaOf(pick),
       })),
     );
-    return { members, control: team.control, autoSend: team.autoSend, mega: team.mega };
+    return { members, control: team.control, autoSend: team.autoSend, mega: team.mega, noSwitch: team.noSwitch };
   }
 
   /** 양쪽 팀이 지닌 도구 id 를 모은다 (배틀 화면에 아이콘이 바로 보이도록 미리 불러 두려고). */
@@ -221,11 +1230,15 @@ async function main(): Promise<void> {
     return picks.map((pick) => pick.build.item).filter((id): id is string => id !== null);
   }
 
-  async function startBattle(left: Pick | TeamPick, right: Pick | TeamPick): Promise<void> {
+  async function startBattle(
+    left: Pick | TeamPick,
+    right: Pick | TeamPick,
+    onFinish: () => void = backToSelect,
+  ): Promise<void> {
     preloadItemIcons([...itemsOf(left), ...itemsOf(right)]);
     // 고른 맵의 그림이 아직 오는 중이면, 배틀이 시작되기 전에 마저 받는다 (빈 배경으로 시작하지 않게).
     await ensureMapImage(currentMap());
-    game = new Game(await Promise.all([loadTeam(left), loadTeam(right)]), backToSelect);
+    game = new Game(await Promise.all([loadTeam(left), loadTeam(right)]), onFinish);
     game.debug = debug;
     // 이 배틀의 연출(fx)을 붙인다. 배틀 안의 사건(피해·랭크·상태이상·기절)이 여기로 흘러 들어간다.
     game.fx = fx;
@@ -253,6 +1266,7 @@ async function main(): Promise<void> {
         },
         // 개발자 모드 '맵' 탭에서 맵을 고르면 바로 그 맵으로 바뀐다 (배경·선택 화면까지).
         onPickMap: chooseMap,
+        roster: () => roster,
       });
     }
     devTools.open();
@@ -270,6 +1284,8 @@ async function main(): Promise<void> {
   );
   // 선택 화면까지 준비됐다. 게스트를 먼저 눌렀으면 이때 로그인 화면이 걷힌다.
   login?.markReady();
+  // 목장이 먼저 열려 있었어도 이제 프리배틀을 시작할 수 있다.
+  battleReadyHolder.resolve?.();
 
   // 개발 중 콘솔에서 상태를 들여다보거나 수동으로 진행시키기 위한 훅
   if (import.meta.env.DEV) {
@@ -279,6 +1295,9 @@ async function main(): Promise<void> {
     Object.assign(window, {
       __pbl: {
         roster,
+        /** 배틀 UI v2 테마 바꾸기 (area: 'side' 교체 줄). save 가 참이면(기본) 다음 실행에도 기억한다 */
+        setBraveTheme: (area: BraveArea, id: string, save = true) => applyBraveTheme(stage, area, id, save),
+        braveThemes: Object.keys(BRAVE_THEMES),
         renderer,
         camera,
         fx,
@@ -309,6 +1328,57 @@ async function main(): Promise<void> {
         hitInfo,
         maps: mapList(),
         chooseMap,
+        // 경험치·야생 출현 규칙 (검증 probe 가 직접 확인한다)
+        exp: {
+          data: EXP,
+          maxLevel: EXP_LEVEL_MAX,
+          expForLevel,
+          levelForExp,
+          expProgress,
+          wildEligible,
+        },
+        freeBattle: {
+          tiers: FREE_BATTLE_TIERS,
+          rollWildTeam,
+          battleExpReward,
+          applyBattleResult,
+          learnPendingMove,
+          discardPendingMove,
+        },
+        get career() {
+          return activeCareer;
+        },
+        get battleSpeed() {
+          return battleSpeed;
+        },
+        get farm() {
+          return farm;
+        },
+        get safari() {
+          return safariScreen;
+        },
+        get box() {
+          return boxScreen;
+        },
+        get training() {
+          return trainingScreen;
+        },
+        get partTime() {
+          return partTimeScreen;
+        },
+        get casino() {
+          return casinoLobby;
+        },
+        get arena() {
+          return arenaScreen;
+        },
+        /** 개발자 모드 (개발 서버에서만, 리그 설정 probe 가 쓴다) */
+        get devTools() {
+          return devTools;
+        },
+        toggleDevTools: () => toggleDevTools(),
+        /** 화면 전환 로딩 막 (probe 가 덮임·걷힘을 본다) */
+        curtain: { state: loadingCurtainState, run: runTransition },
         get map() {
           return currentMap();
         },
@@ -346,11 +1416,17 @@ async function main(): Promise<void> {
     }
     if (!game) return;
     if (event.code === 'KeyR') {
+      // 프리배틀 도중에는 실수로 처음부터 다시 시작하지 않게 막는다.
+      if (careerBattle) return;
       game.reset();
       // 다시 시작하면 포켓몬이 시작 자리로 돌아가므로 카메라도 같이 돌아간다.
       camera.snap(game);
     }
-    if (event.code === 'Escape') backToSelect();
+    if (event.code === 'Escape') {
+      // 프리배틀은 결과 확인으로만 끝난다 (선택 화면으로 돌아가지 않는다).
+      if (careerBattle) return;
+      backToSelect();
+    }
     // 교체: 왼쪽은 1~6, 오른쪽은 Shift+1~6 (직접 조작하는 쪽만). 옆줄의 아이콘을 끌어다 놓아도 된다 (ui/teamBar.ts).
     const digit = /^Digit([1-6])$/.exec(event.code);
     if (digit && !event.repeat) {
@@ -372,14 +1448,16 @@ async function main(): Promise<void> {
     if (now < hitstopUntil) {
       accumulator = 0;
     } else {
-      accumulator += dt;
+      // 배속: 게임 로직에 흘려보내는 시간을 배로 늘린다 (렌더·카메라는 실제 시간 그대로).
+      accumulator += dt * battleSpeed;
+      const maxSteps = Math.ceil(MAX_STEPS_PER_FRAME * battleSpeed);
       let steps = 0;
-      while (game && accumulator >= TICK_MS && steps < MAX_STEPS_PER_FRAME) {
+      while (game && accumulator >= TICK_MS && steps < maxSteps) {
         game.step();
         accumulator -= TICK_MS;
         steps++;
       }
-      if (!game || steps === MAX_STEPS_PER_FRAME) accumulator = 0;
+      if (!game || steps === maxSteps) accumulator = 0;
     }
     // 배틀 중에만 카메라를 넘긴다 (선택 화면 뒤는 배경만 그리므로 맵 전체가 보인다).
     renderer.draw(game, game ? camera.update(game, dt) : undefined, fx.frame());
@@ -387,6 +1465,7 @@ async function main(): Promise<void> {
     movePanel.update(game);
     megaButton.update(game);
     battleHud.update(game);
+    speedBox.update(game);
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);

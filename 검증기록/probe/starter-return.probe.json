@@ -1,0 +1,13 @@
+{
+  "partner": "0615",
+  "farmMons": [
+    "0615"
+  ],
+  "checks": {
+    "hadSave": true,
+    "straightToFarm": true,
+    "partnerOnFarm": true,
+    "resetButton": true
+  },
+  "failed": []
+}

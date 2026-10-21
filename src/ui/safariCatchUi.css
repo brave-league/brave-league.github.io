@@ -1,0 +1,252 @@
+/*
+ * 사파리존 포획 (src/ui/safariCatchUi.ts). 화면은 1280×720 기준 px.
+ * - 메뉴·끄는 그림·미니게임·팝업 층은 화면에 붙는다 (줌과 무관).
+ * - 날아가는 볼·볼에 든 모습·별·도망 이펙트는 지도 세계 층에 붙어 카메라를 따라간다 (세계 px, 기본 줌에서 2/3 크기로 보인다).
+ */
+
+/* 팝업 층 (BattleFX 가 .fx-world 등을 만든다). 1280×720 그대로라 킷의 1px = 1 CSS px */
+.safari-fx {
+  --u: 1px;
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* ---- 아래 가운데 메뉴: [몬스터볼 ▾] [먹이] [돌] ---- */
+.safari-catch-menu {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  z-index: 24;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  translate: -50% 0;
+}
+.safari-catch-menu.is-busy .safari-item {
+  filter: grayscale(0.6) brightness(0.85);
+  pointer-events: none;
+}
+.safari-item {
+  --sky: 0.7px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding-left: calc(24 * var(--sky));
+  padding-right: calc(34 * var(--sky));
+  font-size: 18px;
+  touch-action: none;
+  cursor: pointer;
+}
+/* 손에 든 아이템 칸 (2026-10-21: 한 번 눌러 들기) */
+.safari-item.is-held {
+  filter: brightness(1.12) drop-shadow(0 0 6px #ffe680);
+  translate: 0 -3px;
+}
+.safari-item.is-toggle {
+  cursor: pointer;
+}
+.safari-item.is-toggle::after {
+  content: '▾';
+  margin-left: 2px;
+  font-size: 13px;
+}
+.safari-item.is-toggle[aria-expanded='true']::after {
+  content: '▴';
+}
+.safari-item img {
+  width: 30px;
+  height: 30px;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.safari-item-name {
+  pointer-events: none;
+}
+.safari-item-count {
+  position: absolute;
+  right: 6px;
+  top: -6px;
+  min-width: 18px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: #10308a;
+  color: #ffffff;
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+  pointer-events: none;
+}
+/* 몬스터볼 ▾ 를 누르면 위로 볼 3종 */
+.safari-ball-wrap {
+  position: relative;
+}
+.safari-ball-menu {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  translate: -50% 0;
+}
+.safari-ball-menu[hidden] {
+  display: none;
+}
+.safari-ball-menu .safari-item {
+  white-space: nowrap;
+}
+
+/* 끄는 동안 커서를 따라오는 그림 */
+.safari-drag-ghost {
+  position: absolute;
+  z-index: 40;
+  width: 46px;
+  height: 46px;
+  translate: -50% -50%;
+  image-rendering: pixelated;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.35));
+}
+.safari-drag-ghost.is-over {
+  filter: drop-shadow(0 0 6px #ffe680) drop-shadow(0 0 2px #ffffff);
+  scale: 1.15;
+}
+
+/* ---- 미니게임 자리: 메뉴 위 가운데 ---- */
+.safari-gauge {
+  position: absolute;
+  left: 50%;
+  bottom: 96px;
+  z-index: 26;
+  translate: -50% 0;
+  /* 원본은 vmin 으로 창 크기를 따라간다. 이 게임은 1280×720 한 장이라 px 로 못박는다 */
+  --gm-track-w: 380px;
+  --gm-ball-size: 40px;
+}
+.safari-gauge .gm-ball {
+  image-rendering: pixelated;
+}
+
+/* ---- 세계 층: 날아가는 그림 · 볼 · 별 · 도망 ---- */
+.safari-throw,
+.safari-ball-obj {
+  position: absolute;
+  z-index: 60000;
+  /* 세계 px: 기본 줌(2/3)에서 약 43px 로 보인다 */
+  width: 64px;
+  height: 64px;
+  translate: -50% -50%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.safari-throw.is-landed {
+  animation: safari-land 0.5s ease-out;
+}
+@keyframes safari-land {
+  0% { scale: 1.2; }
+  40% { scale: 0.9; }
+  100% { scale: 1; }
+}
+/* 볼 흔들림 한 번 (0.5초) */
+.safari-ball-obj.is-shaking {
+  transform-origin: 50% 90%;
+  animation: safari-ball-shake 0.5s ease-in-out;
+}
+@keyframes safari-ball-shake {
+  0%, 100% { rotate: 0deg; }
+  25% { rotate: -22deg; }
+  75% { rotate: 22deg; }
+}
+.safari-ball-obj.is-open {
+  animation: safari-ball-open 0.4s ease-out forwards;
+}
+@keyframes safari-ball-open {
+  0% { scale: 1; opacity: 1; filter: brightness(1); }
+  40% { scale: 1.4; filter: brightness(2.4); }
+  100% { scale: 1.8; opacity: 0; filter: brightness(3); }
+}
+.safari-ball-obj.is-gone {
+  transition: opacity 0.5s ease, scale 0.5s ease;
+  opacity: 0;
+  scale: 0.6;
+}
+
+/* 포켓몬이 볼에 들어가 있는 동안 / 다시 나올 때 */
+.dev-home-mon.is-in-ball .dev-home-mon-art {
+  transition: scale 0.25s ease-in, opacity 0.25s ease-in, filter 0.25s ease-in;
+  scale: 0.1;
+  opacity: 0;
+  filter: brightness(3);
+}
+.dev-home-mon.is-out .dev-home-mon-art {
+  animation: safari-mon-out 0.4s ease-out;
+}
+@keyframes safari-mon-out {
+  0% { scale: 0.1; opacity: 0; filter: brightness(3); }
+  100% { scale: 1; opacity: 1; filter: brightness(1); }
+}
+.dev-home-mon.is-eating .dev-home-mon-art {
+  animation: safari-mon-eat 0.3s ease-in-out 3;
+}
+@keyframes safari-mon-eat {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 6px; }
+}
+.dev-home-mon.is-angry .dev-home-mon-art {
+  animation: safari-mon-angry 0.12s linear 6;
+}
+@keyframes safari-mon-angry {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 5px 0; }
+}
+.dev-home-mon.is-fleeing {
+  transition: opacity 0.6s ease 0.35s;
+  opacity: 0;
+}
+
+/* 포획 성공: 별이 사방으로 튄다 */
+.safari-stars {
+  position: absolute;
+  z-index: 60001;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.safari-star {
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: #ffe14a;
+  font-size: 28px;
+  line-height: 1;
+  translate: -50% -50%;
+  text-shadow: 0 0 6px #fff4b0, 0 2px 0 #b07a00;
+  animation: safari-star 1.1s ease-out forwards;
+}
+@keyframes safari-star {
+  0% { transform: translate(0, 0) scale(0.3); opacity: 1; }
+  60% { opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(1.1) rotate(180deg); opacity: 0; }
+}
+
+/* 도망: VFX 0172 시트(가로 한 줄)를 1초 동안 프레임 단위로 넘긴다. 세계 px 에서 2배 */
+.safari-flee {
+  position: absolute;
+  z-index: 60001;
+  translate: -50% -50%;
+  scale: 2;
+  background-repeat: no-repeat;
+  background-size: var(--sheet-w) 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+  animation: safari-flee 1s steps(var(--frames)) forwards;
+}
+@keyframes safari-flee {
+  from { background-position: 0 0; }
+  to { background-position: calc(-1 * var(--sheet-w)) 0; }
+}

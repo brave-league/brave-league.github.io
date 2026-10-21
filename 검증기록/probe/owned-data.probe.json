@@ -1,0 +1,87 @@
+{
+  "player": {
+    "name": "게스트",
+    "money": 500,
+    "day": 0,
+    "season": 1,
+    "reputation": 0,
+    "battleSpeed": 1,
+    "period": "낮",
+    "rank": "주니어"
+  },
+  "starter": {
+    "level": 5,
+    "ivs": {
+      "hp": 31,
+      "atk": 31,
+      "def": 31,
+      "spa": 31,
+      "spd": 31,
+      "spe": 31
+    },
+    "evs": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "spa": 0,
+      "spd": 0,
+      "spe": 0
+    },
+    "nature": "quiet",
+    "ability": "overgrow",
+    "moves": [
+      "tackle",
+      "growl",
+      "vinewhip"
+    ],
+    "pp": [
+      35,
+      40,
+      25
+    ],
+    "gender": "male",
+    "hp": 21
+  },
+  "expectedMoves": [
+    "tackle",
+    "growl",
+    "vinewhip"
+  ],
+  "hud": [
+    "봄1년차 · 1주차",
+    "0일(일)",
+    "낮",
+    "주니어 트레이너",
+    "500 G"
+  ],
+  "sampleStats": {
+    "hp": 120,
+    "atk": 75,
+    "def": 69,
+    "spa": 76,
+    "spd": 85,
+    "spe": 65
+  },
+  "checks": {
+    "starterLevel5": true,
+    "starter6V": true,
+    "starterFirstAbility": true,
+    "starterNature": true,
+    "starterGender": true,
+    "starterMoves": true,
+    "starterPp": true,
+    "starterFullHp": true,
+    "careerStart": true,
+    "hudValues": true,
+    "devLevel50": true,
+    "devIvRange": true,
+    "devIvVaries": true,
+    "devMoves": true,
+    "devAbility": true,
+    "devNatureVaries": true,
+    "devNoEv": true,
+    "statFormula": true,
+    "ivMatters": true
+  },
+  "failed": []
+}

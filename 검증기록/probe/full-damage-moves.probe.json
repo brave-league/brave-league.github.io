@@ -1,0 +1,38 @@
+{
+  "ratios": [
+    [
+      "steelbeam",
+      2
+    ],
+    [
+      "chloroblast",
+      2
+    ],
+    [
+      "mindblown",
+      2
+    ],
+    [
+      "struggle",
+      2
+    ]
+  ],
+  "costs": {
+    "steelbeam": [
+      57,
+      57
+    ],
+    "struggle": [
+      29,
+      29
+    ]
+  },
+  "checks": {
+    "fullDamage": true,
+    "recoilMoveScaled": true,
+    "costUnchanged": true,
+    "description": true,
+    "otherDescription": true
+  },
+  "failed": []
+}

@@ -1,0 +1,57 @@
+{
+  "walk": [
+    "1년 봄 0일 낮",
+    "1년 봄 0일 황혼",
+    "1년 봄 0일 밤",
+    "1년 봄 1일 낮",
+    "1년 봄 1일 황혼"
+  ],
+  "hud": {
+    "season": "겨울1년차 · 3주",
+    "day": "21일(일)",
+    "period": "밤"
+  },
+  "seasonFont": {
+    "name": 24,
+    "year": 12,
+    "width": 62
+  },
+  "filters": {
+    "art": "url(\"#home-light-night\")",
+    "bubble": "drop-shadow(rgba(16, 24, 48, 0.35) 0px 2.6px 0px)",
+    "bg": "url(\"#home-light-night\")"
+  },
+  "hudNext": {
+    "season": "봄2년차 · 1주",
+    "day": "1일(월)",
+    "period": "낮",
+    "map": "spring"
+  },
+  "checks": {
+    "firstDay": true,
+    "days21": true,
+    "springToSummer": true,
+    "day20to21": true,
+    "weeks": true,
+    "weekdays": true,
+    "winterToYear2": true,
+    "year3": true,
+    "oldSaveNoPeriod": true,
+    "farmShown": true,
+    "hudSeasonYear": true,
+    "hudDayPeriod": true,
+    "weekendRed": true,
+    "yearSmall": true,
+    "seasonFits": true,
+    "nightLight": true,
+    "artFiltered": true,
+    "bubbleNotFiltered": true,
+    "filterDefs": true,
+    "hudNotFiltered": true,
+    "hudYear2": true,
+    "dayLight": true,
+    "mapSpring": true,
+    "duskLight": true
+  },
+  "failed": []
+}

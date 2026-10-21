@@ -1,0 +1,456 @@
+/*
+ * 카지노 > 지하 투기장 (src/ui/arenaScreen.ts). 1280×720 한 장 기준 px.
+ * 사용자가 고른 C안을 세로로 키운 배치: 양쪽 카드(위 84 ~ 아래 20), 가운데 승률·배당·판돈·예측 시작.
+ */
+.arena-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  overflow: hidden;
+  background: #121216 var(--arena-bg) center / cover no-repeat;
+  color: #f3ead0;
+  font-family: var(--font-ui);
+  user-select: none;
+}
+.arena-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 14px;
+  margin: 0;
+  color: #ffd84a;
+  font-size: 46px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-align: center;
+  -webkit-text-stroke: 6px #1b1406;
+  paint-order: stroke fill;
+}
+
+/* ---- 카드 ---- */
+.arena-card {
+  position: absolute;
+  top: 84px;
+  bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 410px;
+  padding: 14px 18px;
+  border: 3px solid var(--c);
+  border-radius: 18px;
+  background: rgba(20, 20, 26, 0.88);
+  box-shadow:
+    0 0 0 2px #000,
+    0 10px 30px rgba(0, 0, 0, 0.5);
+  transition: box-shadow 160ms ease;
+}
+.arena-card.is-red {
+  --c: #ff4d4d;
+  left: 26px;
+}
+.arena-card.is-blue {
+  --c: #4da3ff;
+  right: 26px;
+}
+.arena-card.is-picked {
+  box-shadow:
+    0 0 0 2px #000,
+    0 0 26px var(--c);
+}
+.arena-card-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 17px;
+}
+.arena-team {
+  color: var(--c);
+  font-size: 22px;
+  font-weight: 900;
+}
+.arena-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.arena-face {
+  width: 96px;
+  height: 96px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  image-rendering: pixelated;
+}
+.arena-name {
+  margin: 0 0 6px;
+  font-size: 28px;
+}
+.arena-types {
+  display: flex;
+  gap: 6px;
+}
+.arena-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px 2px 3px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 15px;
+}
+.arena-type img {
+  width: 22px;
+  height: 22px;
+}
+.arena-ability {
+  margin: 0;
+  color: #cfc6a8;
+  font-family: var(--font-text);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.arena-ability b {
+  margin-right: 6px;
+  color: #ffd84a;
+  font-family: var(--font-ui);
+  font-size: 16px;
+}
+/* 지닌 도구 (2026-10-21): 특성 줄과 같은 모양, 앞에 아이콘 */
+.arena-item {
+  margin: 0;
+  color: #cfc6a8;
+  font-family: var(--font-text);
+  font-size: 13px;
+  line-height: 1.35;
+}
+.arena-item .item-icon {
+  width: 26px;
+  height: 26px;
+  margin: -4px 4px -6px 0;
+  vertical-align: middle;
+  image-rendering: pixelated;
+}
+.arena-item b {
+  margin-right: 6px;
+  color: #8fe3ff;
+  font-family: var(--font-ui);
+  font-size: 15px;
+}
+.arena-hex {
+  display: flex;
+  flex: 1 1 0;
+  justify-content: center;
+  /* 특성·도구 설명이 길면 육각형이 줄어든다 (도구 줄 추가, 2026-10-21) */
+  min-height: 150px;
+}
+.arena-hex svg {
+  width: auto;
+  height: 100%;
+  max-height: 206px;
+  overflow: visible;
+}
+.arena-hex-frame {
+  fill: rgba(255, 255, 255, 0.06);
+  stroke: rgba(255, 255, 255, 0.25);
+}
+.arena-hex-grid {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.15);
+}
+.arena-hex-label {
+  fill: #e9dca8;
+  font-family: var(--font-ui);
+  font-size: 12px;
+}
+.arena-hex-value {
+  fill: #fff;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 900;
+}
+.arena-moves {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.arena-move {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 6px 9px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 16px;
+}
+.arena-move img {
+  width: 22px;
+  height: 22px;
+}
+.arena-move span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.arena-move b {
+  color: #aaa;
+  font-size: 13px;
+}
+.arena-pick {
+  margin-top: auto;
+  padding: 10px;
+  border: 2px solid var(--c);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--c);
+  font-family: var(--font-ui);
+  font-size: 20px;
+  cursor: pointer;
+}
+.arena-pick:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+.arena-pick.is-on {
+  background: var(--c);
+  color: #fff;
+}
+
+/* ---- 가운데 ---- */
+.arena-center {
+  position: absolute;
+  top: 96px;
+  bottom: 20px;
+  left: 450px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 380px;
+}
+.arena-versus {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 26px;
+}
+.arena-vs {
+  color: #fff;
+  font-size: 48px;
+  font-weight: 900;
+  -webkit-text-stroke: 6px #000;
+  paint-order: stroke fill;
+}
+.arena-rate {
+  text-align: center;
+}
+.arena-rate.is-red {
+  color: #ff6b6b;
+}
+.arena-rate.is-blue {
+  color: #6bb6ff;
+}
+.arena-rate small {
+  display: block;
+  font-size: 15px;
+}
+.arena-rate strong {
+  display: block;
+  font-size: 56px;
+  font-weight: 900;
+  line-height: 1.05;
+}
+.arena-rate em {
+  color: #ffd84a;
+  font-size: 21px;
+  font-style: normal;
+}
+.arena-tug {
+  display: flex;
+  width: 100%;
+  height: 30px;
+  margin-top: 18px;
+  overflow: hidden;
+  border: 3px solid #000;
+  border-radius: 15px;
+}
+.arena-tug-note {
+  margin: 8px 0 0;
+  color: #cfc6a8;
+  font-family: var(--font-text);
+  font-size: 14px;
+  text-align: center;
+}
+.arena-tug-red {
+  background: #d83a3a;
+}
+.arena-tug-blue {
+  flex: 1;
+  background: #2f7fd8;
+}
+.arena-bet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-top: auto;
+  margin-bottom: 70px;
+}
+.arena-bet-label {
+  color: #cfc6a8;
+  font-size: 16px;
+}
+.arena-bet-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.arena-step {
+  width: 48px;
+  height: 48px;
+  border: 2px solid #ffd84a;
+  border-radius: 12px;
+  background: #1b1406;
+  color: #ffd84a;
+  font-family: var(--font-ui);
+  font-size: 26px;
+  cursor: pointer;
+}
+.arena-step:disabled {
+  border-color: #5a5030;
+  color: #5a5030;
+  cursor: default;
+}
+.arena-amt {
+  min-width: 160px;
+  padding: 6px 12px;
+  border: 2px solid #6b5a1f;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font-size: 30px;
+  font-weight: 900;
+  text-align: center;
+}
+.arena-broke {
+  margin: 0;
+  color: #ff8a80;
+  font-size: 14px;
+}
+.arena-start {
+  padding: 12px 58px;
+  border: 3px solid #1b1406;
+  border-radius: 16px;
+  background: linear-gradient(#ffe27a, #e0a51c);
+  box-shadow: 0 5px 0 #6b4a05;
+  color: #2a1d02;
+  font-family: var(--font-ui);
+  font-size: 28px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.arena-start:active:not(:disabled) {
+  translate: 0 3px;
+  box-shadow: 0 2px 0 #6b4a05;
+}
+.arena-start:disabled {
+  filter: grayscale(0.7) brightness(0.7);
+  cursor: default;
+}
+/* 화면 오른쪽 위 (사용자 지시) */
+.arena-exit {
+  position: absolute;
+  top: 24px;
+  right: 26px;
+  z-index: 2;
+  padding: 8px 22px;
+  border: 2px solid #cfc6a8;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #f3ead0;
+  font-family: var(--font-ui);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+/* (정보) 팝업: 등급별 판돈 한도 */
+.arena-info {
+  position: relative;
+  color: #cfc6a8;
+  font-size: 14px;
+  cursor: help;
+}
+.arena-info-label {
+  border-bottom: 1px dotted;
+}
+.arena-info-tip {
+  position: absolute;
+  right: -10px;
+  bottom: calc(100% + 10px);
+  z-index: 5;
+  display: none;
+  width: 250px;
+  padding: 12px 14px;
+  border: 2px solid #ffd84a;
+  border-radius: 12px;
+  background: rgba(14, 12, 6, 0.96);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+  color: #f3ead0;
+  font-size: 15px;
+}
+.arena-info.is-open .arena-info-tip {
+  display: block;
+}
+.arena-info-tip strong {
+  display: block;
+  margin-bottom: 6px;
+  color: #ffd84a;
+}
+.arena-info-tip ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.arena-info-tip li {
+  display: flex;
+  justify-content: space-between;
+  padding: 3px 6px;
+  border-radius: 6px;
+}
+.arena-info-tip li.is-mine {
+  background: rgba(255, 216, 74, 0.18);
+  color: #ffd84a;
+}
+.arena-info-tip p {
+  margin: 6px 0 0;
+  color: #b8ad8c;
+  font-family: var(--font-text);
+  font-size: 12px;
+}
+
+/* 인스턴트 메시지 */
+.arena-toast {
+  position: absolute;
+  left: 50%;
+  top: 300px;
+  z-index: 10;
+  padding: 12px 26px;
+  border: 2px solid #ffd84a;
+  border-radius: 14px;
+  background: rgba(10, 8, 4, 0.92);
+  color: #fff;
+  font-size: 22px;
+  opacity: 0;
+  pointer-events: none;
+  translate: -50% 8px;
+  transition:
+    opacity 160ms ease,
+    translate 160ms ease;
+}
+.arena-toast.is-on {
+  opacity: 1;
+  translate: -50% 0;
+}

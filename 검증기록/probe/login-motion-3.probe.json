@@ -1,0 +1,14 @@
+{
+  "checks": {
+    "loginShown": true,
+    "canvas": true,
+    "ready": true,
+    "resolution": true,
+    "fillsScreen": true,
+    "behindAndPassThrough": true,
+    "sceneExposed": true,
+    "ball70": true,
+    "playing": true
+  },
+  "failed": []
+}

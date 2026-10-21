@@ -8138,7 +8138,7 @@ Male variant: head and mane edited from supplied female walking sheet; original 
 2025-10-06 00:35:45.671200	<@!356635814668664832>	CUR	CC_BY-NC_4	Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,Swing,Double,Rotate,Hop,Hover
 
 [sprite/0181/0001]
-그림: 새로 준비한 걸음 그림 한 장(자료/sprite/0181/mega/Walk-Anim.png)으로 다시 지음. 칸 48×84 (4프레임, 견줄 대상의 프레임 수로 나눔) 을 그대로 써서 예전보다 크게 보임. 나머지 모션(Attack·Hurt·Idle·Faint)은 그 한 장을 가리키게 해서 그림을 늘리지 않음.
+그림: 새로 준비한 걸음 그림 한 장(자료/sprite/0181/mega/Walk-Anim.png)으로 다시 지음. 칸 48×84 (4프레임, 견줄 대상의 프레임 수로 나눔) 을 그대로 써서 예전보다 크게 보임. 나머지 모션(Attack·Hurt·Idle·Faint)은 그 한 장을 가리키게 해서 그림을 늘리지 않음. 칸 가장자리의 떨어진 조각 3개를 지움. 화면 배율 0.666667 로 그림.
 
 [sprite-shiny/0181/0001/0001]
 이로치 그림: 따로 준비한 걸음 그림 한 장(자료/sprite/0181/mega/shiny/Walk-Anim.png)을 그대로 씀. 나머지 모션(Attack·Hurt·Idle·Faint)은 그 한 장을 가리키게 해서 그림을 늘리지 않음. 격자(4프레임, 견줄 대상과 시트 크기가 같아 격자 그대로)·그림자 크기는 일반판(sprite/0181/0001) 정의와 같다.

@@ -2,20 +2,72 @@
 // 로그인 후 보이는 지도 화면과 별개로, 지도 위에 포켓몬을 풀어 놓고 위치를 잡아 보는 화면이다.
 // 여기서 만든 배치는 로그인 세이브와 섞이지 않도록 별도 localStorage 키에만 저장한다.
 // (커리어 데이터가 아니라 개발용 배치 메모이므로 localStorage 를 쓴다.)
+//
+// 목장 지도는 4320×1320 세계(2026-10-20 새 그림, 계절별 4장, HUD 의 계절을 따른다), 사파리는 4320×2640 (homeCamera.ts 의 MapLayout).
+// 포켓몬은 가운데 땅(layout.field) 안만 다니고
+// 밖(나무 숲)은 배틀처럼 벽이다. 화면(1280×720)은 카메라(homeCamera.ts)로
+// 그 일부를 본다: 휠 = 커서 기준 줌, 빈 땅 드래그 = 시점 이동, 포켓몬 드래그 = 포켓몬 이동,
+// 포켓몬을 들고 화면 가장자리로 가면 지도가 그쪽으로 흐른다. WASD/방향키 이동, +/− 줌, Space = 처음 시점.
+// - 배경은 화면 크기 <canvas> 에 보이는 부분만 그린다 (큰 그림을 통째로 합성 층으로 두지 않아 선명하고 가볍다).
+// - 포켓몬은 4320×2640 '세계 층' div 안에 세계 좌표(px)로 놓고, 층 하나를 transform 으로 움직인다.
+// - 왼쪽 '설치' 판으로 목장(울타리 + 바닥, homeFacilities.ts)을 격자에 맞춰 놓고 철거한다. 울타리는 벽이라
+//   안의 포켓몬은 안에서만, 밖의 포켓몬은 목장에 못 들어간다 (손으로 들어 옮기면 넘길 수 있다).
 
 import { portraitUrl, type RosterEntry } from '../assets/roster';
 import { loadSpriteSet, type Anim, type AnimName, type SpriteSet } from '../assets/spriteSet';
+import { SPRITE_SCALE, VIEW_H, VIEW_W } from '../config';
+import { bubbleNotice, activeNotices, evolutionTarget } from '../app/evolution';
+import { HomeAlerts } from './homeAlerts';
+import { SafariCatchUi } from './safariCatchUi';
+import { mountHomeLightFilters } from './homeLight';
+import { currentMap } from '../game/maps';
 import { dirFromVector } from '../game/pokemon';
-import { MAP_SCREEN_BACKGROUND } from './mapBackground';
+import { ASSET_BASE } from '../assets/roster';
+import { appScale } from './dom';
+import { useSkyArt } from './skyDialog';
+import { FARM_LAYOUT, HOME_DEFAULT_ZOOM, HomeCamera, SAFARI_LAYOUT, type HomeView, type MapLayout, type Point } from './homeCamera';
+import { HomeBuildPanel, type BuildMode, type BuildSelection } from './homeBuildPanel';
+import { HomeMenu } from './homeMenu';
+import {
+  canPlace,
+  cellForCenter,
+  constrainInside,
+  constrainOutside,
+  contains,
+  createFacilityParts,
+  createFloorPart,
+  facilityRect,
+  fenceUrl,
+  floorUrl,
+  homeOf,
+  loadFacilities,
+  maskFloorToFence,
+  monZIndex,
+  saveFacilities,
+  settle,
+  type Facility,
+  type FacilityParts,
+} from './homeFacilities';
+import { PobreHud, type PobreHudState, type PobrePeriod, type PobreSeason } from './pobreHud';
+import { createDevOwned } from '../app/career';
+import type { OwnedPokemon } from '../shared/types';
+import { MonInfoPanel } from './monInfoPanel';
+import { PobreHudSettings } from './pobreHudSettings';
 import './devHomeScreen.css';
 
-/** 지도에 풀어 놓은 포켓몬 한 마리. x·y 는 화면 크기에 대한 백분율. */
+/** 지도에 풀어 놓은 포켓몬 한 마리. x·y 는 세계(4320×2640) px. */
 interface DevHomeMon {
   id: string;
   key: string;
   x: number;
   y: number;
+  /** 개체 정보 (개체값·성격·특성·기술 …). 개발 홈은 불러올 때 랜덤으로 만들고, 목장은 세이브의 것 */
+  owned?: OwnedPokemon;
 }
+
+/** 포켓몬을 누르고 뗄 때 '클릭'으로 보는 한계: 움직인 거리(화면 px)와 누른 시간 */
+const CLICK_MOVE = 6;
+const CLICK_MS = 350;
 
 /** 한 종족의 배틀 스프라이트 묶음과 홈 화면 배율 (여러 마리가 같은 자료를 공유한다). */
 interface MonSpriteData {
@@ -47,14 +99,70 @@ interface MonMotion {
   mode: 'idle' | 'walk';
   targetX: number;
   targetY: number;
-  /** px/초. 화면 백분율이 아니라 실제 픽셀 기준. */
+  /** 세계 px/초 */
   speed: number;
   idleUntil: number;
   dragging: boolean;
+  /** 이번 산책을 시작할 때 있던 목장 (안쪽에서만 걷는다). 밖이면 null */
+  walkHome: Facility | null;
 }
 
-const STORAGE_KEY = 'pbl-dev-home-v1';
+/**
+ * 배치 저장 (세계 px). 처음 한 번 예전 저장을 옮겨 온다:
+ * v2 = 3840×2160 지도 시절 세계 px (숲 둘레가 생기며 240px 씩 밀린다), v1 = 화면 백분율.
+ */
+const STORAGE_KEY = 'pbl-dev-home-v3';
+const V2_STORAGE_KEY = 'pbl-dev-home-v2';
+const LEGACY_STORAGE_KEY = 'pbl-dev-home-v1';
+/** v2(3840×2160 지도) → v3(4320×2640 지도) 로 옮길 때 더하는 값 = 숲 둘레 두께 */
+const V2_OFFSET = { x: FARM_LAYOUT.field.left, y: FARM_LAYOUT.field.top };
+/** 마지막으로 보던 시점 (지도 크기가 바뀌어 v2 부터 새로 잡는다) */
+const VIEW_KEY = 'pbl-dev-home-view-v2';
+/** 게임 화면 크기 (index.html 의 body) */
+const SCREEN_W = 1280;
+const SCREEN_H = 720;
+/**
+ * 세계 px ÷ 화면 px (기본 줌일 때). 포켓몬 크기·걸음은 '기본 시점에서 화면에 보이는 크기'가 예전과 같도록
+ * 화면 기준 값에 이것을 곱해 세계 값으로 쓴다 (1.5).
+ */
+const WORLD_PER_SCREEN = 1 / HOME_DEFAULT_ZOOM;
+/** 포켓몬을 들고 이 거리(화면 px) 안으로 가면 지도가 그쪽으로 흐른다 */
+const EDGE_ZONE = 60;
+/** 가장자리 자동 이동·키보드 이동 빠르기 (화면 px/초) */
+const EDGE_SPEED = 700;
+const KEY_PAN_SPEED = 800;
+/** 이만큼(화면 px) 움직여야 지도 드래그로 본다 (클릭 떨림 무시) */
+const PAN_THRESHOLD = 4;
+/** 휠 한 칸(deltaY 100)당 줌 배율 */
+const WHEEL_STEP = 1.2;
+/** 계절 → 지도 그림 (자료/ui/home ui 의 *_3840x2160.png 를 copy-assets 가 옮겨 둔다) */
+const SEASON_IMAGE: Record<PobreSeason, string> = {
+  봄: 'spring',
+  여름: 'summer',
+  가을: 'autumn',
+  겨울: 'winter',
+};
+const SEASON_FADE_MS = 450;
 const TICK_MS = 1000 / 60;
+/**
+ * 지도 위 포켓몬의 걸음 배율. 게임 화면은 1280×720 기준으로 그리지만, 산책 반경·속도는 1920×1080 기준일 때
+ * 화면 대비 움직임이 가장 보기 좋아서 그 비율(1280/1920)로 줄여 둔다. UI(버튼·목록)는 영향을 받지 않는다.
+ */
+const HOME_MON_RATIO = 1280 / 1920;
+/** 배틀 무대(1280×720)에서 필드 칸의 너비. index.html 의 #stage 열 `100fr 1080fr 100fr` 가운데 칸. */
+const BATTLE_FIELD_WIDTH = 1080;
+
+/**
+ * 배틀 화면에서 스프라이트 1픽셀이 1280×720 화면에서 차지하는 크기 (그림별 meta.scale 은 빼고).
+ * 배틀은 모든 포켓몬을 SPRITE_SCALE 로 키우고, 두 포켓몬이 붙어 있을 때 카메라가
+ * `VIEW_H / (맵 높이 × viewFraction)` 배로 당기며, 캔버스(VIEW_W)를 필드 칸 너비로 줄여 그린다.
+ * 홈 화면도 같은 값을 모든 포켓몬에 써서, 종족끼리의 크기 차이가 배틀과 똑같이 보이게 한다 (지금 맵들은 약 2.55).
+ */
+function battleSpriteScreenScale(): number {
+  const map = currentMap();
+  const nearZoom = VIEW_H / (map.height * map.viewFraction);
+  return SPRITE_SCALE * nearZoom * (BATTLE_FIELD_WIDTH / VIEW_W);
+}
 
 function isDevHomeMon(value: unknown): value is DevHomeMon {
   if (typeof value !== 'object' || value === null) return false;
@@ -69,13 +177,124 @@ function isDevHomeMon(value: unknown): value is DevHomeMon {
   );
 }
 
-function clampPercent(value: number): number {
-  return Math.min(98, Math.max(2, value));
+
+/** 들고 있는 포켓몬은 다른 무엇보다 앞에 */
+const DRAG_Z = 100000;
+/** 철거 되돌리기 알림이 떠 있는 시간 */
+const UNDO_MS = 5000;
+
+/**
+ * 화면 모드. dev = 개발 서버의 홈 UI 편집 화면(지금까지와 같음), player = 플레이어 목장:
+ * 개발용 UI(DEV 막대·포켓몬 불러오기·설치·HUD 톱니·휴지통)를 숨기고, 개발용 배치(localStorage)는 읽지도 쓰지도 않는다.
+ * 세이브 파티의 포켓몬(partners)만 세우고, 휴지통 자리에 '세이브 초기화 후 타이틀로' 버튼을 둔다.
+ */
+export interface DevHomeOptions {
+  /**
+   * safari = 사파리존 화면: 플레이어 목장처럼 개발용 UI·저장이 없고, 지도는 사파리 맵 그림,
+   * 처음 시점은 1920×1080 이 보이는 줌(가장 크게 본 값)이고 휠로는 축소만 된다(홈과 같은 줌 범위),
+   * 빈 땅 끌기로 시점 이동, 포켓몬은 끌어 옮길 수 없고 클릭하면 정보창.
+   * 스카이 메뉴·HUD·알림·말풍선·초기화 버튼 대신 오른쪽 위 [퇴장] (onExit).
+   */
+  mode?: 'dev' | 'player' | 'safari';
+  /** player: 지도에 세울 포켓몬 (세이브 파티의 소유 포켓몬, 파티 순서) */
+  partners?: OwnedPokemon[];
+  /** player: 위 HUD 에 보일 값 (세이브의 계절·날·때·등급·돈) */
+  hudState?: Partial<PobreHudState>;
+  /** player: '세이브 초기화 후 타이틀로'를 눌렀을 때 */
+  onReset?: () => void | Promise<void>;
+  /** 홈 스카이 메뉴의 하위 항목을 골랐을 때 ('외출' → '배틀' 등) */
+  onMenuSelect?: (menuId: string, label: string) => void;
+  /** player: 레벨업 기술이 쌓인 포켓몬의 전구 말풍선(또는 오른쪽 전구 목록)을 눌렀을 때 */
+  onLearnMoves?: (mon: OwnedPokemon) => void;
+  /** player: 진화할 수 있는 포켓몬의 별 말풍선(또는 오른쪽 별 목록)을 눌렀을 때 */
+  onEvolve?: (mon: OwnedPokemon) => void;
+  /** safari: [퇴장]을 눌렀을 때 */
+  onExit?: () => void;
+  /** safari: 포켓몬을 잡았을 때 (세이브에 넣고 목장/박스 중 어디로 갔는지 돌려준다) */
+  onCaught?: (owned: OwnedPokemon) => Promise<'ranch' | 'box'>;
+}
+
+/** 때 → 조명 이름 (CSS 선택자에 한글을 쓰지 않으려고) */
+const PERIOD_LIGHT: Record<PobrePeriod, string> = { 낮: 'day', 황혼: 'dusk', 밤: 'night' };
+
+/**
+ * 사파리 야생을 세울 자리: 사파리 땅(SAFARI_LAYOUT.field) 안 무작위, 가장자리 바위에 붙지 않게 안쪽으로 조금 들이고
+ * 이미 세운 포켓몬과 너무 붙지 않게 몇 번 다시 뽑는다.
+ */
+function safariSpot(placed: Point[]): Point {
+  const pad = 160;
+  const field = SAFARI_LAYOUT.field;
+  let best: Point = { x: SAFARI_LAYOUT.world.width / 2, y: SAFARI_LAYOUT.world.height / 2 };
+  let bestGap = -1;
+  for (let tries = 0; tries < 24; tries++) {
+    const spot = {
+      x: field.left + pad + Math.random() * (field.right - field.left - pad * 2),
+      y: field.top + pad + Math.random() * (field.bottom - field.top - pad * 2),
+    };
+    const gap = placed.length === 0 ? Infinity : Math.min(...placed.map((p) => Math.hypot(p.x - spot.x, p.y - spot.y)));
+    if (gap > bestGap) {
+      best = spot;
+      bestGap = gap;
+    }
+    if (gap >= 320) break;
+  }
+  return best;
+}
+
+function seasonImageUrl(season: PobreSeason): string {
+  return `${ASSET_BASE}ui/home/${SEASON_IMAGE[season]}.png`;
 }
 
 export class DevHomeScreen {
   private readonly root: HTMLElement;
   private readonly layer: HTMLElement;
+  /** 포켓몬 층을 담는 4320×2640 세계 층 (카메라 transform 하나로 움직인다) */
+  private readonly world: HTMLElement;
+  private readonly bgCanvas: HTMLCanvasElement;
+  private readonly bgCtx: CanvasRenderingContext2D;
+  /** 지도 배치 (목장: 4320×1320·세로 고정 / 사파리: 4320×2640) */
+  private readonly layout: MapLayout;
+  private readonly camera: HomeCamera;
+  /** 지금 계절 그림과, 바뀌는 중이면 사라지는 앞 그림 */
+  /** 지금 지도 그림. key 는 계절 이름 또는 사파리 맵 id */
+  private bgImage: { key: string; img: HTMLImageElement } | null = null;
+  private bgFade: { img: HTMLImageElement; start: number } | null = null;
+  private bgWanted: string | null = null;
+  private bgDrawnKey = '';
+  /** 빈 땅 드래그(시점 이동) 상태 */
+  private pan: {
+    pointerId: number;
+    button: number;
+    start: Point;
+    last: Point;
+    lastTime: number;
+    moved: boolean;
+    vx: number;
+    vy: number;
+  } | null = null;
+  /** 지도 위 손가락들 (화면 좌표). 두 손가락이면 집어서 확대·축소 (모바일 대응 2026-10-21, 휠 대신) */
+  private readonly touches = new Map<number, Point>();
+  private pinch: { dist: number; mid: Point } | null = null;
+  /** 포켓몬을 들고 있을 때 마지막 포인터 (화면 좌표). 가장자리 자동 이동에 쓴다. */
+  private dragPointer: Point | null = null;
+  private readonly heldKeys = new Set<string>();
+  /** 설치된 목장과 그 DOM 조각 */
+  private facilities: Facility[] = [];
+  private readonly facilityParts = new Map<string, FacilityParts>();
+  private readonly facilityLayer: HTMLElement;
+  private readonly buildPanel: HomeBuildPanel;
+  private readonly buildButton: HTMLButtonElement;
+  /** 'none' = 평소, 'build' = 미리보기를 따라 클릭으로 설치, 'floor' = 클릭한 목장의 바닥 바꾸기, 'remove' = 클릭으로 철거 */
+  private buildMode: 'none' | BuildMode = 'none';
+  private readonly ghost: HTMLElement;
+  private readonly ghostFloor: HTMLImageElement;
+  private readonly ghostFence: HTMLImageElement;
+  private readonly highlight: HTMLElement;
+  private readonly toast: HTMLElement;
+  private toastTimer = 0;
+  private undoFacility: Facility | null = null;
+  /** 마지막 포인터 (게임 화면 좌표). 시점이 움직여도 미리보기를 커서 아래에 다시 맞춘다. */
+  private lastPointer: Point | null = null;
   private readonly badge: HTMLElement;
   private readonly picker: HTMLElement;
   private readonly list: HTMLElement;
@@ -88,6 +307,7 @@ export class DevHomeScreen {
   private readonly artCache = new Map<string, Promise<MonSpriteData | null>>();
   private readonly motions = new Map<string, MonMotion>();
   private mons: DevHomeMon[] = [];
+  /** 포켓몬 드래그: 포인터 아래 세계 점에서 포켓몬 중심까지 (세계 px) */
   private drag: { id: string; el: HTMLElement; dx: number; dy: number; trashRect: DOMRect } | null = null;
   private searchTimer = 0;
   private seq = 0;
@@ -95,23 +315,74 @@ export class DevHomeScreen {
   private lastFrameTime = 0;
   private saveClock = 0;
 
-  constructor() {
+  /** 플레이어 목장 모드인지 (DevHomeOptions) */
+  private readonly player: boolean;
+  /** player: 세울 포켓몬. 로스터가 오면 한 번만 세운다. */
+  private pendingPartners: OwnedPokemon[];
+  /** 로비·결과·기술 배우기 창이 떠 있는 동안 목장 입력을 막는다 (배경 산책은 그대로). */
+  private paused = false;
+  private readonly onMenuSelect?: (menuId: string, label: string) => void;
+  private readonly onLearnMoves?: (mon: OwnedPokemon) => void;
+  private readonly onEvolve?: (mon: OwnedPokemon) => void;
+  /** 정보창 (포켓몬 클릭 → 오른쪽 아래) */
+  private readonly info: MonInfoPanel;
+  /** 우측 상단 HUD (계절·년차·날·때·등급·돈) */
+  private hud!: PobreHud;
+  /** 사파리존 화면 (player 와 함께 참: 개발용 UI·저장 없음) */
+  private readonly safari: boolean;
+  /** safari: 아래 [몬스터볼] [먹이] [돌] 메뉴·끌어 던지기·포획 연출 (src/ui/safariCatchUi.ts) */
+  catchUi: SafariCatchUi | null = null;
+  /** player: 오른쪽 세로 알림 아이콘 (별·전구) */
+  private alerts: HomeAlerts | null = null;
+  /** 정보창에 보이는 포켓몬 id */
+  private selectedId: string | null = null;
+  /** 포켓몬을 누른 순간 (클릭 판정) */
+  private pressStart: { id: string; x: number; y: number; at: number } | null = null;
+
+  constructor(options: DevHomeOptions = {}) {
+    this.safari = options.mode === 'safari';
+    this.layout = this.safari ? SAFARI_LAYOUT : FARM_LAYOUT;
+    this.camera = new HomeCamera(SCREEN_W, SCREEN_H, this.layout);
+    this.player = options.mode === 'player' || this.safari;
+    this.pendingPartners = this.player ? [...(options.partners ?? [])] : [];
+    this.onMenuSelect = options.onMenuSelect;
+    this.onLearnMoves = options.onLearnMoves;
+    this.onEvolve = options.onEvolve;
     this.root = document.createElement('div');
-    this.root.id = 'dev-home-screen';
-    this.root.className = 'dev-home-screen';
+    // 사파리 화면은 목장과 동시에 있으므로 id 를 따로 둔다 (probe·코드가 #dev-home-screen 으로 목장을 찾는다).
+    this.root.id = this.safari ? 'safari-screen' : 'dev-home-screen';
+    this.root.className = this.safari
+      ? 'dev-home-screen is-player is-safari'
+      : this.player
+        ? 'dev-home-screen is-player'
+        : 'dev-home-screen';
     this.root.hidden = true;
-    this.root.setAttribute('aria-label', '홈 UI 개발');
+    this.root.setAttribute('aria-label', this.safari ? '사파리존' : this.player ? '목장' : '홈 UI 개발');
     this.root.innerHTML = `
-      <img class="dev-home-bg" data-dev-home-bg alt="" draggable="false" />
+      <canvas class="dev-home-bg" data-dev-home-bg aria-hidden="true"></canvas>
+      <div class="home-light-veil" aria-hidden="true"></div>
       <div class="dev-home-bar">
         <div class="dev-home-badge" data-dev-home-badge>DEV · 홈 UI 개발중</div>
         <button class="dev-home-exit" type="button" data-dev-home-exit>나가기</button>
-      </div>
-      <div class="dev-home-layer" data-dev-home-layer></div>
-      <div class="dev-home-top">
-        <button class="dev-home-open" type="button" data-dev-home="open-picker" aria-expanded="false">
+        <button class="dev-home-load" type="button" data-dev-home="open-picker" aria-expanded="false">
           포켓몬 불러오기
         </button>
+        <button class="dev-home-load dev-home-build-open" type="button" data-dev-home="open-build" aria-expanded="false">
+          설치
+        </button>
+      </div>
+      <div class="dev-home-world" data-dev-home-world>
+        <div class="home-facilities" data-home-facilities></div>
+        <div class="dev-home-layer" data-dev-home-layer></div>
+        <div class="home-facility-ghost" data-home-ghost hidden>
+          <img class="home-ghost-floor" alt="" draggable="false" />
+          <img class="home-ghost-fence" alt="" draggable="false" />
+        </div>
+        <div class="home-facility-highlight" data-home-highlight hidden></div>
+      </div>
+      <div class="home-toast" data-home-toast hidden>
+        <span data-home-toast-text></span>
+        <button type="button" data-home-undo>되돌리기</button>
       </div>
       <section class="dev-home-picker" data-dev-home-picker hidden aria-label="포켓몬 목록">
         <header class="dev-home-picker-head">
@@ -144,7 +415,8 @@ export class DevHomeScreen {
     `;
     document.body.append(this.root);
 
-    const bg = this.root.querySelector<HTMLImageElement>('[data-dev-home-bg]');
+    const bg = this.root.querySelector<HTMLCanvasElement>('[data-dev-home-bg]');
+    const world = this.root.querySelector<HTMLElement>('[data-dev-home-world]');
     const layer = this.root.querySelector<HTMLElement>('[data-dev-home-layer]');
     const badge = this.root.querySelector<HTMLElement>('[data-dev-home-badge]');
     const picker = this.root.querySelector<HTMLElement>('[data-dev-home-picker]');
@@ -157,6 +429,7 @@ export class DevHomeScreen {
     const exit = this.root.querySelector<HTMLButtonElement>('[data-dev-home-exit]');
     if (
       !bg ||
+      !world ||
       !layer ||
       !badge ||
       !picker ||
@@ -170,8 +443,55 @@ export class DevHomeScreen {
     ) {
       throw new Error('홈 UI 개발 화면 DOM 을 만들지 못했습니다');
     }
-    bg.src = MAP_SCREEN_BACKGROUND;
+    const bgCtx = bg.getContext('2d');
+    if (!bgCtx) throw new Error('홈 지도 캔버스를 만들지 못했습니다');
+    this.bgCanvas = bg;
+    this.bgCtx = bgCtx;
+    this.world = world;
+    world.style.width = `${this.layout.world.width}px`;
+    world.style.height = `${this.layout.world.height}px`;
+    // 우측 상단 HUD(계절·일·시간대·등급·돈)와 그 밑의 설정 톱니바퀴. 계절이 바뀌면 지도 그림도 바뀐다.
+    // 때별 조명 필터(SVG 색 행렬)를 먼저 붙여 둔다 (CSS 가 url(#home-light-…) 로 건다).
+    mountHomeLightFilters(this.root);
+    const hud = new PobreHud();
+    this.hud = hud;
+    // 계절이 바뀌면 지도 그림을, 때(낮·황혼·밤)가 바뀌면 지도 조명을 바꾼다.
+    hud.onChange = (state) => {
+      // 사파리는 계절 지도 대신 사파리 맵 그림을 쓴다 (HUD 는 숨긴다).
+      if (!this.safari) this.setSeason(state.season);
+      this.setPeriodLight(state.period);
+    };
+    this.root.append(hud.el);
+    // HUD 수치 조절 톱니는 개발용이라 플레이어 목장에는 만들지 않는다.
+    if (!this.player) new PobreHudSettings(hud, this.root);
+    // 플레이어 목장: HUD 는 세이브 값 (첫 시작은 봄 0일 · 낮 · 주니어 · 500G)
+    if (this.player && options.hudState) hud.setState(options.hudState);
+    // 왼쪽 아래 스카이 메뉴 (포켓몬 / 운영 / 일정 / 상점 / 외출). 사파리에는 없다.
+    if (!this.safari) {
+      new HomeMenu(this.root, this.onMenuSelect);
+      this.setSeason(hud.getState().season);
+    }
+    this.setPeriodLight(hud.getState().period);
     this.layer = layer;
+    const q = <T extends HTMLElement>(selector: string): T => {
+      const found = this.root.querySelector<T>(selector);
+      if (!found) throw new Error(`홈 UI ${selector} 를 만들지 못했습니다`);
+      return found;
+    };
+    this.facilityLayer = q('[data-home-facilities]');
+    this.ghost = q('[data-home-ghost]');
+    this.ghostFloor = q<HTMLImageElement>('.home-ghost-floor');
+    this.ghostFence = q<HTMLImageElement>('.home-ghost-fence');
+    this.highlight = q('[data-home-highlight]');
+    this.toast = q('[data-home-toast]');
+    this.buildButton = q<HTMLButtonElement>('[data-dev-home="open-build"]');
+    this.buildPanel = new HomeBuildPanel(
+      (selection, mode) => this.setBuildMode(mode, selection),
+      () => this.setBuildOpen(false),
+    );
+    this.root.append(this.buildPanel.el);
+    this.buildButton.addEventListener('click', () => this.setBuildOpen(this.buildPanel.el.hidden));
+    q('[data-home-undo]').addEventListener('click', () => this.undoRemove());
     this.badge = badge;
     this.picker = picker;
     this.list = list;
@@ -198,9 +518,91 @@ export class DevHomeScreen {
       if (key) this.addMon(key);
     });
 
-    this.load();
+    // 플레이어 목장은 개발용 배치(시설·포켓몬·시점)를 쓰지 않는다: 빈 목장, 처음 시점.
+    this.facilities = this.player ? [] : loadFacilities();
+    this.renderFacilities();
+    if (this.player) this.camera.reset();
+    else this.load();
     this.updateCount();
+    if (this.safari) {
+      // 오른쪽 위 [퇴장] → 목장으로 (main.ts 가 이 화면을 숨기고 목장을 다시 보인다)
+      const leave = document.createElement('button');
+      leave.type = 'button';
+      leave.className = 'sky-button home-safari-exit';
+      leave.dataset.safariExit = '';
+      leave.textContent = '퇴장';
+      useSkyArt(leave);
+      leave.addEventListener('pointerdown', (event) => event.stopPropagation());
+      leave.addEventListener('click', () => options.onExit?.());
+      this.root.append(leave);
+      // 포획: 아래 메뉴에서 아이템을 끌어 포켓몬에게 놓는다. 화면의 지도·포켓몬을 만지는 길만 넘긴다.
+      this.catchUi = new SafariCatchUi({
+        root: this.root,
+        world: world,
+        camera: () => ({ x: this.camera.x, y: this.camera.y, zoom: this.camera.zoom }),
+        clientToWorld: (clientX, clientY) => this.camera.screenToWorld(this.toScreen({ clientX, clientY })),
+        monAt: (clientX, clientY) => {
+          const hit = document
+            .elementsFromPoint(clientX, clientY)
+            .map((node) => node.closest<HTMLElement>('.dev-home-mon'))
+            .find((node) => node && this.root.contains(node));
+          return hit?.dataset.id ?? null;
+        },
+        mon: (id) => {
+          const mon = this.mons.find((item) => item.id === id);
+          const motion = this.motions.get(id);
+          const entry = mon ? this.byKey.get(mon.key) : undefined;
+          if (!mon || !motion || !entry || !mon.owned) return null;
+          const height = parseFloat(motion.el.style.height) || 60;
+          const x = parseFloat(motion.el.style.left) || mon.x;
+          const y = parseFloat(motion.el.style.top) || mon.y;
+          return { owned: mon.owned, entry, x, y, top: y - height * 0.42, el: motion.el };
+        },
+        hold: (id, on) => {
+          const motion = this.motions.get(id);
+          if (!motion) return;
+          motion.mode = 'idle';
+          motion.targetX = motion.mon.x;
+          motion.targetY = motion.mon.y;
+          motion.idleUntil = on ? Infinity : performance.now() + 400 + Math.random() * 800;
+          this.switchAnim(motion, 'Idle');
+        },
+        setBusy: (on) => this.setPaused(on),
+        removeMon: (id) => {
+          if (this.selectedId === id) this.closeInfo();
+          this.removeMon(id);
+        },
+        onCaught: (owned) => options.onCaught?.(owned) ?? Promise.resolve('ranch'),
+      });
+    } else if (this.player) {
+      // 휴지통 자리(오른쪽 아래): 테스트용 '세이브 초기화 후 타이틀로' (확인 없이 바로)
+      const reset = document.createElement('button');
+      reset.type = 'button';
+      reset.className = 'sky-button home-reset';
+      reset.dataset.homeReset = '';
+      reset.textContent = '세이브 초기화 후 타이틀로';
+      useSkyArt(reset);
+      reset.addEventListener('click', () => {
+        reset.disabled = true;
+        void Promise.resolve(options.onReset?.()).finally(() => {
+          reset.disabled = false;
+        });
+      });
+      this.root.append(reset);
+      this.alerts = new HomeAlerts(this.root, (kind, owned) => this.openNotice(kind, owned));
+    }
 
+    // 정보: 포켓몬 클릭(끌기·길게 누르기 제외) → 오른쪽 아래 정보창
+    this.info = new MonInfoPanel(this.root);
+
+    // 빈 땅(세계 층) 드래그 = 시점 이동, 휠 = 커서 기준 줌. 포켓몬·버튼·판 위는 각자 처리한다.
+    world.addEventListener('pointerdown', (event) => this.startPan(event));
+    world.addEventListener('wheel', (event) => this.onWheel(event), { passive: false });
+    // 오른쪽 버튼 드래그로도 옮기므로 메뉴는 띄우지 않는다.
+    world.addEventListener('contextmenu', (event) => event.preventDefault());
+    window.addEventListener('keydown', (event) => this.onKey(event, true));
+    window.addEventListener('keyup', (event) => this.onKey(event, false));
+    window.addEventListener('blur', () => this.heldKeys.clear());
     window.addEventListener('pointermove', (event) => this.onPointerMove(event));
     window.addEventListener('pointerup', (event) => this.onPointerUp(event));
     window.addEventListener('pointercancel', (event) => this.onPointerUp(event));
@@ -215,6 +617,20 @@ export class DevHomeScreen {
     const before = this.mons.length;
     this.mons = this.mons.filter((mon) => this.byKey.has(mon.key));
     if (this.mons.length !== before) this.save();
+    // 플레이어 목장: 세이브 파티의 포켓몬을 처음 시점 화면 안 빈자리에 세운다.
+    for (const owned of this.pendingPartners.splice(0)) this.addMon(owned.speciesKey, owned);
+    // 개발 홈: 개체 정보가 없는 (예전에 저장된) 포켓몬은 지금 랜덤으로 만들어 채운다.
+    if (!this.player) {
+      let filled = false;
+      for (const mon of this.mons) {
+        const entry = this.byKey.get(mon.key);
+        if (!mon.owned && entry) {
+          mon.owned = createDevOwned(entry);
+          filled = true;
+        }
+      }
+      if (filled) this.save();
+    }
     if (!this.root.hidden) {
       this.renderMons();
       if (!this.picker.hidden) this.renderList();
@@ -223,43 +639,219 @@ export class DevHomeScreen {
   }
 
   show(): void {
+    // 로비·결과 창을 닫고 돌아왔을 때 입력이 잠긴 채로 남지 않게 한다.
+    this.paused = false;
     // 지도 그림은 뒤의 map-screen 한 겹만 쓴다. 이 루트는 투명하게 두어 큰 배경 레이어를 줄인다.
-    // CSS 로딩/브라우저 차이로 fixed 크기가 줄어들어도 창을 꽉 채우게 inline 으로도 고정한다.
+    // CSS 로딩/브라우저 차이로 fixed 크기가 줄어들어도 게임 화면(body, 1280×720)을 꽉 채우게 inline 으로도 고정한다.
     this.root.style.position = 'fixed';
     this.root.style.inset = '0';
-    this.root.style.width = '100vw';
-    this.root.style.height = '100vh';
-    this.root.style.minWidth = '100vw';
-    this.root.style.minHeight = '100vh';
+    this.root.style.width = '100%';
+    this.root.style.height = '100%';
     this.root.style.zIndex = '950';
     // 지도 그림은 별도 <img> 레이어가 그린다 (클릭/포커스 때 배경이 같이 리페인트되지 않게).
     this.root.style.backgroundColor = '#6cbf3a';
     this.root.hidden = false;
-    // 지도 레이어가 리페인트 중 잠깐 빠져도 html 의 남색(#0b1530)이 드러나지 않게
-    // html·body 자체를 초록으로 칠하고 body 높이도 화면 전체로 잡는다.
-    document.documentElement.style.backgroundColor = '#6cbf3a';
+    // 지도 레이어가 리페인트 중 잠깐 빠져도 body 의 남색(#0b1530)이 드러나지 않게 게임 화면을 초록으로 칠한다.
+    // (화면 바깥 html 은 검은 띠 그대로 둔다.)
     document.body.style.backgroundColor = '#6cbf3a';
-    document.body.style.height = '100vh';
-    document.body.style.minHeight = '100vh';
     document.body.classList.add('dev-home-open');
     if (this.byKey.size > 0) this.renderMons();
     this.updateCount();
+    this.applyCamera();
     this.startMotion();
   }
 
   hide(): void {
+    this.paused = true;
     this.stopMotion();
     this.save();
     this.root.hidden = true;
     this.setPickerOpen(false);
+    this.setBuildOpen(false);
     document.body.classList.remove('dev-home-open');
-    document.documentElement.style.removeProperty('background-color');
     document.body.style.removeProperty('background-color');
-    document.body.style.removeProperty('height');
-    document.body.style.removeProperty('min-height');
+  }
+
+  /**
+   * 로비·결과·기술 배우기 창이 떠 있는 동안 목장 입력을 막는다.
+   * 배경의 산책 애니메이션은 그대로 흐르고, 키보드·휠·드래그만 받지 않는다.
+   */
+  setPaused(paused: boolean): void {
+    this.paused = paused;
+    if (paused) {
+      this.heldKeys.clear();
+      this.closeInfo();
+    }
+  }
+
+  /**
+   * 플레이어 목장의 파티를 새 세이브 내용으로 다시 세운다 (배틀·기술 습득 뒤).
+   * 카메라 시점은 그대로 두고, 포켓몬만 새 자리에 다시 놓는다.
+   */
+  refreshPartners(partners: OwnedPokemon[]): void {
+    if (!this.player) return;
+    this.closeInfo();
+    this.mons = [];
+    this.motions.clear();
+    this.layer.replaceChildren();
+    for (const owned of partners) this.addMon(owned.speciesKey, owned);
+  }
+
+  /**
+   * 사파리존에 들어간다: 그 맵 그림·지금 때의 조명으로 바꾸고, 시점을 가운데 기본 줌으로 되돌린 뒤
+   * 야생을 땅(layout.field) 안 무작위 자리에 세운다. 같은 화면을 맵마다 다시 쓴다(창 리스너가 쌓이지 않게).
+   */
+  enterSafari(area: { key: string; image: string }, mons: OwnedPokemon[], period: PobrePeriod): void {
+    if (!this.safari) return;
+    this.closeInfo();
+    this.catchUi?.reset();
+    this.mons = [];
+    this.motions.clear();
+    this.layer.replaceChildren();
+    // 맵이 바뀌면 이전 맵에서 겹쳐 바뀌지 않게 그림을 비운다 (받는 동안은 어두운 바탕).
+    if (this.bgImage?.key !== area.key) {
+      this.bgImage = null;
+      this.bgFade = null;
+    }
+    this.setBackground(area.key, area.image);
+    this.hud.setState({ period });
+    this.camera.reset();
+    this.applyCamera();
+    const placed: Point[] = [];
+    for (const owned of mons) {
+      const spot = safariSpot(placed);
+      placed.push(spot);
+      this.addMon(owned.speciesKey, owned, spot);
+    }
+  }
+
+  /** 세이브가 바뀐 뒤(배틀로 시간이 흐른 뒤 등) HUD 값을 고친다. 계절·때가 바뀌면 지도 그림·조명도 따라간다. */
+  setHudState(patch: Partial<PobreHudState>): void {
+    this.hud.setState(patch);
+  }
+
+  /**
+   * 지도 조명: 루트의 data-period 로 CSS(devHomeScreen.css '때별 조명')가 지도·시설·포켓몬 그림에 색을 입힌다.
+   * 말풍선·HUD·메뉴는 조명을 받지 않는다.
+   */
+  private setPeriodLight(period: PobrePeriod): void {
+    this.root.dataset.period = PERIOD_LIGHT[period];
+  }
+
+  /**
+   * 진화처럼 종이 바뀐 개체를 같은 자리에 다시 세운다 (다른 포켓몬은 그대로 둔다).
+   * 그 개체가 목장에 없으면 아무것도 하지 않는다.
+   */
+  replaceOwned(owned: OwnedPokemon): void {
+    const old = this.mons.find((item) => item.id === owned.id);
+    const entry = this.byKey.get(owned.speciesKey);
+    if (!old || !entry) return;
+    if (this.selectedId === owned.id) this.closeInfo();
+    const index = this.mons.indexOf(old);
+    this.motions.delete(old.id);
+    this.layer.querySelector<HTMLElement>(`[data-id="${old.id}"]`)?.remove();
+    const mon: DevHomeMon = { id: owned.id, key: owned.speciesKey, x: old.x, y: old.y, owned };
+    this.mons[index] = mon;
+    this.mountMon(mon, entry);
+  }
+
+  /** 한 개체의 세이브 내용(경험치·기술·대기 기술)이 바뀌었을 때 말풍선을 갱신한다. */
+  updateOwned(owned: OwnedPokemon): void {
+    const mon = this.mons.find((item) => item.id === owned.id);
+    if (!mon) return;
+    mon.owned = owned;
+    const motion = this.motions.get(owned.id);
+    if (motion) this.updateBubble(motion);
+    if (this.selectedId === owned.id) this.closeInfo();
+  }
+
+  /**
+   * 머리 위 말풍선을 다시 만든다 (플레이어 목장만). 한 마리에 하나만 뜬다:
+   * '나중에'를 누르지 않은 알림 중 가장 늦게 생긴 것 (src/app/evolution.ts bubbleNotice).
+   * - 별: 진화할 수 있다 (누르면 진화 창).
+   * - 전구: 레벨업으로 배운 기술이 남아 있다 (누르면 기술 배우기/교체 창).
+   * 말풍선은 지도 확대·축소와 상관없이 화면에서 늘 같은 크기다
+   * (devHomeScreen.css 의 .home-bubbles 가 --home-zoom 의 역수로 되돌린다).
+   */
+  private updateBubble(motion: MonMotion): void {
+    motion.el.querySelector('.home-bubbles')?.remove();
+    this.refreshAlerts();
+    if (!this.player || this.safari) return;
+    const owned = motion.mon.owned;
+    if (!owned) return;
+    const entry = this.byKey.get(motion.mon.key);
+    const kind = bubbleNotice(entry, owned, this.byKey);
+    if (!kind) return;
+
+    const group = document.createElement('div');
+    group.className = 'home-bubbles';
+    group.style.setProperty('--bubble-frame', `url("${ASSET_BASE}ui/icons/speech-bubble.webp")`);
+    // 말풍선을 누를 때 포켓몬 끌기가 시작되지 않게 한다.
+    group.addEventListener('pointerdown', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+    });
+    const bubble = document.createElement('button');
+    bubble.type = 'button';
+    bubble.className = `home-bubble home-${kind}-bubble`;
+    const pending = owned.pendingMoves ?? [];
+    bubble.setAttribute(
+      'aria-label',
+      kind === 'evolve' ? `${entry?.ko ?? '포켓몬'}이(가) 진화할 수 있습니다` : `새 기술 ${pending.length}개를 배울 수 있습니다`,
+    );
+    const img = document.createElement('img');
+    img.className = 'home-bubble-icon';
+    img.alt = '';
+    img.draggable = false;
+    img.src = `${ASSET_BASE}ui/icons/${kind === 'evolve' ? 'star' : 'lightbulb'}.webp`;
+    bubble.append(img);
+    if (kind === 'learn') {
+      const count = document.createElement('span');
+      count.className = 'home-learn-count';
+      count.textContent = pending.length > 9 ? '9+' : String(pending.length);
+      bubble.append(count);
+    }
+    bubble.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      this.openNotice(kind, motion.mon.owned!);
+    });
+    group.append(bubble);
+    motion.el.append(group);
+    // 그림 높이에 맞춰 머리 위에 둔다 (포켓몬 크기가 종마다 다르다).
+    const artHeight = motion.artEl.offsetHeight || 104;
+    group.style.bottom = `calc(50% + ${Math.round(artHeight / 2 + 4)}px)`;
+  }
+
+  /** 말풍선·오른쪽 목록에서 알림을 연다. */
+  private openNotice(kind: 'learn' | 'evolve', owned: OwnedPokemon): void {
+    if (kind === 'evolve') this.onEvolve?.(owned);
+    else this.onLearnMoves?.(owned);
+  }
+
+  /** 오른쪽 세로 알림 아이콘을 지금 목장 포켓몬 기준으로 고친다. */
+  private refreshAlerts(): void {
+    if (!this.alerts || this.byKey.size === 0) return;
+    const items = [];
+    for (const mon of this.mons) {
+      const owned = mon.owned;
+      const entry = this.byKey.get(mon.key);
+      if (!owned || !entry) continue;
+      for (const kind of activeNotices(entry, owned, this.byKey)) {
+        items.push({
+          kind,
+          owned,
+          entry,
+          target: kind === 'evolve' ? evolutionTarget(entry, owned, this.byKey) : null,
+          snoozed: Boolean(owned.notices?.[kind]?.snoozed),
+        });
+      }
+    }
+    this.alerts.update(items);
   }
 
   private setPickerOpen(open: boolean): void {
+    if (open) this.setBuildOpen(false);
     this.picker.hidden = !open;
     this.openButton.setAttribute('aria-expanded', String(open));
     if (!open) return;
@@ -315,16 +907,18 @@ export class DevHomeScreen {
   }
 
   /** 지도 위에 한 마리 추가한다. 겹치지 않게 여러 번 자리를 뽑아 본다. */
-  private addMon(key: string): void {
+  private addMon(key: string, owned?: OwnedPokemon, at?: Point): void {
     const entry = this.byKey.get(key);
     if (!entry) return;
-    const spot = this.nextSpot();
+    const spot = at ?? this.nextSpot();
     this.seq += 1;
     const mon: DevHomeMon = {
-      id: `${Date.now().toString(36)}-${this.seq.toString(36)}`,
+      id: owned?.id ?? `${Date.now().toString(36)}-${this.seq.toString(36)}`,
       key,
       x: spot.x,
       y: spot.y,
+      // 개발 홈에서 불러오는 포켓몬: Lv.50 · 나머지 랜덤 (app/career.ts createDevOwned)
+      owned: owned ?? createDevOwned(entry),
     };
     this.mons.push(mon);
     this.mountMon(mon, entry);
@@ -332,18 +926,27 @@ export class DevHomeScreen {
     this.updateCount();
   }
 
+  /** 지금 보이는 화면 안, UI 를 피한 빈 자리 (세계 px). */
   private nextSpot(): { x: number; y: number } {
-    // 위쪽 버튼·아래쪽 휴지통을 피해 놓는다. 목록 판이 열려 있으면 그 오른쪽을 피해 왼쪽에 놓는다.
-    const maxX = this.picker.hidden ? 88 : 52;
-    const randomSpot = (): { x: number; y: number } => ({
-      x: 10 + Math.random() * (maxX - 10),
-      y: 22 + Math.random() * 64,
-    });
-    for (let attempt = 0; attempt < 24; attempt++) {
+    // 위쪽 버튼 줄·우측 상단 HUD·우측 하단 휴지통을 피한다. 목록 판(왼쪽)이 열려 있으면 그 오른쪽에 놓는다.
+    const minX = this.picker.hidden ? 0.1 : 0.45;
+    const randomSpot = (): { x: number; y: number } => {
+      const world = this.camera.screenToWorld({
+        x: SCREEN_W * (minX + Math.random() * (0.75 - minX)),
+        y: SCREEN_H * (0.22 + Math.random() * 0.62),
+      });
+      return { x: this.clampX(world.x), y: this.clampY(world.y) };
+    };
+    // 목장 안·울타리 위는 피한다 (새 포켓몬은 밖에 풀어 놓는다).
+    const free = (spot: Point): boolean => {
+      const outside = constrainOutside(spot, this.facilities, this.layout.field);
+      return outside.x === spot.x && outside.y === spot.y;
+    };
+    for (let attempt = 0; attempt < 40; attempt++) {
       const spot = randomSpot();
-      if (this.mons.every((mon) => Math.hypot(mon.x - spot.x, mon.y - spot.y) > 8)) return spot;
+      if (free(spot) && this.mons.every((mon) => Math.hypot(mon.x - spot.x, mon.y - spot.y) > 90)) return spot;
     }
-    return randomSpot();
+    return constrainOutside(randomSpot(), this.facilities, this.layout.field);
   }
 
   /** 저장된 한 마리를 화면에 붙이고 산책 상태를 만든다. */
@@ -355,8 +958,9 @@ export class DevHomeScreen {
     el.title = `${entry.ko} · 끌어서 옮기기`;
     el.setAttribute('role', 'img');
     el.setAttribute('aria-label', `${entry.ko} (끌어서 옮기기)`);
-    el.style.left = `${mon.x}%`;
-    el.style.top = `${mon.y}%`;
+    el.style.left = `${mon.x}px`;
+    el.style.top = `${mon.y}px`;
+    el.style.zIndex = String(monZIndex(mon.y));
     // 초상화는 목록에만 쓰고, 지도 위에서는 알파가 있는 Idle/Walk 시트를 잘라 쓴다.
     const art = document.createElement('div');
     art.className = 'dev-home-mon-art';
@@ -388,29 +992,33 @@ export class DevHomeScreen {
       speed: 0,
       idleUntil: performance.now() + 400 + Math.random() * 2400,
       dragging: false,
+      walkHome: null,
     };
     this.motions.set(mon.id, motion);
+    this.updateBubble(motion);
     void this.attachArt(motion, entry);
   }
 
-  /** 배틀 시뮬레이터와 같은 SpriteSet 을 읽는다. 실패하면 초상화 한 장으로 대체한다. */
-  private loadMonSprite(entry: RosterEntry): Promise<MonSpriteData | null> {
-    const cached = this.artCache.get(entry.key);
+  /**
+   * 배틀 시뮬레이터와 같은 SpriteSet 을 읽는다. 실패하면 초상화 한 장으로 대체한다.
+   * 개체의 색(이로치)·성별(암컷 그림이 따로 있는 종)에 맞는 그림을 쓴다 (사파리 이로치 1/512, 2026-10-20).
+   */
+  private loadMonSprite(entry: RosterEntry, shiny = false, female = false): Promise<MonSpriteData | null> {
+    const cacheKey = `${entry.key}|${shiny ? 's' : ''}|${female ? 'f' : ''}`;
+    const cached = this.artCache.get(cacheKey);
     if (cached) return cached;
     const task = (async (): Promise<MonSpriteData | null> => {
       try {
-        const set = await loadSpriteSet(entry);
+        const set = await loadSpriteSet(entry, shiny, female);
         const idle = set.anims.Idle;
-        const base = Math.max(
-          1,
-          Math.min(4, Math.floor(220 / Math.max(idle.meta.frameWidth, idle.meta.frameHeight))),
-        );
-        return { set, scale: base * (idle.meta.scale || 1) };
+        // 종족마다 다른 배율을 고르지 않는다. 배틀과 같은 배율이어야 큰 포켓몬은 크게, 작은 포켓몬은 작게 보인다.
+        // 세계 px 로 그리므로 WORLD_PER_SCREEN 을 곱해, 기본 시점에서 화면에 보이는 크기가 배틀과 같게 한다.
+        return { set, scale: battleSpriteScreenScale() * (idle.meta.scale || 1) * WORLD_PER_SCREEN };
       } catch {
         return null;
       }
     })();
-    this.artCache.set(entry.key, task);
+    this.artCache.set(cacheKey, task);
     return task;
   }
 
@@ -425,10 +1033,14 @@ export class DevHomeScreen {
 
   /** Idle/Walk/Hurt 이미지를 미리 만들어 두고, 지금 모션만 보이게 한다. */
   private async attachArt(motion: MonMotion, entry: RosterEntry): Promise<void> {
-    const data = await this.loadMonSprite(entry);
+    const owned = motion.mon.owned;
+    const shiny = Boolean(owned?.shiny);
+    const female = owned?.gender === 'female';
+    const data = await this.loadMonSprite(entry, shiny, female);
     if (!motion.el.isConnected) return;
     if (!data) {
-      this.applyPortraitFallback(motion.artEl, entry);
+      this.applyPortraitFallback(motion.artEl, entry, shiny, female);
+      this.updateBubble(motion);
       return;
     }
     motion.data = data;
@@ -449,13 +1061,14 @@ export class DevHomeScreen {
     const name: AnimName = motion.dragging ? 'Hurt' : motion.mode === 'walk' ? 'Walk' : 'Idle';
     this.switchAnim(motion, name);
     this.paint(motion, true);
+    this.updateBubble(motion);
   }
 
-  private applyPortraitFallback(art: HTMLElement, entry: RosterEntry): void {
+  private applyPortraitFallback(art: HTMLElement, entry: RosterEntry, shiny = false, female = false): void {
     art.classList.add('is-fallback');
     art.style.width = '100%';
     art.style.height = '100%';
-    art.style.backgroundImage = `url("${portraitUrl(entry)}")`;
+    art.style.backgroundImage = `url("${portraitUrl(entry, shiny, female)}")`;
     art.style.backgroundSize = 'contain';
     art.style.backgroundPosition = 'center';
     art.style.backgroundRepeat = 'no-repeat';
@@ -582,10 +1195,21 @@ export class DevHomeScreen {
     const tick = (now: number): void => {
       const dt = Math.min(60, Math.max(0, now - this.lastFrameTime));
       this.lastFrameTime = now;
+      this.stepCamera(dt);
       this.stepMotions(dt, now);
+      this.drawBackground(now);
       this.raf = window.requestAnimationFrame(tick);
     };
     this.raf = window.requestAnimationFrame(tick);
+  }
+
+  /** 이동 가능한 땅(layout.field) 안으로 붙잡는다 — 밖은 벽 (배틀의 Pokemon.clampToField 와 같다). */
+  private clampX(value: number): number {
+    return Math.min(this.layout.field.right, Math.max(this.layout.field.left, value));
+  }
+
+  private clampY(value: number): number {
+    return Math.min(this.layout.field.bottom, Math.max(this.layout.field.top, value));
   }
 
   private stopMotion(): void {
@@ -612,24 +1236,27 @@ export class DevHomeScreen {
     if (motion.mode === 'idle') {
       if (now >= motion.idleUntil) this.startWalk(motion);
     } else {
-      const width = window.innerWidth;
-      const height = window.innerHeight;
-      const dx = ((motion.targetX - motion.mon.x) / 100) * width;
-      const dy = ((motion.targetY - motion.mon.y) / 100) * height;
+      const dx = motion.targetX - motion.mon.x;
+      const dy = motion.targetY - motion.mon.y;
       const distance = Math.hypot(dx, dy);
       if (distance < 3) {
         this.startIdle(motion, now);
       } else {
         const step = Math.min(distance, (motion.speed * dt) / 1000);
-        motion.mon.x += ((dx / distance) * step * 100) / width;
-        motion.mon.y += ((dy / distance) * step * 100) / height;
-        motion.el.style.left = `${motion.mon.x}%`;
-        motion.el.style.top = `${motion.mon.y}%`;
+        const wanted = { x: motion.mon.x + (dx / distance) * step, y: motion.mon.y + (dy / distance) * step };
+        // 울타리·땅 끝은 벽: 속한 목장 안쪽 / 목장 밖으로 붙잡고, 막혔으면 그 자리에서 쉰다.
+        const next = motion.walkHome
+          ? constrainInside(wanted, motion.walkHome)
+          : constrainOutside(wanted, this.facilities, this.layout.field);
+        motion.mon.x = next.x;
+        motion.mon.y = next.y;
+        this.placeMonEl(motion.el, next.x, next.y);
         const dir = dirFromVector(dx, dy);
         if (dir !== motion.dir) {
           motion.dir = dir;
           motion.paintedRow = -1;
         }
+        if (Math.hypot(next.x - wanted.x, next.y - wanted.y) > 0.5) this.startIdle(motion, now);
       }
     }
     this.advanceAnim(motion, dt);
@@ -637,15 +1264,18 @@ export class DevHomeScreen {
   }
 
   private startWalk(motion: MonMotion): void {
-    const width = window.innerWidth;
-    const height = window.innerHeight;
-    const radius = 80 + Math.random() * 240;
+    // 반경·속도는 예전 화면 px 값에 WORLD_PER_SCREEN 을 곱해, 기본 시점에서 예전과 같은 움직임으로 보이게 한다.
+    const radius = (80 + Math.random() * 240) * HOME_MON_RATIO * WORLD_PER_SCREEN;
     const angle = Math.random() * Math.PI * 2;
-    const targetX = (motion.mon.x / 100) * width + Math.cos(angle) * radius;
-    const targetY = (motion.mon.y / 100) * height + Math.sin(angle) * radius;
-    motion.targetX = Math.min(92, Math.max(8, (targetX / width) * 100));
-    motion.targetY = Math.min(88, Math.max(20, (targetY / height) * 100));
-    motion.speed = 10 + Math.random() * 10;
+    // 지금 있는 목장 안이면 그 안쪽에서만, 밖이면 목장을 피한 땅 위로 목표를 잡는다.
+    motion.walkHome = homeOf(motion.mon, this.facilities);
+    const wanted = { x: motion.mon.x + Math.cos(angle) * radius, y: motion.mon.y + Math.sin(angle) * radius };
+    const target = motion.walkHome
+      ? constrainInside(wanted, motion.walkHome)
+      : constrainOutside(wanted, this.facilities, this.layout.field);
+    motion.targetX = target.x;
+    motion.targetY = target.y;
+    motion.speed = (10 + Math.random() * 10) * HOME_MON_RATIO * WORLD_PER_SCREEN;
     motion.mode = 'walk';
     this.switchAnim(motion, 'Walk');
   }
@@ -661,6 +1291,7 @@ export class DevHomeScreen {
   }
 
   private renderMons(): void {
+    // 목장 조각은 따로(home-facilities) 있으므로 이 층에는 포켓몬만 있다.
     this.layer.replaceChildren();
     this.motions.clear();
     for (const mon of this.mons) {
@@ -670,14 +1301,21 @@ export class DevHomeScreen {
   }
 
   private startDrag(event: PointerEvent, mon: DevHomeMon, el: HTMLElement): void {
+    if (this.paused) return;
     if (event.button !== 0) return;
     event.preventDefault();
-    const rect = el.getBoundingClientRect();
+    this.pressStart = { id: mon.id, x: event.clientX, y: event.clientY, at: performance.now() };
+    this.camera.stopInertia();
+    // 사파리: 야생은 끌어 옮길 수 없다. 누른 자리만 기억해 두고, 떼면 클릭인지만 본다 (onPointerUp).
+    if (this.safari) return;
+    const pointer = this.toScreen(event);
+    const world = this.camera.screenToWorld(pointer);
+    this.dragPointer = pointer;
     this.drag = {
       id: mon.id,
       el,
-      dx: event.clientX - (rect.left + rect.width / 2),
-      dy: event.clientY - (rect.top + rect.height / 2),
+      dx: mon.x - world.x,
+      dy: mon.y - world.y,
       // 드래그 중에는 휴지통 위치가 바뀌지 않으므로 한 번만 읽는다.
       trashRect: this.trash.getBoundingClientRect(),
     };
@@ -688,28 +1326,86 @@ export class DevHomeScreen {
       this.switchAnim(motion, 'Hurt');
     }
     el.classList.add('is-dragging');
+    el.style.zIndex = String(DRAG_Z);
     this.setTrashHover(event.clientX, event.clientY, this.drag.trashRect);
   }
 
   private onPointerMove(event: PointerEvent): void {
+    if (this.touches.has(event.pointerId)) {
+      this.touches.set(event.pointerId, this.toScreen(event));
+      if (this.pinch) {
+        event.preventDefault();
+        this.movePinch();
+        return;
+      }
+    }
+    if (!this.root.hidden) {
+      this.lastPointer = this.toScreen(event);
+      if (this.buildMode !== 'none') this.updateBuildHover();
+    }
+    if (this.pan && event.pointerId === this.pan.pointerId) {
+      this.movePan(event);
+      return;
+    }
     const drag = this.drag;
     if (!drag) return;
     event.preventDefault();
-    const x = clampPercent(((event.clientX - drag.dx) / window.innerWidth) * 100);
-    const y = clampPercent(((event.clientY - drag.dy) / window.innerHeight) * 100);
+    this.dragPointer = this.toScreen(event);
+    this.placeDragged();
+    this.setTrashHover(event.clientX, event.clientY, drag.trashRect);
+  }
+
+  /** 들고 있는 포켓몬을 마지막 포인터 아래 세계 점으로 옮긴다 (지도가 흘러도 손에 붙어 있게). */
+  private placeDragged(): void {
+    const drag = this.drag;
+    if (!drag || !this.dragPointer) return;
+    const world = this.camera.screenToWorld(this.dragPointer);
+    // 손으로 들고 있을 때는 울타리를 넘을 수 있다 (땅 끝만 벽). 놓을 때 settle() 로 안/밖을 정한다.
+    const x = this.clampX(world.x + drag.dx);
+    const y = this.clampY(world.y + drag.dy);
     const mon = this.mons.find((item) => item.id === drag.id);
     if (mon) {
       mon.x = x;
       mon.y = y;
     }
-    drag.el.style.left = `${x}%`;
-    drag.el.style.top = `${y}%`;
-    this.setTrashHover(event.clientX, event.clientY, drag.trashRect);
+    drag.el.style.left = `${x}px`;
+    drag.el.style.top = `${y}px`;
   }
 
   private onPointerUp(event: PointerEvent): void {
+    if (this.touches.delete(event.pointerId) && this.pinch) {
+      // 한 손가락이라도 떼면 집기를 끝낸다 (남은 손가락으로 시점이 튀지 않게 시점 이동도 새로 시작하지 않는다)
+      if (this.touches.size < 2) {
+        this.pinch = null;
+        this.save();
+      }
+      return;
+    }
+    if (this.pan && event.pointerId === this.pan.pointerId) {
+      this.endPan();
+      return;
+    }
+    // 사파리: 끌기 없이 클릭 판정만 (startDrag 가 pressStart 만 남긴다)
+    if (this.safari && this.pressStart && !this.drag) {
+      const press = this.pressStart;
+      this.pressStart = null;
+      const clicked =
+        Math.hypot(event.clientX - press.x, event.clientY - press.y) <= CLICK_MOVE * appScale() &&
+        performance.now() - press.at <= CLICK_MS;
+      if (clicked) this.selectMon(press.id);
+      return;
+    }
     const drag = this.drag;
     if (!drag) return;
+    this.dragPointer = null;
+    // 거의 움직이지 않고 금방 뗐으면 '클릭': 바로 정보창 (아래에서 제자리에 놓은 뒤). 끌거나 길게 누르면 열지 않는다
+    const press = this.pressStart;
+    this.pressStart = null;
+    const clicked =
+      press !== null &&
+      press.id === drag.id &&
+      Math.hypot(event.clientX - press.x, event.clientY - press.y) <= CLICK_MOVE * appScale() &&
+      performance.now() - press.at <= CLICK_MS;
     const overTrash = this.isOverTrash(event.clientX, event.clientY, drag.trashRect);
     this.drag = null;
     drag.el.classList.remove('is-dragging');
@@ -717,6 +1413,16 @@ export class DevHomeScreen {
     if (overTrash) {
       this.removeMon(drag.id);
       return;
+    }
+    // 놓은 자리: 목장 안쪽이면 그 목장으로, 울타리 위면 가까운 쪽(안/밖)으로, 밖이면 목장을 피해서.
+    const dropped = this.mons.find((item) => item.id === drag.id);
+    if (dropped) {
+      const spot = settle(dropped, this.facilities);
+      dropped.x = spot.x;
+      dropped.y = spot.y;
+      this.placeMonEl(drag.el, spot.x, spot.y);
+    } else {
+      drag.el.style.zIndex = String(monZIndex(parseFloat(drag.el.style.top) || 0));
     }
     const motion = this.motions.get(drag.id);
     if (motion) {
@@ -728,9 +1434,33 @@ export class DevHomeScreen {
       this.switchAnim(motion, 'Idle');
     }
     this.save();
+    if (clicked) this.selectMon(drag.id);
+  }
+
+  // ── 정보: 포켓몬 클릭 → 바로 오른쪽 아래 정보창 (2026-10-21, 머리 위 [정보] 버튼은 없앰) ──────────────
+
+  /** 이 포켓몬의 정보창을 연다 (열려 있으면 이 포켓몬으로 바꾼다). */
+  private selectMon(id: string): void {
+    this.selectedId = id;
+    this.openInfo();
+  }
+
+  /** 정보창을 닫는다 (지도의 다른 곳을 누르거나 Esc) */
+  private closeInfo(): void {
+    this.selectedId = null;
+    this.info.close();
+  }
+
+  private openInfo(): void {
+    const mon = this.mons.find((item) => item.id === this.selectedId);
+    const entry = mon ? this.byKey.get(mon.key) : undefined;
+    if (!mon || !entry) return;
+    if (!mon.owned) mon.owned = createDevOwned(entry);
+    this.info.open(entry, mon.owned);
   }
 
   private removeMon(id: string): void {
+    if (this.selectedId === id) this.closeInfo();
     this.mons = this.mons.filter((mon) => mon.id !== id);
     this.motions.delete(id);
     this.layer.querySelector<HTMLElement>(`[data-id="${id}"]`)?.remove();
@@ -743,6 +1473,8 @@ export class DevHomeScreen {
   }
 
   private isOverTrash(clientX: number, clientY: number, rect: DOMRect): boolean {
+    // 플레이어 목장에는 휴지통이 없다 (파트너를 버릴 수 없다).
+    if (this.player) return false;
     const pad = 10;
     return (
       clientX >= rect.left - pad &&
@@ -755,26 +1487,555 @@ export class DevHomeScreen {
   private load(): void {
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
-      const parsed: unknown = JSON.parse(raw);
-      if (!Array.isArray(parsed)) return;
-      this.mons = parsed.filter(isDevHomeMon).map((mon) => ({
-        id: mon.id,
-        key: mon.key,
-        x: clampPercent(mon.x),
-        y: clampPercent(mon.y),
-      }));
+      if (raw) {
+        const parsed: unknown = JSON.parse(raw);
+        this.mons = Array.isArray(parsed)
+          ? parsed.filter(isDevHomeMon).map((mon) => ({ ...mon, x: this.clampX(mon.x), y: this.clampY(mon.y) }))
+          : [];
+      } else {
+        this.mons = this.loadV2() ?? this.loadLegacy();
+      }
     } catch {
       this.mons = [];
     }
+    // 목장이 생기거나 사라졌어도 울타리 위에 서 있지 않게 자리를 맞춘다.
+    this.mons = this.mons.map((mon) => ({ ...mon, ...settle(mon, this.facilities) }));
+    try {
+      const view = JSON.parse(window.localStorage.getItem(VIEW_KEY) ?? 'null') as Partial<HomeView> | null;
+      if (view) this.camera.setView(view);
+      else this.camera.reset();
+    } catch {
+      this.camera.reset();
+    }
+  }
+
+  /** v2(3840×2160 지도) 배치를 숲 둘레만큼 밀어 옮긴다. 없으면 null. (v2 는 지우지 않는다) */
+  private loadV2(): DevHomeMon[] | null {
+    const raw = window.localStorage.getItem(V2_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return null;
+    return parsed.filter(isDevHomeMon).map((mon) => ({
+      id: mon.id,
+      key: mon.key,
+      x: this.clampX(mon.x + V2_OFFSET.x),
+      y: this.clampY(mon.y + V2_OFFSET.y),
+    }));
+  }
+
+  /**
+   * v1(화면 백분율) 배치를 세계 px 로 옮긴다. 예전 화면 = 기본 시점(지도 가운데 1920×1080)이라고 보고 그 안에 놓는다.
+   * 옮긴 뒤에는 v3 으로만 저장한다 (v1 은 지우지 않는다).
+   */
+  private loadLegacy(): DevHomeMon[] {
+    const raw = window.localStorage.getItem(LEGACY_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const viewW = SCREEN_W * WORLD_PER_SCREEN;
+    const viewH = SCREEN_H * WORLD_PER_SCREEN;
+    return parsed.filter(isDevHomeMon).map((mon) => ({
+      id: mon.id,
+      key: mon.key,
+      x: this.clampX(this.layout.world.width / 2 + ((mon.x - 50) / 100) * viewW),
+      y: this.clampY(this.layout.world.height / 2 + ((mon.y - 50) / 100) * viewH),
+    }));
   }
 
   private save(): void {
+    // 플레이어 목장은 개발용 배치에 쓰지 않는다 (포켓몬은 세이브 파티에서 온다).
+    if (this.player) return;
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(this.mons));
+      window.localStorage.setItem(VIEW_KEY, JSON.stringify(this.camera.view()));
     } catch {
       // 개발용 배치 저장 실패는 화면 동작을 막지 않는다 (사생활 보호 모드 등).
     }
+  }
+
+  // ── 카메라 ─────────────────────────────────────────────────────────
+
+  /** 창 좌표(clientX/Y) → 게임 화면(1280×720) 좌표. 창 배율·검은 띠를 뺀다. */
+  private toScreen(event: { clientX: number; clientY: number }): Point {
+    const rect = this.root.getBoundingClientRect();
+    return {
+      x: ((event.clientX - rect.left) / rect.width) * SCREEN_W,
+      y: ((event.clientY - rect.top) / rect.height) * SCREEN_H,
+    };
+  }
+
+  private applyCamera(): void {
+    this.world.style.transform = this.camera.transform();
+    this.root.dataset.zoom = this.camera.zoom.toFixed(4);
+    // 머리 위 말풍선이 확대·축소와 상관없이 같은 크기로 보이도록 (devHomeScreen.css .home-bubbles).
+    this.root.style.setProperty('--home-zoom', String(this.camera.zoom));
+  }
+
+  /** 카메라 한 프레임: 줌 보간·관성, 키보드 이동, 포켓몬을 들고 가장자리에 있을 때 자동 이동. */
+  private stepCamera(dt: number): void {
+    let moved = this.camera.step(dt);
+    let kx = 0;
+    let ky = 0;
+    if (this.heldKeys.has('left')) kx -= 1;
+    if (this.heldKeys.has('right')) kx += 1;
+    if (this.heldKeys.has('up')) ky -= 1;
+    if (this.heldKeys.has('down')) ky += 1;
+    if (kx !== 0 || ky !== 0) {
+      const len = Math.hypot(kx, ky);
+      this.camera.panBy((-kx / len) * KEY_PAN_SPEED * (dt / 1000), (-ky / len) * KEY_PAN_SPEED * (dt / 1000));
+      moved = true;
+    }
+    if (this.drag && this.dragPointer) {
+      const p = this.dragPointer;
+      // 가장자리 EDGE_ZONE 안으로 들어간 만큼(0~1) 그쪽으로 흐른다.
+      const edge = (pos: number, size: number): number =>
+        pos < EDGE_ZONE ? -(1 - pos / EDGE_ZONE) : pos > size - EDGE_ZONE ? 1 - (size - pos) / EDGE_ZONE : 0;
+      const ex = edge(p.x, SCREEN_W);
+      const ey = edge(p.y, SCREEN_H);
+      if (ex !== 0 || ey !== 0) {
+        const before = this.camera.view();
+        this.camera.panBy(-ex * EDGE_SPEED * (dt / 1000), -ey * EDGE_SPEED * (dt / 1000));
+        const after = this.camera.view();
+        if (before.x !== after.x || before.y !== after.y) moved = true;
+      }
+    }
+    if (moved) {
+      this.applyCamera();
+      // 지도가 흐르는 동안에도 들고 있는 포켓몬은 손에 붙어 있다.
+      if (this.drag) this.placeDragged();
+      if (this.buildMode !== 'none') this.updateBuildHover();
+    }
+  }
+
+  private startPan(event: PointerEvent): void {
+    if (this.paused) return;
+    // 포켓몬 위를 누르면 포켓몬 드래그(mountMon 의 리스너)가 맡는다.
+    if ((event.target as HTMLElement).closest('.dev-home-mon')) return;
+    // 두 번째 손가락이 닿으면 시점 이동을 멈추고 집어서 확대·축소로 바꾼다
+    if (event.pointerType === 'touch') {
+      this.touches.set(event.pointerId, this.toScreen(event));
+      if (this.touches.size === 2 && !this.drag) {
+        event.preventDefault();
+        this.pan = null;
+        this.root.classList.remove('is-panning');
+        this.camera.stopInertia();
+        this.pinch = this.pinchState();
+        return;
+      }
+    }
+    // 지도의 다른 곳을 누르면 정보창을 닫는다.
+    this.closeInfo();
+    if (this.pan || this.drag) return;
+    event.preventDefault();
+    // 설치/철거 중 오른쪽 클릭 = 끝내기.
+    if (event.button === 2 && this.buildMode !== 'none') {
+      this.setBuildOpen(false);
+      return;
+    }
+    this.camera.stopInertia();
+    const p = this.toScreen(event);
+    this.pan = {
+      pointerId: event.pointerId,
+      button: event.button,
+      start: p,
+      last: p,
+      lastTime: performance.now(),
+      moved: false,
+      vx: 0,
+      vy: 0,
+    };
+  }
+
+  /** 두 손가락 사이 거리와 가운데 (화면 좌표) */
+  private pinchState(): { dist: number; mid: Point } {
+    const [a, b] = [...this.touches.values()];
+    return { dist: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } };
+  }
+
+  /** 집기: 손가락 사이가 벌어진 만큼 가운데를 기준으로 확대하고, 가운데가 움직인 만큼 시점을 옮긴다 */
+  private movePinch(): void {
+    const before = this.pinch;
+    if (!before || this.touches.size < 2) return;
+    const now = this.pinchState();
+    this.camera.panBy(now.mid.x - before.mid.x, now.mid.y - before.mid.y);
+    this.camera.zoomAt(now.mid, now.dist / before.dist);
+    this.applyCamera();
+    this.pinch = now;
+  }
+
+  private movePan(event: PointerEvent): void {
+    const pan = this.pan;
+    if (!pan) return;
+    event.preventDefault();
+    const p = this.toScreen(event);
+    if (!pan.moved) {
+      if (Math.hypot(p.x - pan.start.x, p.y - pan.start.y) < PAN_THRESHOLD) return;
+      pan.moved = true;
+      this.root.classList.add('is-panning');
+    }
+    const now = performance.now();
+    const dt = Math.max(1, now - pan.lastTime);
+    const dx = p.x - pan.last.x;
+    const dy = p.y - pan.last.y;
+    // 놓을 때의 관성 속도: 최근 움직임을 부드럽게 섞는다 (화면 px/ms).
+    pan.vx = pan.vx * 0.6 + (dx / dt) * 0.4;
+    pan.vy = pan.vy * 0.6 + (dy / dt) * 0.4;
+    pan.last = p;
+    pan.lastTime = now;
+    this.camera.panBy(dx, dy);
+    this.applyCamera();
+  }
+
+  private endPan(): void {
+    const pan = this.pan;
+    this.pan = null;
+    this.root.classList.remove('is-panning');
+    // 멈췄다가 놓으면(마지막 움직임이 오래 전이면) 관성을 주지 않는다.
+    if (pan?.moved && performance.now() - pan.lastTime < 80) this.camera.fling(pan.vx, pan.vy);
+    // 움직이지 않은 왼쪽 클릭 = 설치/철거 (드래그는 시점 이동).
+    if (pan && !pan.moved && pan.button === 0 && this.buildMode !== 'none') this.buildClick(pan.start);
+    this.save();
+  }
+
+  private onWheel(event: WheelEvent): void {
+    if (this.paused) return;
+    event.preventDefault();
+    let delta = event.deltaY;
+    if (event.deltaMode === 1) delta *= 33; // 줄 단위(파이어폭스)
+    else if (event.deltaMode === 2) delta *= SCREEN_H; // 쪽 단위
+    // 트랙패드 핀치(ctrl+wheel)는 작은 값이 자주 오므로 더 민감하게.
+    const exponent = event.ctrlKey ? -delta / 40 : -delta / 100;
+    const factor = Math.pow(WHEEL_STEP, Math.max(-3, Math.min(3, exponent)));
+    if (factor !== 1) this.camera.zoomAt(this.toScreen(event), factor);
+  }
+
+  private onKey(event: KeyboardEvent, down: boolean): void {
+    if (this.root.hidden || this.paused) return;
+    // 창(window)에서 온 이벤트는 요소가 아니라 closest 가 없다.
+    const target = event.target instanceof Element ? event.target : null;
+    if (target?.closest('input, select, textarea, [contenteditable="true"]')) return;
+    // Esc: 정보창을 닫는다 (설치 모드가 아닐 때)
+    if (down && event.code === 'Escape' && this.buildMode === 'none' && this.selectedId) {
+      this.closeInfo();
+      return;
+    }
+    const dirs: Record<string, string> = {
+      KeyW: 'up',
+      ArrowUp: 'up',
+      KeyS: 'down',
+      ArrowDown: 'down',
+      KeyA: 'left',
+      ArrowLeft: 'left',
+      KeyD: 'right',
+      ArrowRight: 'right',
+    };
+    const dir = dirs[event.code];
+    if (dir) {
+      event.preventDefault();
+      if (down) {
+        this.camera.stopInertia();
+        this.heldKeys.add(dir);
+      } else {
+        this.heldKeys.delete(dir);
+      }
+      return;
+    }
+    if (!down) return;
+    if (event.code === 'Escape' && this.buildMode !== 'none') {
+      event.preventDefault();
+      this.setBuildOpen(false);
+      return;
+    }
+    const center = { x: SCREEN_W / 2, y: SCREEN_H / 2 };
+    if (event.code === 'Equal' || event.code === 'NumpadAdd') {
+      event.preventDefault();
+      this.camera.zoomAt(center, WHEEL_STEP);
+    } else if (event.code === 'Minus' || event.code === 'NumpadSubtract') {
+      event.preventDefault();
+      this.camera.zoomAt(center, 1 / WHEEL_STEP);
+    } else if ((event.code === 'Space' && !target?.closest('button')) || event.code === 'Home') {
+      event.preventDefault();
+      this.camera.reset();
+      this.applyCamera();
+      this.save();
+    }
+  }
+
+  // ── 목장 설치/철거 ─────────────────────────────────────────────────
+
+  /** 포켓몬 요소를 세계 좌표에 놓고, 세로 위치로 앞뒤(z)를 맞춘다. */
+  private placeMonEl(el: HTMLElement, x: number, y: number): void {
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    el.style.zIndex = String(monZIndex(y));
+  }
+
+  private renderFacilities(): void {
+    this.facilityLayer.replaceChildren();
+    this.facilityParts.clear();
+    for (const facility of this.facilities) this.mountFacility(facility);
+  }
+
+  private mountFacility(facility: Facility): void {
+    const parts = createFacilityParts(facility);
+    this.facilityParts.set(facility.id, parts);
+    for (const part of [parts.floor, parts.back, parts.front]) if (part) this.facilityLayer.append(part);
+  }
+
+  /** 설치 판 열기/닫기. 열면 설치 모드, 닫으면 평소로. 포켓몬 목록 판과는 하나만 열린다. */
+  private setBuildOpen(open: boolean): void {
+    if (open && !this.picker.hidden) this.setPickerOpen(false);
+    this.buildPanel.el.hidden = !open;
+    this.buildButton.setAttribute('aria-expanded', String(open));
+    if (open) this.setBuildMode(this.buildPanel.getMode(), this.buildPanel.getSelection());
+    else this.setBuildMode('none');
+  }
+
+  private setBuildMode(mode: 'none' | BuildMode, selection?: BuildSelection): void {
+    this.buildMode = mode;
+    this.root.classList.toggle('is-building', mode === 'build');
+    this.root.classList.toggle('is-removing', mode === 'remove');
+    this.root.classList.toggle('is-flooring', mode === 'floor');
+    // 바닥 변경은 노란 강조, 철거는 빨간 강조 (같은 요소)
+    this.highlight.classList.toggle('is-floor', mode === 'floor');
+    if (mode === 'build' && selection) {
+      this.ghostFence.src = fenceUrl(selection.fence, selection.size);
+      this.ghostFloor.hidden = !selection.floor;
+      if (selection.floor) this.ghostFloor.src = floorUrl(selection.floor, selection.size);
+      // 미리보기 바닥도 실제와 같이 울타리 모양으로 자른다.
+      maskFloorToFence(this.ghostFloor, selection.fence, selection.size);
+    }
+    this.updateBuildHover();
+  }
+
+  /** 미리보기(설치) 또는 철거 강조(철거)를 커서 아래로 맞춘다. */
+  private updateBuildHover(): void {
+    const pointer = this.lastPointer;
+    const world = pointer ? this.camera.screenToWorld(pointer) : null;
+    // 커서가 지도 위 UI(판·버튼)에 있으면 미리보기를 숨긴다.
+    const overUi = pointer ? this.pointerOverUi(pointer) : true;
+    if (this.buildMode === 'build' && world && !overUi) {
+      const candidate = this.buildCandidate(world);
+      const rect = facilityRect(candidate);
+      this.ghost.hidden = false;
+      this.ghost.style.left = `${rect.left}px`;
+      this.ghost.style.top = `${rect.top}px`;
+      this.ghost.style.width = `${rect.right - rect.left}px`;
+      this.ghost.style.height = `${rect.bottom - rect.top}px`;
+      const ok = canPlace(candidate, this.facilities);
+      this.ghost.classList.toggle('is-ok', ok);
+      this.ghost.classList.toggle('is-bad', !ok);
+      this.ghost.dataset.col = String(candidate.col);
+      this.ghost.dataset.row = String(candidate.row);
+    } else {
+      this.ghost.hidden = true;
+    }
+    const picking = this.buildMode === 'remove' || this.buildMode === 'floor';
+    const target = picking && world && !overUi ? this.facilityAt(world) : null;
+    this.highlight.hidden = !target;
+    if (target) {
+      const rect = facilityRect(target);
+      this.highlight.style.left = `${rect.left}px`;
+      this.highlight.style.top = `${rect.top}px`;
+      this.highlight.style.width = `${rect.right - rect.left}px`;
+      this.highlight.style.height = `${rect.bottom - rect.top}px`;
+      this.highlight.dataset.facility = target.id;
+    }
+  }
+
+  /** 커서가 지도 위에 떠 있는 UI(판·버튼·HUD 톱니바퀴·휴지통) 위인가 */
+  private pointerOverUi(pointer: Point): boolean {
+    const rect = this.root.getBoundingClientRect();
+    const k = rect.width / SCREEN_W;
+    const hit = document.elementFromPoint(rect.left + pointer.x * k, rect.top + pointer.y * k);
+    return Boolean(hit && !this.world.contains(hit) && hit !== this.bgCanvas && hit !== this.root);
+  }
+
+  private buildCandidate(world: Point): Facility {
+    const selection = this.buildPanel.getSelection();
+    return { id: '', ...selection, ...cellForCenter(world, selection.size) };
+  }
+
+  private facilityAt(world: Point): Facility | null {
+    return this.facilities.find((f) => contains(facilityRect(f), world)) ?? null;
+  }
+
+  /** 설치/철거 모드에서 빈 땅을 (드래그 없이) 클릭했을 때 */
+  private buildClick(screen: Point): void {
+    if (this.pointerOverUi(screen)) return;
+    const world = this.camera.screenToWorld(screen);
+    if (this.buildMode === 'build') {
+      const candidate = this.buildCandidate(world);
+      if (!canPlace(candidate, this.facilities)) return;
+      this.seq += 1;
+      this.addFacility({ ...candidate, id: `f-${Date.now().toString(36)}-${this.seq.toString(36)}` });
+    } else if (this.buildMode === 'remove') {
+      const target = this.facilityAt(world);
+      if (target) this.removeFacility(target);
+    } else if (this.buildMode === 'floor') {
+      const target = this.facilityAt(world);
+      if (target) this.setFacilityFloor(target, this.buildPanel.getSelection().floor);
+    }
+    this.updateBuildHover();
+  }
+
+  private addFacility(facility: Facility): void {
+    this.facilities.push(facility);
+    this.mountFacility(facility);
+    saveFacilities(this.facilities);
+    this.settleMons();
+  }
+
+  private removeFacility(facility: Facility): void {
+    this.facilities = this.facilities.filter((f) => f.id !== facility.id);
+    const parts = this.facilityParts.get(facility.id);
+    for (const part of parts ? [parts.floor, parts.back, parts.front] : []) part?.remove();
+    this.facilityParts.delete(facility.id);
+    saveFacilities(this.facilities);
+    // 없어진 목장 안에 있던 포켓몬은 그 자리에서 그대로 밖의 포켓몬이 된다.
+    for (const motion of this.motions.values()) if (motion.walkHome?.id === facility.id) motion.walkHome = null;
+    this.showUndo(facility);
+  }
+
+  /** 놓아 둔 목장의 바닥만 바꾼다 ('없음' 이면 바닥을 걷어 낸다). 울타리·자리·포켓몬은 그대로. */
+  private setFacilityFloor(facility: Facility, floor: Facility['floor']): void {
+    if (facility.floor === floor) return;
+    facility.floor = floor;
+    const parts = this.facilityParts.get(facility.id);
+    if (parts) {
+      parts.floor?.remove();
+      parts.floor = createFloorPart(facility);
+      // 바닥은 z 1 이라 층 안 순서와 상관없이 맨 아래에 그려진다.
+      if (parts.floor) this.facilityLayer.prepend(parts.floor);
+    }
+    saveFacilities(this.facilities);
+  }
+
+  /** 철거 알림 (5초 동안 되돌리기) */
+  private showUndo(facility: Facility): void {
+    this.undoFacility = facility;
+    const text = this.toast.querySelector('[data-home-toast-text]');
+    if (text) text.textContent = '목장을 철거했습니다';
+    this.toast.hidden = false;
+    window.clearTimeout(this.toastTimer);
+    this.toastTimer = window.setTimeout(() => {
+      this.toast.hidden = true;
+      this.undoFacility = null;
+    }, UNDO_MS);
+  }
+
+  private undoRemove(): void {
+    const facility = this.undoFacility;
+    this.toast.hidden = true;
+    this.undoFacility = null;
+    window.clearTimeout(this.toastTimer);
+    // 그사이 같은 자리에 다른 목장을 놓았으면 되돌릴 수 없다.
+    if (facility && canPlace(facility, this.facilities)) this.addFacility(facility);
+    this.updateBuildHover();
+  }
+
+  /** 목장이 새로 생긴 뒤 모든 포켓몬의 자리를 맞춘다 (울타리 위에 있던 포켓몬은 가까운 안/밖으로). */
+  private settleMons(): void {
+    for (const mon of this.mons) {
+      const spot = settle(mon, this.facilities);
+      mon.x = spot.x;
+      mon.y = spot.y;
+      const motion = this.motions.get(mon.id);
+      if (!motion) continue;
+      this.placeMonEl(motion.el, spot.x, spot.y);
+      motion.walkHome = homeOf(spot, this.facilities);
+      motion.targetX = spot.x;
+      motion.targetY = spot.y;
+      if (!motion.dragging) motion.mode = 'idle';
+    }
+    this.save();
+  }
+
+  // ── 계절 지도 그림 ─────────────────────────────────────────────────
+
+  /** HUD 의 계절에 맞춰 지도 그림을 바꾼다. 새 그림을 다 받은 뒤 짧게 겹쳐 바꾼다. */
+  private setSeason(season: PobreSeason): void {
+    this.setBackground(season, seasonImageUrl(season), () => {
+      this.bgCanvas.dataset.season = SEASON_IMAGE[season];
+    }, (first) => {
+      if (!first) return;
+      // 첫 그림이 뜨면 나머지 계절도 미리 받아 둔다 (바꿀 때 기다리지 않게).
+      window.setTimeout(() => {
+        for (const other of Object.keys(SEASON_IMAGE) as PobreSeason[]) {
+          if (other !== season) new Image().src = seasonImageUrl(other);
+        }
+      }, 1500);
+    });
+  }
+
+  /**
+   * 지도 그림(4320×2640)을 바꾼다. key 는 계절 이름 또는 사파리 맵 id. 받은 뒤 앞 그림과 짧게 겹쳐 바꾼다.
+   * onApply 는 그림이 바뀐 순간, afterApply(first) 는 그 뒤에 부른다 (first = 처음 그린 그림).
+   */
+  private setBackground(
+    key: string,
+    url: string,
+    onApply?: () => void,
+    afterApply?: (first: boolean) => void,
+  ): void {
+    if (this.bgWanted === key && this.bgImage?.key === key) return;
+    this.bgWanted = key;
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = url;
+    const apply = (): void => {
+      if (this.bgWanted !== key) return; // 그사이 다른 그림으로 바뀌었다.
+      const first = !this.bgImage;
+      if (this.bgImage) this.bgFade = { img: this.bgImage.img, start: performance.now() };
+      this.bgImage = { key, img };
+      this.bgCanvas.dataset.map = key;
+      onApply?.();
+      this.bgDrawnKey = '';
+      afterApply?.(first);
+    };
+    img
+      .decode()
+      .then(apply)
+      .catch(() => {
+        if (img.complete && img.naturalWidth > 0) apply();
+        else console.warn('홈 지도 그림을 불러오지 못했습니다', img.src);
+      });
+  }
+
+  /**
+   * 화면 크기 캔버스에 지금 보이는 지도 부분만 그린다. 시점·크기·계절이 바뀔 때만 다시 그린다.
+   * 확대(그림 1px ≤ 캔버스 1px)일 때는 도트가 뭉개지지 않게 보간을 끄고, 축소일 때만 부드럽게 줄인다.
+   */
+  private drawBackground(now: number): void {
+    const canvas = this.bgCanvas;
+    const rect = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const width = Math.max(1, Math.round(rect.width * dpr));
+    const height = Math.max(1, Math.round(rect.height * dpr));
+    const fade = this.bgFade ? Math.min(1, (now - this.bgFade.start) / SEASON_FADE_MS) : 1;
+    const view = this.camera.visibleWorld();
+    const key = `${width}x${height}|${view.left.toFixed(2)},${view.top.toFixed(2)},${view.width.toFixed(3)}|${this.bgImage?.key ?? ''}|${fade}`;
+    if (key === this.bgDrawnKey) return;
+    this.bgDrawnKey = key;
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    const ctx = this.bgCtx;
+    ctx.globalAlpha = 1;
+    // 그림을 받기 전 바탕: 목장은 풀색, 사파리(어두운 맵이 많다)는 남색
+    ctx.fillStyle = this.safari ? '#1b1f2c' : '#6cbf3a';
+    ctx.fillRect(0, 0, width, height);
+    ctx.imageSmoothingEnabled = width / view.width < 1;
+    ctx.imageSmoothingQuality = 'high';
+    const draw = (img: HTMLImageElement, alpha: number): void => {
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(img, view.left, view.top, view.width, view.height, 0, 0, width, height);
+    };
+    if (this.bgFade && fade < 1) draw(this.bgFade.img, 1);
+    if (this.bgImage) draw(this.bgImage.img, fade);
+    ctx.globalAlpha = 1;
+    if (fade >= 1) this.bgFade = null;
   }
 
   private updateCount(): void {

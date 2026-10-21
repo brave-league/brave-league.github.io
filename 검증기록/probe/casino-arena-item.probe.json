@@ -1,0 +1,59 @@
+{
+  "itemKinds": 76,
+  "lopsided": {
+    "mean": 75.5,
+    "over75": 113
+  },
+  "typeEdge": {
+    "redWin": 0.9,
+    "blueWin": 0.1,
+    "redOdds": 1.1,
+    "blueOdds": 5
+  },
+  "outing": [
+    "배틀",
+    "사파리존",
+    "아르바이트",
+    "카지노"
+  ],
+  "rates": {
+    "red": [
+      "41%",
+      "배당 ×2.20"
+    ],
+    "blue": [
+      "59%",
+      "배당 ×1.53"
+    ]
+  },
+  "checks": {
+    "randomPairs": true,
+    "finalOnly": true,
+    "arenaItems": true,
+    "typeItemsOwnType": true,
+    "oddsIgnoreItem": true,
+    "randomEvsFull": true,
+    "mirror50": true,
+    "typeAdvantage": true,
+    "oddsFormula": true,
+    "betLimits": true,
+    "betByMoney": true,
+    "oncePerDay": true,
+    "payout": true,
+    "farmShown": true,
+    "outingFourth": true,
+    "lobbyOpens": true,
+    "redLimit": 4,
+    "noHourglass": true,
+    "racingSoon": true,
+    "arenaOpens": true,
+    "arenaBg": true,
+    "cardsInfo": true,
+    "redLeftBlueRight": true,
+    "itemNote": true,
+    "cardFits": true,
+    "exitTopRight": true,
+    "ratesShown": true
+  },
+  "failed": []
+}

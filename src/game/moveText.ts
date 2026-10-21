@@ -14,6 +14,7 @@ import {
 } from './data';
 import { duringText, intervalText, isPermanentSpan, PERMANENT_TEXT, spanText } from './durationText';
 import { AILMENT_INFO, chargeTicksOf } from './effects';
+import { dealsFullDamage } from './fullDamage';
 import type { Ailment, MoveDef, StageChange, StageKey } from './moveParser';
 import { STATS } from './stats';
 
@@ -377,6 +378,7 @@ export function moveDescription(move: MoveDef): string {
   if (move.recoil > 0) out.push(`준 피해의 ${pct(move.recoil)} 만큼 자신도 피해를 입는다.`);
   if (move.selfDamage >= 1 && !move.switch.healWish) out.push('쓰고 나면 자신은 쓰러진다.');
   else if (move.selfDamage > 0 && move.selfDamage < 1) out.push(`쓰면 자신의 최대 HP 의 ${pct(move.selfDamage)} 를 잃는다.`);
+  if (dealsFullDamage(move.id)) out.push('대가가 큰 기술이라 이 게임의 피해 배율을 받지 않고 원작 그대로의 피해를 준다.');
 
   // ---- 구속·지속 효과 ----
   if (move.trap === 'damage') {

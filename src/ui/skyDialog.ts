@@ -1,0 +1,59 @@
+// 스카이 UI 확인창 (홈 스카이 메뉴와 같은 그림, CSS 는 skyDialog.css).
+// 화면을 어둡게 덮고 가운데 판에 글과 YES / NO 버튼을 띄운다. Esc·바깥 클릭은 NO, Enter 는 포커스된 버튼.
+import { el } from './dom';
+import { useSkyArt } from './skyArt';
+import './skyDialog.css';
+
+export { useSkyArt };
+
+/** 스카이 그림 버튼 하나 */
+export function skyButton(label: string, className = ''): HTMLButtonElement {
+  const button = el('button', `sky-button ${className}`.trim(), label);
+  button.type = 'button';
+  return button;
+}
+
+/**
+ * YES / NO 확인창을 띄우고 고른 답을 돌려준다.
+ * @param message 판에 적을 글 (\n 으로 줄을 나눈다)
+ * @param parent 덮을 화면 (기본 body)
+ */
+export function confirmSky(message: string, parent: HTMLElement = document.body): Promise<boolean> {
+  return new Promise((resolve) => {
+    const backdrop = el('div', 'sky-dialog-backdrop');
+    useSkyArt(backdrop);
+    const dialog = el('div', 'sky-dialog');
+    dialog.setAttribute('role', 'alertdialog');
+    dialog.setAttribute('aria-modal', 'true');
+    const text = el('p', 'sky-dialog-message', message);
+    const yes = skyButton('YES', 'is-yes');
+    const no = skyButton('NO', 'is-no');
+    yes.dataset.answer = 'yes';
+    no.dataset.answer = 'no';
+    const actions = el('div', 'sky-dialog-actions');
+    actions.append(yes, no);
+    dialog.append(text, actions);
+    backdrop.append(dialog);
+
+    const finish = (answer: boolean): void => {
+      window.removeEventListener('keydown', onKey, true);
+      backdrop.remove();
+      resolve(answer);
+    };
+    const onKey = (event: KeyboardEvent): void => {
+      if (event.code !== 'Escape') return;
+      event.preventDefault();
+      event.stopPropagation();
+      finish(false);
+    };
+    yes.addEventListener('click', () => finish(true));
+    no.addEventListener('click', () => finish(false));
+    // 판 바깥(어두운 곳)을 누르면 NO
+    backdrop.addEventListener('pointerdown', (event) => {
+      if (event.target === backdrop) finish(false);
+    });
+    window.addEventListener('keydown', onKey, true);
+    parent.append(backdrop);
+    yes.focus({ preventScroll: true });
+  });
+}

@@ -1,0 +1,33 @@
+{
+  "viewport": [
+    1500,
+    650
+  ],
+  "frame": [
+    172.2,
+    0,
+    1155.6,
+    650
+  ],
+  "logical": [
+    1280,
+    720
+  ],
+  "scale": 0.9028,
+  "stage": [
+    172.2,
+    0,
+    1155.6,
+    650
+  ],
+  "checks": {
+    "frameIs16by9": true,
+    "frameFitsWindow": true,
+    "frameCentered": true,
+    "barsBlack": true,
+    "logical1280x720": true,
+    "scaleMatchesWindow": true,
+    "stageFillsFrame": true
+  },
+  "failed": []
+}

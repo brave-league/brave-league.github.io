@@ -1,0 +1,16 @@
+{
+  "loginTitled": [],
+  "described": 2502,
+  "afterTabsTitled": [],
+  "homeTitled": [],
+  "homeMonDescription": "이상해씨 · 끌어서 옮기기",
+  "checks": {
+    "noTitleOnLoginAndSelect": true,
+    "hintsKeptForScreenReaders": true,
+    "noTitleAfterTabs": true,
+    "homeMonPlaced": true,
+    "noTitleOnHome": true,
+    "homeMonDescribed": true
+  },
+  "failed": []
+}

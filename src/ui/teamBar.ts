@@ -5,6 +5,7 @@ import type { Game } from '../game/game';
 import { GENDER_LABELS, GENDER_SYMBOLS } from '../game/gender';
 import type { Pokemon } from '../game/pokemon';
 import { STATS } from '../game/stats';
+import { appScale } from './dom';
 
 type Side = 0 | 1;
 const SIDES: Side[] = [0, 1];
@@ -217,19 +218,25 @@ export class TeamBar {
       // 아이콘을 복제해 포인터를 따라다니게 한다.
       const face = drag.slot.querySelector('.strip-face') as HTMLElement;
       const ghost = face.cloneNode(true) as HTMLElement;
-      const size = face.getBoundingClientRect().width;
+      // offsetWidth 는 화면(1280×720) 기준 크기다 (getBoundingClientRect 는 창 배율이 곱해진 값).
+      const size = face.offsetWidth;
       // 얼굴 판의 킷 테두리(4 킷 픽셀)를 같은 눈금으로 옮겨 준다 (ghost 는 --u 가 없는 body 에 붙는다).
       const frame = Math.max(1, Math.round(parseFloat(getComputedStyle(face).borderTopWidth) || 4));
       ghost.className = 'strip-ghost';
       ghost.style.width = `${size}px`;
       ghost.style.height = `${size}px`;
       ghost.style.borderWidth = `${frame}px`;
+      // 오른쪽 줄의 초상화는 상대를 보게 뒤집혀 있으므로 끄는 아이콘도 같은 방향으로 (index.html 의 .team-strip-right img.strip-face)
+      if (drag.side === 1 && face instanceof HTMLImageElement) ghost.style.transform = 'translate(-50%, -50%) scaleX(-1)';
       document.body.append(ghost);
       drag.ghost = ghost;
       drag.slot.classList.add('dragging');
     }
-    drag.ghost.style.left = `${event.clientX}px`;
-    drag.ghost.style.top = `${event.clientY}px`;
+    // ghost 는 게임 화면(body) 기준 fixed 라서, 창 좌표에서 화면 위치를 빼고 창 배율로 나눈다.
+    const frame = document.body.getBoundingClientRect();
+    const scale = appScale();
+    drag.ghost.style.left = `${(event.clientX - frame.left) / scale}px`;
+    drag.ghost.style.top = `${(event.clientY - frame.top) / scale}px`;
     // 필드 위에 올라왔으면, 지금 놓아서 교체되는지를 테두리 색으로 알린다.
     const over = this.overField(event);
     const ok = this.game.canSwitch(drag.side) || this.game.isChoosing(drag.side);

@@ -1,0 +1,17 @@
+{
+  "themeCount": 9,
+  "stageThemes": {
+    "side": "04_blue_red",
+    "moves": "02_charcoal_gold"
+  },
+  "checks": {
+    "themeTab": true,
+    "panelShown": true,
+    "cardPerTheme": true,
+    "defaultMarked": true,
+    "previewsLoaded": true,
+    "appliedSeparately": true,
+    "savedSeparately": true,
+    "markedAfterPick": true
+  }
+}

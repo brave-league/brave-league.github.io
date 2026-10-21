@@ -39,9 +39,15 @@ import {
 } from '../game/swapFx';
 
 
-const FONT = '"Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+// 캔버스 글자도 도트 글꼴(Galmuri11 Bold, index.html --font-ui). 이미 굵은 글꼴이라 'bold' 를 붙이지 않는다
+// (붙이면 브라우저가 한 번 더 굵게 칠해 뭉개진다). 첫 프레임 전에 main.ts 가 글꼴을 받아 둔다.
+const FONT = '"Galmuri11B", "Malgun Gothic", sans-serif';
 /** 진영별 색 (왼쪽, 오른쪽). index.html 의 --left / --right 와 맞춘다. */
 const SIDE_COLORS = ['#4aa3ff', '#ff6b5e'];
+/** 날씨·필드 표시의 위쪽 y (캔버스 px). 위 HUD 의 타이머 판(2/3배: 화면 80u ≈ 캔버스 114px) 아래 */
+const CLIMATE_Y = 122;
+/** 조작 안내 첫 줄의 y (캔버스 px). 날씨·필드 표시(CLIMATE_Y + 28) 아래 */
+const HELP_Y = 170;
 const SIDE_LABELS = ['왼쪽', '오른쪽'];
 
 /** 오른 랭크와 내린 랭크의 색 (떠오르는 글자와 같은 색) */
@@ -287,7 +293,7 @@ export class Renderer {
     this.drawFloaters(game, true);
     // 자동 줌아웃을 꺼 두면 둘이 화면 밖으로 갈 수 있다. 그때만 가장자리에서 알린다.
     if (camera) this.drawOffscreenMarks(game, camera);
-    this.drawTimer(game);
+    // 남은 시간은 위 HUD 가운데 타이머 판(ui/battleHud.ts)이 보여 준다.
     this.drawClimateHud();
     // 팀은 화면 양옆의 줄(ui/teamBar.ts)에, 기술 패널은 화면 아래(ui/movePanel.ts)에 보인다. 여기서는 고르는 동안의 안내만 띄운다.
     const teamed = this.hasTeams(game);
@@ -295,8 +301,8 @@ export class Renderer {
     if (game.over) this.drawBanner(game);
 
     // 아래쪽은 기술 패널이 쓰고, 위쪽 좌/우는 배틀 HUD(ui/battleHud.ts)가 쓴다.
-    // 그래서 조작 안내는 두 HUD 사이의 가운데 틈(1536 폭의 1024 기준 약 284px)에 넣는다.
-    // 남은 시간·날씨 표시 아래라, 줄을 늘리면 HUD 위로 올라가니 폭(284px)과 줄 수를 넘기지 말 것.
+    // 그래서 조작 안내는 타이머·날씨 표시 아래, 양쪽 판 아래 몬스터볼 줄 사이(캔버스 약 360px 폭)에 넣는다.
+    // 폭(약 300px)과 줄 수를 넘기면 몬스터볼 줄과 겹치니 주의.
     ctx.font = `15px ${FONT}`;
     ctx.textAlign = 'center';
     ctx.lineWidth = 3;
@@ -306,12 +312,12 @@ export class Renderer {
       ? ['교체: 옆줄 아이콘을 필드로', '끌어다 놓기 · 오른쪽 Shift+1~6', 'R 다시 시작 · Esc 선택 · F1 디버그']
       : ['R 다시 시작 · Esc 포켓몬 선택', 'F1 디버그'];
     lines.forEach((line, i) => {
-      const y = 140 + i * 19;
+      const y = HELP_Y + i * 19;
       ctx.strokeText(line, VIEW_W / 2, y);
       ctx.fillText(line, VIEW_W / 2, y);
     });
     // 개발용: 카메라가 어디를 얼마나 확대해 보는지 (F1 을 켰을 때만, 안내 줄 아래에).
-    if (game.debug && camera) this.drawCameraInfo(camera, 140 + lines.length * 19 + 4);
+    if (game.debug && camera) this.drawCameraInfo(camera, HELP_Y + lines.length * 19 + 4);
   }
 
   /**
@@ -1037,7 +1043,7 @@ export class Renderer {
   /** 이름 윗줄: 상태이상은 색 칸으로, 랭크 변화는 "공격+2" 같은 글자로 보여 준다. */
   private drawStatusRow(p: Pokemon, top: number): void {
     const ctx = this.ctx;
-    ctx.font = `bold 13px ${FONT}`;
+    ctx.font = `13px ${FONT}`;
     const gap = 5;
 
     const items: Array<{ text: string; color: string; boxed: boolean; width: number; alpha: number }> = [];
@@ -1159,7 +1165,7 @@ export class Renderer {
     for (const f of game.floaters) {
       if (Boolean(f.screen) !== screen) continue;
       const t = f.age / FLOATER_TICKS;
-      ctx.font = `bold ${f.size}px ${FONT}`;
+      ctx.font = `${f.size}px ${FONT}`;
       ctx.lineWidth = Math.max(3, f.size / 5);
       ctx.globalAlpha = 1 - t * t;
       ctx.strokeStyle = 'rgba(20, 20, 50, 0.9)';
@@ -1286,7 +1292,7 @@ export class Renderer {
     ctx.restore();
   }
 
-  /** 남은 시간 아래에 지금의 날씨와 필드, 그리고 각각 몇 초 남았는지를 보여 준다. */
+  /** 남은 시간 판(위 HUD 가운데) 아래에 지금의 날씨와 필드, 그리고 각각 몇 초 남았는지를 보여 준다. */
   private drawClimateHud(): void {
     const items: Array<{ text: string; color: string }> = [];
     if (CLIMATE.weather) {
@@ -1300,17 +1306,17 @@ export class Renderer {
     }
     if (items.length === 0) return;
     const ctx = this.ctx;
-    ctx.font = `bold 18px ${FONT}`;
+    ctx.font = `18px ${FONT}`;
     ctx.textAlign = 'center';
     const gap = 10;
     const widths = items.map((item) => ctx.measureText(item.text).width + 22);
     let x = VIEW_W / 2 - (widths.reduce((sum, w) => sum + w, 0) + gap * (items.length - 1)) / 2;
     items.forEach((item, i) => {
       ctx.fillStyle = 'rgba(15, 30, 80, 0.85)';
-      ctx.fillRect(x, 92, widths[i], 28);
+      ctx.fillRect(x, CLIMATE_Y, widths[i], 28);
       ctx.fillStyle = item.color;
-      ctx.fillRect(x, 92, 5, 28);
-      ctx.fillText(item.text, x + widths[i] / 2 + 2, 112);
+      ctx.fillRect(x, CLIMATE_Y, 5, 28);
+      ctx.fillText(item.text, x + widths[i] / 2 + 2, CLIMATE_Y + 20);
       x += widths[i] + gap;
     });
   }
@@ -1328,7 +1334,7 @@ export class Renderer {
     const sides = ([0, 1] as const).filter((side) => game.isChoosing(side));
     if (sides.length === 0) return;
     const ctx = this.ctx;
-    ctx.font = `bold 30px ${FONT}`;
+    ctx.font = `30px ${FONT}`;
     ctx.textAlign = 'center';
     ctx.lineWidth = 6;
     ctx.strokeStyle = 'rgba(15, 30, 80, 0.9)';
@@ -1341,18 +1347,6 @@ export class Renderer {
     });
   }
 
-  private drawTimer(game: Game): void {
-    const ctx = this.ctx;
-    const seconds = Math.max(0, Math.ceil((game.timeLimit - game.tick) / 60));
-    ctx.font = `bold 34px ${FONT}`;
-    ctx.textAlign = 'center';
-    ctx.lineWidth = 6;
-    ctx.strokeStyle = 'rgba(15, 30, 80, 0.85)';
-    ctx.strokeText(String(seconds), VIEW_W / 2, 78);
-    ctx.fillStyle = seconds <= 10 ? '#ffb3ab' : '#fff';
-    ctx.fillText(String(seconds), VIEW_W / 2, 78);
-  }
-
   private drawBanner(game: Game): void {
     const ctx = this.ctx;
     const alpha = Math.min(1, game.overTicks / 30);
@@ -1361,7 +1355,7 @@ export class Renderer {
     ctx.fillRect(0, VIEW_H / 2 - 190, VIEW_W, 120);
     ctx.textAlign = 'center';
     ctx.fillStyle = '#fff';
-    ctx.font = `bold 56px ${FONT}`;
+    ctx.font = `56px ${FONT}`;
 
     let title = '무승부!';
     const side = game.winnerSide;

@@ -49,7 +49,7 @@ body.login-open #stage {
   width: 100%;
   max-width: 780px;
   margin: auto;
-  padding: 4vh 0;
+  padding: 4cqh 0;
 }
 
 /* 로고 */
@@ -57,7 +57,7 @@ body.login-open #stage {
   position: relative;
   display: grid;
   place-items: center;
-  width: min(640px, 74vw);
+  width: min(640px, 74cqw);
 }
 
 .login-logo {
@@ -67,6 +67,35 @@ body.login-open #stage {
   height: auto;
   user-select: none;
   -webkit-user-drag: none;
+  /* 글자 테두리를 따라가는 금빛 후광 (2026-10-20 사용자 요청): drop-shadow 는 그림의 투명하지 않은 모양대로 번진다.
+     세 겹(가까운 빛·중간 번짐·먼 번짐)의 세기를 3.2초 주기로 오르내려 숨쉬는 듯이 보이게 한다. */
+  filter: var(--login-logo-glow-low);
+  animation: login-logo-breathe 3.2s ease-in-out infinite;
+  /* 2026-10-20: 밝기 2배 (사용자 요청) — 금색 알파를 2배로(1 상한), 1 을 넘는 겹은 번짐 반경을 키워 그만큼 밝게 */
+  --login-logo-glow-low:
+    drop-shadow(0 0 2px rgba(255, 226, 120, 1))
+    drop-shadow(0 0 7px rgba(255, 196, 40, 0.6))
+    drop-shadow(0 0 14px rgba(255, 170, 20, 0.24));
+  /* 가장 밝을 때: 바깥 두 겹을 조금 낮춰 로고 아래 영문(POKÉMON BRAVE LEAGUE)이 빛에 묻히지 않게 (사용자 요청) */
+  --login-logo-glow-high:
+    drop-shadow(0 0 3px rgba(255, 248, 200, 1))
+    drop-shadow(0 0 11px rgba(255, 210, 70, 0.72))
+    drop-shadow(0 0 24px rgba(255, 180, 20, 0.5));
+}
+@keyframes login-logo-breathe {
+  0%, 100% {
+    filter: var(--login-logo-glow-low);
+  }
+  50% {
+    filter: var(--login-logo-glow-high);
+  }
+}
+/* OS '동작 줄이기'면 숨쉬지 않고 중간 세기로 고정 */
+@media (prefers-reduced-motion: reduce) {
+  .login-logo {
+    animation: none;
+    filter: var(--login-logo-glow-high);
+  }
 }
 
 /* 로그인 판 */
@@ -75,7 +104,7 @@ body.login-open #stage {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  width: min(560px, 92vw);
+  width: min(560px, 92cqw);
   margin: 0;
   padding: 24px;
   background: linear-gradient(180deg, #211037 0%, #190a2b 100%);
@@ -388,26 +417,26 @@ body.login-open #stage {
   opacity: 0.4;
 }
 
-@media (max-width: 720px) {
+@container (max-width: 720px) {
   .login-dev {
     right: 12px;
     bottom: 12px;
   }
 
   .login-dev-menu {
-    width: min(268px, calc(100vw - 24px));
+    width: min(268px, calc(100cqw - 24px));
   }
 }
 
 /* 720p 처럼 높이가 짧은 화면: 로고·판·버튼을 줄여 한 화면에 넣는다 */
-@media (max-height: 800px) and (min-width: 721px) {
+@container (max-height: 800px) and (min-width: 721px) {
   .login-content {
     gap: 18px;
-    padding: 2vh 0;
+    padding: 2cqh 0;
   }
 
   .login-logo-wrap {
-    width: min(520px, 68vw);
+    width: min(520px, 68cqw);
   }
 
   .login-panel {
@@ -439,18 +468,18 @@ body.login-open #stage {
 }
 
 /* 좁은 화면 */
-@media (max-width: 720px) {
+@container (max-width: 720px) {
   .login-screen {
     padding: 24px 12px;
   }
 
   .login-content {
     gap: 18px;
-    padding: 2vh 0;
+    padding: 2cqh 0;
   }
 
   .login-logo-wrap {
-    width: min(560px, 86vw);
+    width: min(560px, 86cqw);
   }
 
   .login-panel {
@@ -476,4 +505,22 @@ body.login-open #stage {
   .login-screen.is-closing {
     transition: none;
   }
+}
+
+/* 움직이는 배경 (src/ui/braveMotion.ts, 1672×941 = 16:9 라 1280×720 화면을 그대로 채운다).
+   준비 전에는 투명해 루트의 정지 그림(login.png)이 보이고, 준비되면 서서히 나타난다. 클릭은 통과.
+   z-index −1: 루트(.login-screen, fixed + z-index)가 쌓임 맥락이라 루트 배경 위·다른 모든 내용 아래에 깔린다. */
+.login-motion {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+.login-motion.is-ready {
+  opacity: 1;
 }

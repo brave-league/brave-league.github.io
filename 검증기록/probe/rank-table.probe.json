@@ -1,0 +1,36 @@
+{
+  "junior": {
+    "after": 20,
+    "exp": 5460,
+    "capExp": 5460,
+    "gain": 885,
+    "total": 14580
+  },
+  "super": {
+    "after": 29,
+    "gain": 14580
+  },
+  "screen": {
+    "gainText": [
+      "레벨 제한 (주니어 Lv.20)"
+    ],
+    "levelText": [
+      "Lv.20 (제한)"
+    ]
+  },
+  "checks": {
+    "ranks": true,
+    "levelCaps": true,
+    "betLimits": true,
+    "safariMax": true,
+    "ranch": true,
+    "labels": true,
+    "levelMax100": true,
+    "juniorCapped": true,
+    "juniorStays": true,
+    "superGrows": true,
+    "overCapKept": true,
+    "resultText": true
+  },
+  "failed": []
+}

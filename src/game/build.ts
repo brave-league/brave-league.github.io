@@ -55,8 +55,11 @@ export const NATURES: Nature[] = [
 ];
 
 export const LEVEL_MIN = 1;
-/** 이 게임의 레벨 상한. 원작의 100레벨 대신 50레벨 기준으로 맞춘다. */
-export const LEVEL_MAX = 50;
+/**
+ * 이 게임의 레벨 상한 (원작과 같은 100). 2026-10-21 전에는 50 이었다.
+ * 포켓몬이 실제로 자라는 한계는 트레이너 등급별 성장 제한이다 (주니어 20 … 챔피언 100, src/app/ranks.ts levelCapOf).
+ */
+export const LEVEL_MAX = 100;
 /** 친밀도(은혜갚기·화풀이의 위력). 0~255, 기본값은 최대치다. */
 export const FRIENDSHIP_MIN = 0;
 export const FRIENDSHIP_MAX = 255;
@@ -88,6 +91,8 @@ export interface Build {
   moves: string[];
   /** 전투 전에 내린 작전 지시 (AI 가 따른다) */
   tactics: Tactics;
+  /** 개체값 (0~31). 없으면 모두 31 (선택 화면·기존 배틀) */
+  iv?: StatBlock;
 }
 
 export function toStatBlock(values: readonly number[]): StatBlock {
@@ -120,8 +125,8 @@ function natureMult(natureId: string, key: StatKey): number {
   return 1;
 }
 
-function calcStat(key: StatKey, base: number, ev: number, level: number, nature: string): number {
-  const core = Math.floor(((2 * base + IV + Math.floor(ev / 4)) * level) / 100);
+function calcStat(key: StatKey, base: number, ev: number, level: number, nature: string, iv = IV): number {
+  const core = Math.floor(((2 * base + iv + Math.floor(ev / 4)) * level) / 100);
   if (key === 'hp') return core + level + 10;
   return Math.floor((core + 5) * natureMult(nature, key));
 }
@@ -129,7 +134,7 @@ function calcStat(key: StatKey, base: number, ev: number, level: number, nature:
 /** 설정으로부터 실제 능력치를 계산한다. */
 export function calcStats(entry: RosterEntry, build: Build): StatBlock {
   const stats = toStatBlock(
-    STAT_KEYS.map((key) => calcStat(key, build.base[key], build.ev[key], build.level, build.nature)),
+    STAT_KEYS.map((key) => calcStat(key, build.base[key], build.ev[key], build.level, build.nature, build.iv?.[key] ?? IV)),
   );
   if (entry.no === SHEDINJA_NO) stats.hp = 1; // 껍질몬의 HP 는 항상 1
   return stats;

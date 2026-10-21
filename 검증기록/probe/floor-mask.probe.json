@@ -1,0 +1,11 @@
+{
+  "facilities": 4,
+  "loaded": true,
+  "floors": 4,
+  "floorMasks": [
+    "url(\"http://127.0.0.1:5174/assets/ui/home/fence/chain_link/mask_192.png\")",
+    "url(\"http://127.0.0.1:5174/assets/ui/home/fence/iron/mask_192.png\")",
+    "url(\"http://127.0.0.1:5174/assets/ui/home/fence/rope/mask_192.png\")",
+    "url(\"http://127.0.0.1:5174/assets/ui/home/fence/wood/mask_192.png\")"
+  ]
+}

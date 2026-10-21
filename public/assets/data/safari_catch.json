@@ -1,0 +1,73 @@
+{
+  "safari_catch_system": {
+    "states": {
+      "flee_rate": {
+        "description": "턴 종료 시 포켓몬이 도망칠 기본 확률 (%)",
+        "min": 0,
+        "max": 100,
+        "default": 20
+      },
+      "catch_modifier": {
+        "description": "기본 포획률에 적용되는 보너스 배율",
+        "min": 0.5,
+        "max": 2.0,
+        "default": 1.0
+      }
+    },
+    "actions": {
+      "throw_ball": {
+        "name": "볼 던지기",
+        "catch_trigger": true,
+        "flee_rate_change": 10,
+        "catch_modifier_change": 0.0,
+        "description": "포획을 시도하며, 실패 시 경계도가 10% 증가합니다."
+      },
+      "throw_bait": {
+        "name": "먹이 던지기",
+        "catch_trigger": false,
+        "flee_rate_change": -35,
+        "catch_modifier_change": -0.2,
+        "description": "경계도를 35% 감소시키지만, 포획 용이도가 20% 감소합니다."
+      },
+      "throw_rock": {
+        "name": "돌 던지기",
+        "catch_trigger": false,
+        "flee_rate_change": 30,
+        "catch_modifier_change": 0.4,
+        "description": "포획 용이도를 40% 대폭 증가시키지만, 경계도가 30% 증가합니다."
+      }
+    },
+    "items": {
+      "poke_ball": {
+        "id": "ball_poke",
+        "name": "몬스터볼",
+        "ball_multiplier": 1.0,
+        "timing_difficulty": "normal"
+      },
+      "great_ball": {
+        "id": "ball_great",
+        "name": "슈퍼볼",
+        "ball_multiplier": 1.5,
+        "timing_difficulty": "easy"
+      },
+      "ultra_ball": {
+        "id": "ball_ultra",
+        "name": "하이퍼볼",
+        "ball_multiplier": 2.0,
+        "timing_difficulty": "very_easy"
+      }
+    },
+    "timing_minigame": {
+      "duration_sec": 2.0,
+      "grade_multipliers": {
+        "great": 1.3,
+        "nice": 1.0,
+        "miss": 0.7
+      }
+    },
+    "formula": {
+      "catch_rate_calculation": "final_catch_rate = (base_catch_rate * ball_multiplier * catch_modifier) * timing_multiplier",
+      "flee_check": "is_fled = random_float(0, 100) < current_flee_rate"
+    }
+  }
+}

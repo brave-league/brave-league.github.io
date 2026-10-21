@@ -1,0 +1,71 @@
+{
+  "themeCount": 9,
+  "sideTheme": "04_blue_red",
+  "stripBg": "7.0.0.1:5174/assets/ui/brave2/04_blue_red/sidebar_left.png\")",
+  "moveBoxes": 8,
+  "moveTypes": [
+    "grass",
+    "poison",
+    "normal",
+    "grass",
+    "fire",
+    "dragon",
+    "psychic",
+    "normal"
+  ],
+  "ppTexts": [
+    "10/10",
+    "10/10",
+    "10/10",
+    "5/5",
+    "15/15",
+    "10/10",
+    "5/5",
+    "10/10"
+  ],
+  "chargingClip": "inset(0px 0px 0px 0%)",
+  "chargingPct": [
+    0,
+    8.5213
+  ],
+  "ppCover": {
+    "clipLeftPct": 0,
+    "ppLeftPct": 75.9
+  },
+  "hudSize": [
+    451,
+    95
+  ],
+  "checks": {
+    "themeTab": true,
+    "panelShown": true,
+    "cardPerTheme": true,
+    "noMovesArea": true,
+    "defaultMarked": true,
+    "previewsLoaded": true,
+    "applied": true,
+    "saved": true,
+    "markedAfterPick": true,
+    "stripUsesSideTheme": true,
+    "moveSkinIsType": true,
+    "moveSkinsLoad": true,
+    "moveIconOnCircle": true,
+    "ppFormat": true,
+    "namesInside": true,
+    "chargingFound": true,
+    "overlayCoversBox": true,
+    "overlayDark": true,
+    "overlayClipsFromLeft": true,
+    "overlayRecedes": true,
+    "ppDarkenedUnderOverlay": true,
+    "nameAboveOverlay": true,
+    "ppCoveredWhileCharging": true,
+    "readyHasNoOverlay": true,
+    "noGaugeBar": true,
+    "noMovesThemeVars": true,
+    "hud07Size": true,
+    "hud07Font": true,
+    "hud07Timer": true
+  },
+  "failed": []
+}

@@ -38,12 +38,16 @@ import { moveDescription } from '../game/moveText';
 import { STATS } from '../game/stats';
 import { el } from './dom';
 import { AilmentFxPanel } from './ailmentFxPanel';
+import { UiThemePanel } from './uiThemePanel';
 import { DurationPanel } from './durationPanel';
 import { MapPanel } from './mapPanel';
+import { LeagueEditor } from './leagueEditor';
+import { TitleMatchEditor } from './titleMatchEditor';
+import type { RosterEntry } from '../assets/roster';
 import { typeBadge } from './selectScreen';
 
 /** 개발자 모드의 탭 */
-type DevTab = 'move' | 'map' | 'duration' | 'ailment';
+type DevTab = 'move' | 'map' | 'duration' | 'ailment' | 'theme' | 'league' | 'title';
 
 const SAVE_URL = '/__dev/move-settings';
 const SAVE_DELAY_MS = 400;
@@ -236,6 +240,8 @@ interface DevToolsOptions {
   onDemo: (move: MoveDef) => void;
   /** '맵' 탭에서 맵을 고를 때 (배경 그림·선택 화면 표시를 바꾸는 일은 부르는 쪽이 한다) */
   onPickMap: (map: MapDef) => void;
+  /** '리그 설정' 탭이 포켓몬을 고를 목록 */
+  roster: () => RosterEntry[];
 }
 
 export class DevTools {
@@ -253,6 +259,10 @@ export class DevTools {
   private readonly durationPanel: DurationPanel;
   /** '상태연출' 탭 화면 (걸려 있는 동안 도는 상태이상 연출) */
   private readonly ailmentPanel: AilmentFxPanel;
+  private readonly themePanel: UiThemePanel;
+  /** '리그 설정' 탭 (리그별 CPU 팀·트레이너·포켓몬, 2026-10-21) */
+  readonly leagueEditor: LeagueEditor;
+  readonly titleEditor: TitleMatchEditor;
   /** 지금 보고 있는 탭 */
   private mode: DevTab = 'move';
   private tabButtons: Array<[DevTab, HTMLButtonElement]> = [];
@@ -285,12 +295,18 @@ export class DevTools {
     this.mapPanel = new MapPanel({ onPickMap: options.onPickMap });
     this.durationPanel = new DurationPanel();
     this.ailmentPanel = new AilmentFxPanel();
+    this.themePanel = new UiThemePanel();
+    this.leagueEditor = new LeagueEditor({ roster: options.roster });
+    this.titleEditor = new TitleMatchEditor({ roster: options.roster });
     this.root.append(
       header,
       this.moveBody,
       this.mapPanel.root,
       this.durationPanel.root,
       this.ailmentPanel.root,
+      this.themePanel.root,
+      this.leagueEditor.root,
+      this.titleEditor.root,
     );
     this.root.hidden = true;
     document.body.append(this.root);
@@ -300,7 +316,7 @@ export class DevTools {
     this.showTab('move');
   }
 
-  /** 탭 줄: 기술 / 맵 / 지속시간 / 상태연출. 한 화면에 둘 다 담기에는 둘 다 넓어서 탭으로 나눈다. */
+  /** 탭 줄: 기술 / 맵 / 지속시간 / 상태연출 / UI 테마 / 리그 설정 / 타이틀 매치. 한 화면에 둘 다 담기에는 둘 다 넓어서 탭으로 나눈다. */
   private buildTabs(): HTMLElement {
     const tabs = el('div', 'segmented dev-tabs');
     const options: Array<[DevTab, string, string]> = [
@@ -316,6 +332,9 @@ export class DevTools {
         '상태연출',
         '상태이상에 걸려 있는 동안 도는 연출을 켜고, 초 동안인지 영구 반복인지 정합니다',
       ],
+      ['theme', 'UI 테마', '배틀 화면 양옆 교체 줄과 기술 칸의 색 테마를 따로 고릅니다'],
+      ['league', '리그 설정', '리그마다 CPU 팀(트레이너·그림·포켓몬)을 입력합니다'],
+      ['title', '타이틀 매치', '계절마다 타이틀 매치(난이도·형식·규정·상대 팀)를 고칩니다'],
     ];
     for (const [mode, label, hint] of options) {
       const button = el('button', 'segment', label);
@@ -338,9 +357,19 @@ export class DevTools {
     this.mapPanel.root.hidden = mode !== 'map';
     this.durationPanel.root.hidden = mode !== 'duration';
     this.ailmentPanel.root.hidden = mode !== 'ailment';
+    this.themePanel.root.hidden = mode !== 'theme';
+    this.leagueEditor.root.hidden = mode !== 'league';
+    this.titleEditor.root.hidden = mode !== 'title';
     if (mode === 'map') this.mapPanel.refresh();
     if (mode === 'duration') this.durationPanel.refresh();
     if (mode === 'ailment') this.ailmentPanel.refresh();
+    if (mode === 'theme') this.themePanel.refresh();
+    if (mode === 'league') void this.leagueEditor.refresh();
+    if (mode === 'title') void this.titleEditor.refresh();
+    // 리그 설정·타이틀 매치는 자동 저장이 아니라 [저장] 버튼으로 쓴다
+    this.setStatus(
+      mode === 'league' ? '리그 설정은 [저장]을 눌러야 파일에 들어갑니다' : mode === 'title' ? '타이틀 매치는 [저장]을 눌러야 파일에 들어갑니다' : '바꾸면 자동으로 저장됩니다',
+    );
   }
 
   get isOpen(): boolean {

@@ -1,0 +1,15 @@
+{
+  "switches": {
+    "noSwitchSide": 0,
+    "normalSide": 37
+  },
+  "flagSnippet": [
+    "mega: \"auto\",\n      // 야생은 스스로 교체하지 않는다 (사용자 지시 2026-10-21)\n      noSwitch: true\n    };\n    careerBattle = true;\n    try"
+  ],
+  "checks": {
+    "wildNeverSwitches": true,
+    "normalAiStillSwitches": true,
+    "freeBattleWildFlag": true
+  },
+  "failed": []
+}

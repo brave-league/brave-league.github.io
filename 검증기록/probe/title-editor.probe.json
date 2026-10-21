@@ -1,0 +1,33 @@
+{
+  "checks": {
+    "tabExists": true,
+    "shown": true,
+    "seasonTabs": true,
+    "list": true,
+    "starFilter": true,
+    "formFields": true,
+    "memberCards": true,
+    "noWarnings": true,
+    "dirty": true,
+    "saved": true,
+    "fileWritten": true,
+    "reload": true,
+    "addWarns": true,
+    "revert": true,
+    "restored": true
+  },
+  "failed": [],
+  "result": {
+    "seasons": [
+      "봄 35",
+      "여름 35",
+      "가을 35",
+      "겨울 35"
+    ],
+    "star1": 7,
+    "warnings": [
+      "이름이 비었습니다.",
+      "상대 팀이 0마리입니다 (상대 쪽 3마리)."
+    ]
+  }
+}

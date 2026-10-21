@@ -4,6 +4,7 @@ import { effectOf, itemEffectOf, type AbilityEffect, type HitCtx } from './abili
 import { TERRAIN_INFO, WEATHER_INFO, terrainNow, weatherNow } from './climate';
 import { DATA, STRUGGLE_ID, movePower, typeMultiplier } from './data';
 import { FIELD, screenReduction } from './field';
+import { dealsFullDamage } from './fullDamage';
 import { flingPower } from './items';
 import { hasCat, type MoveDef } from './moveParser';
 import type { Pokemon } from './pokemon';
@@ -221,7 +222,9 @@ export function hitInfo(user: Pokemon, target: Pokemon, move: MoveDef, crit = fa
   const screen = screenReduction(target.side, physical);
   // 대검돌격: 기술을 쓴 쪽이 다음 턴까지 받는 피해가 2배가 된다.
   const exposed = target.exposedTicks > 0 ? 2 : 1;
-  const modifier = stab * eff * burn * critical * screen * exposed * (theirs.damage?.(hit) ?? 1);
+  // 원작 그대로의 피해를 주는 기술은 baseDamage 가 마지막에 곱하는 피해 배율을 되돌린다.
+  const fullDamage = dealsFullDamage(move.id) ? 1 / STATS.damageScale : 1;
+  const modifier = stab * eff * burn * critical * screen * exposed * fullDamage * (theirs.damage?.(hit) ?? 1);
 
   return { ...hit, immune, power, attack, defense, modifier, crit };
 }

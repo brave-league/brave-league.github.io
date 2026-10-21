@@ -1,0 +1,79 @@
+{
+  "target": "dev",
+  "panelRect": [
+    914,
+    302,
+    352,
+    404
+  ],
+  "owned": {
+    "level": 50,
+    "nature": "relaxed",
+    "ability": "solarpower",
+    "moves": [
+      "endure",
+      "aerialace",
+      "scaleshot",
+      "earthquake"
+    ],
+    "ivs": {
+      "hp": 15,
+      "atk": 5,
+      "def": 1,
+      "spa": 10,
+      "spd": 20,
+      "spe": 22
+    }
+  },
+  "stats": {
+    "hp": 145,
+    "atk": 91,
+    "def": 91,
+    "spa": 119,
+    "spd": 100,
+    "spe": 104
+  },
+  "hexValues": [
+    "145/145",
+    "91",
+    "91",
+    "104",
+    "100",
+    "119"
+  ],
+  "types": [
+    "불꽃",
+    "비행"
+  ],
+  "natureOffset": 140,
+  "moveNames": [
+    "버티기",
+    "제비반환",
+    "스케일샷",
+    "지진"
+  ],
+  "checks": {
+    "monFound": true,
+    "dragIsNotClick": true,
+    "longPressIsNotClick": true,
+    "noInfoButton": true,
+    "panelOpen": true,
+    "panelBottomRight": true,
+    "hexValues": true,
+    "natureColors": true,
+    "portrait": true,
+    "level": true,
+    "ability": true,
+    "typesUnderFace": true,
+    "natureRightFixed": true,
+    "moves": true,
+    "movePp": true,
+    "abilityDescFull": true,
+    "noOverflow": true,
+    "battleMoveArt": true,
+    "closeOnMap": true,
+    "reopenOnClick": true,
+    "closeOnEsc": true
+  },
+  "failed": []
+}

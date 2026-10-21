@@ -1,6 +1,15 @@
-// 커리어 세이브를 새로 만드는 곳. 지금은 빈 파티로 시작하고, 스타터 지급은 다음 단계에서 붙인다.
+// 커리어 세이브와 소유 포켓몬(개체)을 만드는 곳.
+// - 첫 시작: 봄 0일 · 낮 · 500G · 주니어 트레이너, 고른 파트너 한 마리 (ui/starterScreen.ts)
+// - 소유 포켓몬은 개체값·노력치·성격·특성·성별·기술·PP 를 모두 세이브에 적는다 (OwnedPokemon).
+//   첫 파트너: Lv.5 · 개체값 6V(전부 31) · 성격/성별 랜덤 · 첫 번째 특성 · Lv.5 까지 레벨업으로 배우는 기술 (마지막 4개)
+//   개발 홈에서 불러오는 포켓몬: Lv.50 · 개체값 0~31 랜덤 · 성격/성별/특성(숨겨진 특성 포함) 랜덤 · 배울 수 있는 기술 중 4개 랜덤
 
-import type { CareerSaveV1 } from '../shared/types';
+import type { RosterEntry } from '../assets/roster';
+import { calcStats, defaultBuild, LEVEL_MAX, NATURES, STAT_KEYS, toStatBlock, type Build, type StatBlock } from '../game/build';
+import { DATA, levelUpMovesAt } from '../game/data';
+import { expForLevel, levelForExp } from '../game/exp';
+import { rollGender } from '../game/gender';
+import type { CareerSaveV1, OwnedPokemon, StatSpread } from '../shared/types';
 import { nowIso } from './save';
 
 function newId(): string {
@@ -30,6 +39,7 @@ export function createCareer(options: CreateCareerOptions): CareerSaveV1 {
       day: 1,
       season: 1,
       reputation: 0,
+      battleSpeed: 1,
     },
     owned: [],
     party: [],
@@ -47,4 +57,262 @@ export function createCareer(options: CreateCareerOptions): CareerSaveV1 {
 /** 저장 직전에 항상 updatedAt을 새로 찍는다. */
 export function withUpdatedAt(career: CareerSaveV1): CareerSaveV1 {
   return { ...career, updatedAt: nowIso() };
+}
+
+/**
+ * roster 항목 하나로 세이브에 넣을 포켓몬 한 마리를 만든다. 능력·기술은 선택 화면의 기본값(defaultBuild)과 같고,
+ * 성별은 종의 성비로 뽑는다. 이로치는 아니고 HP 는 가득 찬 채다.
+ */
+/** 첫 파트너의 레벨 */
+export const STARTER_LEVEL = 5;
+/** 개발 홈에서 불러오는 포켓몬의 레벨 */
+export const DEV_LEVEL = 50;
+/** 개체값 최대 */
+const IV_MAX = 31;
+
+const pick = <T>(list: readonly T[]): T => list[Math.floor(Math.random() * list.length)];
+
+/** 목록에서 겹치지 않게 n 개를 무작위로 */
+function sample<T>(list: readonly T[], n: number): T[] {
+  const copy = [...list];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy.slice(0, n);
+}
+
+const spread = (value: (key: string) => number): StatSpread => toStatBlock(STAT_KEYS.map((key) => value(key))) as StatSpread;
+
+/** 소유 포켓몬을 능력치 계산용 Build 로 (기술·작전 등 배틀 설정은 기본값) */
+export function buildOfOwned(entry: RosterEntry, mon: OwnedPokemon): Build {
+  const base = defaultBuild(entry);
+  return {
+    ...base,
+    level: mon.level,
+    nature: mon.nature ?? base.nature,
+    ev: (mon.evs as StatBlock | undefined) ?? base.ev,
+    iv: (mon.ivs as StatBlock | undefined) ?? toStatBlock(STAT_KEYS.map(() => IV_MAX)),
+    ability: mon.ability || base.ability,
+    moves: [...mon.moves],
+    friendship: mon.friendship,
+    item: mon.item,
+  };
+}
+
+/** 소유 포켓몬의 실제 능력치 (레벨·개체값·노력치·성격) */
+export function ownedStats(entry: RosterEntry, mon: OwnedPokemon): StatBlock {
+  return calcStats(entry, buildOfOwned(entry, mon));
+}
+
+/** 개체 하나를 만든다 (모든 필드를 채운다). HP 는 가득 */
+function makeOwned(
+  entry: RosterEntry,
+  fields: Pick<OwnedPokemon, 'level' | 'ivs' | 'nature' | 'ability' | 'moves' | 'gender'>,
+  now: Date,
+): OwnedPokemon {
+  const mon: OwnedPokemon = {
+    id: newId(),
+    speciesKey: entry.key,
+    level: fields.level,
+    exp: expForLevel(entry.no, fields.level),
+    ivs: fields.ivs,
+    evs: spread(() => 0),
+    nature: fields.nature,
+    ability: fields.ability,
+    moves: fields.moves,
+    pp: fields.moves.map((id) => DATA.moves[id]?.pp ?? 0),
+    item: null,
+    friendship: 70,
+    gender: fields.gender,
+    shiny: false,
+    hp: 1,
+    status: 'none',
+    fatigue: 0,
+    acquiredAt: now.toISOString(),
+  };
+  mon.hp = ownedStats(entry, mon).hp;
+  return mon;
+}
+
+/**
+ * 첫 파트너: Lv.5 · 개체값 전부 31 · 성격/성별 랜덤 · 첫 번째 특성.
+ * 기술은 Lv.5 까지 레벨업으로 배우는 기술 중 마지막 4개 (원작처럼 최근에 배운 것이 남는다).
+ * 레벨업 표가 없으면 그 레벨의 기본 기술(선택 화면의 추천 기술)을 쓴다.
+ */
+export function createStarterOwned(entry: RosterEntry, now: Date = new Date()): OwnedPokemon {
+  const learned = levelUpMovesAt(entry.dataId, STARTER_LEVEL).slice(-4);
+  return makeOwned(
+    entry,
+    {
+      level: STARTER_LEVEL,
+      ivs: spread(() => IV_MAX),
+      nature: pick(NATURES).id,
+      ability: entry.abilities[0]?.id ?? '',
+      moves: learned.length > 0 ? learned : defaultBuild(entry).moves,
+      gender: rollGender(entry.genderRate),
+    },
+    now,
+  );
+}
+
+/**
+ * 개발 홈에서 불러오는 포켓몬: Lv.50 · 개체값 0~31 각각 랜덤 · 성격/성별 랜덤 · 특성은 가질 수 있는 것 중 랜덤
+ * (숨겨진 특성 포함) · 기술은 배울 수 있는 기술 중 이 게임에 있는 것에서 4개 랜덤. 노력치 0, 이로치 아님.
+ */
+export function createDevOwned(entry: RosterEntry, now: Date = new Date()): OwnedPokemon {
+  const learnable = (entry.dataId ? (DATA.learnsets[entry.dataId] ?? []) : []).filter((id) => DATA.moves[id]);
+  const moves = sample(learnable, 4);
+  return makeOwned(
+    entry,
+    {
+      level: DEV_LEVEL,
+      ivs: spread(() => Math.floor(Math.random() * (IV_MAX + 1))),
+      nature: pick(NATURES).id,
+      ability: entry.abilities.length > 0 ? pick(entry.abilities).id : '',
+      moves: moves.length > 0 ? moves : defaultBuild(entry).moves,
+      gender: rollGender(entry.genderRate),
+    },
+    now,
+  );
+}
+
+/** 공격기(변화기가 아닌 기술)인지 */
+function isAttackMove(id: string): boolean {
+  const move = DATA.moves[id];
+  return Boolean(move?.usable) && move.category !== 'Status';
+}
+
+/** 변화기만 남았을 때 마지막 한 칸을 채울 공격기 후보 */
+const FALLBACK_ATTACKS = ['tackle', 'scratch', 'pound', 'watergun', 'ember', 'vinewhip'];
+
+/**
+ * 야생이 그 레벨에 들고 나올 기술: 레벨업으로 배우는 사용 가능 기술 중 무작위 4개.
+ * - 4개가 모두 변화기면 공격기 하나로 바꾼다 (사용자 규칙: 전부 변화기인 야생은 없다).
+ * - 그 레벨에 공격기가 하나도 없으면 가장 기본적인 공격기로 한 칸을 채운다.
+ * - 배울 기술이 4개 미만이면 있는 만큼만 쓴다.
+ */
+function wildMovesAt(entry: RosterEntry, level: number): string[] {
+  const learned = levelUpMovesAt(entry.dataId, level).filter((id) => DATA.moves[id]?.usable);
+  const fallback = defaultBuild(entry).moves.filter((id) => DATA.moves[id]?.usable);
+  const pool = learned.length > 0 ? learned : fallback;
+  const moves = sample(pool, Math.min(4, pool.length));
+  if (moves.length === 0) {
+    const attack = FALLBACK_ATTACKS.find((id) => isAttackMove(id));
+    return attack ? [attack] : moves;
+  }
+  if (moves.every((id) => !isAttackMove(id))) {
+    const attack = [...pool, ...fallback, ...FALLBACK_ATTACKS].find(
+      (id) => isAttackMove(id) && !moves.includes(id),
+    );
+    if (attack) moves[moves.length - 1] = attack;
+  }
+  return moves;
+}
+
+/**
+ * 프리배틀의 야생 포켓몬: 지정한 레벨 · 개체값 0~31 랜덤 · 노력치 0 · 성격/성별/특성 랜덤.
+ * 기술은 그 레벨에 배우는 기술 중 무작위 4개 (전부 변화기가 되지 않게).
+ * 이로치·도구는 없고, HP 는 가득 찬 채로 시작한다.
+ */
+export function createWildOwned(entry: RosterEntry, level: number, now: Date = new Date()): OwnedPokemon {
+  const capped = Math.max(1, Math.min(LEVEL_MAX, Math.floor(level)));
+  const mon = makeOwned(
+    entry,
+    {
+      level: capped,
+      ivs: spread(() => Math.floor(Math.random() * (IV_MAX + 1))),
+      nature: pick(NATURES).id,
+      ability: entry.abilities.length > 0 ? pick(entry.abilities).id : '',
+      moves: wildMovesAt(entry, capped),
+      gender: rollGender(entry.genderRate),
+    },
+    now,
+  );
+  mon.friendship = 255;
+  return mon;
+}
+
+/** 옛 세이브의 소유 포켓몬에 빠진 값을 채운다 (개체값이 없으면 31, 노력치가 없으면 0) */
+export function normalizeOwned(mon: OwnedPokemon, entry?: RosterEntry): OwnedPokemon {
+  const moves = [...mon.moves];
+  const pp = moves.map((id, i) => {
+    const value = mon.pp?.[i];
+    return Number.isFinite(value) ? Math.max(0, Math.floor(value)) : (DATA.moves[id]?.pp ?? 0);
+  });
+  // 레벨업 대기 기술: 이 게임에서 쓸 수 있고 아직 모르는 기술만 남긴다 (중복 제거).
+  const hasMoveData = Object.keys(DATA.moves).length > 0;
+  const pending = (mon.pendingMoves ?? []).filter((id, i, list) => {
+    if (list.indexOf(id) !== i || moves.includes(id)) return false;
+    return hasMoveData ? Boolean(DATA.moves[id]?.usable) : true;
+  });
+  let level = Math.max(1, Math.min(LEVEL_MAX, Math.floor(mon.level) || 1));
+  let exp = Number.isFinite(mon.exp) ? Math.max(0, Math.floor(mon.exp)) : 0;
+  // 옛 세이브는 exp 가 0 이었다. 지금 레벨의 시작 경험치보다 작지 않게 맞추고,
+  // 쌓인 경험치가 다음 레벨을 넘었으면 레벨도 따라 올린다.
+  if (entry) {
+    exp = Math.max(exp, expForLevel(entry.no, level));
+    level = levelForExp(entry.no, exp);
+  }
+  return {
+    ...mon,
+    level,
+    exp,
+    ivs: mon.ivs ?? spread(() => IV_MAX),
+    evs: mon.evs ?? spread(() => 0),
+    nature: mon.nature ?? 'hardy',
+    moves,
+    pp,
+    pendingMoves: pending,
+  };
+}
+
+/** 첫 시작 세이브: 봄 0일 · 낮 · 500G · 주니어 트레이너, 고른 파트너 한 마리. '파트너를 골랐다'고 적는다. */
+export function createStarterCareer(playerName: string, partner: RosterEntry, now: Date = new Date()): CareerSaveV1 {
+  const career = createCareer({ playerName, now });
+  const mon = createStarterOwned(partner, now);
+  return {
+    ...career,
+    player: { ...career.player, season: 1, day: 0, period: '낮', rank: '주니어', money: 500 },
+    owned: [mon],
+    party: [mon.id],
+    flags: { ...career.flags, starterChosen: true },
+  };
+}
+
+/** 파트너를 이미 골랐는지 (첫 시작 화면을 건너뛸지) */
+export function hasChosenStarter(career: CareerSaveV1 | null): boolean {
+  return Boolean(career?.flags.starterChosen) && (career?.party.length ?? 0) > 0;
+}
+
+/** 세이브의 파티에 있는 포켓몬들 (파티 순서, 빠진 값은 채운다) */
+export function partyMons(career: CareerSaveV1, byKey?: Map<string, RosterEntry>): OwnedPokemon[] {
+  const byId = new Map(career.owned.map((mon) => [mon.id, mon]));
+  return career.party
+    .map((id) => byId.get(id))
+    .filter((mon): mon is OwnedPokemon => Boolean(mon))
+    .map((mon) => normalizeOwned(mon, byKey?.get(mon.speciesKey)));
+}
+
+/**
+ * 배틀이 끝난 뒤 파티 전원을 회복한다: HP 최대, PP 최대, 상태이상 없음.
+ * (프리배틀은 저장된 HP/PP와 무관하게 항상 가득 찬 상태로 시작하고, 끝나면 이 함수로 회복한다.)
+ */
+export function healParty(career: CareerSaveV1, byKey: Map<string, RosterEntry>): CareerSaveV1 {
+  const party = new Set(career.party);
+  return withUpdatedAt({
+    ...career,
+    owned: career.owned.map((mon) => {
+      if (!party.has(mon.id)) return mon;
+      const entry = byKey.get(mon.speciesKey);
+      const normalized = normalizeOwned(mon, entry);
+      const hp = entry ? ownedStats(entry, normalized).hp : normalized.hp;
+      return {
+        ...normalized,
+        hp,
+        pp: normalized.moves.map((id) => DATA.moves[id]?.pp ?? 0),
+        status: 'none',
+      };
+    }),
+  });
 }

@@ -1,4 +1,5 @@
 {
+  "activeRulesOnBody": [],
   "homeGeometry": {
     "inner": [
       1280,
@@ -6,34 +7,34 @@
     ],
     "rect": [
       0,
-      0,
+      20,
       1280,
-      760
+      720
     ],
     "position": "fixed",
     "inset": "0px",
     "size": [
       "1280px",
-      "760px"
+      "720px"
     ],
     "overflow": "clip",
     "zIndex": "950",
-    "bodyHeight": "760px",
+    "bodyHeight": "720px",
     "docClientHeight": 760
   },
   "finalVisible": 1,
   "dom": {
     "mon": [
-      128,
-      160
+      82,
+      102
     ],
     "art": [
-      128,
-      160
+      82,
+      102
     ],
     "artStyle": [
-      "128px",
-      "160px"
+      "122.307px",
+      "152.884px"
     ],
     "sheetStyle": [
       "",
@@ -52,10 +53,11 @@
     "loginRemoved": true,
     "homeVisible": true,
     "bodyDevHome": true,
+    "noActiveRuleOnBody": true,
     "devPendingDuringLoad": true,
     "devPendingUsesMap": true,
-    "bodyFillsViewport": true,
-    "htmlGreen": true,
+    "bodyIs16by9Frame": true,
+    "frameGreenBarsBlack": true,
     "noCareerStore": true,
     "pickerOpen": true,
     "pickCount": true,

@@ -1,0 +1,38 @@
+{
+  "mapInfo": {
+    "height": 1211,
+    "viewFraction": 0.7
+  },
+  "mons": [
+    {
+      "key": "0025",
+      "w": 122,
+      "h": 153,
+      "scale": 2.548
+    },
+    {
+      "key": "0006",
+      "w": 153,
+      "h": 183,
+      "scale": 2.548
+    },
+    {
+      "key": "0003",
+      "w": 122,
+      "h": 122,
+      "scale": 2.548
+    },
+    {
+      "key": "0493",
+      "w": 183,
+      "h": 336,
+      "scale": 2.548
+    }
+  ],
+  "checks": {
+    "allLoaded": true,
+    "sameScaleForAll": true,
+    "matchesBattleScale": true
+  },
+  "failed": []
+}

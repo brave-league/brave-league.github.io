@@ -13,6 +13,8 @@ import {
   type AilmentFxKey,
   type AilmentFxSetting,
 } from './src/game/ailmentFx';
+import { normalizeLeagueSettings } from './src/app/league';
+import { normalizeTitleMatches } from './src/app/titleMatchData';
 
 const SETTINGS_FILE = path.resolve(__dirname, 'scripts/move-settings.json');
 const MANIFEST_FILE = path.resolve(__dirname, 'public/assets/data/vfx.json');
@@ -20,6 +22,12 @@ const MAP_SETTINGS_FILE = path.resolve(__dirname, 'scripts/map-settings.json');
 const MAPS_FILE = path.resolve(__dirname, 'public/assets/map/maps.json');
 const DURATION_SETTINGS_FILE = path.resolve(__dirname, 'scripts/duration-settings.json');
 const DURATIONS_FILE = path.resolve(__dirname, 'public/assets/data/durations.json');
+const LEAGUE_SETTINGS_FILE = path.resolve(__dirname, 'scripts/league-settings.json');
+const LEAGUES_FILE = path.resolve(__dirname, 'public/assets/data/leagues.json');
+const TITLE_SETTINGS_FILE = path.resolve(__dirname, 'scripts/title-matches.json');
+const TITLE_MATCHES_FILE = path.resolve(__dirname, 'public/assets/data/title_matches.json');
+const LEAGUE_IMAGE_SRC = path.resolve(__dirname, '..', '자료', 'league', 'trainers');
+const LEAGUE_IMAGE_OUT = path.resolve(__dirname, 'public/assets/league/trainers');
 /**
  * 맵 키 = 그림 파일 이름. 한글·띄어쓰기도 되고, 경로에 못 쓰는 문자만 막는다
  * (scripts/copy-assets.mjs 도 같은 규칙으로 거른다).
@@ -358,10 +366,102 @@ function durationSettingsPlugin(): Plugin {
   };
 }
 
+/**
+ * 개발자 모드 '리그 설정' 탭 저장용 엔드포인트 (개발 서버에서만 동작, 2026-10-21).
+ * POST /__dev/league-settings  { leagues: { junior: { teams: [...] }, ... } }
+ *   -> src/app/league.ts normalizeLeagueSettings 로 맞춘 뒤 scripts/league-settings.json(원본)과
+ *      public/assets/data/leagues.json(게임이 읽음)에 같이 쓴다. 맞춘 결과를 돌려준다.
+ * POST /__dev/league-image  { trainerId: 'trainer-1', ext: 'png'|'webp'|'jpg'|'jpeg'|'gif', data: <base64> }
+ *   -> 자료/league/trainers/<trainerId>.<ext>(원본)와 public/assets/league/trainers/ 에 쓰고, 같은 트레이너의 다른 확장자 그림은 지운다.
+ *      { trainerId, remove: true } 는 그 트레이너 그림을 지운다.
+ *      돌려주는 path(league/trainers/<trainerId>.<ext>)를 트레이너의 image 에 넣어 저장한다.
+ */
+function leagueSettingsPlugin(): Plugin {
+  const readBody = (req: import('node:http').IncomingMessage, limit: number): Promise<string> =>
+    new Promise((resolve, reject) => {
+      let raw = '';
+      req.on('data', (chunk) => {
+        raw += chunk;
+        if (raw.length > limit) reject(new Error('너무 큽니다'));
+      });
+      req.on('end', () => resolve(raw));
+      req.on('error', reject);
+    });
+  return {
+    name: 'pbl-league-settings',
+    apply: 'serve',
+    configureServer(server) {
+      const reply = (res: import('node:http').ServerResponse, status: number, body: Json): void => {
+        res.statusCode = status;
+        res.setHeader('Content-Type', 'application/json');
+        res.end(JSON.stringify(body));
+      };
+      server.middlewares.use('/__dev/league-settings', (req, res) => {
+        if (req.method !== 'POST') return reply(res, 405, { error: 'POST only' });
+        readBody(req, 2_000_000)
+          .then((raw) => {
+            const settings = normalizeLeagueSettings(JSON.parse(raw));
+            const text = `${JSON.stringify(settings, null, 2)}\n`;
+            fs.writeFileSync(LEAGUE_SETTINGS_FILE, text);
+            fs.mkdirSync(path.dirname(LEAGUES_FILE), { recursive: true });
+            fs.writeFileSync(LEAGUES_FILE, text);
+            reply(res, 200, { ok: true, settings: settings as unknown as Json });
+          })
+          .catch((error) => reply(res, 400, { error: String(error) }));
+      });
+      // 개발자 모드 '타이틀 매치' 탭 (2026-10-21): POST /__dev/title-matches { matches: [...] }
+      //   -> src/app/titleMatchData.ts normalizeTitleMatches 로 맞춘 뒤 scripts/title-matches.json(원본)과
+      //      public/assets/data/title_matches.json(게임이 읽음)에 같이 쓴다. 맞춘 결과를 돌려준다.
+      server.middlewares.use('/__dev/title-matches', (req, res) => {
+        if (req.method !== 'POST') return reply(res, 405, { error: 'POST only' });
+        readBody(req, 4_000_000)
+          .then((raw) => {
+            const settings = normalizeTitleMatches(JSON.parse(raw));
+            const text = `${JSON.stringify(settings, null, 2)}\n`;
+            fs.writeFileSync(TITLE_SETTINGS_FILE, text);
+            fs.mkdirSync(path.dirname(TITLE_MATCHES_FILE), { recursive: true });
+            fs.writeFileSync(TITLE_MATCHES_FILE, text);
+            reply(res, 200, { ok: true, settings: settings as unknown as Json });
+          })
+          .catch((error) => reply(res, 400, { error: String(error) }));
+      });
+      server.middlewares.use('/__dev/league-image', (req, res) => {
+        if (req.method !== 'POST') return reply(res, 405, { error: 'POST only' });
+        readBody(req, 12_000_000)
+          .then((raw) => {
+            const body: unknown = JSON.parse(raw);
+            if (!isObject(body)) return reply(res, 400, { error: '본문이 없습니다' });
+            const trainerId = String(body.trainerId ?? '');
+            const ext = String(body.ext ?? '').toLowerCase();
+            if (!/^trainer-[1-9][0-9]?$/.test(trainerId)) return reply(res, 400, { error: `트레이너 id 가 잘못됐습니다: ${trainerId}` });
+            // { trainerId, remove: true } 이면 그 트레이너 그림을 지운다 (probe 정리·그림 빼기)
+            if (body.remove === true) {
+              for (const dir of [LEAGUE_IMAGE_SRC, LEAGUE_IMAGE_OUT]) {
+                if (!fs.existsSync(dir)) continue;
+                for (const file of fs.readdirSync(dir)) if (file.startsWith(`${trainerId}.`)) fs.rmSync(path.join(dir, file));
+              }
+              return reply(res, 200, { ok: true });
+            }
+            if (!['png', 'webp', 'jpg', 'jpeg', 'gif'].includes(ext)) return reply(res, 400, { error: `그림 형식이 잘못됐습니다: ${ext}` });
+            const data = Buffer.from(String(body.data ?? ''), 'base64');
+            if (data.length === 0) return reply(res, 400, { error: '그림 내용이 비었습니다' });
+            for (const dir of [LEAGUE_IMAGE_SRC, LEAGUE_IMAGE_OUT]) {
+              fs.mkdirSync(dir, { recursive: true });
+              for (const file of fs.readdirSync(dir)) if (file.startsWith(`${trainerId}.`)) fs.rmSync(path.join(dir, file));
+              fs.writeFileSync(path.join(dir, `${trainerId}.${ext}`), data);
+            }
+            reply(res, 200, { ok: true, path: `league/trainers/${trainerId}.${ext}` });
+          })
+          .catch((error) => reply(res, 400, { error: String(error) }));
+      });
+    },
+  };
+}
+
 export default defineConfig({
   // 상대 경로로 빌드해서 일렉트론(app://)과 웹 호스팅 하위 경로 모두에서 동작하게 한다.
   base: './',
-  plugins: [moveSettingsPlugin(), mapSettingsPlugin(), durationSettingsPlugin()],
+  plugins: [moveSettingsPlugin(), mapSettingsPlugin(), durationSettingsPlugin(), leagueSettingsPlugin()],
   server: {
     host: '127.0.0.1',
     port: 5173,
@@ -372,6 +472,8 @@ export default defineConfig({
         '**/public/assets/**',
         '**/scripts/move-settings.json',
         '**/scripts/duration-settings.json',
+        '**/scripts/league-settings.json',
+        '**/scripts/title-matches.json',
       ],
     },
   },

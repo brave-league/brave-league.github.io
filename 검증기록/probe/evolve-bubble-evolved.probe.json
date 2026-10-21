@@ -1,0 +1,70 @@
+{
+  "reward": {
+    "level": 16,
+    "notices": {
+      "evolve": {
+        "at": 1792428362911,
+        "snoozed": false
+      }
+    },
+    "pending": []
+  },
+  "bubbles": {
+    "a": "evolve",
+    "b": "evolve",
+    "c": "learn"
+  },
+  "dock": {
+    "evolve": 2,
+    "learn": 2
+  },
+  "dockPos": {
+    "right": 16,
+    "top": 200
+  },
+  "zoom": {
+    "max": 0.6666666666666666,
+    "min": 0.2962962962962963
+  },
+  "bubbleWidth": {
+    "atMax": 52,
+    "atMin": 52,
+    "cssSize": 52
+  },
+  "gapAtMin": 3.06011962890625,
+  "askTitle": "어라…!? 파이리의 모습이…!",
+  "askLead": "리자드로 진화시킬까?",
+  "evolveRows": [
+    "이상해씨 Lv.16진화할 수 있다!",
+    "파이리 Lv.16진화할 수 있다!나중에"
+  ],
+  "doneLead": "파이리가 리자드로 진화했다!",
+  "checks": {
+    "rewardLevel16": true,
+    "rewardEvolveNotice": true,
+    "rewardLearnNotice": true,
+    "farmShown": true,
+    "bubbleA": true,
+    "bubbleBLatestOnly": true,
+    "bubbleC": true,
+    "countC": true,
+    "iconsLoaded": true,
+    "dockEvolve2": true,
+    "dockLearn2": true,
+    "dockRight": true,
+    "sameSize": true,
+    "sizeMatches": true,
+    "anchoredAtMin": true,
+    "evolvePanel": true,
+    "askText": true,
+    "laterShowsBulb": true,
+    "laterSaved": true,
+    "listOpen": true,
+    "listRows2": true,
+    "listLaterTag": true,
+    "listOtherNoTag": true,
+    "listClosedOnPick": true,
+    "doneText": true
+  },
+  "failed": []
+}

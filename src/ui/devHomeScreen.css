@@ -8,10 +8,9 @@ body.dev-home-open .select {
   position: fixed;
   inset: 0;
   z-index: 950;
-  width: 100vw;
-  height: 100vh;
-  min-width: 100vw;
-  min-height: 100vh;
+  /* 창이 아니라 게임 화면(body, 1280×720)을 채운다. */
+  width: 100%;
+  height: 100%;
   overflow: hidden;
   /* overflow:hidden 은 스크롤 컨테이너라 포커스 때 1px 튈 수 있다. clip 은 스크롤 자체를 막는다. */
   overflow: clip;
@@ -26,7 +25,7 @@ body.dev-home-open .select {
   tap-highlight-color: transparent;
 }
 
-/* 지도 그림은 별도 레이어로 고정한다. 클릭/포커스 때 루트의 다른 요소와 같이 흔들리지 않게. */
+/* 계절 지도: 화면 크기 캔버스에 카메라가 보는 부분만 그린다 (devHomeScreen.ts 의 drawBackground). */
 .dev-home-bg {
   position: absolute;
   inset: 0;
@@ -34,13 +33,7 @@ body.dev-home-open .select {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center;
   pointer-events: none;
-  user-select: none;
-  -webkit-user-drag: none;
-  transform: translateZ(0);
-  backface-visibility: hidden;
 }
 
 .dev-home-screen[hidden] {
@@ -53,11 +46,333 @@ body.dev-home-open .select {
   box-sizing: border-box;
 }
 
-/* 지도 위에 놓인 포켓몬들이 깔리는 층 */
-.dev-home-layer {
+/* 3840×2160 세계 층. 카메라 transform(translate + scale) 하나로 움직인다. 빈 땅을 잡으면 시점이 움직인다. */
+.dev-home-world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  transform-origin: 0 0;
+  cursor: grab;
+  touch-action: none;
+}
+
+.dev-home-screen.is-panning .dev-home-world {
+  cursor: grabbing;
+}
+
+/* 지도 위에 놓인 포켓몬들이 깔리는 층 (세계 좌표 px).
+   z-index 를 주지 않아(쌓임 맥락을 만들지 않아) 포켓몬과 목장 조각이 세계 층 하나에서 세로 위치(z)로 앞뒤를 다툰다. */
+.dev-home-layer,
+.home-facilities {
   position: absolute;
   inset: 0;
+  z-index: auto;
+}
+
+/* 목장: 바닥(맨 아래)·울타리(뒤/앞 두 장) — z 는 homeFacilities.ts 가 정한다. */
+.home-facility-floor,
+.home-facility-fence {
+  position: absolute;
+  display: block;
+  max-width: none;
+  image-rendering: pixelated;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.home-facility-floor {
   z-index: 1;
+}
+
+/* 설치 미리보기: 커서를 따라 격자에 붙는다. 놓을 수 있으면 초록, 없으면 빨강. */
+.home-facility-ghost {
+  position: absolute;
+  z-index: 200000;
+  opacity: 0.78;
+  pointer-events: none;
+}
+
+.home-facility-ghost[hidden],
+.home-facility-highlight[hidden] {
+  display: none;
+}
+
+.home-facility-ghost img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.home-facility-ghost img[hidden] {
+  display: none;
+}
+
+.home-facility-ghost.is-ok {
+  outline: 8px solid rgba(120, 255, 120, 0.95);
+  outline-offset: -4px;
+}
+
+.home-facility-ghost.is-bad {
+  outline: 8px solid rgba(255, 80, 80, 0.95);
+  outline-offset: -4px;
+  background: rgba(255, 60, 60, 0.28);
+}
+
+/* 철거 모드: 커서 아래 목장을 빨갛게 */
+.home-facility-highlight {
+  position: absolute;
+  z-index: 200001;
+  background: rgba(255, 60, 60, 0.3);
+  outline: 10px solid rgba(255, 90, 90, 0.95);
+  outline-offset: -5px;
+  pointer-events: none;
+}
+
+/* 바닥 변경 모드: 커서 아래 목장을 노랗게 */
+.home-facility-highlight.is-floor {
+  background: rgba(255, 210, 63, 0.22);
+  outline-color: rgba(255, 210, 63, 0.95);
+}
+
+/* 설치/바닥 변경/철거 중에는 포켓몬을 잡지 않고 클릭이 지도로 간다. */
+.dev-home-screen.is-building .dev-home-mon,
+.dev-home-screen.is-flooring .dev-home-mon,
+.dev-home-screen.is-removing .dev-home-mon {
+  pointer-events: none;
+}
+
+.dev-home-screen.is-flooring .dev-home-world {
+  cursor: cell;
+}
+
+.dev-home-screen.is-building .dev-home-world {
+  cursor: copy;
+}
+
+.dev-home-screen.is-removing .dev-home-world {
+  cursor: not-allowed;
+}
+
+/* 설치 판 (포켓몬 목록 판과 같은 자리·같은 모양) */
+.home-build {
+  position: absolute;
+  top: 64px;
+  left: 16px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  width: min(420px, calc(100cqw - 36px));
+  max-height: calc(100cqh - 170px);
+  overflow: hidden;
+  border: 2px solid #8fce4f;
+  border-radius: 5px;
+  background: linear-gradient(180deg, rgba(24, 34, 16, 0.97) 0%, rgba(12, 20, 8, 0.97) 100%);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+  color: #ecffdc;
+}
+
+.home-build[hidden] {
+  display: none !important;
+}
+
+.home-build-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px 8px;
+}
+
+.home-build-title h2 {
+  margin: 0;
+  color: #f8ffe9;
+  font-size: 17px;
+}
+
+.home-build-title p {
+  margin: 3px 0 0;
+  color: #b9d9a1;
+  font-size: 12px;
+}
+
+.home-build-modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+  padding: 0 14px 10px;
+  border-bottom: 1px solid rgba(160, 220, 110, 0.25);
+}
+
+.home-build-mode,
+.home-build-size,
+.home-build-item {
+  border: 1px solid rgba(160, 220, 110, 0.22);
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #ecffdc;
+  font: inherit;
+  cursor: pointer;
+}
+
+.home-build-mode {
+  height: 32px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.home-build-mode:hover,
+.home-build-size:hover,
+.home-build-item:hover {
+  border-color: #8fce4f;
+  background: rgba(160, 220, 110, 0.14);
+}
+
+.home-build-mode.is-selected,
+.home-build-size.is-selected,
+.home-build-item.is-selected {
+  border-color: #ffe680;
+  background: rgba(255, 230, 128, 0.16);
+  box-shadow: inset 0 0 0 1px #ffe680;
+}
+
+.home-build-mode[data-build-mode='remove'].is-selected {
+  border-color: #ff8a8a;
+  background: rgba(255, 90, 90, 0.2);
+  box-shadow: inset 0 0 0 1px #ff8a8a;
+}
+
+.home-build-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 14px 12px;
+  scrollbar-width: thin;
+  scrollbar-color: #5f8f3d #101a0b;
+}
+
+.home-build.is-removing .home-build-body,
+.home-build[data-mode='floor'] [data-build-section='shape'] {
+  opacity: 0.45;
+}
+
+.home-build-mode[data-build-mode='floor'].is-selected {
+  border-color: #ffd23f;
+  background: rgba(255, 210, 63, 0.2);
+  box-shadow: inset 0 0 0 1px #ffd23f;
+}
+
+.home-build-label {
+  margin: 10px 0 6px;
+  color: #ffe680;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.home-build-sizes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.home-build-size {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 7px 6px;
+  text-align: center;
+}
+
+.home-build-size strong {
+  font-size: 13px;
+}
+
+.home-build-size span {
+  color: #b9d9a1;
+  font-size: 10px;
+}
+
+.home-build-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.home-build-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 4px;
+}
+
+.home-build-thumb {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  image-rendering: pixelated;
+}
+
+.home-build-none {
+  border: 1px dashed rgba(190, 230, 150, 0.55);
+  color: #b9d9a1;
+  font-size: 11px;
+}
+
+.home-build-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-build-foot {
+  padding: 8px 14px 10px;
+  border-top: 1px solid rgba(160, 220, 110, 0.25);
+  background: rgba(0, 0, 0, 0.2);
+  color: #a8c993;
+  font-size: 11px;
+}
+
+/* 철거 알림 (화면 아래 가운데, 5초 동안 되돌리기) */
+.home-toast {
+  position: absolute;
+  left: 50%;
+  /* 아래쪽 스카이 메뉴 위로 띄운다 */
+  bottom: 84px;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 16px;
+  transform: translateX(-50%);
+  border: 2px solid #ff8a8a;
+  border-radius: 5px;
+  background: rgba(30, 12, 12, 0.94);
+  color: #ffe9e9;
+  font-size: 14px;
+}
+
+.home-toast[hidden] {
+  display: none;
+}
+
+.home-toast button {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid #ffe680;
+  border-radius: 3px;
+  background: rgba(255, 230, 128, 0.14);
+  color: #fff6c8;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .dev-home-bar {
@@ -100,17 +415,12 @@ body.dev-home-open .select {
   color: #ffffff;
 }
 
-/* 우측 상단 포켓몬 불러오기 */
-.dev-home-top {
-  position: absolute;
-  top: 16px;
-  right: 18px;
-  z-index: 4;
-}
-
-.dev-home-open {
-  height: 44px;
-  padding: 0 18px;
+/* 좌측 상단 줄(나가기 옆)의 포켓몬 불러오기. 우측 상단은 HUD(pobreHud) 자리다.
+   `dev-home-open` 은 body 에 붙는 클래스라 버튼에 쓰면 안 된다. 같은 이름을 쓰면 아래 :active 의
+   translateY 가 body 에도 걸려, 화면 어디를 눌러도 전체가 2px 내려갔다 올라온다. */
+.dev-home-load {
+  height: 36px;
+  padding: 0 14px;
   border: 2px solid #a8e063;
   border-radius: 4px;
   background: linear-gradient(180deg, #2f7d1f 0%, #1e5a12 100%);
@@ -119,24 +429,24 @@ body.dev-home-open .select {
     0 0 18px rgba(0, 0, 0, 0.25);
   color: #ffffff;
   font: inherit;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
 }
 
-.dev-home-open:hover {
+.dev-home-load:hover {
   /* filter 는 합성 레이어를 새로 만들어 배경 리페인트를 유발할 수 있어 색만 바꾼다. */
   background: linear-gradient(180deg, #3a9226 0%, #256f17 100%);
 }
 
-.dev-home-open:active {
+.dev-home-load:active {
   transform: translateY(2px);
   box-shadow:
     0 1px 0 #123f0a,
     0 0 18px rgba(0, 0, 0, 0.25);
 }
 
-.dev-home-open:focus-visible,
+.dev-home-load:focus-visible,
 .dev-home-close:focus-visible,
 .dev-home-exit:focus-visible,
 .dev-home-pick:focus-visible {
@@ -148,8 +458,10 @@ body.dev-home-open .select {
 .dev-home-mon {
   position: absolute;
   z-index: 2;
-  width: clamp(56px, 7vw, 104px);
-  height: clamp(56px, 7vw, 104px);
+  /* 그림이 오기 전/초상화 대체 때의 칸 (세계 px — 기본 시점 화면에서 약 69px). 스프라이트가 오면
+     배틀과 같은 배율로 잰 칸 크기로 덮어쓴다 (devHomeScreen.ts 의 battleSpriteScreenScale × WORLD_PER_SCREEN). */
+  width: 104px;
+  height: 104px;
   transform: translate(-50%, -50%);
   cursor: grab;
   touch-action: none;
@@ -188,17 +500,17 @@ body.dev-home-open .select {
   cursor: grabbing;
 }
 
-/* 포켓몬 목록 판 */
+/* 포켓몬 목록 판 (좌측 상단 버튼 밑으로 열린다) */
 .dev-home-picker {
   position: absolute;
-  top: 72px;
-  right: 18px;
+  top: 64px;
+  left: 16px;
   z-index: 6;
   display: flex;
   flex-direction: column;
-  width: min(460px, calc(100vw - 36px));
+  width: min(460px, calc(100cqw - 36px));
   /* 아래쪽 휴지통을 가리지 않게 목록 판의 높이를 줄인다. */
-  max-height: calc(100vh - 170px);
+  max-height: calc(100cqh - 170px);
   overflow: hidden;
   border: 2px solid #8fce4f;
   border-radius: 5px;
@@ -397,7 +709,7 @@ body.dev-home-open .select {
   transform: scale(1.08);
 }
 
-@media (max-width: 720px) {
+@container (max-width: 720px) {
   .dev-home-bar {
     top: 12px;
     left: 12px;
@@ -413,22 +725,17 @@ body.dev-home-open .select {
     font-size: 11px;
   }
 
-  .dev-home-top {
-    top: 12px;
-    right: 12px;
-  }
-
-  .dev-home-open {
-    height: 40px;
-    padding: 0 12px;
-    font-size: 13px;
+  .dev-home-load {
+    height: 30px;
+    padding: 0 10px;
+    font-size: 12px;
   }
 
   .dev-home-picker {
-    top: 62px;
-    right: 12px;
-    width: calc(100vw - 24px);
-    max-height: calc(100vh - 150px);
+    top: 56px;
+    left: 12px;
+    width: calc(100cqw - 24px);
+    max-height: calc(100cqh - 150px);
   }
 
   .dev-home-trash {
@@ -448,4 +755,376 @@ body.dev-home-open .select {
   .dev-home-trash {
     transition: none;
   }
+}
+
+/*
+ * 왼쪽 아래 스카이 메뉴 (ui/homeMenu.ts, 자료/ui/sky_menu_and_battle_inverse/home_sky).
+ * 원본은 1920×1080 기준 버튼 360×72 · 펼친 메뉴 360×348 이다. 원본 1px = --sky(0.825px).
+ * 버튼은 9-slice 로 양 끝(왼쪽 둥근 끝 28px · 오른쪽 탭 36px)을 두고 가운데만 글자 길이에 맞게 줄인다.
+ * 펼친 메뉴는 칸 수별로 잘라 둔 expanded_<N>.png 를 같은 식으로 가로만 9-slice 해 글자 길이에 맞춘다.
+ */
+.home-menu {
+  --sky: 0.825px;
+  position: absolute;
+  left: 16px;
+  bottom: 10px;
+  z-index: 6;
+  display: flex;
+  gap: 8px;
+}
+.home-menu-item {
+  position: relative;
+}
+.home-menu-button {
+  display: block;
+  box-sizing: border-box;
+  height: round(calc(72 * var(--sky)), 1px);
+  /* 그림 테두리(위22·오른36·아래22·왼28) + 글자 여백 8. 그림은 skyArt.css 가 조각을 겹쳐 깐다 */
+  padding: calc(22 * var(--sky)) calc(44 * var(--sky)) calc(22 * var(--sky)) calc(36 * var(--sky));
+  color: #10308a;
+  font-family: 'Galmuri11B', 'Malgun Gothic', sans-serif;
+  font-size: 22px;
+  line-height: calc(28 * var(--sky));
+  white-space: nowrap;
+  text-align: center;
+  cursor: pointer;
+}
+.home-menu-button:hover {
+  filter: brightness(1.05) saturate(1.1);
+}
+.home-menu-item.is-open .home-menu-button {
+  filter: brightness(0.9);
+}
+.home-menu-button:focus-visible,
+.home-menu-row:focus-visible {
+  outline: 2px solid #ffe680;
+  outline-offset: 2px;
+}
+.home-menu-panel {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 6px);
+  box-sizing: border-box;
+  /* 가로는 가장 긴 칸 글자에 맞추되, 그 버튼보다 좁아지지는 않는다 */
+  width: max-content;
+  min-width: 100%;
+  height: calc((var(--sky-cut) + 25) * var(--sky));
+  /* 칸 글자: 첫 칸 가운데 y = 60 (원본) → 위 여백 36, 칸 높이 48, 칸 사이 11 */
+  padding-top: calc(36 * var(--sky));
+  display: flex;
+  flex-direction: column;
+  gap: calc(11 * var(--sky));
+  /* 위쪽 N칸 + 아래 테두리 그림(expanded_<N>-l/m/r.png)을 가로로만 늘린다: 왼쪽 62(▶ 포함) · 오른쪽 54(탭)는 그대로.
+     그림은 skyArt.css 가 조각을 겹쳐 깔고, 여기서는 그 두께만큼 글자를 안쪽에 둔다 */
+  padding-left: calc(62 * var(--sky));
+  padding-right: calc(54 * var(--sky));
+}
+.home-menu-panel[hidden] {
+  display: none;
+}
+.home-menu-row {
+  flex: none;
+  height: calc(48 * var(--sky));
+  padding: 0 calc(14 * var(--sky));
+  border: 0;
+  background: none;
+  color: #10308a;
+  font-family: 'Galmuri11B', 'Malgun Gothic', sans-serif;
+  font-size: 22px;
+  line-height: calc(48 * var(--sky));
+  white-space: nowrap;
+  text-align: center;
+  cursor: pointer;
+}
+.home-menu-row.is-first {
+  color: #ffffff;
+}
+.home-menu-row.is-soon {
+  cursor: default;
+}
+
+/* ---- 플레이어 목장 (DevHomeOptions mode: 'player') ----
+ * 개발용 UI(DEV 막대·포켓몬 불러오기 목록·설치 판·휴지통)는 숨긴다. HUD·스카이 메뉴만 남는다.
+ * 휴지통 자리(오른쪽 아래)에는 테스트용 '세이브 초기화 후 타이틀로' 스카이 버튼(skyDialog.css .sky-button). */
+.dev-home-screen.is-player .dev-home-bar,
+.dev-home-screen.is-player .dev-home-picker,
+.dev-home-screen.is-player .home-build,
+.dev-home-screen.is-player .dev-home-trash {
+  display: none !important;
+}
+.home-reset {
+  position: absolute;
+  right: 16px;
+  bottom: 10px;
+  z-index: 6;
+}
+
+/* ---- 머리 위 말풍선 (플레이어 목장): 별 = 진화 가능, 전구 = 새 기술. 한 마리에 하나만, 폭 52px(후보 C) ---- */
+/* 말풍선 그림·이모티콘은 자료/ui/pixel_game_icons_v2_webp (512×512, ui/icons/ 로 굽는다).
+   --home-bubble-size 는 1280×720 화면에서 말풍선 한 개의 폭이다.
+   묶음은 지도(세계) 안에 있어 카메라 배율(--home-zoom)만큼 커지고 작아지므로, 그 역수로 되돌려 늘 같은 크기로 보이게 한다.
+   transform-origin 을 아래 가운데로 두어 꼬리 끝이 머리 위 자리에 그대로 붙어 있다. */
+.home-bubbles {
+  --home-bubble-size: 52px;
+  position: absolute;
+  left: 50%;
+  z-index: 30;
+  display: flex;
+  gap: calc(var(--home-bubble-size) * -0.08);
+  align-items: flex-end;
+  translate: -50% 0;
+  scale: calc(1 / var(--home-zoom, 1));
+  transform-origin: 50% 100%;
+  pointer-events: none;
+  animation: home-learn-bob 1.6s ease-in-out infinite;
+}
+.home-bubble {
+  position: relative;
+  display: block;
+  width: var(--home-bubble-size);
+  height: var(--home-bubble-size);
+  padding: 0;
+  border: 0;
+  background: var(--bubble-frame) center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  pointer-events: auto;
+  cursor: pointer;
+  filter: drop-shadow(0 calc(var(--home-bubble-size) * 0.05) 0 rgba(16, 24, 48, 0.35));
+}
+/* 이모티콘은 말풍선 몸통(꼬리 위) 가운데에 둔다. 그림 둘레 여백이 커서 몸통보다 조금 크게 잡는다. */
+.home-bubble-icon {
+  position: absolute;
+  left: 50%;
+  top: 41%;
+  width: 66%;
+  height: 66%;
+  translate: -50% -50%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.home-bubble:hover {
+  filter: brightness(1.06) drop-shadow(0 calc(var(--home-bubble-size) * 0.05) 0 rgba(16, 24, 48, 0.35));
+}
+.home-bubble:active {
+  filter: brightness(0.92);
+}
+.home-bubble:focus-visible {
+  outline: 2px solid #ffe680;
+  outline-offset: 2px;
+}
+/* 남은 기술 수: 말풍선 크기에 비례한다 (44px 일 때 15px 원 · 11px 글자). */
+.home-learn-count {
+  position: absolute;
+  right: calc(var(--home-bubble-size) * -0.05);
+  top: calc(var(--home-bubble-size) * -0.05);
+  min-width: calc(var(--home-bubble-size) * 0.34);
+  height: calc(var(--home-bubble-size) * 0.34);
+  padding: 0 calc(var(--home-bubble-size) * 0.07);
+  box-sizing: border-box;
+  border: 1px solid #10308a;
+  border-radius: 999px;
+  background: #ffd94a;
+  color: #10308a;
+  font-family: var(--font-ui);
+  font-size: calc(var(--home-bubble-size) * 0.25);
+  line-height: calc(var(--home-bubble-size) * 0.34 - 2px);
+  text-align: center;
+}
+@keyframes home-learn-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+
+/* ---- 오른쪽 세로 알림 아이콘 (src/ui/homeAlerts.ts): 별 = 진화할 수 있는 포켓몬, 전구 = 새 기술 ---- */
+/* 위 HUD(오른쪽 위, 아래 끝 약 190px) 바로 밑에 세로로 쌓는다. 화면 px 이라 지도 줌과 무관하다. */
+.home-alerts {
+  position: absolute;
+  right: 16px;
+  top: 200px;
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.home-alert-button {
+  --sky: 0.6px;
+  position: relative;
+  width: 64px;
+  min-width: 0;
+  height: 60px;
+  padding: 0;
+}
+.home-alert-button[hidden] {
+  display: none;
+}
+.home-alert-button[aria-expanded='true'] {
+  filter: brightness(1.08) drop-shadow(0 0 6px rgba(255, 230, 128, 0.9));
+}
+.home-alert-icon {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  translate: calc(-50% - 2px) -50%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.home-alert-count {
+  position: absolute;
+  right: -4px;
+  top: -4px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border: 1px solid #10308a;
+  border-radius: 999px;
+  background: #ffd94a;
+  color: #10308a;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 18px;
+  text-align: center;
+}
+/* 아이콘 왼쪽으로 펼치는 목록. 판 그림은 스카이 9조각(skyArt.css 의 공용 규칙에 .home-alerts-list 를 넣었다).
+   .sky-scene 클래스는 붙이지 않는다: 배틀 로비·기술 창을 '.sky-scene' 으로 찾는 코드와 probe 가 숨은 목록을 먼저 잡는다. */
+.home-alerts-list {
+  --sky: 1px;
+  position: absolute;
+  right: 76px;
+  top: 0;
+  box-sizing: border-box;
+  width: 300px;
+  max-height: 420px;
+  overflow-y: auto;
+  padding: 18px 30px 16px 22px;
+  color: #10308a;
+  font-family: var(--font-ui);
+  text-align: left;
+  scrollbar-width: thin;
+}
+.home-alerts-list[hidden] {
+  display: none;
+}
+.home-alerts-title {
+  margin: 0 0 8px;
+  font-size: 16px;
+  word-break: keep-all;
+}
+.home-alerts-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.home-alerts-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(16, 48, 138, 0.06);
+  color: #10308a;
+  font-family: var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+.home-alerts-row:hover,
+.home-alerts-row:focus-visible {
+  background: rgba(255, 217, 74, 0.45);
+  outline: none;
+}
+.home-alerts-face {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+.home-alerts-face img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.home-alerts-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.home-alerts-name {
+  font-size: 15px;
+  font-weight: normal;
+}
+.home-alerts-detail {
+  color: #3a4d7a;
+  font-family: var(--font-text);
+  font-size: 13px;
+}
+.home-alerts-later {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(16, 48, 138, 0.12);
+  color: #4b5f8f;
+  font-size: 12px;
+}
+
+/* ---- 때별 조명 (낮 · 황혼 · 밤) ---- */
+/* 루트 data-period(day/dusk/night)를 devHomeScreen.ts setPeriodLight 가 HUD 의 때에 맞춰 넣는다.
+   - --home-light-filter: 지도 캔버스·시설·포켓몬 그림(.dev-home-mon-art)에 거는 색 필터.
+     src/ui/homeLight.ts 의 SVG 색 행렬(채도 조금 빼고 채널별 곱하기)이다. hue-rotate 는 색을 돌려 쓰지 않는다.
+     말풍선은 포켓몬 그림 옆(형제)이라 필터를 받지 않는다.
+   - --home-light-veil: 지도 캔버스 바로 위(세계 층 아래)에 까는 화면 고정 막 (노을빛·가장자리 어둠).
+   낮은 아무것도 걸지 않는다. */
+.home-light-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+.home-light-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--home-light-veil, none);
+  pointer-events: none;
+}
+.dev-home-bg,
+.home-facilities,
+.dev-home-mon-art {
+  filter: var(--home-light-filter, none);
+}
+/* 황혼 = 보랏빛 저녁 (후보 C), 밤 = 밝은 달밤 (후보 A) — 사용자 선택 2026-10-20 */
+.dev-home-screen[data-period='dusk'] {
+  --home-light-filter: url(#home-light-dusk);
+  --home-light-veil: linear-gradient(180deg, rgba(120, 60, 150, 0.22), rgba(255, 120, 60, 0.1));
+}
+.dev-home-screen[data-period='night'] {
+  --home-light-filter: url(#home-light-night);
+  --home-light-veil: none;
+}
+
+/* ---- 사파리존 화면 (mode: 'safari', 루트 #safari-screen.is-safari) ---- */
+/* HUD 는 숨기고(때별 조명은 그대로 받는다), 오른쪽 위에 [퇴장]. 줌 고정·끌기 금지는 devHomeScreen.ts 가 막는다. */
+.dev-home-screen.is-safari .pobre-hud {
+  display: none;
+}
+.dev-home-screen.is-safari .dev-home-world {
+  cursor: grab;
+}
+/* 야생은 끌어 옮길 수 없으니 손 모양 대신 누르는 모양 */
+.dev-home-screen.is-safari .dev-home-mon {
+  cursor: pointer;
+}
+.home-safari-exit {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  z-index: 8;
 }

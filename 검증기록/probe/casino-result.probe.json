@@ -1,0 +1,67 @@
+{
+  "typeEdge": {
+    "redWin": 0.9,
+    "blueWin": 0.1,
+    "redOdds": 1.1,
+    "blueOdds": 5
+  },
+  "outing": [
+    "배틀",
+    "사파리존",
+    "아르바이트",
+    "카지노"
+  ],
+  "rates": {
+    "red": [
+      "75%",
+      "배당 ×1.20"
+    ],
+    "blue": [
+      "25%",
+      "배당 ×3.60"
+    ]
+  },
+  "tip": "배팅 한도주니어 트레이너최대 1,000 G슈퍼 트레이너최대 2,000 G하이퍼 트레이너최대 3,000 G브레이브 트레이너최대 4,000 G챔피언 트레이너최대 5,000 G최소 500 G · 가진 돈보다 많이 걸 수 없습니다.",
+  "money": {
+    "bet": 1000,
+    "redOdds": 1.27,
+    "paid": 1270,
+    "shown": "+1,270 G"
+  },
+  "checks": {
+    "randomPairs": true,
+    "randomEvsFull": true,
+    "mirror50": true,
+    "typeAdvantage": true,
+    "oddsFormula": true,
+    "betLimits": true,
+    "betByMoney": true,
+    "oncePerDay": true,
+    "payout": true,
+    "farmShown": true,
+    "outingFourth": true,
+    "lobbyOpens": true,
+    "redLimit": 4,
+    "noHourglass": true,
+    "racingSoon": true,
+    "arenaOpens": true,
+    "arenaBg": true,
+    "cardsInfo": true,
+    "redLeftBlueRight": true,
+    "exitTopRight": true,
+    "ratesShown": true,
+    "betStartsMin": true,
+    "betMaxRank": true,
+    "betMinus": true,
+    "infoPopup": true,
+    "pickFirstToast": true,
+    "exitKeepsTry": true,
+    "canReenter": true,
+    "pickRed": true,
+    "betSaved": true,
+    "battleBothAi": true,
+    "resultShown": true,
+    "resultMoney": true
+  },
+  "failed": []
+}

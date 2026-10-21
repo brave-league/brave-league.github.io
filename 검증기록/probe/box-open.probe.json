@@ -1,0 +1,26 @@
+{
+  "firstIcon": "box/shiny/0010.png",
+  "checks": {
+    "normalize30": true,
+    "legacyPadded": true,
+    "growWhenFull": true,
+    "boxToRanch": true,
+    "ranchFull": true,
+    "keepOne": true,
+    "swap": true,
+    "findSpot": true,
+    "opened": true,
+    "ranchTitle": true,
+    "boxHead": true,
+    "icons": true,
+    "iconEnlarged": true,
+    "iconInsideSlot": true,
+    "squareSlots": true,
+    "searchFitsScreen": true,
+    "ranchNoHScroll": true,
+    "shinyIcon": true,
+    "listSoon": true,
+    "gridNotCovered": true
+  },
+  "failed": []
+}

@@ -1,0 +1,24 @@
+{
+  "poolSize": 443,
+  "order": "0001 0004 0007 0152 0155 0158 0252 0255 0258 0387 0390 0393 0495 0498 0501 0650 0653 0656 0722 0725 0728 0810 0813 0816 0906 0909 0912",
+  "notLoaded": [],
+  "overflowingNames": [],
+  "checks": {
+    "starters27": true,
+    "poolExcludesLegends": true,
+    "poolHasUnevolved": true,
+    "poolNoEvolved": true,
+    "starterShown": true,
+    "title": true,
+    "monochromeBg": true,
+    "order": true,
+    "threePerRow": true,
+    "namesShown": true,
+    "portraitsLoaded": true,
+    "scrolls": true,
+    "mysteryLast": true,
+    "namesInsideCards": true,
+    "mysteryTwoLines": true
+  },
+  "failed": []
+}

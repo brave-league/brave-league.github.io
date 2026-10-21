@@ -1,9 +1,13 @@
 // 로그인 화면 DEV 버튼 → 홈 UI 개발 화면 → 포켓몬 불러오기/드래그/휴지통 삭제까지 확인.
 // 실행: $env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/dev-home.png 1280 760 검증기록/probe/dev-home.setup.js 800
 (async () => {
-  const KEY = 'pbl-dev-home-v1';
+  // 배치는 세계 px(4320×2640)로 v3 키에 저장한다. 시점 키도 비워 기본 시점에서 시작한다.
+  const KEY = 'pbl-dev-home-v3';
+  const VIEW_KEY = 'pbl-dev-home-view-v2';
   const previous = localStorage.getItem(KEY);
+  const previousView = localStorage.getItem(VIEW_KEY);
   localStorage.removeItem(KEY);
+  localStorage.removeItem(VIEW_KEY);
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const saved = () => JSON.parse(localStorage.getItem(KEY) ?? '[]');
   const result = {};
@@ -31,10 +35,32 @@
     checks.loginRemoved = !document.getElementById('login-screen');
     checks.homeVisible = Boolean(home && !home.hidden);
     checks.bodyDevHome = document.body.classList.contains('dev-home-open');
+    // body 는 어딜 눌러도 :active 가 된다. 버튼용 :active 규칙이 body 에 걸리면 화면 전체가
+    // 눌릴 때마다 흔들린다 (예전에 버튼 클래스가 body 클래스와 같은 `dev-home-open` 이었다).
+    const activeRulesOnBody = [];
+    for (const sheet of document.styleSheets) {
+      let rules;
+      try { rules = sheet.cssRules; } catch { continue; }
+      for (const rule of rules) {
+        if (!rule.selectorText?.includes(':active')) continue;
+        for (const sel of rule.selectorText.split(',')) {
+          if (!sel.includes(':active')) continue;
+          try {
+            if (document.body.matches(sel.replace(/:active/g, '').trim())) activeRulesOnBody.push(sel.trim());
+          } catch { /* 브라우저가 모르는 선택자 */ }
+        }
+      }
+    }
+    result.activeRulesOnBody = activeRulesOnBody;
+    checks.noActiveRuleOnBody = activeRulesOnBody.length === 0;
     checks.devPendingDuringLoad = Boolean(pendingDuringLoad);
     checks.devPendingUsesMap = pendingBackground.includes('map-screen-1920.png');
-    checks.bodyFillsViewport = Math.abs(parseFloat(getComputedStyle(document.body).height) - window.innerHeight) < 1;
-    checks.htmlGreen = getComputedStyle(document.documentElement).backgroundColor === 'rgb(108, 191, 58)';
+    // body 는 16:9 액자다. 홈 화면은 액자를 초록으로 칠하고, 액자 밖 html 띠는 검정 그대로 둔다.
+    const bodyRect = document.body.getBoundingClientRect();
+    checks.bodyIs16by9Frame = Math.abs(bodyRect.width / bodyRect.height - 16 / 9) < 0.01;
+    checks.frameGreenBarsBlack =
+      getComputedStyle(document.body).backgroundColor === 'rgb(108, 191, 58)' &&
+      getComputedStyle(document.documentElement).backgroundColor === 'rgb(0, 0, 0)';
     checks.noCareerStore = !window.__pbl?.careerStore;
     // 화면이 창을 꽉 채우는지 진단 (네이비 바디가 비치면 여기서 드러난다).
     const homeRect = home.getBoundingClientRect();
@@ -120,9 +146,16 @@
       }),
     );
     await wait(100);
-    checks.dragged = Math.abs(parseFloat(mon.style.left) - 40) < 1 && Math.abs(parseFloat(mon.style.top) - 50) < 1;
+    // 놓은 자리: 포켓몬 중심이 포인터(창 40%, 50%) 아래에 있고, 그 세계 좌표가 저장된다.
+    const dropped = mon.getBoundingClientRect();
+    checks.dragged =
+      Math.abs(dropped.left + dropped.width / 2 - window.innerWidth * 0.4) < 2 &&
+      Math.abs(dropped.top + dropped.height / 2 - window.innerHeight * 0.5) < 2;
     checks.savedAfterDrag = saved().some(
-      (item) => item.id === mon.dataset.id && Math.abs(item.x - 40) < 1 && Math.abs(item.y - 50) < 1,
+      (item) =>
+        item.id === mon.dataset.id &&
+        Math.abs(item.x - parseFloat(mon.style.left)) < 1 &&
+        Math.abs(item.y - parseFloat(mon.style.top)) < 1,
     );
 
     // 6) 휴지통에 끌어다 놓으면 삭제
@@ -182,7 +215,8 @@
       sheetNatural: sheet ? [sheet.naturalWidth, sheet.naturalHeight] : null,
     };
     checks.spriteLoaded = Boolean(sheet && sheet.naturalWidth > 0);
-    checks.spriteScaled = Boolean(last && last.getBoundingClientRect().width >= 96);
+    // 배틀과 같은 배율(약 2.55)로 그린다. 피카츄(32px 칸)면 화면(1280×720) 기준 약 82px.
+    checks.spriteScaled = Boolean(last && last.offsetWidth >= 64);
     checks.noMonFilter = Boolean(last && getComputedStyle(last).filter === 'none');
     checks.noMonOutline = Boolean(last && getComputedStyle(last).outlineStyle === 'none');
     checks.mapSceneRemoved = !document.getElementById('map-screen');
@@ -206,6 +240,8 @@
   } finally {
     if (previous === null) localStorage.removeItem(KEY);
     else localStorage.setItem(KEY, previous);
+    if (previousView === null) localStorage.removeItem(VIEW_KEY);
+    else localStorage.setItem(VIEW_KEY, previousView);
   }
 
   result.checks = checks;

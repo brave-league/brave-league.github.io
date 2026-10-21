@@ -1,0 +1,64 @@
+{
+  "labels": [
+    "포켓몬",
+    "훈련",
+    "운영",
+    "상점",
+    "배틀",
+    "외출"
+  ],
+  "bar": {
+    "left": 16,
+    "top": 651,
+    "right": 738,
+    "bottom": 710
+  },
+  "buttonSize": [
+    132,
+    59
+  ],
+  "pokemonRows": [
+    "박스"
+  ],
+  "panelWidth": 163,
+  "noopElements": [
+    12460,
+    12460
+  ],
+  "battleRows": [
+    "프리배틀",
+    "타이틀 매치"
+  ],
+  "outingRows": [
+    "사파리존",
+    "아르바이트",
+    "카지노"
+  ],
+  "checks": {
+    "sixButtons": true,
+    "closedAtStart": true,
+    "bottomLeft": true,
+    "buttonHeight15x": true,
+    "buttonFitsText": true,
+    "buttonArt9Slice": true,
+    "clearOfTrash": true,
+    "pokemonOpens": true,
+    "pokemonRows": true,
+    "panelAboveButton": true,
+    "panelArt": true,
+    "panelFitsText": true,
+    "firstRowWhite": true,
+    "boxTrainingNoop": true,
+    "trainingRows": true,
+    "othersShowSoon": true,
+    "battleMenu": true,
+    "battleBetween": true,
+    "titleMatchNoop": true,
+    "outingBattle": true,
+    "outingNoop": true,
+    "toggleCloses": true,
+    "escCloses": true,
+    "outsideCloses": true
+  },
+  "failed": []
+}

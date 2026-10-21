@@ -1,0 +1,26 @@
+{
+  "bodyFont": "Galmuri11B, \"Malgun Gothic\", sans-serif",
+  "loginSelected": 0,
+  "checks": {
+    "fontsLoaded": true,
+    "bodyPixel": true,
+    "noPretendardFace": true,
+    "loginNoteRegular": true,
+    "buttonPixel": true,
+    "googleKeepsRoboto": true,
+    "loginNotSelectable": true,
+    "userSelectNone": true,
+    "inputSelectable": true,
+    "starterShown": true,
+    "starterNamePixel": true,
+    "starterTitlePixel": true,
+    "starterNotSelectable": true,
+    "dialogShown": true,
+    "dialogTextRegular": true,
+    "dialogButtonPixel": true,
+    "dialogLayered": true,
+    "buttonLayered": true,
+    "piecesLoad": true
+  },
+  "failed": []
+}

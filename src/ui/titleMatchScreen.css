@@ -1,0 +1,520 @@
+/*
+ * 배틀 > 타이틀 매치 (src/ui/titleMatchScreen.ts). 1280×720 한 장 기준 px.
+ * 위: '타이틀 매치 · 봄' 큰 글자, [★1]~[★5] 탭, 오른쪽 위 [나가기] / 아래: 카드 세로 목록(스크롤바 숨김) 또는 상세·출전 선택.
+ */
+.title-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  overflow: hidden;
+  background: #0d1420 var(--title-bg) center / cover no-repeat;
+  color: #e8f0ff;
+  font-family: var(--font-ui);
+  user-select: none;
+}
+.title-heading {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 12px;
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 14px;
+  margin: 0;
+  color: #ffffff;
+  font-size: 44px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  -webkit-text-stroke: 6px #08142c;
+  paint-order: stroke fill;
+}
+.title-heading-dot {
+  color: #7fc4ff;
+}
+.title-heading-season {
+  color: #8fd8ff;
+}
+.title-exit {
+  position: absolute;
+  top: 22px;
+  right: 26px;
+  z-index: 2;
+  padding: 8px 22px;
+  border: 2px solid #9fc2ef;
+  border-radius: 12px;
+  background: rgba(4, 12, 28, 0.65);
+  color: #e8f0ff;
+  font-family: var(--font-ui);
+  font-size: 18px;
+  cursor: pointer;
+}
+.title-exit:hover {
+  background: rgba(20, 50, 100, 0.85);
+}
+
+/* ---- 목록 ---- */
+.title-browse {
+  position: absolute;
+  inset: 76px 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.title-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.title-tab {
+  min-width: 84px;
+  padding: 7px 14px;
+  border: 2px solid #5f86c0;
+  border-radius: 12px;
+  background: rgba(6, 16, 36, 0.7);
+  color: #ffd84a;
+  font-family: var(--font-ui);
+  font-size: 19px;
+  cursor: pointer;
+}
+.title-tab:hover {
+  border-color: #9fc2ef;
+}
+.title-tab.is-active {
+  border-color: #ffd84a;
+  background: #ffd84a;
+  color: #1a1404;
+}
+.title-list {
+  flex: 1 1 auto;
+  width: 1000px;
+  min-height: 0;
+  margin-bottom: 18px;
+  padding: 2px 6px 6px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.title-list::-webkit-scrollbar {
+  display: none;
+}
+.title-empty {
+  margin: 40px 0;
+  color: #b9c9e4;
+  font-size: 18px;
+  text-align: center;
+}
+.title-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  margin: 0 0 10px;
+  padding: 12px 18px 12px;
+  border: 2px solid rgba(127, 196, 255, 0.45);
+  border-radius: 16px;
+  background: rgba(6, 14, 30, 0.82);
+  color: inherit;
+  font-family: var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+.title-card:hover {
+  border-color: #8fd8ff;
+  background: rgba(14, 32, 64, 0.9);
+}
+.title-card.is-cleared {
+  border-color: rgba(255, 216, 74, 0.55);
+}
+.title-card-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding-right: 110px;
+}
+.title-stars {
+  color: #ffd84a;
+  font-size: 18px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+.title-name {
+  color: #ffffff;
+  font-size: 24px;
+  white-space: nowrap;
+}
+.title-kind {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #1f4b8f;
+  color: #dff0ff;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.title-rule {
+  color: #ffb27a;
+  font-size: 15px;
+}
+.title-desc {
+  margin: 0;
+  color: #c4d3ea;
+  font-family: var(--font-text);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.title-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.title-mons {
+  display: flex;
+  gap: 4px;
+}
+.title-mon-icon {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  border-radius: 10px;
+  background: rgba(127, 196, 255, 0.12);
+}
+.title-reward {
+  color: #ffd84a;
+  font-size: 18px;
+  white-space: nowrap;
+}
+.title-card.is-cleared .title-card-foot {
+  padding-right: 100px;
+}
+.title-card.is-cleared .title-reward {
+  color: #9fb4d4;
+}
+/* 클리어 메달: 96px (2026-10-21 사용자 지시로 48 → 2배). 오른쪽 위에 걸리므로 보상 글은 메달 왼쪽으로 민다 */
+.title-medal {
+  position: absolute;
+  top: 4px;
+  right: 10px;
+  width: 96px;
+  height: 96px;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+/* ---- 상세 · 출전 선택 ---- */
+.title-detail {
+  position: absolute;
+  inset: 78px 110px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.title-info {
+  padding: 14px 20px;
+  border: 2px solid rgba(127, 196, 255, 0.55);
+  border-radius: 18px;
+  background: rgba(6, 14, 30, 0.86);
+}
+.title-info-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.title-info-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: #ffffff;
+  font-size: 30px;
+}
+.title-info-medal {
+  width: 88px;
+  height: 88px;
+  margin: -26px 0 -26px auto;
+  image-rendering: pixelated;
+}
+.title-info-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 6px 0 0;
+}
+/* 클리어 메달(88px)이 오른쪽 위에 걸리므로 보상 글을 메달 왼쪽으로 */
+.title-info.is-cleared .title-info-meta {
+  padding-right: 100px;
+}
+.title-info-desc {
+  margin: 6px 0 8px;
+  color: #c4d3ea;
+  font-family: var(--font-text);
+  font-size: 16px;
+  line-height: 1.45;
+}
+.title-foes {
+  display: flex;
+  gap: 12px;
+}
+.title-foe {
+  display: grid;
+  grid-template-columns: 64px auto;
+  grid-template-rows: auto auto;
+  column-gap: 8px;
+  align-items: center;
+  padding: 6px 14px 6px 6px;
+  border-radius: 12px;
+  background: rgba(127, 196, 255, 0.12);
+}
+.title-foe img {
+  grid-row: span 2;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.title-foe strong {
+  color: #ffffff;
+  font-size: 18px;
+}
+.title-foe span {
+  color: #8fd8ff;
+  font-size: 15px;
+}
+.title-pick {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 16px;
+  border: 2px solid rgba(127, 196, 255, 0.3);
+  border-radius: 18px;
+  background: rgba(6, 14, 30, 0.74);
+}
+.title-pick-lead {
+  margin: 0 0 8px;
+  color: #dff0ff;
+  font-size: 16px;
+}
+.title-party {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.title-party::-webkit-scrollbar {
+  display: none;
+}
+.title-mon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 2px solid rgba(127, 196, 255, 0.25);
+  border-radius: 12px;
+  background: rgba(20, 40, 80, 0.6);
+  color: #e8f0ff;
+  font-family: var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+.title-mon:hover {
+  border-color: #8fd8ff;
+}
+.title-mon.is-selected {
+  border-color: #ffd84a;
+  background: rgba(90, 70, 10, 0.6);
+}
+.title-mon.is-blocked {
+  cursor: default;
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+.title-mon.is-blocked:hover {
+  border-color: rgba(127, 196, 255, 0.25);
+}
+.title-mon-face {
+  position: relative;
+  flex: 0 0 auto;
+  width: 52px;
+  height: 52px;
+}
+.title-mon-face img {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.title-mon-order {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  min-width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  background: #ffd84a;
+  color: #1a1404;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+}
+.title-mon-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.25;
+}
+.title-mon-text strong {
+  overflow: hidden;
+  font-size: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.title-mon-hp {
+  color: #9fd8a8;
+}
+.title-mon-reason {
+  color: #ff9a8a;
+}
+.title-error {
+  margin: 8px 0 0;
+  color: #ff9a8a;
+  font-size: 15px;
+}
+.title-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+.title-button {
+  min-width: 140px;
+  padding: 9px 22px;
+  border: 2px solid #9fc2ef;
+  border-radius: 12px;
+  background: rgba(4, 12, 28, 0.75);
+  color: #e8f0ff;
+  font-family: var(--font-ui);
+  font-size: 19px;
+  cursor: pointer;
+}
+.title-button.is-primary {
+  border-color: #ffd84a;
+  background: #ffd84a;
+  color: #1a1404;
+}
+.title-button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* ---- 밝은 테마 (08_monochrome, data-theme="light") ----
+   가운데가 짙은 회색 띠, 양옆이 흰 바탕인 배경이라 판은 흰 카드 + 짙은 글자, 강조는 배경의 하늘색/파랑을 따른다. */
+.title-screen[data-theme='light'] {
+  background-color: #e9ecf0;
+  color: #141a24;
+}
+.title-screen[data-theme='light'] .title-heading {
+  color: #ffffff;
+  -webkit-text-stroke: 6px #0d1118;
+}
+.title-screen[data-theme='light'] .title-heading-dot,
+.title-screen[data-theme='light'] .title-heading-season {
+  color: #19d8f5;
+}
+.title-screen[data-theme='light'] .title-exit,
+.title-screen[data-theme='light'] .title-tab,
+.title-screen[data-theme='light'] .title-button {
+  border-color: #141a24;
+  background: #ffffff;
+  color: #141a24;
+  box-shadow: 0 3px 0 rgba(13, 17, 24, 0.35);
+}
+.title-screen[data-theme='light'] .title-exit:hover,
+.title-screen[data-theme='light'] .title-tab:hover {
+  background: #eef9fd;
+}
+.title-screen[data-theme='light'] .title-tab.is-active,
+.title-screen[data-theme='light'] .title-button.is-primary {
+  border-color: #0b8fb0;
+  background: #19d8f5;
+  color: #0d1118;
+}
+.title-screen[data-theme='light'] .title-card,
+.title-screen[data-theme='light'] .title-info,
+.title-screen[data-theme='light'] .title-pick {
+  border: 2px solid #141a24;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 4px 0 rgba(13, 17, 24, 0.3);
+}
+.title-screen[data-theme='light'] .title-card:hover {
+  border-color: #0b8fb0;
+  background: #f4fcff;
+}
+.title-screen[data-theme='light'] .title-card.is-cleared {
+  border-color: #c99a12;
+}
+.title-screen[data-theme='light'] .title-stars {
+  color: #e0a000;
+  -webkit-text-stroke: 0.5px #6b4a00;
+}
+.title-screen[data-theme='light'] .title-name,
+.title-screen[data-theme='light'] .title-info-name,
+.title-screen[data-theme='light'] .title-foe strong {
+  color: #141a24;
+}
+.title-screen[data-theme='light'] .title-kind {
+  background: #2433d6;
+  color: #ffffff;
+}
+.title-screen[data-theme='light'] .title-rule {
+  color: #c2410c;
+}
+.title-screen[data-theme='light'] .title-desc,
+.title-screen[data-theme='light'] .title-info-desc {
+  color: #3c4656;
+}
+.title-screen[data-theme='light'] .title-mon-icon,
+.title-screen[data-theme='light'] .title-foe {
+  background: #e3eef6;
+}
+.title-screen[data-theme='light'] .title-foe span {
+  color: #1f6fd0;
+}
+.title-screen[data-theme='light'] .title-reward {
+  color: #b07800;
+}
+.title-screen[data-theme='light'] .title-card.is-cleared .title-reward {
+  color: #6b7382;
+}
+.title-screen[data-theme='light'] .title-pick-lead {
+  color: #141a24;
+}
+.title-screen[data-theme='light'] .title-mon {
+  border-color: #c8d2de;
+  background: #f1f4f8;
+  color: #141a24;
+}
+.title-screen[data-theme='light'] .title-mon:hover {
+  border-color: #0b8fb0;
+}
+.title-screen[data-theme='light'] .title-mon.is-selected {
+  border-color: #e0a000;
+  background: #fff4cc;
+}
+.title-screen[data-theme='light'] .title-mon-hp {
+  color: #15803d;
+}
+.title-screen[data-theme='light'] .title-mon-reason,
+.title-screen[data-theme='light'] .title-error {
+  color: #c81e1e;
+}
+.title-screen[data-theme='light'] .title-empty {
+  color: #3c4656;
+}

@@ -1,0 +1,77 @@
+{
+  "checks": {
+    "pool51": true,
+    "startCounts": true,
+    "normalizeShape": true,
+    "rosterFallback": true,
+    "tabExists": true,
+    "leagueTabs": true,
+    "juniorList": true,
+    "hyperList": true,
+    "superList": true,
+    "noTeamNameField": true,
+    "dirtyStatus": true,
+    "rosterTabs": true,
+    "emptyNote": true,
+    "listScrolls": true,
+    "searchFilters": true,
+    "searchByNumber": true,
+    "enterPicks": true,
+    "movePick": true,
+    "unlearnableHidden": true,
+    "itemPick": true,
+    "memberEdited": true,
+    "warnUnlearnable": true,
+    "fallbackNote": true,
+    "max6": true,
+    "removeWorks": true,
+    "startWarn": true,
+    "startBack": true,
+    "imagePreview": true,
+    "saved": true,
+    "imagePath": true,
+    "imageFile": true,
+    "gameFile": true,
+    "reloadKeeps": true,
+    "revert": true,
+    "restored": true,
+    "imageRemoved": true
+  },
+  "failed": [],
+  "result": {
+    "leagueTabs": [
+      "주니어 리그 7/7",
+      "슈퍼 리그 8/8",
+      "하이퍼 리그 12/12",
+      "마스터 리그 12/12",
+      "브레이브 리그 12/12"
+    ],
+    "speciesList": {
+      "items": 300,
+      "sh": 7531,
+      "ch": 258
+    },
+    "filtered": [
+      "0025"
+    ],
+    "member": {
+      "species": "0025",
+      "level": 40,
+      "nature": "timid",
+      "ability": "static",
+      "moves": [
+        "thunderbolt",
+        "flamethrower"
+      ],
+      "item": "lifeorb",
+      "ivs": null,
+      "evs": null,
+      "shiny": false,
+      "gender": null
+    },
+    "warnings": [
+      "슈퍼 1번 피카츄: 화염방사 은(는) 배울 수 없는 기술입니다."
+    ],
+    "hyperNote": "비어 있으면 슈퍼 리그 로스터를 레벨만 맞춰 씁니다 (예: Lv.50)."
+  }
+}

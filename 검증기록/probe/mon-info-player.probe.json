@@ -1,0 +1,73 @@
+{
+  "target": "player",
+  "buttonVsMon": [
+    0,
+    10
+  ],
+  "panelRect": [
+    914,
+    262,
+    352,
+    378
+  ],
+  "owned": {
+    "level": 5,
+    "nature": "impish",
+    "ability": "levitate",
+    "moves": [
+      "bind",
+      "iceshard",
+      "confuseray"
+    ],
+    "ivs": {
+      "hp": 31,
+      "atk": 31,
+      "def": 31,
+      "spa": 31,
+      "spd": 31,
+      "spe": 31
+    }
+  },
+  "stats": {
+    "hp": 24,
+    "atk": 11,
+    "def": 12,
+    "spa": 14,
+    "spd": 20,
+    "spe": 17
+  },
+  "hexValues": [
+    "24/24",
+    "11",
+    "12",
+    "17",
+    "20",
+    "14"
+  ],
+  "moveNames": [
+    "조이기",
+    "얼음뭉치",
+    "이상한빛"
+  ],
+  "checks": {
+    "monFound": true,
+    "dragIsNotClick": true,
+    "buttonShown": true,
+    "buttonAboveHead": true,
+    "panelOpen": true,
+    "panelBottomRight": true,
+    "hexValues": true,
+    "natureColors": true,
+    "portrait": true,
+    "level": true,
+    "ability": true,
+    "moves": true,
+    "movePp": true,
+    "abilityDescFull": true,
+    "noOverflow": true,
+    "battleMoveArt": true,
+    "closeOnMap": true,
+    "closeOnEsc": true
+  },
+  "failed": []
+}

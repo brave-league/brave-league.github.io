@@ -969,6 +969,9 @@ export const FLING_AILMENT: Record<string, Ailment> = {
 /** 불태우기가 태우는 주얼 */
 export const GEMS = new Set(['normalgem']);
 
+/** 한 타입 기술의 위력을 올리는 도구 → 그 타입 (타입 강화 도구·플레이트·주얼). 지하 투기장 도구 고르기가 쓴다 */
+export const TYPE_BOOST_ITEMS: Record<string, string> = { ...TYPE_ITEMS, ...PLATE_TYPES, normalgem: 'Normal' };
+
 /** 모래바람에 피해를 입지 않는 타입인지 (도구 설명용으로 내보낸다) */
 export const sandImmune = (types: readonly string[]): boolean =>
   types.some((type) => SAND_IMMUNE_TYPES.includes(type));

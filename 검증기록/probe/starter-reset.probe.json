@@ -1,0 +1,8 @@
+{
+  "checks": {
+    "saveDeleted": true,
+    "loginShown": true,
+    "starterAgain": true
+  },
+  "failed": []
+}

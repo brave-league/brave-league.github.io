@@ -1,0 +1,43 @@
+{
+  "bubbleCount": 3,
+  "messageA": "파이리가 새로운 기술을 배웠다!",
+  "monA": {
+    "moves": [
+      "scratch",
+      "growl",
+      "flamethrower"
+    ],
+    "pp": [
+      35,
+      40,
+      15
+    ],
+    "pending": []
+  },
+  "pendingB": "남은 기술 2개",
+  "checks": {
+    "farmShown": true,
+    "threeBubbles": true,
+    "panelA": true,
+    "messageA": true,
+    "moveA": true,
+    "noReplaceA": true,
+    "learnedA": true,
+    "ppA": true,
+    "pendingA": true,
+    "bubbleAGone": true,
+    "replaceCount": true,
+    "pendingB": true,
+    "replacedB": true,
+    "nextB": true,
+    "pendingB1": true,
+    "discardB": true,
+    "bubbleBGone": true,
+    "escKeeps": true,
+    "bubbleCSnoozed": true,
+    "bubbleCountFinal": true,
+    "snoozeSaved": true,
+    "dockKeepsC": true
+  },
+  "failed": []
+}

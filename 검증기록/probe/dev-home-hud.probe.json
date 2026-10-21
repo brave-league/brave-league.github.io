@@ -1,0 +1,87 @@
+{
+  "hudRect": [
+    1000.5,
+    4,
+    275.5,
+    170.2
+  ],
+  "defaultTexts": [
+    "가을",
+    "1일(월)",
+    "낮",
+    "주니어 트레이너",
+    "800 G"
+  ],
+  "gearRect": [
+    1250,
+    178.2,
+    26,
+    26
+  ],
+  "changedTexts": [
+    "겨울",
+    "12일(금)",
+    "밤",
+    "챔피언",
+    "1,234,567 G"
+  ],
+  "moneyFont": "13px",
+  "movedRect": [
+    891,
+    30,
+    369,
+    228
+  ],
+  "saved": {
+    "state": {
+      "season": "겨울",
+      "year": 1,
+      "day": 999,
+      "period": "밤",
+      "rank": "챔피언",
+      "money": 1234567
+    },
+    "layout": {
+      "scale": 1.5,
+      "right": 20,
+      "top": 30
+    }
+  },
+  "loadRect": [
+    278.6,
+    16,
+    135.8,
+    36
+  ],
+  "pickerRect": [
+    16,
+    64,
+    460,
+    550
+  ],
+  "checks": {
+    "hudExists": true,
+    "hudTopRight": true,
+    "hudDefaultSize": true,
+    "hudImagesLoaded": true,
+    "hudIgnoresPointer": true,
+    "yearText": true,
+    "defaultTexts": true,
+    "pixelFont": true,
+    "dayIcon": true,
+    "gearUnderHud": true,
+    "settingsOpen": true,
+    "textsChanged": true,
+    "nightIcon": true,
+    "moneyFits": true,
+    "dayClamped": true,
+    "layoutChanged": true,
+    "gearFollowsHud": true,
+    "saved": true,
+    "resetWorks": true,
+    "loadOnLeft": true,
+    "pickerOnLeft": true,
+    "pickerClearOfHud": true
+  },
+  "failed": []
+}

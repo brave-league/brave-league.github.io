@@ -1,0 +1,55 @@
+/*
+ * 스카이 UI 판 그림을 틈 없이 까는 공용 규칙 (조각 주소는 ui/skyArt.ts 가 넣는다).
+ * border-image 9-slice 는 조각을 따로 그려서, 0.825배(--sky)·창 배율처럼 소수 배율이면 조각 경계 사이로
+ * 뒤가 비친다(격자 모양 틈). 그래서 미리 잘라 둔 조각을 여러 겹 background 로 깐다:
+ *   가운데 조각 → 변 조각 → 모서리 조각 순서로 위에 얹고, 아래 겹을 이웃 조각 밑으로 1px 씩 더 늘려
+ *   경계가 소수 픽셀에 걸려도 빈 곳 없이 그림이 이어진다.
+ * 테두리 두께(원본 px): 버튼 그림 위 22 · 오른쪽 36 · 아래 22 · 왼쪽 28, 펼친 판 왼쪽 62 · 오른쪽 54.
+ * --sky 는 원본 1px 의 크기 (홈 메뉴·스카이 버튼 0.825px, 확인창 1px).
+ */
+.sky-button,
+.sky-dialog,
+.sky-scene,
+.home-alerts-list,
+.home-menu-button {
+  /* 조각 두께는 정수 px 로 반올림한다 (2026-10-20): 사파리 0.7·0.62 처럼 소수 배율이면 조각 경계가
+     소수 픽셀에 걸려 창 배율에 따라 실금이 보였다. 정수로 맞추면 어느 --sky 에서도 경계가 픽셀에 붙는다. */
+  --skyT: round(calc(22 * var(--sky)), 1px);
+  --skyR: round(calc(36 * var(--sky)), 1px);
+  --skyB: round(calc(22 * var(--sky)), 1px);
+  --skyL: round(calc(28 * var(--sky)), 1px);
+  border: 0;
+  background-color: transparent;
+  background-image:
+    var(--skyb-tl), var(--skyb-tr), var(--skyb-bl), var(--skyb-br),
+    var(--skyb-t), var(--skyb-b), var(--skyb-l), var(--skyb-r),
+    var(--skyb-c);
+  background-repeat: no-repeat;
+  background-position:
+    left top, right top, left bottom, right bottom,
+    calc(var(--skyL) - 1px) top, calc(var(--skyL) - 1px) bottom,
+    left calc(var(--skyT) - 1px), right calc(var(--skyT) - 1px),
+    calc(var(--skyL) - 1px) calc(var(--skyT) - 1px);
+  background-size:
+    var(--skyL) var(--skyT), var(--skyR) var(--skyT), var(--skyL) var(--skyB), var(--skyR) var(--skyB),
+    calc(100% - var(--skyL) - var(--skyR) + 2px) var(--skyT),
+    calc(100% - var(--skyL) - var(--skyR) + 2px) var(--skyB),
+    var(--skyL) calc(100% - var(--skyT) - var(--skyB) + 2px),
+    var(--skyR) calc(100% - var(--skyT) - var(--skyB) + 2px),
+    calc(100% - var(--skyL) - var(--skyR) + 2px) calc(100% - var(--skyT) - var(--skyB) + 2px);
+  image-rendering: pixelated;
+}
+
+/* 펼친 메뉴 판: 가로로만 늘린다 (왼쪽 62 · 오른쪽 54 는 그대로, 가운데를 1px 씩 더 깔아 틈을 막는다) */
+.home-menu-panel {
+  --skyPL: round(calc(62 * var(--sky)), 1px);
+  --skyPR: round(calc(54 * var(--sky)), 1px);
+  background-image: var(--skyp-l), var(--skyp-r), var(--skyp-m);
+  background-repeat: no-repeat;
+  background-position: left top, right top, calc(var(--skyPL) - 1px) top;
+  background-size:
+    var(--skyPL) 100%,
+    var(--skyPR) 100%,
+    calc(100% - var(--skyPL) - var(--skyPR) + 2px) 100%;
+  image-rendering: pixelated;
+}

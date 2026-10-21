@@ -1,0 +1,52 @@
+{
+  "fillNormal": "rgba(22, 133, 233, 0.7)",
+  "aEvRadii": [
+    31,
+    62,
+    0,
+    62,
+    0,
+    0
+  ],
+  "aSparkles": [
+    "atk",
+    "spe"
+  ],
+  "fills": [
+    "rgba(120, 190, 255, 0.32)",
+    "rgba(255, 217, 74, 0.82)"
+  ],
+  "bJudge": {
+    "hp": "최고",
+    "atk": "훌륭함",
+    "def": "꽤 좋음",
+    "spe": "별로",
+    "spd": "그럭저럭",
+    "spa": "괜찮음"
+  },
+  "checks": {
+    "farmShown": true,
+    "defaultLooksAsBefore": true,
+    "toggleBottomRight": true,
+    "toggleOn": true,
+    "aEvShape": true,
+    "aEvRadii": true,
+    "aEvOnTop": 2,
+    "aSparkles": true,
+    "aBadge6": true,
+    "aAllBest": true,
+    "statLayerPale": true,
+    "panelOnScreen": true,
+    "toggleOff": true,
+    "bJudge": true,
+    "bJudgeTone": true,
+    "bBadge1": true,
+    "reopenDefault": true,
+    "bNoEv": true,
+    "bNoneHiddenFirst": true,
+    "bNoneMessage": true,
+    "cNoBadge": true,
+    "cAllLow": true
+  },
+  "failed": []
+}

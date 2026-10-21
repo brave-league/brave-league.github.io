@@ -21,7 +21,8 @@
           "ratio": 1.5,
           "sheet": "Walk",
           "gridOk": true,
-          "animsOnWalk": true
+          "animsOnWalk": true,
+          "wantScale": 1
         },
         {
           "key": "0306-0001",
@@ -33,19 +34,21 @@
           "ratio": 1.5,
           "sheet": "Walk",
           "gridOk": true,
-          "animsOnWalk": true
+          "animsOnWalk": true,
+          "wantScale": 1
         },
         {
           "key": "0181-0001",
           "ko": "메가전룡",
           "frame": "48x84",
-          "scale": 1,
-          "worldHeight": 252,
+          "scale": 0.666667,
+          "worldHeight": 168.00008400000002,
           "oldWorldHeight": 168,
           "ratio": 1.5,
           "sheet": "Walk",
           "gridOk": true,
-          "animsOnWalk": true
+          "animsOnWalk": true,
+          "wantScale": 0.666667
         },
         {
           "key": "0257-0001",
@@ -57,7 +60,8 @@
           "ratio": 1.196,
           "sheet": "Walk",
           "gridOk": true,
-          "animsOnWalk": true
+          "animsOnWalk": true,
+          "wantScale": 1
         },
         {
           "key": "0036-0001",
@@ -69,7 +73,8 @@
           "ratio": 2,
           "sheet": "Walk",
           "gridOk": true,
-          "animsOnWalk": true
+          "animsOnWalk": true,
+          "wantScale": 1
         },
         {
           "key": "0655-0001",
@@ -81,7 +86,8 @@
           "ratio": 2,
           "sheet": "Walk",
           "gridOk": true,
-          "animsOnWalk": true
+          "animsOnWalk": true,
+          "wantScale": 1
         },
         {
           "key": "0160-0001",
@@ -93,7 +99,8 @@
           "ratio": 1.5,
           "sheet": "Walk",
           "gridOk": true,
-          "animsOnWalk": true
+          "animsOnWalk": true,
+          "wantScale": 1
         },
         {
           "key": "0485-0001",
@@ -105,7 +112,8 @@
           "ratio": 1.5,
           "sheet": "Walk",
           "gridOk": true,
-          "animsOnWalk": true
+          "animsOnWalk": true,
+          "wantScale": 1
         },
         {
           "key": "0214-0001",
@@ -117,7 +125,8 @@
           "ratio": 1.196,
           "sheet": "Walk",
           "gridOk": true,
-          "animsOnWalk": true
+          "animsOnWalk": true,
+          "wantScale": 1
         },
         {
           "key": "0115-0001",
@@ -129,7 +138,8 @@
           "ratio": 1.143,
           "sheet": "Walk",
           "gridOk": true,
-          "animsOnWalk": true
+          "animsOnWalk": true,
+          "wantScale": 1
         },
         {
           "key": "0687-0001",
@@ -141,7 +151,8 @@
           "ratio": 1.196,
           "sheet": "Walk",
           "gridOk": true,
-          "animsOnWalk": true
+          "animsOnWalk": true,
+          "wantScale": 1
         },
         {
           "key": "0154-0001",
@@ -153,7 +164,8 @@
           "ratio": 1.196,
           "sheet": "Walk",
           "gridOk": true,
-          "animsOnWalk": true
+          "animsOnWalk": true,
+          "wantScale": 1
         },
         {
           "key": "0018-0001",
@@ -165,7 +177,8 @@
           "ratio": 1.5,
           "sheet": "Walk",
           "gridOk": true,
-          "animsOnWalk": true
+          "animsOnWalk": true,
+          "wantScale": 1
         },
         {
           "key": "0127-0001",
@@ -177,7 +190,8 @@
           "ratio": 1.208,
           "sheet": "Walk",
           "gridOk": true,
-          "animsOnWalk": true
+          "animsOnWalk": true,
+          "wantScale": 1
         },
         {
           "key": "0150-0001",
@@ -189,7 +203,8 @@
           "ratio": 0.696,
           "sheet": "Walk",
           "gridOk": true,
-          "animsOnWalk": true
+          "animsOnWalk": true,
+          "wantScale": 1
         },
         {
           "key": "0398-0001",
@@ -201,7 +216,8 @@
           "ratio": 1.5,
           "sheet": "Walk",
           "gridOk": true,
-          "animsOnWalk": true
+          "animsOnWalk": true,
+          "wantScale": 1
         },
         {
           "key": "0121-0001",
@@ -213,7 +229,8 @@
           "ratio": 1.2,
           "sheet": "Walk",
           "gridOk": true,
-          "animsOnWalk": true
+          "animsOnWalk": true,
+          "wantScale": 1
         },
         {
           "key": "0260-0001",
@@ -225,7 +242,8 @@
           "ratio": 1.5,
           "sheet": "Walk",
           "gridOk": true,
-          "animsOnWalk": true
+          "animsOnWalk": true,
+          "wantScale": 1
         },
         {
           "key": "0003-0001",
@@ -237,7 +255,8 @@
           "ratio": 1.5,
           "sheet": "Walk",
           "gridOk": true,
-          "animsOnWalk": true
+          "animsOnWalk": true,
+          "wantScale": 1
         },
         {
           "key": "0870-0001",
@@ -249,7 +268,8 @@
           "ratio": 1,
           "sheet": "Walk",
           "gridOk": true,
-          "animsOnWalk": true
+          "animsOnWalk": true,
+          "wantScale": 1
         },
         {
           "key": "0080-0002",
@@ -261,7 +281,8 @@
           "ratio": 1,
           "sheet": "Walk",
           "gridOk": true,
-          "animsOnWalk": true
+          "animsOnWalk": true,
+          "wantScale": 1
         }
       ]
     }
@@ -276,7 +297,22 @@
     "pass": true,
     "detail": {
       "nativeOk": 21,
-      "scaledRows": []
+      "scaledRows": [
+        {
+          "key": "0181-0001",
+          "ko": "메가전룡",
+          "frame": "48x84",
+          "scale": 0.666667,
+          "worldHeight": 168.00008400000002,
+          "oldWorldHeight": 168,
+          "ratio": 1.5,
+          "sheet": "Walk",
+          "gridOk": true,
+          "animsOnWalk": true,
+          "wantScale": 0.666667
+        }
+      ],
+      "wrongScale": []
     }
   },
   "mega.grown": {

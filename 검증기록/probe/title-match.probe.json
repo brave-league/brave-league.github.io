@@ -1,0 +1,55 @@
+{
+  "bySeason": {
+    "봄": 35,
+    "여름": 35,
+    "가을": 35,
+    "겨울": 35
+  },
+  "heading": "타이틀 매치·봄",
+  "listSize": [
+    1410,
+    571
+  ],
+  "firstWin": "보상 500 G",
+  "medalSize": 96,
+  "practice": "연습 경기 — 이미 클리어한 매치라 보상이 없습니다.",
+  "lose": "보상 없음 — 이기면 첫 클리어 보상을 받습니다.",
+  "timeAfterLose": [
+    "낮",
+    1
+  ],
+  "checks": {
+    "data140": true,
+    "dataKnown": true,
+    "teamSizes": true,
+    "formsBase": true,
+    "battleLevel": true,
+    "playerRules": true,
+    "enemyFixed": true,
+    "farmShown": true,
+    "background": true,
+    "heading": true,
+    "defaultStar1": true,
+    "cardContent": true,
+    "tabSwitch": true,
+    "scrolls": true,
+    "detailShown": true,
+    "blockedGray": true,
+    "blockedNoPick": true,
+    "backToList": true,
+    "levelBlocked": true,
+    "countLimit": true,
+    "battleStarted": true,
+    "firstWinText": true,
+    "firstWinReward": true,
+    "firstWinTime": true,
+    "backToFarm": true,
+    "medal": true,
+    "medalSize": true,
+    "practiceNoReward": true,
+    "loseNoReward": true,
+    "loseTimeAdvanced": true,
+    "exitNoTurn": true
+  },
+  "failed": []
+}

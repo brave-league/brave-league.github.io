@@ -1,12 +1,14 @@
 // 배틀 화면 아래의 기술 패널: 지금 나와 있는 포켓몬의 기술 칸과 남은 PP 를 보여 준다.
-// 기술마다 남은 PP 를 적고, 다시 쓸 수 있을 때까지의 시간은 흐려진 칸에 타입 색이 왼쪽부터 차오르는 것으로 보여 준다.
+// 기술마다 남은 PP 를 적고, 다시 쓸 수 있을 때까지는 칸 전체가 어두웠다가 왼쪽부터 밝게 차오른다.
 //
-// 캔버스(renderer.ts)에 그리던 것을 킷(pokemon-hud-kit) 자산으로 옮긴 DOM 판이다.
-// 칸 테두리는 킷의 hp_frame 을 9-slice 로 늘리고, 빈 칸 바탕은 hp_bg 타일, 글자는 Galmuri11-Bold 12 / GalmuriMono9 10 을 쓴다.
+// 기술 버튼은 기술박스 v3(자료/ui/move_box_v3)의 타입 색 버튼(<타입>_normal / 쓰는 중 <타입>_selected, 212×44)을
+// 칸 크기에 맞춰 늘려 쓰고, 왼쪽 원 위에 그 기술 타입의 네모 아이콘(브레이브 UI 팩 types/<타입>.png)을 얹는다.
+// 기술명·PP 만 적는다 (v3 README: 효과 문구·쿨타임 게이지 없음). 글자는 도트 글꼴(--brave-font = Galmuri11 Bold). 4개를 2×2 로 쌓는다.
 // 자리와 치수는 config.ts 의 PANEL_* 이 정하고(캔버스 1px = 무대 --u 의 720/1024), 모양은 index.html 의 .move-panel 규칙이 맡는다.
 // 렌더 루프에서 매 프레임 불리므로, 값이 달라진 것만 다시 그린다.
 import { itemIconImage } from '../assets/itemIcon';
-import { PANEL_BOX_H, PANEL_BOX_W, PANEL_GAP, PANEL_MARGIN, PANEL_SLOTS, PANEL_TOP, VIEW_H } from '../config';
+import { ASSET_BASE } from '../assets/roster';
+import { PANEL_BOTTOM, PANEL_BOX_H, PANEL_BOX_W, PANEL_COLS, PANEL_GAP, PANEL_MARGIN } from '../config';
 import { DATA } from '../game/data';
 import type { Game } from '../game/game';
 import { GENDER_SYMBOLS } from '../game/gender';
@@ -16,6 +18,15 @@ import { el } from './dom';
 
 /** 양쪽. index.html 의 .move-panel--left / --right 와 같은 순서 */
 const SIDES: readonly Side[] = [0, 1];
+
+/** 기술명 칸에 12px 도트 글자 그대로 들어가는 글자 수 (index.html .move-box-name). 가장 긴 기술명이 8자 */
+const NAME_FIT_CHARS = 8;
+
+/** 기술박스 v3 그림이 있는 타입 (public/assets/ui/movebox/<타입>_normal|selected.png). 그 밖은 neutral. */
+const MOVE_BOX_TYPES: ReadonlySet<string> = new Set([
+  'normal', 'fire', 'water', 'electric', 'grass', 'ice', 'fighting', 'poison', 'ground',
+  'flying', 'psychic', 'bug', 'rock', 'ghost', 'dragon', 'dark', 'steel', 'fairy',
+]);
 
 /** 화면에 반영해 둔 기술 칸 하나. shown 이 그대로면 아무것도 하지 않는다 */
 interface Box {
@@ -103,15 +114,16 @@ export class MovePanel {
   private build(field: HTMLElement, side: Side): Panel {
     const root = el('div', `move-panel move-panel--${side === 0 ? 'left' : 'right'}`);
     // 자리와 치수는 config.ts 의 PANEL_* 하나로 정한다 (index.html 의 .move-panel 이 그 값을 그대로 곱해 쓴다).
-    // 오른쪽 패널도 칸은 왼쪽부터 놓는다: 캔버스 판과 같다.
-    const width = PANEL_SLOTS * PANEL_BOX_W + (PANEL_SLOTS - 1) * PANEL_GAP;
+    // 오른쪽 패널도 칸은 왼쪽부터 놓는다 (2×2: 위 줄 1·2번, 아래 줄 3·4번).
+    const width = PANEL_COLS * PANEL_BOX_W + (PANEL_COLS - 1) * PANEL_GAP;
     root.style.setProperty('--panel-w', String(width));
     root.style.setProperty('--panel-margin', String(PANEL_MARGIN));
     root.style.setProperty('--box-w', String(PANEL_BOX_W));
     root.style.setProperty('--box-h', String(PANEL_BOX_H));
     root.style.setProperty('--box-gap', String(PANEL_GAP));
     // 칸 아래로 남는 자리 (캔버스 아래끝 - 패널 아래끝)
-    root.style.setProperty('--panel-bottom', String(VIEW_H - (PANEL_TOP + PANEL_BOX_H)));
+    root.style.setProperty('--panel-bottom', String(PANEL_BOTTOM));
+    root.style.setProperty('--panel-cols', String(PANEL_COLS));
     const head = el('div', 'move-head');
     const boxes = el('div', 'move-boxes');
     root.append(head, boxes);
@@ -198,10 +210,30 @@ export class MovePanel {
   private rebuildBoxes(panel: Panel, slots: SlotValue[]): void {
     panel.slots = slots.map((slot) => {
       const root = el('div', 'move-box');
+      // 데이터의 타입은 'Fire' 꼴이고 그림 이름은 소문자다. v3 에 없는 타입이면 흰 기본형(neutral).
+      const type = slot.move.type.toLowerCase();
+      const skin = MOVE_BOX_TYPES.has(type) ? type : 'neutral';
+      root.dataset.type = skin;
+      // 그림 3조각 (왼쪽 원 · 가운데 · PP 칸). 칸을 가로로 늘려도 가운데만 늘어난다 (scripts/brave-ui.mjs)
+      for (const state of ['normal', 'selected']) {
+        for (const piece of ['l', 'm', 'r']) {
+          root.style.setProperty(`--mv-${state}-${piece}`, `url("${ASSET_BASE}ui/movebox/${skin}_${state}-${piece}.png")`);
+        }
+      }
+      // 다시 쓸 수 있을 때까지 칸(그림·아이콘·PP 숫자)을 덮는 어두운 막 (refreshBoxes 가 진행만큼 왼쪽부터 걷어 낸다)
       const fill = el('div', 'move-fill');
+      // 왼쪽 원 위의 네모 타입 아이콘
+      const icon = el('img', 'move-type-icon');
+      icon.alt = '';
+      icon.draggable = false;
+      icon.src = `${ASSET_BASE}ui/brave/types/${type}.png`;
       const name = el('span', 'move-box-name', slot.move.ko);
+      // 기술명 칸(넓힌 칸 기준 12px 글자로 8자)보다 긴 이름은 글자를 그만큼 줄여 말줄임 없이 넣는다.
+      const length = [...slot.move.ko].length;
+      if (length > NAME_FIT_CHARS) root.style.setProperty('--name-fit', (NAME_FIT_CHARS / length).toFixed(3));
       const pp = el('span', 'move-box-pp', '');
-      root.append(fill, name, pp);
+      // 쌓는 순서: 아이콘·PP 는 막 아래(쿨타임 중엔 흰 PP 숫자도 어두워진다), 기술명은 막 위
+      root.append(icon, pp, fill, name);
       return { root, fill, name, pp, shown: '' };
     });
     panel.boxes.replaceChildren(...panel.slots.map((slot) => slot.root));
@@ -216,13 +248,14 @@ export class MovePanel {
       const shown = `${slot.move.type}|${Math.round(progress * 1000)}|${slot.pp}|${empty ? 1 : 0}|${slot.active ? 1 : 0}`;
       if (box.shown === shown) return;
       box.shown = shown;
-      // 쿨타임이 찬 만큼만 타입 색이 왼쪽부터 차오른다 (킷의 HP 채움과 같은 방식).
-      box.root.style.setProperty('--type', DATA.types[slot.move.type]?.color ?? '#666');
-      box.fill.style.width = `${progress * 100}%`;
+      // 다시 쓸 수 있을 때까지: 칸을 덮은 어두운 막이 진행만큼 왼쪽부터 걷혀 밝게 차오른다. 다 차면 막이 없다.
+      box.fill.style.clipPath = `inset(0 0 0 ${progress * 100}%)`;
+      box.fill.hidden = progress >= 1;
+      box.root.classList.toggle('charging', progress < 1);
       box.root.classList.toggle('off', empty);
       box.root.classList.toggle('active', slot.active);
-      // 발버둥처럼 횟수 제한이 없는 기술은 PP 를 적지 않는다.
-      const text = Number.isFinite(slot.maxPp) ? `PP ${slot.pp}/${slot.maxPp}` : '';
+      // PP 는 v3 PP 칸에 `10/10` 꼴로. 발버둥처럼 횟수 제한이 없는 기술은 적지 않는다.
+      const text = Number.isFinite(slot.maxPp) ? `${slot.pp}/${slot.maxPp}` : '';
       if (box.pp.textContent !== text) box.pp.textContent = text;
     });
   }

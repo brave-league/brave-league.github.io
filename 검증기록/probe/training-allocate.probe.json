@@ -1,0 +1,111 @@
+{
+  "rollSample": {
+    "great": 4058,
+    "good": 11999,
+    "fail": 3943
+  },
+  "menu": [
+    "포켓몬",
+    "훈련",
+    "운영",
+    "상점",
+    "외출"
+  ],
+  "hudBefore": "낮",
+  "scene": {
+    "x": 260,
+    "y": 60.546875,
+    "w": 760,
+    "h": 638.890625,
+    "right": 1020
+  },
+  "ready": {
+    "phase": "ready",
+    "monId": "cffd1d46-5465-4e5c-8c45-8d0dd768d824",
+    "anim": "Idle",
+    "row": 2,
+    "x": 165,
+    "gauge": 0,
+    "hits": 0,
+    "frozen": false,
+    "roll": null,
+    "plan": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "spa": 0,
+      "spd": 0,
+      "spe": 0
+    },
+    "left": 0,
+    "loaded": true
+  },
+  "paintedReady": {
+    "minX": 138,
+    "maxX": 184
+  },
+  "plate": "◀파이리 Lv.5▶",
+  "midGauge": 0.4568333333340785,
+  "trainMs": 3030,
+  "afterTrain": {
+    "hits": 4,
+    "roll": {
+      "grade": "great",
+      "points": 30
+    }
+  },
+  "rowLabels": [
+    "HP",
+    "공격",
+    "방어",
+    "특수공격",
+    "특수방어",
+    "스피드"
+  ],
+  "checks": {
+    "rollGreat": true,
+    "rollGood": true,
+    "rollFail": true,
+    "rollRatio": true,
+    "roomStat": true,
+    "roomTotal": true,
+    "canAdd": true,
+    "finishRule": true,
+    "applyHpUp": true,
+    "applyNoTurn": true,
+    "farmShown": true,
+    "menuOrder": true,
+    "pokemonOnlyBox": true,
+    "trainingNoPanel": true,
+    "opened": true,
+    "lobbySize": true,
+    "hourglassFirst": true,
+    "stageSize": true,
+    "framed": true,
+    "sandbagRight": true,
+    "spriteLoaded": true,
+    "facesSandbag": true,
+    "monOnLeft": true,
+    "nameplate": true,
+    "pickNext": true,
+    "pickPrev": true,
+    "trainingPhase": true,
+    "buttonsLocked": true,
+    "escIgnoredWhileTraining": true,
+    "walkedToBag": true,
+    "gaugeMoves": true,
+    "threeSeconds": true,
+    "attackLoops": true,
+    "motionStops": true,
+    "verdictGreat": true,
+    "askText": true,
+    "sixRows": true,
+    "left30": true,
+    "allSpent": true,
+    "reset": true,
+    "left5": true,
+    "escIgnoredWhileAllocating": true,
+    "planDone": true
+  },
+  "failed": []
+}

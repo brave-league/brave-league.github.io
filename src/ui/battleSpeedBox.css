@@ -1,0 +1,67 @@
+/*
+ * 배틀 배속 버튼 (src/ui/battleSpeedBox.ts).
+ * hud07 타이머 그림(192×96)을 150×75 로 줄여 박스로 쓰고, 필드 아래 중앙에 둔다.
+ * 아래 8px 은 양옆 교체 쿨타임 줄과 같은 세로값이다. 필드/스테이지의 --u 를 그대로 쓴다.
+ */
+.battle-speed {
+  position: absolute;
+  left: 50%;
+  bottom: calc(8 * var(--u));
+  z-index: 96;
+  width: calc(150 * var(--u));
+  height: calc(75 * var(--u));
+  padding: 0;
+  border: 0;
+  background: none;
+  translate: -50% 0;
+  cursor: pointer;
+  pointer-events: auto;
+  user-select: none;
+  font-family: var(--font-ui);
+}
+.battle-speed[hidden] {
+  display: none;
+}
+.battle-speed-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.battle-speed-caption {
+  position: absolute;
+  left: 50%;
+  top: 26%;
+  translate: -50% -50%;
+  color: #cfe2ff;
+  font-size: calc(10 * var(--u));
+  line-height: 1;
+  text-shadow: 0 calc(1 * var(--u)) 0 rgba(8, 22, 60, 0.8);
+}
+.battle-speed-value {
+  position: absolute;
+  left: 50%;
+  top: 62%;
+  translate: -50% -50%;
+  color: #ffffff;
+  font-size: calc(22 * var(--u));
+  line-height: 1;
+  text-shadow:
+    0 calc(2 * var(--u)) 0 rgba(8, 22, 60, 0.75),
+    0 calc(-1 * var(--u)) 0 rgba(8, 22, 60, 0.45);
+}
+.battle-speed.is-fast .battle-speed-value {
+  color: #ffe680;
+}
+.battle-speed:hover .battle-speed-bg {
+  filter: brightness(1.08);
+}
+.battle-speed:active .battle-speed-bg {
+  filter: brightness(0.92);
+}
+.battle-speed:focus-visible {
+  outline: calc(2 * var(--u)) solid #ffe680;
+  outline-offset: calc(2 * var(--u));
+}

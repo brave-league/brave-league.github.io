@@ -1,5 +1,6 @@
 // 메가진화 그래픽 교체(2026-10-18) 검증:
 //  - 21종의 새 그림이 실제로 로드되고, 칸 크기와 새 그림 크기가 그대로 쓰이는지 (일부러 키운 크기)
+//    단 메가전룡은 너무 커 보여 화면 배율 2/3 으로 예전 크기(56×3)로 그린다 (2026-10-19, scripts/copy-assets.mjs MEGA_SHEET_FIXES)
 //  - 예전보다 커진 종이 몇 종인지, 전투에서 메가진화한 캥카가 기본 캥카보다 큰지
 // 실행:
 //   npx electron scripts/shot-main.cjs 검증기록/probe/mega-graphics.png 1280 760 검증기록/probe/mega-graphics.setup.js 800
@@ -23,7 +24,7 @@
   const expected = {
     '0460-0001': { ko: '메가눈설왕', oldHeight: 48 },
     '0306-0001': { ko: '메가보스로라', oldHeight: 48 },
-    '0181-0001': { ko: '메가전룡', oldHeight: 56 },
+    '0181-0001': { ko: '메가전룡', oldHeight: 56, scale: 2 / 3 },
     '0257-0001': { ko: '메가번치코', oldHeight: 56 },
     '0036-0001': { ko: '메가픽시', oldHeight: 48 },
     '0655-0001': { ko: '메가마폭시', oldHeight: 48 },
@@ -89,7 +90,10 @@
       animsOnWalk,
     };
     if (row.gridOk) gridOkCount++;
-    if (idle.meta.scale === 1 && Math.abs(worldHeight - idle.meta.frameHeight * SPRITE_SCALE) < 0.001) nativeOk++;
+    // 배율: 보정한 종(메가전룡 2/3)은 그 배율, 나머지는 1 (칸 크기 그대로)
+    const wantScale = want.scale ?? 1;
+    row.wantScale = Number(wantScale.toFixed(6));
+    if (Math.abs(idle.meta.scale - wantScale) < 1e-4 && Math.abs(worldHeight - idle.meta.frameHeight * SPRITE_SCALE * wantScale) < 0.01) nativeOk++;
     if (idle.meta.frameHeight > want.oldHeight) grown++;
     if (row.gridOk && animsOnWalk) loaded++;
     rows.push(row);
@@ -104,6 +108,7 @@
   record('mega.native-size', nativeOk === 21, {
     nativeOk,
     scaledRows: rows.filter((row) => row.scale !== 1),
+    wrongScale: rows.filter((row) => Math.abs(row.scale - row.wantScale) > 1e-4),
   });
   // 새 그림은 일부러 키운 것이라 예전보다 큰 종이 18종이다 (대여르·야도란은 그대로, 뮤츠X는 새 그림이 작음).
   record('mega.grown', grown === 18, {

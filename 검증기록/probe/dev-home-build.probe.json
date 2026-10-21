@@ -1,0 +1,111 @@
+{
+  "fenceThumbBg": "rgba(0, 0, 0, 0)",
+  "sizeLabels": [
+    "소형 목장3×3칸 · 안쪽 1×1",
+    "중형 목장6×6칸 · 안쪽 4×4",
+    "대형 목장8×8칸 · 안쪽 6×6"
+  ],
+  "ghost": {
+    "left": 1872,
+    "top": 336,
+    "w": 576
+  },
+  "small": {
+    "id": "f-mvgm25ie-1",
+    "size": "m",
+    "fence": "wood",
+    "floor": "lawn",
+    "col": 17,
+    "row": 1
+  },
+  "facilities": [
+    {
+      "id": "f-mvgm25ie-1",
+      "size": "m",
+      "fence": "wood",
+      "floor": "lawn",
+      "col": 17,
+      "row": 1
+    },
+    {
+      "id": "f-mvgm26cp-2",
+      "size": "s",
+      "fence": "stone",
+      "floor": "sand",
+      "col": 5,
+      "row": 3
+    },
+    {
+      "id": "f-mvgm26o3-3",
+      "size": "l",
+      "fence": "iron",
+      "floor": "water",
+      "col": 27,
+      "row": 0
+    }
+  ],
+  "z": {
+    "back": 346,
+    "mon": 620,
+    "front": 827
+  },
+  "legacy": [
+    "am",
+    "bl",
+    "cl"
+  ],
+  "bandDrop": {
+    "x": 1871.5,
+    "y": 624.009
+  },
+  "savedFacilities": "[{\"id\":\"f-mvgm26cp-2\",\"size\":\"s\",\"fence\":\"stone\",\"floor\":\"sand\",\"col\":5,\"row\":3},{\"id\":\"f-mvgm26o3-3\",\"size\":\"l\",\"fence\":\"iron\",\"floor\":\"water\",\"col\":27,\"row\":0},{\"id\":\"f-mvgm25ie-1\",\"size\":\"m\",\"fence\":\"wood\",\"floor\":\"lawn\",\"col\":17,\"row\":1}]",
+  "checks": {
+    "buildButtonOnLeft": true,
+    "panelOpens": true,
+    "panelLists": true,
+    "defaultFloorNone": true,
+    "ghostHasNoFloorByDefault": true,
+    "fenceThumbTransparent": true,
+    "sizeLabels": true,
+    "ghostVisible": true,
+    "ghostOnGrid": true,
+    "mediumIs576": true,
+    "placedAndSaved": true,
+    "monAInsidePen": true,
+    "overlapIsRed": true,
+    "overlapNotPlaced": true,
+    "touchingIsOk": true,
+    "dragPansNotPlaces": true,
+    "smallIs288": true,
+    "largeIs768": true,
+    "largeFillsFieldHeight": true,
+    "largeUses256": true,
+    "threeSizesPlaced": true,
+    "outsideFieldIsRed": true,
+    "fenceLayering": true,
+    "fencePixelated": true,
+    "floorMaskedToFence": true,
+    "smallUses96": true,
+    "smallArt96": true,
+    "legacyMigrated": true,
+    "newFormatKept": true,
+    "removeMode": true,
+    "removeHighlight": true,
+    "removed": true,
+    "undoToast": true,
+    "undoRestores": true,
+    "floorModeKept": true,
+    "floorHighlightYellow": true,
+    "floorChanged": true,
+    "floorChangeKeepsFence": true,
+    "floorRemoved": true,
+    "shapePickReturnsToBuild": true,
+    "escCloses": true,
+    "handCrossesFence": true,
+    "bandDropPushedOut": true,
+    "insideStaysInside": true,
+    "outsideCannotEnter": true,
+    "rightClickCloses": true
+  },
+  "failed": []
+}

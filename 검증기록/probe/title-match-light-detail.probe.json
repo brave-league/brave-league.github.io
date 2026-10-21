@@ -1,0 +1,38 @@
+{
+  "bySeason": {
+    "봄": 35,
+    "여름": 35,
+    "가을": 35,
+    "겨울": 35
+  },
+  "heading": "타이틀 매치·봄",
+  "listSize": [
+    1410,
+    571
+  ],
+  "checks": {
+    "data140": true,
+    "dataKnown": true,
+    "teamSizes": true,
+    "formsBase": true,
+    "battleLevel": true,
+    "playerRules": true,
+    "enemyFixed": true,
+    "farmShown": true,
+    "background": false,
+    "heading": true,
+    "defaultStar1": true,
+    "cardContent": true,
+    "tabSwitch": true,
+    "scrolls": true,
+    "detailShown": true,
+    "blockedGray": true,
+    "blockedNoPick": true,
+    "backToList": true,
+    "levelBlocked": true,
+    "countLimit": true
+  },
+  "failed": [
+    "background"
+  ]
+}

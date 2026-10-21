@@ -1,0 +1,35 @@
+{
+  "rects": {
+    "field": [
+      100,
+      20,
+      1080,
+      720
+    ],
+    "box": [
+      565,
+      657,
+      150,
+      75
+    ],
+    "cooldownBottom": 732
+  },
+  "ticks": {
+    "one": 31,
+    "twoFive": 75
+  },
+  "checks": {
+    "battleStarted": true,
+    "buttonShown": true,
+    "startsSavedSpeed": true,
+    "bottomCenter": true,
+    "timerArt": true,
+    "cycleTo25": true,
+    "savedSpeed": true,
+    "cycleTo1": true,
+    "cycleBackTo25": true,
+    "speedAffectsTicks": true,
+    "savedFinal": true
+  },
+  "failed": []
+}

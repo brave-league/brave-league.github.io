@@ -1,0 +1,23 @@
+{
+  "damageScale": 0.5,
+  "lv5": {
+    "charAtk": 11,
+    "bulbaDef": 11,
+    "bulbaHp": 21,
+    "hits": 9.39,
+    "avgDamage": 2.31
+  },
+  "lv50": {
+    "spa": 70,
+    "spd": 70,
+    "hp": 110,
+    "hits": 8.03,
+    "avgDamage": 14.23
+  },
+  "checks": {
+    "scaleIs05": true,
+    "lv5Hits8to10": true,
+    "lv50Faster": true
+  },
+  "failed": []
+}

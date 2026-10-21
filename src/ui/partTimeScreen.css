@@ -1,0 +1,120 @@
+/*
+ * 외출 > 아르바이트 팝업 (src/ui/partTimeScreen.ts). 판은 배틀 로비와 같은 스카이 판(760px),
+ * 장면·게이지는 stageScene.css, 판 크기·이름표는 trainingScreen.css 를 같이 쓴다.
+ */
+
+/* ---- 알바 고르기: 4+3 카드 ---- */
+.parttime-jobs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+.parttime-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 7px 7px 9px;
+  border: 2px solid rgba(16, 48, 138, 0.18);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.6);
+  color: #10308a;
+  font-family: var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+.parttime-card:hover {
+  border-color: #10308a;
+  background: #fff;
+}
+.parttime-card:active {
+  transform: translateY(1px);
+}
+.parttime-thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 250 / 143;
+  margin-bottom: 3px;
+  border-radius: 7px;
+  image-rendering: pixelated;
+  object-fit: cover;
+}
+.parttime-name {
+  font-size: 17px;
+}
+.parttime-pref {
+  color: #3a4d7a;
+  font-family: var(--font-text);
+  font-size: 12px;
+  line-height: 1.35;
+  word-break: keep-all;
+}
+.parttime-bonus {
+  color: #1a7f37;
+  font-family: var(--font-text);
+  font-size: 12px;
+}
+.parttime-pay {
+  color: #8a5a00;
+  font-size: 13px;
+}
+
+.parttime-plate-pref {
+  color: #1a7f37;
+  font-size: 13px;
+}
+
+/* ---- 일하는 중 문구 ---- */
+.parttime-log {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 600px;
+  height: 100px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.parttime-line {
+  color: #2a3d6a;
+  font-family: var(--font-text);
+  font-size: 14px;
+  line-height: 19px;
+  animation: parttime-line-in 260ms ease-out;
+}
+.parttime-line::before {
+  content: '· ';
+}
+.parttime-line.is-good {
+  color: #1a7f37;
+}
+.parttime-line.is-bad {
+  color: #c62d22;
+  animation: parttime-line-bad 420ms ease-out;
+}
+@keyframes parttime-line-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+@keyframes parttime-line-bad {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+  20% {
+    opacity: 1;
+    translate: -5px 0;
+  }
+  40% {
+    translate: 5px 0;
+  }
+  60% {
+    translate: -3px 0;
+  }
+  80% {
+    translate: 2px 0;
+  }
+}

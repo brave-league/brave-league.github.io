@@ -1,0 +1,49 @@
+{
+  "boxSize": [
+    210.2,
+    38.4
+  ],
+  "margins": [
+    14,
+    14
+  ],
+  "names": [
+    [
+      "라이트닝드라이브",
+      102,
+      102,
+      "12px"
+    ],
+    [
+      "플레어드라이브",
+      102,
+      102,
+      "12px"
+    ],
+    [
+      "아쿠아브레이크",
+      102,
+      102,
+      "12px"
+    ],
+    [
+      "블레이즈킥",
+      102,
+      102,
+      "12px"
+    ]
+  ],
+  "mega": [
+    0,
+    8
+  ],
+  "checks": {
+    "box13x": true,
+    "threeSlice": true,
+    "nearEdges": true,
+    "noEllipsis": true,
+    "namesFull12": true,
+    "megaCentered": true
+  },
+  "failed": []
+}

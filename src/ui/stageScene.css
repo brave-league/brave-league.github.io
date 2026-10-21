@@ -1,0 +1,94 @@
+/*
+ * 훈련·아르바이트 공용 장면 (src/ui/stageScene.ts). 배경(250×143)을 2.4배로 픽셀 그대로 키운 600×343 판 + 테두리,
+ * 아래 게이지 줄, 포켓몬 고르기 카드 표시. 화면은 1280×720 기준 px.
+ */
+/* ---- 장면 ---- */
+.training-frame {
+  box-sizing: content-box;
+  width: 600px;
+  height: 343px;
+  padding: 4px;
+  border: 3px solid #10308a;
+  border-radius: 12px;
+  background: #e8f1ff;
+  box-shadow:
+    inset 0 0 0 2px #6fb1ff,
+    0 4px 0 rgba(16, 48, 138, 0.25);
+}
+.training-stage {
+  position: relative;
+  width: 600px;
+  height: 343px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--training-bg) center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+.training-canvas {
+  position: absolute;
+  inset: 0;
+  width: 600px;
+  height: 343px;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+/* ---- 게이지 ---- */
+.training-gauge-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 600px;
+  min-height: 30px;
+}
+.training-hint {
+  margin: 0;
+  text-align: center;
+}
+.training-gauge {
+  position: relative;
+  flex: 1;
+  height: 18px;
+  overflow: hidden;
+  border: 3px solid #10308a;
+  border-radius: 999px;
+  background: #dfe9fb;
+}
+.training-gauge-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #8fe3ff, #2f8cff);
+}
+.training-gauge-text {
+  min-width: 80px;
+  font-size: 18px;
+}
+
+
+/* BattleFX 팝업 층 (배틀 기술명과 같은 글자, 1px = 1 CSS px) */
+.stage-fx {
+  --u: 1px;
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* 포켓몬 고르기 카드: 표시(우대 등) */
+/* 목장이 커서 넘칠 때만 휠로 내린다. 스크롤바는 그리지 않고(사용자 지시 2026-10-21: 카드를 누를 때 옆에 막대가 보였다),
+   눌림(1px)·선택 테두리가 안 잘리게 둘레에 여백을 둔다. */
+.stage-pick-grid {
+  align-self: stretch;
+  box-sizing: border-box;
+  padding: 3px;
+  scrollbar-width: none;
+  max-height: 420px;
+  overflow-y: auto;
+}
+.stage-pick-badge {
+  background: #1a7f37;
+}
+.stage-pick-grid::-webkit-scrollbar {
+  display: none;
+}

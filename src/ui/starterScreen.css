@@ -1,0 +1,223 @@
+/*
+ * 첫 시작 '어떤 파트너를 고를까?' 화면 (ui/starterScreen.ts). 로그인 화면(z 1000) 위를 덮는다.
+ * 배경은 로그인과 같은 08_monochrome, 글꼴은 도트(--font-ui, 긴 글 --font-text). 초상화(40px)는 정수 배로 키워 또렷하게.
+ */
+.starter-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  background: #0b0716 center / cover no-repeat;
+  color: #f5f6fa;
+  font-family: var(--brave-font, 'Malgun Gothic', sans-serif);
+  overflow: hidden;
+}
+.starter-screen *,
+.starter-screen *::before,
+.starter-screen *::after {
+  box-sizing: border-box;
+}
+
+/* ---- 고르기 ---- */
+.starter-pick {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.starter-pick[hidden] {
+  display: none;
+}
+.starter-title {
+  flex: none;
+  margin: 34px 0 18px;
+  font-size: 38px;
+  letter-spacing: 0.02em;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.55), 0 0 18px rgba(0, 0, 0, 0.6);
+}
+/* 넘치면 이 안만 세로로 스크롤된다 */
+.starter-list {
+  flex: 1;
+  width: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable both-edges;
+  padding: 4px 0 40px;
+}
+.starter-list::-webkit-scrollbar {
+  width: 10px;
+}
+.starter-list::-webkit-scrollbar-thumb {
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.35);
+}
+.starter-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 220px);
+  justify-content: center;
+  gap: 16px 28px;
+}
+.starter-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 104px;
+  padding: 0 14px;
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  border-radius: 16px;
+  background: rgba(12, 14, 22, 0.72);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: transform 120ms ease, border-color 120ms ease, background-color 120ms ease;
+}
+.starter-card:hover,
+.starter-card:focus-visible {
+  transform: translateY(-2px);
+  border-color: #ffffff;
+  background: rgba(30, 34, 48, 0.86);
+  outline: none;
+}
+.starter-portrait {
+  flex: none;
+  width: 80px;
+  height: 80px;
+  border-radius: 10px;
+  background: #f5f6fa;
+  image-rendering: pixelated;
+}
+.starter-name {
+  font-size: 22px;
+  white-space: nowrap;
+}
+/* 운명의 포켓몬: 맨 밑 가운데 칸, 물음표 그림 */
+.starter-card--mystery {
+  grid-column: 2;
+  margin-top: 10px;
+  border-color: rgba(255, 230, 128, 0.6);
+}
+.starter-portrait--mystery {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(160deg, #3b4258, #1b1f2c);
+  color: #ffe680;
+  font-family: 'Galmuri11B', sans-serif;
+  font-size: 56px;
+  line-height: 1;
+  text-shadow: 3px 3px 0 #000;
+}
+.starter-name {
+  /* 이름 칸은 카드 폭 220 - 테두리·여백 32 - 그림 80 - 틈 14 = 94px. 넘치면 카드 밖으로 튀어나오지 않게 자른다. */
+  min-width: 0;
+  overflow: hidden;
+}
+/* '운명의 포켓몬'은 한 줄(128px)이면 94px 칸을 넘으므로 '운명의 / 포켓몬' 두 줄로 */
+.starter-card--mystery .starter-name {
+  font-size: 20px;
+  line-height: 1.25;
+  white-space: normal;
+  word-break: keep-all;
+  text-align: left;
+}
+
+/* ---- 받기 연출 ---- */
+.starter-reveal {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  animation: starter-fade 300ms ease both;
+}
+.starter-reveal[hidden] {
+  display: none;
+}
+.starter-reveal-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 160px;
+  height: 160px;
+}
+/* 후광: 천천히 도는 빛줄기 + 둥근 빛 (초상화 뒤) */
+.starter-halo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 520px;
+  height: 520px;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+.starter-halo-rays,
+.starter-halo-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+.starter-halo-rays {
+  background: repeating-conic-gradient(rgba(255, 240, 170, 0.5) 0deg 9deg, rgba(255, 240, 170, 0) 9deg 22.5deg);
+  -webkit-mask: radial-gradient(circle, #000 18%, transparent 68%);
+  mask: radial-gradient(circle, #000 18%, transparent 68%);
+  animation: starter-spin 14s linear infinite;
+}
+.starter-halo-glow {
+  inset: 22%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 252, 220, 0.95) 0%,
+    rgba(255, 226, 120, 0.55) 38%,
+    rgba(255, 210, 90, 0) 70%
+  );
+  animation: starter-pulse 2.4s ease-in-out infinite;
+}
+/* 초상화 2배 (목록 80px → 160px) */
+.starter-reveal-portrait {
+  position: relative;
+  width: 160px;
+  height: 160px;
+  border-radius: 18px;
+  border: 4px solid #ffffff;
+  background: #f5f6fa;
+  image-rendering: pixelated;
+  box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.35), 0 10px 30px rgba(0, 0, 0, 0.5);
+  animation: starter-pop 420ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.starter-reveal-message {
+  position: relative;
+  margin: 30px 0 0;
+  padding: 10px 26px;
+  border-radius: 14px;
+  background: rgba(12, 14, 22, 0.78);
+  font-size: 32px;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
+}
+.starter-go {
+  position: absolute;
+  right: 28px;
+  bottom: 22px;
+}
+@keyframes starter-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes starter-pulse {
+  50% {
+    scale: 1.08;
+    opacity: 0.8;
+  }
+}
+@keyframes starter-pop {
+  from {
+    scale: 0.3;
+    opacity: 0;
+  }
+}
+@keyframes starter-fade {
+  from {
+    opacity: 0;
+  }
+}

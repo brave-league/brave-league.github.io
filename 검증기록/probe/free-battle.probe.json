@@ -1,0 +1,114 @@
+{
+  "sampleSize": 720,
+  "tiers": [
+    "초급 배틀 (LV.1~5 야생의 랜덤한 포켓몬과 대결합니다.)",
+    "중급 배틀 (LV.10~20의 야생의 랜덤한 포켓몬과 대결합니다.)",
+    "고급 배틀 (LV.20~30의 야생의 랜덤한 포켓몬과 대결합니다.)"
+  ],
+  "wilds": [
+    "모노두 Lv.16",
+    "짜랑꼬 Lv.16"
+  ],
+  "expectedGain": 822,
+  "resultText": "프리배틀 결과승리!야생 경험치 822 EXP 를 2마리로 나눠 받았습니다.상대: 야생 모노두 Lv.16 · 짜랑꼬 Lv.16이상해씨Lv.5 → Lv.9새 기술: 성장, 씨뿌리기127 / 141+411 EXP파이리Lv.5 → Lv.9새 기술: 연막127 / 141+411 EXP확인",
+  "saved": [
+    {
+      "no": "0001",
+      "level": 9,
+      "exp": 546,
+      "hp": 29,
+      "pp": [
+        35,
+        40,
+        25
+      ],
+      "status": "none",
+      "pending": 2
+    },
+    {
+      "no": "0004",
+      "level": 9,
+      "exp": 546,
+      "hp": 28,
+      "pp": [
+        35,
+        40,
+        25
+      ],
+      "status": "none",
+      "pending": 1
+    },
+    {
+      "no": "0007",
+      "level": 5,
+      "exp": 135,
+      "hp": 20,
+      "pp": [
+        35,
+        30,
+        25
+      ],
+      "status": "none",
+      "pending": 0
+    }
+  ],
+  "shares": [
+    411,
+    411
+  ],
+  "pendingCount": 2,
+  "time": {
+    "before": [
+      "낮",
+      0,
+      1
+    ],
+    "after": [
+      "황혼",
+      0,
+      1
+    ]
+  },
+  "checks": {
+    "sampleCount": true,
+    "sampleLevels": true,
+    "sampleEligible": true,
+    "sampleNoParadox": true,
+    "sampleNoTradeItemEvo": true,
+    "tradeItemFlags": true,
+    "sampleNoItem": true,
+    "sampleMoves": true,
+    "sampleNotAllStatus": true,
+    "lossNoExp": true,
+    "farmShown": true,
+    "outingBattle": true,
+    "titleSoon": true,
+    "hubOpen": true,
+    "hubHasBack": true,
+    "threeTiers": true,
+    "tierTexts": true,
+    "backToHub": true,
+    "threeCards": true,
+    "selectedTwo": true,
+    "startText": true,
+    "battleStarted": true,
+    "wildCount": true,
+    "wildLevels": true,
+    "wildEligible": true,
+    "wildNoItem": true,
+    "playerManual": true,
+    "resultShown": true,
+    "resultRows": true,
+    "gainSplit": true,
+    "gainApplied": true,
+    "healed": true,
+    "pendingSaved": true,
+    "timeAdvanced": true,
+    "backToFarm": true,
+    "farmMons": true,
+    "bubbles": true,
+    "battleCleared": true,
+    "hudPeriodAfter": true
+  },
+  "failed": []
+}

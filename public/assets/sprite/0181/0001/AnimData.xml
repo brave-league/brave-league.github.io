@@ -1,6 +1,7 @@
 <?xml version="1.0"?>
 <AnimData>
   <ShadowSize>1</ShadowSize>
+  <SpriteScale>0.666667</SpriteScale>
   <Anims>
     <Anim>
       <Name>Walk</Name>

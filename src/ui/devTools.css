@@ -582,3 +582,91 @@
 }
 
 
+
+/* ---- 'UI 테마' 탭: 배틀 UI v2 색 테마를 교체 줄 / 기술 칸에 따로 고른다 (ui/uiThemePanel.ts) ---- */
+.dev-themes {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.dev-themes[hidden] {
+  display: none;
+}
+.dev-theme-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.dev-theme-title {
+  margin: 0;
+  font-size: 15px;
+}
+.dev-theme-hint {
+  flex: 1;
+  color: var(--muted);
+  font-size: 12px;
+}
+.dev-theme-grid {
+  display: grid;
+  /* 테마 9개 (v2 8색 + 흑백 반전) */
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 8px;
+}
+.dev-theme-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 6px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.dev-theme-card:hover {
+  background: rgba(255, 255, 255, 0.09);
+}
+.dev-theme-card[aria-pressed='true'] {
+  border-color: var(--kit-gold);
+  background: rgba(245, 196, 81, 0.12);
+}
+.dev-theme-name {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.dev-theme-preview {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 92px;
+}
+.dev-theme-preview img {
+  display: block;
+}
+/* 사이드 패널 아래쪽(대각선이 보이는 쪽) 조각 위에 선택 초상화 테두리를 얹는다 */
+.dev-theme-side {
+  width: 40px;
+  height: 92px;
+  object-fit: cover;
+  object-position: center 80%;
+  border-radius: 4px;
+}
+.dev-theme-portrait {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: 34px;
+  height: 34px;
+}

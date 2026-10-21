@@ -2,8 +2,21 @@
 <html lang="ko">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- 모바일: 두 번 탭·손가락 확대 막기, 노치 영역까지 (2026-10-21) -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <title>POKEMON BRAVE LEAGUE</title>
+    <script>
+      // 1280×720 한 장(body)을 창에 꼭 맞게 확대·축소하는 배율. 첫 그림 전에 정하고 창 크기가 바뀌면 다시 잰다.
+      (function () {
+        var root = document.documentElement;
+        function fit() {
+          var scale = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+          root.style.setProperty('--app-scale', String(scale > 0 ? scale : 1));
+        }
+        fit();
+        window.addEventListener('resize', fit);
+      })();
+    </script>
     <style>
       :root {
         /* 진영 색. src/render/renderer.ts 의 SIDE_COLORS 와 맞춘다. */
@@ -25,30 +38,119 @@
         --kit-ink: #0a1233; /* 판 속 (킷 초상화 뒤판과 같은 색) */
         --kit-line: #262a63; /* 칸의 각진 테두리 (킷의 흰 hp_frame 선보다 어두운 남색) */
         --kit-gold: #f5c451; /* 킷 금색 (이로치 표시) */
+        /*
+         * 게임 글꼴은 도트(Galmuri)로 통일한다 (배틀 연출 큰 글자 Black Han Sans·구글 로그인 버튼만 예외).
+         * --font-ui: 메뉴·버튼·제목·이름·기술 칸처럼 짧은 UI 글자 (굵게, Galmuri11 Bold)
+         * --font-text: 설명처럼 긴 글 (두껍지 않게, Galmuri9 기본 굵기)
+         */
+        --font-ui: 'Galmuri11B', 'Malgun Gothic', sans-serif;
+        --font-text: 'Galmuri9', 'Malgun Gothic', sans-serif;
+        /* 브레이브 UI (자료/ui/brave_ui_assets) 위 글자: 다른 UI 와 같은 도트 글꼴과 흰 판 위 글자색 */
+        --brave-font: var(--font-ui);
+        --brave-ink: #16171d;
       }
-      html,
-      body {
+      /*
+       * 앱 전체 1280×720 화면.
+       * 게임은 언제나 body 한 장(1280×720 고정)에 그리고, 그 한 장을 창에 맞춰 통째로 확대·축소한다
+       * (배율 --app-scale 은 head 의 <script> 가 창 크기에서 계산한다). 그래서 창을 얼마나 줄이거나 키워도
+       * 글자·버튼·판의 비율이 그대로이고, 남는 부분은 html 의 검은 띠다.
+       * - body 는 transform 과 layout/paint 격리 때문에, 안의 `position: fixed` 화면(로그인·홈·선택·배틀·
+       *   도구 창)도 창이 아니라 이 1280×720 한 장을 기준으로 깔린다.
+       * - 화면 CSS 는 1280×720 기준 px 로 쓴다(cqw/cqh 도 이 한 장의 1%). vw/vh·@media 는 창 크기라 쓰지 않는다.
+       * - 포인터 좌표(clientX/Y)와 getBoundingClientRect 는 확대·축소가 반영된 창 좌표다. 비율로 바꿔 쓰거나
+       *   (위치 ÷ rect 크기), style 에 px 로 넣을 때는 appScale() 로 나눈다 (src/ui/dom.ts).
+       */
+      html {
         margin: 0;
         height: 100%;
-        background: #0b1530;
+        background: #000;
         overflow: hidden;
-        font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+        --app-scale: 1;
+        /* 모바일 (2026-10-21): 당겨서 새로 고침·바깥 튕김 막기, 두 번 탭 확대 지연 없애기, 탭할 때 파란 상자 없애기,
+           길게 눌러도 이미지 메뉴(iOS) 안 뜨게 */
+        overscroll-behavior: none;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+        -webkit-touch-callout: none;
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        margin: 0;
+        width: 1280px;
+        height: 720px;
+        transform: translate(-50%, -50%) scale(var(--app-scale));
+        transform-origin: center;
+        overflow: hidden;
+        contain: layout paint;
+        container-type: size;
+        background: #0b1530;
+        font-family: var(--font-ui);
+        /* 도트 글꼴은 굵기가 정해져 있어 브라우저가 가짜로 더 굵게 칠하지 않게 한다 (h1·strong 등) */
+        font-synthesis: none;
         color: var(--text);
+      }
+      /* 화면을 마우스로 끌어도 글자·그림이 파랗게 선택되지 않게 한다 (입력칸만 예외). */
+      *,
+      *::before,
+      *::after {
+        -webkit-user-select: none;
+        user-select: none;
+      }
+      img {
+        -webkit-user-drag: none;
+      }
+      input,
+      textarea,
+      [contenteditable='true'] {
+        -webkit-user-select: text;
+        user-select: text;
+      }
+      /* 버튼·입력칸은 기본 글꼴을 물려받지 않으므로 도트 글꼴을 따르게 한다. */
+      button,
+      input,
+      select,
+      textarea {
+        font-family: inherit;
+      }
+      /* 긴 설명 글은 두껍지 않은 도트 글꼴 (메뉴·버튼·기술 칸·제목·이름은 --font-ui 굵게) */
+      .move-desc,
+      .ability-desc,
+      .demo-desc,
+      .tactic-hint,
+      .map-modal-hint,
+      .dev-hint,
+      .dev-desc,
+      .dev-note,
+      .dev-theme-hint,
+      .dev-duration-lead,
+      .dev-map-caption,
+      .dev-home-picker-title p,
+      .dev-home-picker-foot,
+      .login-note,
+      .login-status,
+      .login-dev-option-desc,
+      .login-lead [data-lead-sub],
+      .sky-dialog-message {
+        font-family: var(--font-text);
       }
       /*
        * 배틀 화면: 1280×720(16:9)을 기준으로 가운데 1080×720 이 필드, 양옆 100px 씩이 팀 줄이다.
-       * 창 크기에 맞춰 같은 비율로 늘고 준다. 안쪽 크기는 전부 --u(기준 해상도의 1px)로 잡는다.
+       * 1280×720 화면(body)을 그대로 채운다(--u = 1px). 안쪽 크기는 전부 --u(기준 해상도의 1px)로 잡는다.
        */
       #stage {
         position: fixed;
         inset: 0;
-        margin: auto;
-        width: min(100vw, 100vh * 16 / 9);
-        height: min(100vh, 100vw * 9 / 16);
+        width: 100%;
+        height: 100%;
         display: grid;
         grid-template-columns: 100fr 1080fr 100fr;
         container-type: size;
         --u: calc(100cqh / 720);
+        /* 배틀 UI v2(자료/ui/brave_ui_v2_1920x1080)의 기준 1px. 1920×1080 좌표를 2/3 로 줄여 쓴다 */
+        --r: calc(var(--u) * 2 / 3);
       }
       #game {
         display: block;
@@ -74,14 +176,7 @@
         outline-offset: calc(-4 * var(--u));
       }
 
-      /*
-       * 배틀 HUD: 필드 위쪽 좌/우에 얹는 이름·타입·HP·몬스터볼 판.
-       * 자료/patch code/HP bar patch 의 pokemon-hud-kit(hud.css + GUIDE.md)을 이식한 것이라
-       * 자리와 치수는 킷의 1x 픽셀 좌표표를 그대로 따른다. 1x 픽셀 하나를 화면에서 2배(정수)로 쓰므로
-       * 무대(#stage)의 --u(= 높이/720, 720p 에서 1px)를 2배 한 --hu 를 단위로 쓴다.
-       * 프레임은 9-slice 로 늘려 테두리 두께가 깨지지 않게 하고, 글자는 Galmuri 픽셀 글꼴만 쓴다.
-       * 트레이너 초상화 자리는 킷에 그림이 없어 지금은 비어 있다 (ui/battleHud.ts 의 setTrainer 로 넣는다).
-       */
+      /* 픽셀 글꼴 (Galmuri, SIL OFL 1.1): 굵은 UI 글자 · 숫자 · 긴 설명 */
       @font-face {
         font-family: 'Galmuri11B';
         src: url('assets/hud/fonts/Galmuri11-Bold.woff2') format('woff2');
@@ -92,315 +187,368 @@
         src: url('assets/hud/fonts/GalmuriMono9.woff2') format('woff2');
         font-display: swap;
       }
-      .hud {
-        --hu: calc(2 * var(--u));
-        --outline: #161a26;
-        --team: var(--left);
-        position: absolute;
-        top: 0;
-        /* 연출 레이어(fx)보다 위: 임팩트 암전 중에도 HUD 는 보인다 (킷 fx.css 의 .hud 규칙과 같다) */
-        z-index: 100;
-        width: calc(220 * var(--hu));
-        height: calc(74 * var(--hu));
-        image-rendering: pixelated;
-        -webkit-font-smoothing: none;
-        user-select: none;
-        /* 필드로 아이콘을 끌어다 놓는 조작(ui/teamBar.ts)을 막지 않는다 */
-        pointer-events: none;
-      }
-      .hud--left {
-        left: 0;
-      }
-      .hud--right {
-        right: 0;
-        --team: var(--right);
-      }
-      .hud img {
-        image-rendering: pixelated;
-        display: block;
-      }
-      .hud > * {
-        position: absolute;
-      }
-
-      /* ---------- 좌표(1x): 왼쪽 HUD 는 left, 오른쪽 HUD 는 right 기준으로 같은 값 ---------- */
-      .hud-portrait {
-        top: calc(6 * var(--hu));
-        width: calc(42 * var(--hu));
-        height: calc(42 * var(--hu));
-      }
-      .hud-name {
-        top: calc(7 * var(--hu));
-      }
-      .hud-types {
-        top: calc(23 * var(--hu));
-      }
-      .hud .hp {
-        top: calc(37 * var(--hu));
-      }
-      .hud-party {
-        top: calc(56 * var(--hu));
-      }
-      .hud--left .hud-portrait {
-        left: calc(5 * var(--hu));
-      }
-      .hud--left .hud-name,
-      .hud--left .hud-types,
-      .hud--left .hud-party {
-        left: calc(52 * var(--hu));
-      }
-      .hud--left .hp {
-        left: calc(51 * var(--hu));
-      }
-      .hud--right .hud-portrait {
-        right: calc(5 * var(--hu));
-      }
-      .hud--right .hud-name,
-      .hud--right .hud-types,
-      .hud--right .hud-party {
-        right: calc(52 * var(--hu));
-      }
-      .hud--right .hp {
-        right: calc(51 * var(--hu));
-      }
-
-      /* ---------- 얼굴: 뒤판 → 얼굴 → 테두리 (1x 42×42, 프레임이 안쪽 3px 을 덮어 창은 36×36) ---------- */
-      .hud-portrait .bg,
-      .hud-portrait .frame {
-        position: absolute;
-        inset: 0;
-        border-style: solid;
-      }
-      .hud-portrait .bg {
-        border-width: calc(4 * var(--hu));
-        border-image: url('assets/hud/1x/portrait_bg.png') 4 fill / calc(4 * var(--hu));
-      }
-      .hud-portrait .frame {
-        border-width: calc(4 * var(--hu));
-        border-image: url('assets/hud/1x/portrait_frame.png') 4 / calc(4 * var(--hu));
-        z-index: 2;
-      }
-      .hud-portrait .art {
-        position: absolute;
-        z-index: 1;
-        inset: calc(3 * var(--hu));
-        width: calc(36 * var(--hu));
-        height: calc(36 * var(--hu));
-        object-fit: cover;
-        object-position: center top;
-      }
-      /* 오른쪽 얼굴은 좌우로 뒤집어 가운데를 바라보게 한다 */
-      .hud--right .hud-portrait .art {
-        transform: scaleX(-1);
-      }
-
-      /* ---------- 트레이너 초상화 자리 (1x 32×23, 창은 28×19). 킷에 그림이 없어 지금은 숨겨 둔다 ---------- */
-      .hud-trainer {
-        top: calc(49 * var(--hu));
-        width: calc(32 * var(--hu));
-        height: calc(23 * var(--hu));
-      }
-      .hud--left .hud-trainer {
-        left: calc(10 * var(--hu));
-      }
-      .hud--right .hud-trainer {
-        right: calc(10 * var(--hu));
-      }
-      .hud-trainer .bg,
-      .hud-trainer .frame {
-        position: absolute;
-        inset: 0;
-        border-style: solid;
-      }
-      /* 뒤판과 테두리는 팀 색이 있는 그림을 쓴다 (왼쪽 파랑 · 오른쪽 빨강) */
-      .hud-trainer .bg {
-        border-width: calc(3 * var(--hu));
-        border-image: url('assets/hud/1x/trainer_bg_blue.png') 3 fill / calc(3 * var(--hu));
-      }
-      .hud--right .hud-trainer .bg {
-        border-image-source: url('assets/hud/1x/trainer_bg_red.png');
-      }
-      .hud-trainer .frame {
-        border-width: calc(3 * var(--hu));
-        border-image: url('assets/hud/1x/trainer_frame_blue.png') 3 / calc(3 * var(--hu));
-        z-index: 2;
-      }
-      .hud--right .hud-trainer .frame {
-        border-image-source: url('assets/hud/1x/trainer_frame_red.png');
-      }
-      .hud-trainer .art {
-        position: absolute;
-        z-index: 1;
-        inset: calc(2 * var(--hu));
-        width: calc(28 * var(--hu));
-        height: calc(19 * var(--hu));
-        object-fit: cover;
-        object-position: center top;
-      }
-      /* 오른쪽 트레이너도 가운데를 바라보게 뒤집는다 */
-      .hud--right .hud-trainer .art {
-        transform: scaleX(-1);
-      }
-
-      /* ---------- 이름: 흰 글자 + 8방향 1px 외곽선 + 아래 2px 그림자 ---------- */
-      .hud-name {
-        max-width: calc(168 * var(--hu));
-        overflow: hidden;
-        font-family: 'Galmuri11B', sans-serif;
-        font-size: calc(12 * var(--hu));
-        line-height: calc(13 * var(--hu));
-        color: #fff;
-        white-space: nowrap;
-        text-shadow:
-          calc(-1 * var(--hu)) 0 var(--outline),
-          var(--hu) 0 var(--outline),
-          0 calc(-1 * var(--hu)) var(--outline),
-          0 var(--hu) var(--outline),
-          calc(-1 * var(--hu)) calc(-1 * var(--hu)) var(--outline),
-          var(--hu) calc(-1 * var(--hu)) var(--outline),
-          calc(-1 * var(--hu)) var(--hu) var(--outline),
-          var(--hu) var(--hu) var(--outline),
-          0 calc(2 * var(--hu)) var(--outline);
-      }
-
-      /* ---------- 타입 뱃지: 한글이 박힌 그림(type_<id>.png)을 그대로 쓴다 ---------- */
-      .hud-types {
-        display: flex;
-        gap: calc(2 * var(--hu));
-      }
-      .hud-types img {
-        width: calc(38 * var(--hu));
-        height: calc(12 * var(--hu));
-      }
-
-      /* ---------- HP 바: 뒤(빈 칸) → 잔상 → 지금 HP → 테두리 → 숫자 ---------- */
-      .hud .hp {
-        width: calc(164 * var(--hu));
-        height: calc(14 * var(--hu));
-      }
-      .hud .hp .track {
-        position: absolute;
-        inset: calc(2 * var(--hu));
-        overflow: hidden;
-        background: url('assets/hud/1x/hp_bg.png') repeat-x 0 0 / calc(4 * var(--hu)) calc(10 * var(--hu));
-      }
-      /* 막대는 폭만 % 로 바꾼다 (킷과 같다). 그림이 4px 칸이 이어지는 것이라 중간에서 잘려도 이어져 보인다 */
-      .hud .hp .damage,
-      .hud .hp .fill {
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        background-size: calc(4 * var(--hu)) calc(10 * var(--hu));
-        background-repeat: repeat-x;
-      }
-      /* 오른쪽 HUD 막대는 오른쪽에 붙어 왼쪽부터 줄어든다 */
-      .hud--left .hp .damage,
-      .hud--left .hp .fill {
-        left: 0;
-      }
-      .hud--right .hp .damage,
-      .hud--right .hp .fill {
-        right: 0;
-      }
-      /* 잔상은 450ms 뒤에 따라오고, 지금 HP 는 160ms 동안 8칸으로 끊어 내려간다 (킷 지정) */
-      .hud .hp .damage {
-        background-image: url('assets/hud/1x/hp_fill_damage.png');
-        transition: width 500ms cubic-bezier(0.3, 0.7, 0.4, 1) 450ms;
-      }
-      .hud .hp .fill {
-        background-image: url('assets/hud/1x/hp_fill_green.png');
-        transition: width 160ms steps(8, end);
-      }
-      .hud .hp[data-level='yellow'] .fill {
-        background-image: url('assets/hud/1x/hp_fill_yellow.png');
-      }
-      .hud .hp[data-level='red'] .fill {
-        background-image: url('assets/hud/1x/hp_fill_red.png');
-      }
-      .hud .hp .frame {
-        position: absolute;
-        inset: 0;
-        z-index: 3;
-        border-style: solid;
-        border-width: calc(4 * var(--hu));
-        border-image: url('assets/hud/1x/hp_frame.png') 4 / calc(4 * var(--hu));
+      /* 긴 설명 글용 도트 글꼴 (두껍지 않은 기본 굵기, SIL OFL 1.1) */
+      @font-face {
+        font-family: 'Galmuri9';
+        src: url('assets/hud/fonts/Galmuri9.woff2') format('woff2');
+        font-display: swap;
       }
       /*
-       * HP 숫자. 킷은 .num 이라 부르지만 여기서는 .hp-num 이다.
-       * 선택 화면의 .num(수치 입력칸) 규칙(width 100%·background·border)이 겹쳐 바를 가리기 때문이다.
+       * 배틀 위 HUD: hud07 평행 대각선 (자료/ui/hud07_parallel_particles, ui/battleHud.ts).
+       * 자리·치수는 1920×1080 기준 layout.json 값을 그대로 쓰고 --h7(원본 1px 의 화면 크기)을 곱한다.
+       * 크기(사용자 결정): HP 판은 2/3배의 1.3배(--h7 = 0.8667u)로 필드 양끝에 붙이고 위로 조금 올린다(위 여백 12).
+       * 타이머와 입자는 이전 크기 2/3배(--h7t). 입자는 판 뒤에서 타이머 바로 앞까지 깔리고(타이머 쪽 끝 맞춤)
+       * 판이 덮지 않는 틈(판 끝 대각선 바깥·판과 타이머 사이)으로 보이며 은은하게 반짝인다.
+       * 판 아래 줄에 타입 배지(타입 색 둥근 판 + 흰 글자)와 남은 몬스터볼 (사용자 결정: 2/3배 · 타입은 판 아래).
+       * 아이콘 자리에는 초상화만 놓는다 (뒤판·테두리 없음, README). 글자는 도트 글꼴(--font-ui).
+       * 겹침: 연출 레이어(fx)보다 위(100) — 임팩트 암전 중에도 보인다. 필드 드래그(교체)는 막지 않는다.
        */
-      .hud .hp .hp-num {
+      .hud7-layer {
+        --h7: calc(var(--u) * 2 / 3 * 1.3);
+        --h7t: calc(var(--u) * 2 / 3);
         position: absolute;
-        z-index: 4;
-        top: calc(1 * var(--hu));
-        /* 글자가 바 안쪽에만 놓이도록 폭과 정렬을 못박는다 (킷은 글자 폭에 맡긴다) */
-        width: calc(152 * var(--hu));
-        text-align: left;
-        font-family: 'GalmuriMono9', monospace;
-        font-size: calc(10 * var(--hu));
-        line-height: calc(12 * var(--hu));
-        letter-spacing: var(--hu);
-        color: #fff;
-        text-shadow:
-          calc(-1 * var(--hu)) 0 var(--outline),
-          var(--hu) 0 var(--outline),
-          0 calc(-1 * var(--hu)) var(--outline),
-          0 var(--hu) var(--outline),
-          var(--hu) var(--hu) var(--outline);
+        inset: 0;
+        z-index: 100;
+        pointer-events: none;
+        overflow: hidden;
       }
-      .hud--left .hp .hp-num {
-        left: calc(5 * var(--hu));
+      .hud7-layer img {
+        display: block;
       }
-      .hud--right .hp .hp-num {
-        right: calc(6 * var(--hu));
-        text-align: right;
+      .hud7,
+      .hud7-particles,
+      .hud7-timer {
+        position: absolute;
       }
-
-      /* ---------- 몬스터볼 줄과 팀 태그 ---------- */
-      .hud-party {
-        display: flex;
-        align-items: center;
-        gap: calc(4 * var(--hu));
-        height: calc(9 * var(--hu));
+      /* HP 판은 위로 조금 올린다 (layout.json 의 24 → 12, 화면 위 끝에 딱 붙지는 않게) */
+      .hud7 {
+        top: calc(12 * var(--h7));
       }
-      /* 오른쪽 HUD 는 볼 순서가 뒤집혀 팀 태그가 화면 가운데 쪽에 온다 */
-      .hud--right .hud-party {
-        flex-direction: row-reverse;
+      .hud7-particles,
+      .hud7-timer {
+        top: calc(24 * var(--h7t));
       }
-      .hud-party img {
-        width: calc(9 * var(--hu));
-        height: calc(9 * var(--hu));
+      .hud7[hidden],
+      .hud7-particles[hidden],
+      .hud7-timer[hidden] {
+        display: none;
       }
-      .hud-team {
-        margin: 0 calc(3 * var(--hu));
-        font-family: 'Galmuri11B', sans-serif;
-        font-size: calc(12 * var(--hu));
-        line-height: 1;
-        color: var(--team);
-        transform: skewX(-12deg);
-        text-shadow:
-          calc(-1 * var(--hu)) 0 var(--outline),
-          var(--hu) 0 var(--outline),
-          0 calc(-1 * var(--hu)) var(--outline),
-          0 var(--hu) var(--outline),
-          var(--hu) var(--hu) var(--outline);
+      /* 입자 (296×110 × 2/3배): 판 뒤에서 타이머 앞까지. 그림의 타이머 쪽 끝을 타이머에 맞춰 둔다 */
+      .hud7-particles {
+        height: calc(110 * var(--h7t));
+        background: no-repeat;
+        background-size: calc(296 * var(--h7t)) 100%;
+        animation: hud7-twinkle 2.6s ease-in-out infinite;
       }
-
-      /* 맞을 때 얼굴을 짧게 흔든다 */
-      .hud.hit .hud-portrait {
-        animation: hud-shake 240ms steps(4) 1;
+      .hud7-particles--left {
+        left: 0;
+        right: calc(50% + 96 * var(--h7t));
+        background-image: url('assets/ui/hud07/particles_left.png');
+        background-position: right center;
       }
-      @keyframes hud-shake {
-        0%,
-        100% {
-          translate: 0 0;
+      .hud7-particles--right {
+        left: calc(50% + 96 * var(--h7t));
+        right: 0;
+        background-image: url('assets/ui/hud07/particles_right.png');
+        background-position: left center;
+        animation-delay: -1.3s;
+      }
+      @keyframes hud7-twinkle {
+        50% {
+          opacity: 0.45;
         }
+      }
+      .hud7 {
+        width: calc(520 * var(--h7));
+        height: calc(110 * var(--h7));
+        color: #20232b;
+        font-family: var(--font-ui);
+      }
+      .hud7--left {
+        left: 0;
+      }
+      .hud7--right {
+        right: 0;
+      }
+      .hud7 > * {
+        position: absolute;
+      }
+      .hud7-panel {
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      /* 아이콘 (76×76): 왼쪽 판 (0,10), 오른쪽 판 (444,10). 오른쪽은 가운데를 바라보게 뒤집는다 */
+      /* 초상화 테두리: 팀 색(왼쪽 파랑·오른쪽 빨강, layout.json palette) 두꺼운 테두리 + 바깥 검은 선 */
+      .hud7-icon {
+        top: calc(10 * var(--h7));
+        width: calc(76 * var(--h7));
+        height: calc(76 * var(--h7));
+        box-sizing: border-box;
+        border: calc(4 * var(--h7)) solid var(--hud7-team);
+        border-radius: calc(8 * var(--h7));
+        box-shadow: 0 0 0 calc(2 * var(--h7)) #20232b;
+        background: #f5f6fa;
+        object-fit: cover;
+        image-rendering: pixelated;
+      }
+      .hud7--left {
+        --hud7-team: #1685e9;
+      }
+      .hud7--right {
+        --hud7-team: #e93535;
+      }
+      .hud7--left .hud7-icon {
+        left: 0;
+      }
+      .hud7--right .hud7-icon {
+        left: calc(444 * var(--h7));
+        transform: scaleX(-1);
+      }
+      .hud7.hit .hud7-icon {
+        animation: hud7-shake 240ms steps(4) 1;
+      }
+      @keyframes hud7-shake {
         25% {
-          translate: calc(-1 * var(--hu)) 0;
+          translate: calc(-3 * var(--h7)) 0;
         }
         75% {
-          translate: var(--hu) 0;
+          translate: calc(3 * var(--h7)) 0;
         }
+      }
+      /* 이름 칸 (284×34): 왼쪽 (100,15) 왼쪽 정렬, 오른쪽 (136,15) 오른쪽 정렬. 긴 이름은 말줄임 */
+      .hud7-name {
+        top: calc(15 * var(--h7));
+        width: calc(284 * var(--h7));
+        height: calc(34 * var(--h7));
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: calc(26 * var(--h7));
+        line-height: calc(34 * var(--h7));
+      }
+      .hud7--left .hud7-name {
+        left: calc(100 * var(--h7));
+      }
+      .hud7--right .hud7-name {
+        left: calc(136 * var(--h7));
+        text-align: right;
+      }
+      /* 레벨 칸 (82×34): 왼쪽 (394,15), 오른쪽 (44,15) — 둘 다 가운데(타이머) 쪽 */
+      .hud7-level {
+        top: calc(15 * var(--h7));
+        width: calc(82 * var(--h7));
+        height: calc(34 * var(--h7));
+        font-size: calc(24 * var(--h7));
+        line-height: calc(34 * var(--h7));
+        white-space: nowrap;
+      }
+      .hud7--left .hud7-level {
+        left: calc(394 * var(--h7));
+        text-align: right;
+      }
+      .hud7--right .hud7-level {
+        left: calc(44 * var(--h7));
+        text-align: left;
+      }
+      /* HP (302×24): 왼쪽 (100,65), 오른쪽 (118,65). 채움은 비율만큼 clip-path 로 자른다 (battleHud.ts) */
+      .hud7-hp {
+        top: calc(65 * var(--h7));
+        width: calc(302 * var(--h7));
+        height: calc(24 * var(--h7));
+      }
+      .hud7--left .hud7-hp {
+        left: calc(100 * var(--h7));
+      }
+      .hud7--right .hud7-hp {
+        left: calc(118 * var(--h7));
+      }
+      .hud7-hp > * {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      /* 지금 HP 는 160ms 동안 끊어 줄고, 잔상(채움 모양 그대로 옅은 흰색)은 450ms 뒤에 따라온다 */
+      .hud7-fill {
+        transition: clip-path 160ms steps(8, end);
+      }
+      .hud7-damage {
+        background: rgba(255, 255, 255, 0.78);
+        -webkit-mask: var(--hud7-fill-mask) 0 0 / 100% 100% no-repeat;
+        mask: var(--hud7-fill-mask) 0 0 / 100% 100% no-repeat;
+        transition: clip-path 500ms cubic-bezier(0.3, 0.7, 0.4, 1) 450ms;
+      }
+      .hud7--left .hud7-damage {
+        --hud7-fill-mask: url('assets/ui/hud07/hp_fill_left_green.png');
+      }
+      .hud7--right .hud7-damage {
+        --hud7-fill-mask: url('assets/ui/hud07/hp_fill_right_green.png');
+      }
+      .hud7-hp.is-empty .hud7-fill {
+        visibility: hidden;
+      }
+      /* HP 숫자 (60×30): 왼쪽 (408,61), 오른쪽 (52,61). 검은 판 안 흰 글자 */
+      .hud7-hp-num {
+        top: calc(61 * var(--h7));
+        width: calc(60 * var(--h7));
+        height: calc(30 * var(--h7));
+        color: #ffffff;
+        font-size: calc(24 * var(--h7));
+        line-height: calc(30 * var(--h7));
+        text-align: center;
+        white-space: nowrap;
+      }
+      .hud7--left .hud7-hp-num {
+        left: calc(408 * var(--h7));
+      }
+      .hud7--right .hud7-hp-num {
+        left: calc(52 * var(--h7));
+      }
+      /*
+       * 판 아래: 타입 배지는 안쪽(이름 칸 시작 x100), 몬스터볼 줄은 바깥 끝(레벨 칸 끝 x476 — 오른쪽 판은 x44).
+       * 볼 줄 자리는 타입 수(1·2개)와 상관없이 고정이다 (사용자 결정).
+       */
+      .hud7-types,
+      .hud7-party {
+        display: flex;
+        align-items: center;
+      }
+      .hud7-party {
+        top: calc(118 * var(--h7));
+        height: calc(20 * var(--h7));
+        gap: calc(5 * var(--h7));
+      }
+      .hud7-types {
+        gap: calc(4 * var(--h7));
+      }
+      .hud7-types {
+        top: calc(114 * var(--h7));
+      }
+      .hud7--left .hud7-types {
+        left: calc(100 * var(--h7));
+      }
+      .hud7--right .hud7-types {
+        right: calc(100 * var(--h7));
+      }
+      .hud7--left .hud7-party {
+        right: calc(44 * var(--h7));
+      }
+      .hud7--right .hud7-party {
+        left: calc(44 * var(--h7));
+      }
+      .hud7--right .hud7-party {
+        flex-direction: row-reverse;
+      }
+      .hud7-ball {
+        width: calc(20 * var(--h7));
+        height: calc(20 * var(--h7));
+        image-rendering: pixelated;
+        filter: drop-shadow(0 calc(2 * var(--h7)) 0 rgba(0, 0, 0, 0.45));
+      }
+      .hud7-types {
+        display: flex;
+        flex: none;
+        gap: calc(4 * var(--h7));
+      }
+      .hud7--right .hud7-types {
+        flex-direction: row-reverse;
+      }
+      /* 타입 배지: 타입 색 둥근 판 + 흰 도트 글자 (사용자 제공 배지 시안의 색). */
+      .hud7-type {
+        min-width: calc(72 * var(--h7));
+        height: calc(28 * var(--h7));
+        padding: 0 calc(10 * var(--h7));
+        box-sizing: border-box;
+        border-radius: calc(8 * var(--h7));
+        background: #9a9a9a;
+        color: #ffffff;
+        font-size: calc(19 * var(--h7));
+        line-height: calc(28 * var(--h7));
+        text-align: center;
+        white-space: nowrap;
+        text-shadow: 0 calc(1 * var(--h7)) 0 rgba(0, 0, 0, 0.25);
+        box-shadow: 0 calc(2 * var(--h7)) 0 rgba(0, 0, 0, 0.35);
+      }
+      .hud7-type[data-type='normal'] {
+        background: #9a9a9a;
+      }
+      .hud7-type[data-type='fighting'] {
+        background: #e0982f;
+      }
+      .hud7-type[data-type='flying'] {
+        background: #8db8ee;
+      }
+      .hud7-type[data-type='poison'] {
+        background: #7b47a3;
+      }
+      .hud7-type[data-type='ground'] {
+        background: #a6773c;
+      }
+      .hud7-type[data-type='rock'] {
+        background: #bdb07a;
+      }
+      .hud7-type[data-type='bug'] {
+        background: #a2a434;
+      }
+      .hud7-type[data-type='ghost'] {
+        background: #6f3f86;
+      }
+      .hud7-type[data-type='steel'] {
+        background: #5aaed4;
+      }
+      .hud7-type[data-type='fire'] {
+        background: #ff6630;
+      }
+      .hud7-type[data-type='water'] {
+        background: #3a82d8;
+      }
+      .hud7-type[data-type='grass'] {
+        background: #4cae3f;
+      }
+      .hud7-type[data-type='electric'] {
+        background: #fbc300;
+      }
+      .hud7-type[data-type='psychic'] {
+        background: #f0677f;
+      }
+      .hud7-type[data-type='ice'] {
+        background: #5bc6e8;
+      }
+      .hud7-type[data-type='dragon'] {
+        background: #4a46c4;
+      }
+      .hud7-type[data-type='dark'] {
+        background: #484545;
+      }
+      .hud7-type[data-type='fairy'] {
+        background: #deaed6;
+      }
+      .hud7-type[data-type='stellar'] {
+        background: #40b5a5;
+      }
+      /* 가운데 남은 시간 (192×96, 숫자 중심 (92,48)) */
+      .hud7-timer {
+        left: calc(50% - 96 * var(--h7t));
+        width: calc(192 * var(--h7t));
+        height: calc(96 * var(--h7t));
+      }
+      .hud7-timer-bg {
+        width: 100%;
+        height: 100%;
+      }
+      .hud7-timer-num {
+        position: absolute;
+        left: calc(92 * var(--h7t));
+        top: calc(48 * var(--h7t));
+        translate: -50% -50%;
+        color: #ffffff;
+        font-family: var(--font-ui);
+        font-size: calc(44 * var(--h7t));
+        line-height: 1;
+      }
+      .hud7-timer.is-low .hud7-timer-num {
+        color: #ff8f86;
       }
 
       /* ------------------------------------------------------------------
@@ -411,7 +559,7 @@
        * 스프라이트와 기절 임팩트(암전·집중선)는 캔버스가 그리고(render/renderer.ts, render/fxImpact.ts),
        * 떠오르는 글자는 여기 DOM 레이어가 맡는다. 어느 쪽에 얹을지는 ui/battleFx.ts 가 정한다.
        * 겹침 순서: 캔버스(월드) < .fx-world 50 < .fx-top 70 < 기술 패널 80 < 메가진화 아이콘 85
-       *            < .hud 100 < .fx-labels 110  (임팩트 중에도 HUD 와 기술 이름표는 보인다)
+       *            < .hud7-layer 100 < .fx-labels 110  (임팩트 중에도 HUD 와 기술 이름표는 보인다)
        * ------------------------------------------------------------------ */
       @font-face {
         font-family: 'BlackHanSans';
@@ -567,15 +715,14 @@
       }
 
       /*
-       * 메가진화 아이콘: 기술 패널 가운데 위에 놓는다.
-       * 왼쪽 끝 = 패널 왼쪽(60) + 패널 너비(4칸×164 + 3×6 = 674) 의 절반 = 397 (1536 기준).
-       * 아래 끝 = 패널 제목 줄(1024 − 66 − 9 = 949) 보다 위 = 1024 − 949 = 75 에서 12 를 뺀 63.
-       * 캔버스는 1080×720 이라 u(1/720) 만큼 곱해서 쓴다: 397·0.703 = 279.1, 63 은 그대로 u 로 센다.
+       * 메가진화 아이콘: 왼쪽 기술 패널(2×2) 가운데 위에 놓는다 (값은 config.ts 의 PANEL_*, 기술 UI 는 1.3배).
+       * 가운데 = 패널 왼쪽(20) + 패널 너비(1.3 × (2칸×230 + 6) = 605.8) 의 절반 = 322.9 (1536 기준) → 322.9·0.703 = 227.0u.
+       * 아래 끝 = 패널 아래(20) + 1.3 × (기술 두 줄 42×2 + 6 + 간격 6 + 이름 줄 18) + 여유(12) = 180.2 → 180.2·0.703 = 126.7u.
        */
       .mega-evo {
         position: absolute;
-        left: calc(279.1 * var(--u));
-        bottom: calc(63 * var(--u));
+        left: calc(227 * var(--u));
+        bottom: calc(126.7 * var(--u));
         transform: translateX(-50%);
         display: flex;
         flex-direction: column;
@@ -649,34 +796,42 @@
        * 자리와 치수는 config.ts 의 PANEL_* 을 JS 가 --panel-* 로 내려 준 값이다 (괄호 안은 그 기본값).
        */
       .move-panel {
-        --cu: calc(0.703125 * var(--u)); /* 캔버스(1080×720)의 1px */
+        /*
+         * 기술 UI 배율 (사용자 요청: 1.3배 — 기술명이 말줄임되지 않게). 패널 안의 모든 치수·글자는
+         * --mu(= 1.3u)와 --cu(= 1.3 × 캔버스 1px)로 쓴다. 화면 가장자리에서의 자리(margin·bottom)만 원래 눈금(--cu0).
+         */
+        --mp: 1.3;
+        --mu: calc(var(--mp) * var(--u));
+        --cu0: calc(0.703125 * var(--u)); /* 캔버스(1536×1024 → 1080×720)의 1px */
+        --cu: calc(var(--mp) * var(--cu0));
         --outline: #161a26;
-        /* 픽셀 글자의 1px 외곽선 (킷 HUD 의 .hud-name 과 같은 방식) */
+        /* 픽셀 글자의 1px 외곽선 (예전 킷 HUD 이름과 같은 방식) */
         --pixel-shadow:
           calc(-1 * var(--cu)) 0 var(--outline), var(--cu) 0 var(--outline), 0 calc(-1 * var(--cu)) var(--outline),
           0 var(--cu) var(--outline), calc(-1 * var(--cu)) calc(-1 * var(--cu)) var(--outline),
           var(--cu) calc(-1 * var(--cu)) var(--outline), calc(-1 * var(--cu)) var(--cu) var(--outline),
           var(--cu) var(--cu) var(--outline);
         position: absolute;
-        bottom: calc(var(--panel-bottom, 20) * var(--cu));
+        bottom: calc(var(--panel-bottom, 20) * var(--cu0));
         width: calc(var(--panel-w, 674) * var(--cu));
         display: flex;
         flex-direction: column;
         gap: calc(6 * var(--cu));
         /* 연출 레이어(.fx-world 50 · .fx-top 70) 위, HUD(100) 아래: 숫자가 패널에 가리지 않게 */
         z-index: 80;
-        image-rendering: pixelated;
-        -webkit-font-smoothing: none;
+        /* 브레이브 UI 그림은 매끈한 래스터라 보간을 켠다 (도구 아이콘도 2026-10-21 부터 매끈한 그림) */
+        image-rendering: auto;
+        -webkit-font-smoothing: antialiased;
         user-select: none;
         /* 필드로 아이콘을 끌어다 놓는 조작(ui/teamBar.ts)을 막지 않는다 */
         pointer-events: none;
       }
       .move-panel--left {
-        left: calc(var(--panel-margin, 60) * var(--cu));
+        left: calc(var(--panel-margin, 60) * var(--cu0));
         --side: var(--left);
       }
       .move-panel--right {
-        right: calc(var(--panel-margin, 60) * var(--cu));
+        right: calc(var(--panel-margin, 60) * var(--cu0));
         --side: var(--right);
       }
 
@@ -686,12 +841,15 @@
         align-items: center;
         gap: calc(4 * var(--cu));
         padding-left: calc(6 * var(--cu));
-        font-family: var(--kit-font);
-        /* 캔버스 판의 `bold 17px`(캔버스 px)과 눈금이 같은 크기 — 1 킷 픽셀 = 1u 라 12u 로 딱 떨어진다 */
-        font-size: calc(12 * var(--u));
+        font-family: var(--brave-font);
+        font-size: calc(12 * var(--mu));
         line-height: calc(18 * var(--cu));
         white-space: nowrap;
-        text-shadow: var(--pixel-shadow);
+        /* 필드 위에 바로 놓이는 글자라 어두운 번짐으로 읽히게 한다 */
+        text-shadow:
+          0 0 calc(2 * var(--mu)) #000,
+          0 0 calc(2 * var(--mu)) #000,
+          0 calc(1 * var(--mu)) calc(1 * var(--mu)) #000;
       }
       .move-side {
         flex: none;
@@ -706,9 +864,12 @@
       }
       .move-item {
         flex: none;
-        width: calc(12 * var(--cu));
-        height: calc(12 * var(--cu));
-        image-rendering: pixelated;
+        /* 2026-10-21: 12 → 24 (사용자: 너무 작다). 줄 높이(18)보다 크지만 위아래를 음수 여백으로 덮어 줄이 밀리지 않는다 */
+        width: calc(24 * var(--cu));
+        height: calc(24 * var(--cu));
+        margin-block: calc(-3 * var(--cu));
+        /* 도구 아이콘(자료/item/item_images, 40×40)은 매끈한 그림이라 줄일 때 보간을 켠다 */
+        image-rendering: auto;
       }
       .move-held {
         color: #ffd9a0;
@@ -733,72 +894,88 @@
         color: #ffb3ab;
       }
 
-      /* ---------- 기술 칸: hp_frame 9-slice + hp_bg 타일 ---------- */
+      /*
+       * ---------- 기술 버튼: 기술박스 v3 (자료/ui/move_box_v3) 2×2 ----------
+       * 그 기술 타입 색의 버튼 그림(212×44, <타입>_normal / 쓰는 중 <타입>_selected)을 3조각으로 깐다:
+       * 왼쪽 원(0~44)·PP 칸(130~212)은 원본 비율 그대로(높이에 맞춘 --mvs = 그림 1px), 가운데 단색만 칸 폭만큼 늘린다.
+       * 조각 주소는 ui/movePanel.ts 가 칸마다 넣는 --mv-<normal|selected>-<l|m|r>. 자리는 v3 README 배치(원본 px):
+       * 왼쪽 원(중심 x23) = 네모 타입 아이콘, 기술명 x43 ~ 오른쪽에서 81, PP 칸 오른쪽에서 10~58(흰 글자 `10/10`).
+       * 다시 쓸 수 있을 때까지는 .move-fill(어두운 막)이 칸 전체를 덮었다가 왼쪽부터 걷힌다 (clip-path, movePanel.ts).
+       */
       .move-boxes {
-        display: flex;
+        display: grid;
+        grid-template-columns: repeat(var(--panel-cols, 2), calc(var(--box-w, 164) * var(--cu)));
         gap: calc(var(--box-gap, 6) * var(--cu));
       }
       .move-box {
-        --type: #666;
         position: relative;
         box-sizing: border-box;
         width: calc(var(--box-w, 164) * var(--cu));
-        height: calc(var(--box-h, 46) * var(--cu));
-        padding: calc(2 * var(--cu)) calc(5 * var(--cu)) calc(2 * var(--cu)) calc(7 * var(--cu));
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        overflow: hidden;
-        color: #fff;
-        /* 빈 칸 바탕은 킷의 타일을 그대로 이어 붙인다 (테두리 안쪽에만 깔린다) */
-        background: var(--kit-ink) url('assets/hud/1x/hp_bg.png') repeat-x 0 0 / calc(4 * var(--cu))
-          calc(10 * var(--cu));
-        background-clip: padding-box;
-        border: calc(4 * var(--cu)) solid transparent;
-        border-image: url('assets/hud/1x/hp_frame.png') 4 / calc(4 * var(--cu));
+        height: calc(var(--box-h, 60) * var(--cu));
+        /* 그림 1px (높이 44 기준) */
+        --mvs: calc(var(--box-h, 60) * var(--cu) / 44);
+        background-image: var(--mv-normal-l), var(--mv-normal-r), var(--mv-normal-m);
+        background-repeat: no-repeat;
+        /* 가운데 조각은 양옆 조각 밑으로 1px 씩 더 깔아 소수 배율에서도 틈이 없게 */
+        background-position: left top, right top, calc(44 * var(--mvs) - 1px) top;
+        background-size:
+          calc(44 * var(--mvs)) 100%,
+          calc(82 * var(--mvs)) 100%,
+          calc(100% - 126 * var(--mvs) + 2px) 100%;
       }
-      /* 쿨타임이 찬 만큼만 타입 색이 왼쪽부터 차오른다 (킷의 HP 채움과 같은 방식) */
+      .move-box.active {
+        background-image: var(--mv-selected-l), var(--mv-selected-r), var(--mv-selected-m);
+      }
+      .move-type-icon {
+        position: absolute;
+        left: calc(23 * var(--mvs));
+        top: 50%;
+        translate: -50% -50%;
+        height: 46%;
+        aspect-ratio: 1;
+        border-radius: calc(2.5 * var(--mu));
+      }
+      /* 쿨타임 중 칸을 덮는 어두운 막: 그림·아이콘·흰 PP 숫자 위, 기술명 아래. 진행만큼 왼쪽부터 걷혀 칸이 밝게 차오른다 */
       .move-fill {
         position: absolute;
-        left: 0;
-        top: 0;
-        bottom: 0;
-        width: 0;
-        background: var(--type);
+        inset: 0;
+        border-radius: 999px;
+        background: rgba(8, 12, 20, 0.62);
+        pointer-events: none;
       }
       .move-box-name,
       .move-box-pp {
-        position: relative;
-        text-shadow: var(--pixel-shadow);
+        position: absolute;
+        top: 0;
+        height: 100%;
+        line-height: calc(var(--box-h, 60) * var(--cu));
+        font-family: var(--brave-font);
+        white-space: nowrap;
       }
       .move-box-name {
+        left: calc(43 * var(--mvs));
+        right: calc(81 * var(--mvs));
         overflow: hidden;
-        font-family: var(--kit-font);
-        /* 캔버스 판의 `bold 16px` 과 눈금이 같은 크기 (11u) */
-        font-size: calc(11 * var(--u));
-        line-height: calc(17 * var(--cu));
-        white-space: nowrap;
         text-overflow: ellipsis;
+        /* 칸을 가로로 넓혀 기술명은 12px 로 가장 긴 이름(8자)까지 그대로 들어간다. 그보다 길면
+           movePanel.ts 가 --name-fit 으로 조금 줄여 말줄임 없이 들어가게 한다 */
+        font-size: calc(12 * var(--u) * var(--name-fit, 1));
+        color: #25303a;
       }
       .move-box-pp {
-        align-self: flex-end;
-        font-family: var(--kit-mono);
-        /* 캔버스 판의 `bold 13px` 과 눈금이 같은 크기 (9u) */
-        font-size: calc(9 * var(--u));
-        line-height: calc(13 * var(--cu));
-        letter-spacing: calc(1 * var(--cu));
+        right: calc(10 * var(--mvs));
+        width: calc(48 * var(--mvs));
+        text-align: center;
+        font-size: calc(8.5 * var(--mu));
+        color: #fff;
+        font-variant-numeric: tabular-nums;
       }
-      /* PP 를 다 쓴 칸은 옅게, 숫자는 붉게 (캔버스 판과 같다) */
+      /* PP 를 다 쓴 칸: 흑백 + 어둡게 (v3 에는 disabled 그림이 없다), 숫자는 붉게 */
       .move-box.off {
-        opacity: 0.55;
+        filter: grayscale(1) brightness(0.7);
       }
       .move-box.off .move-box-pp {
-        color: #ff8a80;
-      }
-      /* 지금 쓰는 중인 기술: 흰 테두리 */
-      .move-box.active {
-        outline: calc(2 * var(--cu)) solid #fff;
-        outline-offset: calc(-2 * var(--cu));
+        color: #ff7a6e;
       }
 
       /*
@@ -888,6 +1065,11 @@
         background: var(--kit-ink);
         image-rendering: pixelated;
         pointer-events: none;
+      }
+      /* 오른쪽 팀 줄 초상화는 좌우로 뒤집어 상대(왼쪽)를 바라보게 한다 (위 HUD 오른쪽 얼굴과 같다).
+         글자로 대신하는 칸(span)은 뒤집지 않는다. */
+      .team-strip-right img.strip-face {
+        transform: scaleX(-1);
       }
       span.strip-face {
         display: flex;
@@ -1727,7 +1909,8 @@
         height: 20px;
         flex: none;
         object-fit: contain;
-        image-rendering: pixelated;
+        /* 40×40 매끈한 그림을 줄여 그린다 (2026-10-21 자료/item/item_images) */
+        image-rendering: auto;
       }
       .pick-tactics .item-icon {
         width: 16px;
@@ -2010,10 +2193,10 @@
       }
       .map-modal-list {
         /* 창이 짧으면 배틀장 목록이 여기서 스크롤된다 (마우스 휠·스크롤바).
-           62vh 로 못박아 두어 창 높이와 무관하게 언제나 스크롤이 살아 있게 한다. */
+           62cqh(1280×720 화면 높이의 62%)로 못박아 두어 창 높이와 무관하게 언제나 스크롤이 살아 있게 한다. */
         flex: 1 1 auto;
         min-height: 0;
-        max-height: 62vh;
+        max-height: 62cqh;
         overflow-y: auto;
         overscroll-behavior: contain;
         scrollbar-width: thin;
@@ -2064,7 +2247,7 @@
         color: var(--muted);
       }
 
-      @media (max-width: 720px) {
+      @container (max-width: 720px) {
         .select-body {
           grid-template-columns: 1fr;
           grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -2092,6 +2275,105 @@
           width: 48px;
           height: 48px;
         }
+      }
+
+      /*
+       * ==================== 배틀 UI v2 (자료/ui/brave_ui_v2_1920x1080) ====================
+       * 양옆 교체 줄에만 쓴다 (위 HUD·남은 시간은 킷/캔버스 그대로, 기술 칸은 위의 .move-box 규칙).
+       * 1920×1080 기준 크기(README_KO.md)를 2/3 로 줄여(--r) 쓴다. 필드(캔버스·카메라)는 건드리지 않는다.
+       * 그림 주소와 글자색은 ui/braveTheme.ts 가 #stage 에 넣는 변수다: 교체 줄 --bs-* (기술 칸은 타입 색 v3 그림이라 테마가 없다)
+       * (개발자 모드 'UI 테마' 탭에서 고른다).
+       */
+      /* ---- 양옆 교체 줄: 사이드 패널 144×1080 한 장(반복·위아래 두 장 없음), 초상화 테두리, HP·교체 게이지 ---- */
+      #stage .team-strip {
+        border: 0;
+        overflow: hidden;
+        background: no-repeat 0 0 / 100% 100%;
+        -webkit-font-smoothing: antialiased;
+      }
+      #stage .team-strip-left {
+        background-image: var(--bs-sidebar-left);
+      }
+      #stage .team-strip-right {
+        background-image: var(--bs-sidebar-right);
+      }
+      #stage .strip-face {
+        padding: calc(5 * var(--u));
+        border: 0;
+        border-image: none;
+        border-radius: calc(9 * var(--u));
+        background: var(--bs-face);
+      }
+      #stage span.strip-face {
+        font-family: var(--brave-font);
+        color: var(--bs-text);
+        text-shadow: none;
+      }
+      /* 초상화 테두리: 얼굴 판 위에 겹친다 (나와 있는 포켓몬 = selected) */
+      #stage .strip-slot::after {
+        content: '';
+        position: absolute;
+        z-index: 1;
+        left: 0;
+        top: 0;
+        width: calc(66 * var(--u));
+        height: calc(66 * var(--u));
+        background: var(--bs-portrait-normal) no-repeat 0 0 / 100% 100%;
+        pointer-events: none;
+      }
+      #stage .strip-slot.out::after {
+        background-image: var(--bs-portrait-selected);
+      }
+      #stage .strip-slot.out .strip-face {
+        outline: none;
+        box-shadow: none;
+      }
+      #stage .strip-num,
+      #stage .strip-shiny,
+      #stage .strip-gender {
+        z-index: 2;
+      }
+      #stage .strip-num {
+        border-color: var(--bs-text);
+        background: var(--bs-face);
+        font-family: var(--brave-font);
+        color: var(--bs-text);
+        text-shadow: none;
+      }
+      #stage .strip-hp {
+        height: calc(8 * var(--u));
+        border-radius: calc(4 * var(--u));
+        background: var(--bs-hp-track) no-repeat 0 0 / 100% 100%;
+      }
+      #stage .strip-hp-fill,
+      #stage .strip-hp-fill.mid,
+      #stage .strip-hp-fill.low {
+        background: var(--bs-hp-fill) no-repeat left center / calc(66 * var(--u)) 100%;
+      }
+      #stage .strip-hp-fill.mid {
+        filter: hue-rotate(-62deg) saturate(1.5);
+      }
+      #stage .strip-hp-fill.low {
+        filter: hue-rotate(-128deg) saturate(1.8);
+      }
+      #stage .strip-cd-label,
+      #stage .strip-cd-text {
+        font-family: var(--brave-font);
+        color: var(--bs-strip-text);
+        text-shadow: none;
+      }
+      #stage .strip-cd-bar {
+        height: calc(6 * var(--u));
+        border-radius: calc(3 * var(--u));
+        background: var(--bs-cooldown-track) no-repeat 0 0 / 100% 100%;
+      }
+      #stage .strip-cd-fill,
+      #stage .strip-cooldown.ready .strip-cd-fill {
+        background: var(--bs-cooldown-fill) no-repeat left center / calc(84 * var(--u)) 100%;
+      }
+      /* 교체할 수 있으면 초록 */
+      #stage .strip-cooldown.ready .strip-cd-fill {
+        filter: hue-rotate(75deg) saturate(1.2);
       }
     </style>
   </head>

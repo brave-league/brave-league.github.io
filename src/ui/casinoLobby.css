@@ -1,0 +1,33 @@
+/* 외출 > 카지노 판 (src/ui/casinoLobby.ts). 판은 battleLobby.css 의 .sky-scene */
+.casino-limit {
+  display: inline-block;
+  margin: 0 0 2px;
+  padding: 2px 10px;
+  border-radius: 8px;
+  background: #ffe4e1;
+  color: #d0261b;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+.sky-choice-tag.casino-used {
+  background: #ffe4e1;
+  color: #b3261e;
+}
+
+/* 지하 투기장 결과 창의 돈 */
+.arena-result-money {
+  margin: 10px 0 0;
+  font-size: 40px;
+  font-weight: 900;
+  text-align: center;
+}
+.arena-result-money.is-win {
+  color: #1a7f37;
+}
+.arena-result-money.is-lose {
+  color: #b3261e;
+}
+.arena-result-money.is-draw {
+  color: #6b5a1f;
+}

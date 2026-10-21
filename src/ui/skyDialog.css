@@ -1,0 +1,68 @@
+/*
+ * 스카이 UI 확인창·버튼 (자료/ui/sky_menu_and_battle_inverse/home_sky, 홈 스카이 메뉴와 같은 그림).
+ * 버튼 그림 button.png(360×72)을 9조각으로 늘려 판과 버튼에 쓴다 (모서리·오른쪽 탭은 그대로).
+ * 그림은 skyArt.css 가 조각을 겹쳐 깐다(틈 없음). 1280×720 화면이라 버튼은 원본의 0.825배(--sky).
+ */
+.sky-button {
+  --sky: 0.825px;
+  display: inline-block;
+  box-sizing: border-box;
+  /* 높이도 정수 px (아래 조각이 소수 픽셀에서 시작하지 않게) */
+  height: round(calc(72 * var(--sky)), 1px);
+  min-width: calc(150 * var(--sky));
+  /* 그림 테두리(위22·오른36·아래22·왼28) + 글자 여백 8 */
+  padding: calc(22 * var(--sky)) calc(44 * var(--sky)) calc(22 * var(--sky)) calc(36 * var(--sky));
+  color: #10308a;
+  font-family: 'Galmuri11B', 'Malgun Gothic', sans-serif;
+  font-size: 22px;
+  line-height: calc(28 * var(--sky));
+  white-space: nowrap;
+  text-align: center;
+  cursor: pointer;
+}
+.sky-button:hover {
+  filter: brightness(1.05) saturate(1.1);
+}
+.sky-button:active {
+  filter: brightness(0.9);
+}
+.sky-button:focus-visible {
+  outline: 2px solid #ffe680;
+  outline-offset: 2px;
+}
+
+/* 확인창: 화면을 어둡게 덮고 가운데에 판 하나 */
+.sky-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  background: rgba(4, 8, 22, 0.55);
+}
+.sky-dialog {
+  box-sizing: border-box;
+  width: 600px;
+  max-width: calc(100% - 48px);
+  /* 판도 같은 버튼 그림 9조각 (테두리 두께는 원본 그대로 = --sky 1px) + 글자 여백 */
+  --sky: 1px;
+  padding: 36px 44px 28px 36px;
+  color: #10308a;
+  font-family: 'Galmuri11B', 'Malgun Gothic', sans-serif;
+  text-align: center;
+}
+.sky-dialog-message {
+  margin: 0 0 18px;
+  font-size: 21px;
+  line-height: 1.55;
+  white-space: pre-line;
+  word-break: keep-all;
+}
+.sky-dialog-actions {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+}
+.sky-dialog-actions .is-no {
+  color: #5a6a8c;
+}

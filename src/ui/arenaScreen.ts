@@ -1,0 +1,321 @@
+// 카지노 > 지하 투기장 예측 화면 (2026-10-21, 규칙 src/app/casino.ts). 사용자가 고른 C안을 세로로 키운 배치:
+//  위 '어느 팀이 승리할까?' / 왼쪽 레드·오른쪽 블루 카드(얼굴·이름·타입·특성·지닌 도구·능력치 육각형+숫자·기술 4·팀 선택)
+//  가운데: 예상 승률·배당 큰 숫자, 승률 띠, 판돈 [−] n G [+] (정보 팝업: 등급별 한도), [예측 시작] / 화면 오른쪽 위 [나가기]
+//  팀을 안 고르고 [예측 시작] → '먼저 팀을 골라 주세요' 토스트.
+// 화면은 1280×720 한 장 기준 px. 배경 자료/ui/brave_ui_assets/.../02_charcoal_gold.png → assets/ui/casino/arena-bg.png
+import { itemIconEl } from '../assets/itemIcon';
+import { ASSET_BASE, portraitUrl } from '../assets/roster';
+import { itemDescription } from '../game/items';
+import { ownedStats } from '../app/career';
+import {
+  BET_LIMITS,
+  BET_MIN,
+  BET_RANKS,
+  BET_STEP,
+  clampBet,
+  maxBet,
+  type ArenaMon,
+  type ArenaOdds,
+  type ArenaTeam,
+} from '../app/casino';
+import type { StatKey } from '../game/build';
+import { DATA } from '../game/data';
+import { rankLabel, rankOf } from '../app/ranks';
+import type { CareerPlayer } from '../shared/types';
+import { el } from './dom';
+import { hoverPopup } from './touchInput';
+import './arenaScreen.css';
+
+/** 육각형 차례 (위에서 시계 방향) */
+const HEX: [StatKey, string][] = [
+  ['hp', 'HP'],
+  ['atk', '공격'],
+  ['def', '방어'],
+  ['spe', '스피드'],
+  ['spd', '특방'],
+  ['spa', '특공'],
+];
+/** 육각형 바깥 끝 = 이 실수치 */
+const HEX_MAX = 250;
+
+export interface ArenaScreenOptions {
+  red: ArenaMon;
+  blue: ArenaMon;
+  odds: ArenaOdds;
+  player: CareerPlayer;
+  /** [예측 시작] (팀·판돈 확정). 오류를 던지면 토스트로 보여 준다. */
+  onStart: (pick: ArenaTeam, bet: number) => Promise<void>;
+  /** [나가기] (횟수를 쓰지 않는다) */
+  onExit: () => void;
+}
+
+const SVG = 'http://www.w3.org/2000/svg';
+function svg<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number>): SVGElementTagNameMap[K] {
+  const node = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  return node;
+}
+
+const typeKo = (type: string): string => DATA.types[type]?.ko ?? type;
+const typeIcon = (type: string): string => `${ASSET_BASE}ui/brave/types/${type.toLowerCase()}.png`;
+
+export class ArenaScreen {
+  readonly root = el('div', 'arena-screen');
+  private pick: ArenaTeam | null = null;
+  private bet: number;
+  private busy = false;
+  private readonly cards: Record<ArenaTeam, HTMLElement>;
+  private readonly amount = el('span', 'arena-amt');
+  private readonly minus = el('button', 'arena-step', '−');
+  private readonly plus = el('button', 'arena-step', '+');
+  private readonly start = el('button', 'arena-start', '예측 시작');
+  private readonly toast = el('div', 'arena-toast');
+  private toastTimer = 0;
+
+  constructor(private readonly options: ArenaScreenOptions) {
+    this.bet = clampBet(BET_MIN, options.player);
+    this.root.setAttribute('role', 'dialog');
+    this.root.setAttribute('aria-label', '지하 투기장');
+    this.root.style.setProperty('--arena-bg', `url("${ASSET_BASE}ui/casino/arena-bg.png")`);
+    this.root.addEventListener('pointerdown', (event) => event.stopPropagation());
+    this.cards = { red: this.card('red', options.red), blue: this.card('blue', options.blue) };
+    this.root.append(el('h1', 'arena-title', '어느 팀이 승리할까?'), this.cards.red, this.center(), this.cards.blue, this.toast);
+    this.refresh();
+  }
+
+  show(): void {
+    if (this.root.isConnected) return;
+    document.body.append(this.root);
+    window.addEventListener('keydown', this.onKey, true);
+  }
+
+  close(): void {
+    window.removeEventListener('keydown', this.onKey, true);
+    window.clearTimeout(this.toastTimer);
+    this.root.remove();
+  }
+
+  /** probe·디버그용 */
+  state(): { pick: ArenaTeam | null; bet: number; max: number; busy: boolean } {
+    return { pick: this.pick, bet: this.bet, max: maxBet(this.options.player), busy: this.busy };
+  }
+
+  private onKey = (event: KeyboardEvent): void => {
+    if (event.code !== 'Escape' || this.busy) return;
+    event.preventDefault();
+    event.stopPropagation();
+    this.options.onExit();
+  };
+
+  // ---- 카드 ----
+
+  private card(team: ArenaTeam, mon: ArenaMon): HTMLElement {
+    const { entry, owned } = mon;
+    const card = el('section', `arena-card is-${team}`);
+    card.dataset.team = team;
+    const head = el('header', 'arena-card-head');
+    head.append(el('span', 'arena-team', team === 'red' ? '레드팀' : '블루팀'), el('span', 'arena-lv', `Lv.${owned.level}`));
+
+    const top = el('div', 'arena-top');
+    const face = document.createElement('img');
+    face.className = 'arena-face';
+    face.src = portraitUrl(entry, owned.shiny, owned.gender === 'female');
+    face.alt = '';
+    face.draggable = false;
+    const id = el('div', 'arena-id');
+    const types = el('div', 'arena-types');
+    for (const type of entry.types) {
+      const badge = el('span', 'arena-type');
+      badge.dataset.type = type;
+      const icon = document.createElement('img');
+      icon.src = typeIcon(type);
+      icon.alt = '';
+      badge.append(icon, el('span', '', typeKo(type)));
+      types.append(badge);
+    }
+    id.append(el('h2', 'arena-name', owned.nickname || entry.ko), types);
+    top.append(face, id);
+
+    const ability = DATA.abilities[owned.ability];
+    const ab = el('p', 'arena-ability');
+    ab.append(el('b', '', ability?.ko ?? owned.ability), el('span', '', ability?.koDesc ?? ''));
+    // 지닌 도구 (변수: 예상 승률에는 넣지 않는다)
+    const held = el('p', 'arena-item');
+    if (owned.item) held.append(itemIconEl(owned.item), el('b', '', DATA.items[owned.item]?.ko ?? owned.item), el('span', '', itemDescription(owned.item) ?? ''));
+    else held.append(el('b', '', '지닌 도구 없음'));
+
+    const moves = el('ul', 'arena-moves');
+    for (const moveId of owned.moves) {
+      const move = DATA.moves[moveId];
+      const li = el('li', 'arena-move');
+      li.dataset.move = moveId;
+      const icon = document.createElement('img');
+      icon.src = typeIcon(move?.type ?? 'Normal');
+      icon.alt = '';
+      li.append(icon, el('span', '', move?.ko ?? moveId), el('b', '', move && move.category !== 'Status' && move.power > 0 ? String(move.power) : '—'));
+      moves.append(li);
+    }
+
+    const pick = el('button', 'arena-pick', `${team === 'red' ? '레드팀' : '블루팀'} 선택`);
+    pick.type = 'button';
+    pick.dataset.pick = team;
+    pick.addEventListener('click', () => {
+      if (this.busy) return;
+      this.pick = team;
+      this.refresh();
+    });
+
+    card.append(head, top, ab, held, this.hexagon(mon, team === 'red' ? '#ff4d4d' : '#4da3ff'), moves, pick);
+    return card;
+  }
+
+  private hexagon(mon: ArenaMon, color: string): HTMLElement {
+    const stats = ownedStats(mon.entry, mon.owned);
+    const wrap = el('div', 'arena-hex');
+    const R = 74;
+    const C = 110;
+    const root = svg('svg', { width: 220, height: 206, viewBox: '0 -8 220 214' });
+    const pt = (i: number, r: number): [number, number] => [C + r * Math.sin((Math.PI / 3) * i), 100 - r * Math.cos((Math.PI / 3) * i)];
+    const ring = (f: number) => HEX.map((_, i) => pt(i, R * f).join(',')).join(' ');
+    root.append(svg('polygon', { points: ring(1), class: 'arena-hex-frame' }), svg('polygon', { points: ring(0.5), class: 'arena-hex-grid' }));
+    const poly = HEX.map(([key], i) => pt(i, R * Math.min(1, stats[key] / HEX_MAX)).join(',')).join(' ');
+    root.append(svg('polygon', { points: poly, fill: `${color}55`, stroke: color, 'stroke-width': 2.5 }));
+    HEX.forEach(([key, label], i) => {
+      const [x, y] = pt(i, R + 19);
+      const name = svg('text', { x, y: y - 3, class: 'arena-hex-label', 'text-anchor': 'middle' });
+      name.textContent = label;
+      const value = svg('text', { x, y: y + 13, class: 'arena-hex-value', 'text-anchor': 'middle' });
+      value.textContent = String(stats[key]);
+      value.dataset.stat = key;
+      root.append(name, value);
+    });
+    wrap.append(root);
+    return wrap;
+  }
+
+  // ---- 가운데 ----
+
+  private center(): HTMLElement {
+    const center = el('div', 'arena-center');
+    const { odds } = this.options;
+    const rate = (team: ArenaTeam): HTMLElement => {
+      const box = el('div', `arena-rate is-${team}`);
+      box.dataset.rate = team;
+      const win = team === 'red' ? odds.redWin : odds.blueWin;
+      const mult = team === 'red' ? odds.redOdds : odds.blueOdds;
+      box.append(el('small', '', '예상 승률'), el('strong', 'arena-rate-win', `${Math.round(win * 100)}%`), el('em', 'arena-rate-odds', `배당 ×${mult.toFixed(2)}`));
+      return box;
+    };
+    const versus = el('div', 'arena-versus');
+    versus.append(rate('red'), el('div', 'arena-vs', 'VS'), rate('blue'));
+    const tug = el('div', 'arena-tug');
+    const red = el('div', 'arena-tug-red');
+    red.style.width = `${Math.round(odds.redWin * 100)}%`;
+    tug.append(red, el('div', 'arena-tug-blue'));
+
+    const bet = el('div', 'arena-bet');
+    const row = el('div', 'arena-bet-row');
+    this.minus.type = 'button';
+    this.minus.dataset.action = 'minus';
+    this.minus.setAttribute('aria-label', `${BET_STEP} G 줄이기`);
+    this.minus.addEventListener('click', () => this.step(-BET_STEP));
+    this.plus.type = 'button';
+    this.plus.dataset.action = 'plus';
+    this.plus.setAttribute('aria-label', `${BET_STEP} G 늘리기`);
+    this.plus.addEventListener('click', () => this.step(BET_STEP));
+    row.append(this.minus, this.amount, this.plus, this.info());
+    this.start.type = 'button';
+    this.start.dataset.action = 'start';
+    this.start.addEventListener('click', () => void this.begin());
+    bet.append(el('span', 'arena-bet-label', `배팅 금액 (${BET_STEP} G 단위)`), row);
+    if (maxBet(this.options.player) === 0) bet.append(el('p', 'arena-broke', `가진 돈이 ${BET_MIN.toLocaleString('ko-KR')} G 보다 적어 걸 수 없습니다.`));
+    bet.append(this.start);
+
+    const exit = el('button', 'arena-exit', '나가기');
+    exit.type = 'button';
+    exit.dataset.action = 'exit';
+    exit.addEventListener('click', () => {
+      if (!this.busy) this.options.onExit();
+    });
+    // 승률 띠 밑 안내 (사용자 지시 2026-10-21)
+    const note = el('p', 'arena-tug-note', '지닌 도구는 승률계산에 포함되어 있지 않습니다.');
+    center.append(versus, tug, note, bet);
+    // [나가기]는 화면 오른쪽 위 (사용자 지시 2026-10-21)
+    this.root.append(exit);
+    return center;
+  }
+
+  /** (정보): 올리면 등급별 판돈 한도 팝업 */
+  private info(): HTMLElement {
+    const wrap = el('span', 'arena-info');
+    wrap.tabIndex = 0;
+    wrap.dataset.arenaInfo = '';
+    wrap.append(el('span', 'arena-info-label', 'ⓘ 정보'));
+    const tip = el('div', 'arena-info-tip');
+    tip.append(el('strong', '', '배팅 한도'));
+    const list = el('ul', '');
+    for (const rank of BET_RANKS) {
+      const li = el('li', rank === rankOf(this.options.player.rank) ? 'is-mine' : '', rankLabel(rank));
+      li.append(el('b', '', `최대 ${BET_LIMITS[rank].toLocaleString('ko-KR')} G`));
+      list.append(li);
+    }
+    tip.append(list, el('p', '', `최소 ${BET_MIN.toLocaleString('ko-KR')} G · 가진 돈보다 많이 걸 수 없습니다.`));
+    wrap.append(tip);
+    // 마우스는 올리면, 터치는 탭하면 열린다 (touchInput.ts)
+    hoverPopup(wrap);
+    wrap.addEventListener('focus', () => wrap.classList.add('is-open'));
+    wrap.addEventListener('blur', () => wrap.classList.remove('is-open'));
+    return wrap;
+  }
+
+  private step(delta: number): void {
+    if (this.busy) return;
+    this.bet = clampBet(this.bet + delta, this.options.player);
+    this.refresh();
+  }
+
+  private refresh(): void {
+    const max = maxBet(this.options.player);
+    this.amount.textContent = `${this.bet.toLocaleString('ko-KR')} G`;
+    this.amount.dataset.bet = String(this.bet);
+    this.minus.disabled = this.busy || this.bet <= BET_MIN || max === 0;
+    this.plus.disabled = this.busy || this.bet >= max;
+    this.start.disabled = this.busy || max === 0;
+    for (const team of ['red', 'blue'] as ArenaTeam[]) {
+      const card = this.cards[team];
+      const on = this.pick === team;
+      card.classList.toggle('is-picked', on);
+      const button = card.querySelector<HTMLButtonElement>('.arena-pick')!;
+      button.classList.toggle('is-on', on);
+      button.setAttribute('aria-pressed', String(on));
+      button.textContent = `${on ? '✔ ' : ''}${team === 'red' ? '레드팀' : '블루팀'} 선택`;
+    }
+  }
+
+  private showToast(text: string): void {
+    this.toast.textContent = text;
+    this.toast.classList.remove('is-on');
+    void this.toast.offsetWidth;
+    this.toast.classList.add('is-on');
+    window.clearTimeout(this.toastTimer);
+    this.toastTimer = window.setTimeout(() => this.toast.classList.remove('is-on'), 1600);
+  }
+
+  private async begin(): Promise<void> {
+    if (this.busy) return;
+    if (!this.pick) {
+      this.showToast('먼저 팀을 골라 주세요');
+      return;
+    }
+    if (maxBet(this.options.player) === 0) return;
+    this.busy = true;
+    this.refresh();
+    try {
+      await this.options.onStart(this.pick, this.bet);
+    } catch (error) {
+      this.busy = false;
+      this.refresh();
+      this.showToast(error instanceof Error ? error.message : '시작하지 못했습니다.');
+    }
+  }
+}

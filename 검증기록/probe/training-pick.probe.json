@@ -1,0 +1,49 @@
+{
+  "rollSample": {
+    "great": 4029,
+    "good": 12025,
+    "fail": 3946
+  },
+  "menu": [
+    "포켓몬",
+    "훈련",
+    "운영",
+    "상점",
+    "외출"
+  ],
+  "hudBefore": "낮",
+  "scene": {
+    "x": 260,
+    "y": 60,
+    "w": 760,
+    "h": 640,
+    "right": 1020
+  },
+  "cards": [
+    "파이리Lv.5노력치 0 / 510",
+    "이상해씨Lv.5노력치 504 / 510"
+  ],
+  "checks": {
+    "rollGreat": true,
+    "rollGood": true,
+    "rollFail": true,
+    "rollRatio": true,
+    "roomStat": true,
+    "roomTotal": true,
+    "canAdd": true,
+    "finishRule": true,
+    "applyHpUp": true,
+    "applyNoTurn": true,
+    "farmShown": true,
+    "menuOrder": true,
+    "pokemonOnlyBox": true,
+    "trainingSubmenu": true,
+    "opened": true,
+    "lobbySize": true,
+    "hourglassFirst": true,
+    "pickList": true,
+    "pickByCard": true,
+    "pickBack": true
+  },
+  "failed": []
+}

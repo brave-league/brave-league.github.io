@@ -1,0 +1,29 @@
+{
+  "menu": [
+    "몬스터볼",
+    "먹이",
+    "돌"
+  ],
+  "checks": {
+    "baseCaterpie": true,
+    "baseStarter": true,
+    "startState": true,
+    "chanceBall": true,
+    "chanceBonus": true,
+    "chanceCap": true,
+    "baitRock": true,
+    "clamp": true,
+    "ballOutcome": true,
+    "flee": true,
+    "capacity": true,
+    "boxWhenFull": true,
+    "ranchByRank": true,
+    "caughtFresh": true,
+    "inSafari": true,
+    "menu3": true,
+    "ballMenu": true,
+    "infinite": true,
+    "menuBottomCenter": true
+  },
+  "failed": []
+}

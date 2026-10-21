@@ -6,6 +6,7 @@ import {
   readAuthRedirectError,
   type AuthService,
 } from '../app/auth';
+import { createBraveMotion, type BraveMotion } from './braveMotion';
 import './loginScreen.css';
 
 /** 개발 서버에서만 보이는 DEV 메뉴. 로그인/세이브 흐름과 무관하게 화면만 고른다. */
@@ -46,6 +47,8 @@ export class LoginScreen {
   private profile: AuthProfile | null = null;
   private busy = false;
   private closed = false;
+  /** 움직이는 배경 장면 (닫을 때 푼다) */
+  motion: BraveMotion | null = null;
 
   constructor(options: LoginScreenOptions) {
     this.options = options;
@@ -58,8 +61,11 @@ export class LoginScreen {
     this.root.setAttribute('aria-label', '로그인');
     this.root.dataset.authConfigured = String(this.auth.configured);
     // 배경 그림은 BASE_URL 을 타는 ASSET_BASE 로 넣는다 (GitHub Pages 하위 경로·Electron 모두 같은 규칙).
-    this.root.style.backgroundImage = `url("${ASSET_BASE}ui/title-screen.png")`;
+    // 브레이브 UI 팩의 08 흑백 배경 (자료/ui/brave_ui_assets → scripts/brave-ui.mjs).
+    // 위 그림은 움직이는 배경(아래 startMotion)이 준비되기 전·실패했을 때 보이는 정지 그림이다.
+    this.root.style.backgroundImage = `url("${ASSET_BASE}ui/brave/login.png")`;
     this.root.innerHTML = `
+      <canvas class="login-motion" aria-hidden="true"></canvas>
       <div class="login-content">
         <div class="login-logo-wrap">
           <img
@@ -111,6 +117,7 @@ export class LoginScreen {
     if (devOptions) this.buildDevMenu(devOptions);
     document.body.append(this.root);
     document.body.classList.add('login-open');
+    void this.startMotion();
 
     const status = this.root.querySelector<HTMLElement>('.login-status');
     const lead = this.root.querySelector<HTMLElement>('.login-lead');
@@ -278,13 +285,13 @@ export class LoginScreen {
 
   private playAsGuest(): void {
     if (this.busy) return;
-    // 홈 UI 이식 전까지는 게스트를 골라도 화면을 바꾸지 않는다.
+    // 화면 전환은 main.ts 가 맡는다 (처음이면 파트너 고르기, 아니면 목장).
     this.options.onGuest?.();
   }
 
   private continueGame(): void {
     if (this.busy || !this.profile) return;
-    // 홈 UI 이식 전까지는 로그인 후에도 로그인 화면을 유지한다.
+    // 화면 전환은 main.ts 가 맡는다 (처음이면 파트너 고르기, 아니면 목장).
     this.options.onSignedIn?.(this.profile);
   }
 
@@ -328,9 +335,39 @@ export class LoginScreen {
     this.status.classList.toggle('is-error', isError);
   }
 
+  /**
+   * 움직이는 배경 (자료/ui/web_motion_asset): 파랑·보라 줄·입자가 대각선으로 흐른다.
+   * 로그인 화면에서는 가운데 돌아가는 몬스터볼을 그리지 않는다 (사용자 지시 2026-10-20 — 볼은 화면 전환 로딩 막에만, src/ui/loadingCurtain.ts).
+   * OS '동작 줄이기'면 첫 장면만 그리고 멈춘다. 준비되면 캔버스가 정지 그림 위로 서서히 나타난다.
+   */
+  private async startMotion(): Promise<void> {
+    const canvas = this.root.querySelector<HTMLCanvasElement>('.login-motion');
+    if (!canvas) return;
+    try {
+      const scene = await createBraveMotion({
+        canvas,
+        backgroundUrl: `${ASSET_BASE}ui/brave/motion/background.png`,
+        ballUrl: `${ASSET_BASE}ui/brave/motion/pokeball.png`,
+        options: { ballOpacity: 0 },
+        autoplay: !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+      });
+      if (this.closed) {
+        scene.destroy();
+        return;
+      }
+      this.motion = scene;
+      canvas.classList.add('is-ready');
+    } catch (error) {
+      // 정지 그림이 그대로 남는다
+      console.warn('로그인 배경 모션을 시작하지 못했습니다', error);
+    }
+  }
+
   private close(): void {
     if (this.closed) return;
     this.closed = true;
+    this.motion?.destroy();
+    this.motion = null;
     this.root.classList.add('is-closing');
     document.body.classList.remove('login-open');
     window.setTimeout(() => this.root.remove(), 190);

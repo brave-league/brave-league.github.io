@@ -1,0 +1,73 @@
+{
+  "base": {
+    "great": 3965,
+    "good": 12017,
+    "fail": 2014,
+    "disaster": 2004
+  },
+  "pref": {
+    "great": 3961,
+    "good": 14053,
+    "fail": 993,
+    "disaster": 993
+  },
+  "badSeen": {
+    "great": [
+      0
+    ],
+    "good": [
+      1,
+      2
+    ],
+    "fail": [
+      3
+    ],
+    "disaster": [
+      4,
+      5
+    ]
+  },
+  "hudBefore": {
+    "period": "낮",
+    "money": "1,000 G"
+  },
+  "scene": {
+    "x": 260,
+    "y": 56.125,
+    "w": 760,
+    "h": 647.734375,
+    "bottom": 703.859375
+  },
+  "jobCards": [
+    "발전소우대 타입: 전기·강철·불꽃(성공률 +10%)수당 0 ~ 800G",
+    "공사현장우대 타입: 격투·바위·땅(성공률 +10%)수당 0 ~ 800G",
+    "택배 서비스우대 타입: 비행·노말(성공률 +10%)수당 0 ~ 800G",
+    "포켓몬센터우대 타입: 페어리·풀·물(성공률 +10%)수당 0 ~ 800G",
+    "약제실우대 타입: 벌레·독(성공률 +10%)수당 0 ~ 800G",
+    "심령스팟우대 타입: 고스트·악·에스퍼(성공률 +10%)수당 0 ~ 800G",
+    "극지 탐험우대 타입: 얼음·드래곤(성공률 +10%)수당 0 ~ 800G"
+  ],
+  "checks": {
+    "sevenJobs": true,
+    "linePools": true,
+    "preferred": true,
+    "oddsBase": true,
+    "oddsPreferred": true,
+    "ratioBase": true,
+    "ratioPreferred": true,
+    "moneyRange": true,
+    "badLineCounts": true,
+    "fiveUniqueLines": true,
+    "josa": true,
+    "applyMoney": true,
+    "farmShown": true,
+    "outingThird": true,
+    "opened": true,
+    "lobbySize": true,
+    "hourglassFirst": true,
+    "grid43": true,
+    "previews": true,
+    "prefText": true
+  },
+  "failed": []
+}

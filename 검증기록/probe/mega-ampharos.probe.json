@@ -1,0 +1,34 @@
+{
+  "sheet": {
+    "frame": "48x84",
+    "cells": 32,
+    "strays": []
+  },
+  "scale": 0.666667,
+  "world": [
+    96.000048,
+    168.00008400000002
+  ],
+  "shinyWorld": [
+    96,
+    168
+  ],
+  "battle": {
+    "name": "메가전룡",
+    "megaed": true,
+    "frame": "48x84",
+    "scale": 0.666667
+  },
+  "checks": {
+    "formFound": true,
+    "sheetGrid": true,
+    "noStrayBits": true,
+    "scaleTwoThirds": true,
+    "integerPixel": true,
+    "oldWorldSize": true,
+    "sameAsShiny": true,
+    "ampharosInRoster": true,
+    "battleMega": true
+  },
+  "failed": []
+}

@@ -1,0 +1,53 @@
+{
+  "reward": {
+    "level": 16,
+    "notices": {
+      "evolve": {
+        "at": 1792429060665,
+        "snoozed": false
+      }
+    },
+    "pending": []
+  },
+  "bubbles": {
+    "a": "evolve",
+    "b": "evolve",
+    "c": "learn"
+  },
+  "dock": {
+    "evolve": 2,
+    "learn": 2
+  },
+  "dockPos": {
+    "right": 16,
+    "top": 200
+  },
+  "zoom": {
+    "max": 0.6666666666666666,
+    "min": 0.2962962962962963
+  },
+  "bubbleWidth": {
+    "atMax": 52,
+    "atMin": 52,
+    "cssSize": 52
+  },
+  "gapAtMin": 3.25848388671875,
+  "checks": {
+    "rewardLevel16": true,
+    "rewardEvolveNotice": true,
+    "rewardLearnNotice": true,
+    "farmShown": true,
+    "bubbleA": true,
+    "bubbleBLatestOnly": true,
+    "bubbleC": true,
+    "countC": true,
+    "iconsLoaded": true,
+    "dockEvolve2": true,
+    "dockLearn2": true,
+    "dockRight": true,
+    "sameSize": true,
+    "sizeMatches": true,
+    "anchoredAtMin": true
+  },
+  "failed": []
+}

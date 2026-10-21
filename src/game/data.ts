@@ -5,6 +5,7 @@ import { weatherNow } from './climate';
 import { applyDurations } from './durations';
 import { applyDamage } from './damage';
 import { applyAilmentFx } from './ailmentFx';
+import { loadExpData } from './exp';
 import { STATS } from './stats';
 
 export interface TypeInfo {
@@ -153,6 +154,8 @@ export const STRUGGLE_ID = 'struggle';
 export const DATA = {
   moves: {} as Record<string, MoveDef>,
   learnsets: {} as Record<string, string[]>,
+  /** 레벨업 기술표: dataId -> [[레벨, 기술ID], ...] (레벨순, scripts/fetch-levelup.mjs). 0 은 진화할 때 배우는 기술 */
+  levelup: {} as Record<string, Array<[number, string]>>,
   types: {} as Record<string, TypeInfo>,
   typeOrder: [] as string[],
   typechart: {} as Record<string, Record<string, number>>,
@@ -182,7 +185,7 @@ async function fetchJson<T>(file: string): Promise<T> {
 }
 
 export async function loadGameData(): Promise<void> {
-  const [moves, learnsets, types, typechart, abilities, items, vfx, weights, durations] =
+  const [moves, learnsets, types, typechart, abilities, items, vfx, weights, durations, levelup] =
     await Promise.all([
       fetchJson<Record<string, MoveData>>('moves.json'),
       fetchJson<Record<string, string[]>>('learnsets.json'),
@@ -198,9 +201,12 @@ export async function loadGameData(): Promise<void> {
       fetchJson<{ durations?: unknown; damage?: unknown; ailmentFx?: unknown }>('durations.json').catch(
         (): { durations?: unknown; damage?: unknown; ailmentFx?: unknown } => ({}),
       ),
+      // 레벨업 기술표 (npm run fetch-levelup → npm run assets). 없으면 첫 파트너는 기본 기술을 쓴다.
+      fetchJson<Record<string, Array<[number, string]>>>('levelup.json').catch(() => ({})),
     ]);
   for (const [id, move] of Object.entries(moves)) DATA.moves[id] = parseMove(id, move);
   DATA.learnsets = learnsets;
+  DATA.levelup = levelup;
   DATA.types = types.types;
   DATA.typeOrder = types.order;
   DATA.typechart = typechart;
@@ -218,6 +224,8 @@ export async function loadGameData(): Promise<void> {
   applyDurations(durations.durations);
   applyDamage(durations.damage);
   applyAilmentFx(durations.ailmentFx);
+  // 경험치표도 같은 시점에 읽는다 (첫 파트너·개발 홈 개체를 만들기 전).
+  await loadExpData();
 }
 
 /**
@@ -617,4 +625,41 @@ export function defaultMoves(entry: RosterEntry, atk: number, spa: number): stri
   for (const move of statuses) take(move);
 
   return picked.length > 0 ? picked.map((move) => move.id) : [STRUGGLE_ID];
+}
+
+/**
+ * 그 레벨까지 레벨업으로 배우는 기술 (배운 순서대로, 같은 기술은 한 번). 진화할 때 배우는 기술(레벨 0)은 뺀다.
+ * 표가 없으면 빈 배열.
+ */
+export function levelUpMovesAt(dataId: string | null, level: number): string[] {
+  const list = dataId ? DATA.levelup[dataId] : undefined;
+  if (!list) return [];
+  const out: string[] = [];
+  for (const [at, move] of list) {
+    if (at < 1 || at > level || !DATA.moves[move]) continue;
+    const i = out.indexOf(move);
+    if (i >= 0) out.splice(i, 1);
+    out.push(move);
+  }
+  return out;
+}
+
+/**
+ * 레벨이 fromLevel → toLevel 로 오를 때 새로 배우는 레벨업 기술.
+ * 이 게임에서 쓸 수 있는 기술만, 배운 순서대로, 같은 기술은 한 번. 진화할 때 배우는 기술(레벨 0)은 뺀다.
+ */
+export function levelUpMovesBetween(
+  dataId: string | null,
+  fromLevel: number,
+  toLevel: number,
+): string[] {
+  const list = dataId ? DATA.levelup[dataId] : undefined;
+  if (!list || toLevel <= fromLevel) return [];
+  const out: string[] = [];
+  for (const [at, move] of list) {
+    if (at <= fromLevel || at > toLevel) continue;
+    if (!DATA.moves[move]?.usable) continue;
+    if (!out.includes(move)) out.push(move);
+  }
+  return out;
 }

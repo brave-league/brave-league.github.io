@@ -1,0 +1,71 @@
+{
+  "viewport": [
+    1920,
+    1032
+  ],
+  "frame": [
+    42.7,
+    0,
+    1834.7,
+    1032
+  ],
+  "logical": [
+    1280,
+    720
+  ],
+  "scale": 1.4334,
+  "stage": [
+    42.7,
+    0,
+    1834.7,
+    1032
+  ],
+  "login": [
+    42.7,
+    0,
+    1834.7,
+    1032
+  ],
+  "uiRatio": [
+    0.4375,
+    0.4094,
+    0.2812,
+    0.4551
+  ],
+  "home": [
+    42.7,
+    0,
+    1834.7,
+    1032
+  ],
+  "loadButton": [
+    437.7,
+    22.9,
+    194.7,
+    51.6
+  ],
+  "dragCenter": [
+    593,
+    619
+  ],
+  "dragTarget": [
+    593,
+    619
+  ],
+  "checks": {
+    "frameIs16by9": true,
+    "frameFitsWindow": true,
+    "frameCentered": true,
+    "barsBlack": true,
+    "logical1280x720": true,
+    "scaleMatchesWindow": true,
+    "stageFillsFrame": true,
+    "loginFillsFrame": true,
+    "loginNoScroll": true,
+    "homeFillsFrame": true,
+    "homeBarsStillBlack": true,
+    "loadButtonInsideFrame": true,
+    "dragFollowsPointer": true
+  },
+  "failed": []
+}

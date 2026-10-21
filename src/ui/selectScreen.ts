@@ -76,6 +76,8 @@ export interface TeamPick {
   autoSend: boolean;
   /** 메가진화를 사람이 정하는지(선택), AI 가 정하는지(자동) */
   mega: MegaMode;
+  /** AI 가 스스로 교체하지 않는다 (프리배틀 야생) */
+  noSwitch?: boolean;
 }
 
 /** 한 팀에 넣을 수 있는 포켓몬 수 */

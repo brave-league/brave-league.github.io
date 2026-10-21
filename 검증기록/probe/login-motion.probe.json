@@ -1,0 +1,34 @@
+{
+  "logoAnim": [
+    "login-logo-breathe",
+    "3.2s",
+    "infinite"
+  ],
+  "glow": {
+    "low": "drop-shadow(rgb(255, 226, 120) 0px 0px 2px) drop-shadow(rgba(255, 196, 40, 0.6) 0px 0px 7px) drop-shadow(rgba(255, 170, 20, 0.24) 0px 0px 14px)",
+    "high": "drop-shadow(rgb(255, 248, 200) 0px 0px 3px) drop-shadow(rgba(255, 210, 70, 0.72) 0px 0px 11px) drop-shadow(rgba(255, 180, 20, 0.5) 0px 0px 24px)"
+  },
+  "diff": {
+    "ball": 0,
+    "rails": 31.9
+  },
+  "checks": {
+    "loginShown": true,
+    "canvas": true,
+    "ready": true,
+    "resolution": true,
+    "fillsScreen": true,
+    "behindAndPassThrough": true,
+    "sceneExposed": true,
+    "noBall": true,
+    "playing": true,
+    "logoGlowAnim": true,
+    "logoGlowShape": true,
+    "logoBreathes": true,
+    "centerStill": true,
+    "railsMove": true,
+    "timeAdvances": true,
+    "destroyedOnClose": true
+  },
+  "failed": []
+}

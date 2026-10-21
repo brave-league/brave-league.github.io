@@ -1,0 +1,601 @@
+/*
+ * 외출 > 배틀 로비·출전 선택·결과·기술 습득 (src/ui/battleLobby.ts, battleResultScreen.ts, moveLearnPanel.ts).
+ * 판은 홈 스카이 메뉴와 같은 버튼 9조각(skyArt.css)을 쓴다. 화면은 1280×720 한 장 기준 px.
+ */
+.sky-scene-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  padding: 18px;
+  background: rgba(4, 8, 22, 0.58);
+  font-family: var(--font-ui);
+  color: #10308a;
+}
+.sky-scene-backdrop[hidden] {
+  display: none;
+}
+
+.sky-scene {
+  --sky: 1px;
+  position: relative;
+  box-sizing: border-box;
+  width: 760px;
+  max-width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 36px 44px 28px 36px;
+  color: #10308a;
+  font-family: var(--font-ui);
+  text-align: left;
+  animation: sky-scene-in 180ms ease-out;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(16, 48, 138, 0.4) transparent;
+}
+.sky-scene.is-learn {
+  width: 700px;
+}
+.sky-scene.is-result {
+  width: 720px;
+}
+@keyframes sky-scene-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.sky-scene-head {
+  margin-bottom: 14px;
+}
+.sky-scene-kicker {
+  margin: 0;
+  color: #4b5f8f;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+}
+.sky-scene-title {
+  margin: 4px 0 6px;
+  font-size: 30px;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  word-break: keep-all;
+}
+.sky-scene-title.is-win {
+  color: #1a7f37;
+}
+.sky-scene-title.is-lose {
+  color: #b3261e;
+}
+.sky-scene-title.is-draw {
+  color: #6b5a1f;
+}
+.sky-scene-lead {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.55;
+  word-break: keep-all;
+}
+.sky-scene-sub {
+  margin: 6px 0 0;
+  color: #3a4d7a;
+  font-family: var(--font-text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.sky-scene-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sky-scene-note {
+  margin: 2px 0 0;
+  color: #3a4d7a;
+  font-family: var(--font-text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.sky-scene-error {
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #ffe9e6;
+  color: #b3261e;
+  font-family: var(--font-text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.sky-scene-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+}
+.sky-scene.is-result .sky-scene-foot {
+  justify-content: center;
+}
+.sky-scene.is-learn .sky-scene-foot {
+  justify-content: flex-start;
+}
+
+/* ---- 큰 선택 줄 ---- */
+.sky-choice {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 18px 14px;
+  border: 2px solid rgba(16, 48, 138, 0.18);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.58);
+  color: #10308a;
+  font-family: var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease, transform 80ms ease;
+}
+.sky-choice:hover:not(:disabled):not(.is-soon) {
+  border-color: #10308a;
+  background: #ffffff;
+}
+.sky-choice:active:not(:disabled):not(.is-soon) {
+  transform: translateY(1px);
+}
+.sky-choice:focus-visible,
+.sky-mon-card:focus-visible,
+.sky-move-pick:focus-visible {
+  outline: 2px solid #ffe680;
+  outline-offset: 2px;
+}
+.sky-choice:disabled,
+.sky-choice.is-soon {
+  cursor: default;
+  opacity: 0.55;
+}
+.sky-choice-title {
+  font-size: 21px;
+  line-height: 1.25;
+}
+.sky-choice-desc {
+  color: #3a4d7a;
+  font-family: var(--font-text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.sky-choice-tag {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  translate: 0 -50%;
+  padding: 2px 9px 3px;
+  border-radius: 8px;
+  background: #10308a;
+  color: #ffffff;
+  font-family: var(--font-ui);
+  font-size: 12px;
+}
+
+/* ---- 출전 포켓몬 ---- */
+.sky-party {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sky-party-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.sky-mon-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 2px solid rgba(16, 48, 138, 0.18);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.58);
+  color: #10308a;
+  font-family: var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease, transform 80ms ease;
+}
+.sky-mon-card:hover {
+  border-color: #10308a;
+  background: #ffffff;
+}
+.sky-mon-card:active {
+  transform: translateY(1px);
+}
+.sky-mon-card.is-selected {
+  border-color: #e0a51c;
+  background: #fff7d6;
+  box-shadow: 0 0 0 2px rgba(255, 217, 74, 0.45);
+}
+.sky-mon-face {
+  position: relative;
+  flex: none;
+  width: 62px;
+  height: 62px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: rgba(16, 48, 138, 0.08);
+  overflow: hidden;
+}
+.sky-mon-face img,
+.sky-result-face img,
+.sky-move-learn-face img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.sky-mon-order {
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 3px;
+  border-radius: 9px;
+  background: #e0a51c;
+  color: #ffffff;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 18px;
+  text-align: center;
+}
+.sky-mon-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+.sky-mon-name {
+  overflow: hidden;
+  font-size: 16px;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sky-mon-level {
+  color: #3a4d7a;
+  font-size: 13px;
+}
+.sky-mon-hp {
+  color: #5a6a8c;
+  font-family: var(--font-text);
+  font-size: 12px;
+}
+
+/* ---- 결과 ---- */
+.sky-result-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sky-result-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.58);
+}
+.sky-result-face {
+  flex: none;
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: rgba(16, 48, 138, 0.08);
+  overflow: hidden;
+}
+.sky-result-info {
+  flex: 1;
+  min-width: 0;
+}
+.sky-result-name-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+.sky-result-name {
+  font-size: 17px;
+  line-height: 1.2;
+}
+.sky-result-level {
+  color: #3a4d7a;
+  font-size: 14px;
+}
+.sky-result-new {
+  padding: 1px 7px 2px;
+  border-radius: 7px;
+  background: #fff1b8;
+  color: #6b5a1f;
+  font-family: var(--font-text);
+  font-size: 12px;
+}
+.sky-exp-bar {
+  height: 10px;
+  margin: 6px 0 3px;
+  border-radius: 5px;
+  background: rgba(16, 48, 138, 0.16);
+  overflow: hidden;
+}
+.sky-exp-fill {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #4a9bff, #2b62d9);
+  transition: width 520ms cubic-bezier(0.22, 0.8, 0.28, 1);
+}
+.sky-result-numbers {
+  color: #5a6a8c;
+  font-family: var(--font-text);
+  font-size: 11px;
+}
+.sky-result-gain {
+  flex: none;
+  min-width: 82px;
+  color: #1a7f37;
+  font-size: 15px;
+  text-align: right;
+}
+
+/* ---- 기술 습득 ---- */
+.sky-move-learn {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.62);
+}
+.sky-move-learn-face {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: rgba(16, 48, 138, 0.08);
+  overflow: hidden;
+}
+.sky-move-learn-info {
+  flex: 1;
+  min-width: 0;
+}
+.sky-move-learn-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+.sky-move-type {
+  display: inline-block;
+  padding: 1px 7px 2px;
+  border-radius: 6px;
+  color: #ffffff;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  line-height: 1.35;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+}
+.sky-move-name {
+  font-size: 20px;
+  line-height: 1.2;
+}
+.sky-move-category {
+  color: #5a6a8c;
+  font-size: 12px;
+}
+.sky-move-numbers {
+  margin-top: 3px;
+  color: #3a4d7a;
+  font-family: var(--font-text);
+  font-size: 12px;
+}
+.sky-move-desc {
+  max-height: 96px;
+  margin: 6px 0 0;
+  overflow-y: auto;
+  color: #3a4d7a;
+  font-family: var(--font-text);
+  font-size: 14px;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+.sky-move-replace {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.sky-move-pick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 2px solid rgba(16, 48, 138, 0.18);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.65);
+  color: #10308a;
+  font-family: var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+.sky-move-pick:hover {
+  border-color: #10308a;
+  background: #ffffff;
+}
+.sky-move-pick-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sky-move-pick-pp {
+  flex: none;
+  color: #5a6a8c;
+  font-family: var(--font-text);
+  font-size: 11px;
+}
+.sky-move-learn-action {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+/* ---- 진화 창 (src/ui/evolvePanel.ts) ---- */
+.sky-scene.is-evolve {
+  width: 600px;
+}
+.sky-evolve-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  padding: 8px 0 2px;
+}
+.sky-evolve-face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.sky-evolve-face img {
+  display: block;
+  width: 112px;
+  height: 112px;
+  padding: 6px;
+  box-sizing: border-box;
+  border-radius: 14px;
+  background: rgba(16, 48, 138, 0.08);
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+/* 진화할 모습은 아직 '?' (초상화는 배경이 있는 사각 그림이라 실루엣으로 만들 수 없다) */
+.sky-evolve-unknown {
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  border-radius: 14px;
+  background: rgba(16, 48, 138, 0.08);
+  color: #4b5f8f;
+  font-size: 48px;
+}
+.sky-evolve-face.is-to .sky-evolve-name {
+  visibility: hidden;
+}
+.sky-evolve-face.is-done img {
+  width: 144px;
+  height: 144px;
+}
+.sky-evolve-name {
+  font-size: 18px;
+}
+.sky-evolve-arrow {
+  color: #4b5f8f;
+  font-size: 26px;
+  animation: sky-evolve-arrow 1s ease-in-out infinite;
+}
+@keyframes sky-evolve-arrow {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 5px 0; }
+}
+/* 진화하는 순간 흰 빛 */
+.sky-scene.is-evolve.is-flash::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  background: #ffffff;
+  pointer-events: none;
+  animation: sky-evolve-flash 840ms ease-in-out;
+}
+@keyframes sky-evolve-flash {
+  0% { opacity: 0; }
+  45% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ---- 턴을 쓰는 행동 표시: 제목 앞 모래시계 + 마우스를 올리면 팝업 (battleLobby.ts turnCostIcon) ---- */
+/* 2026-10-20 후보 A(제목 뒤·글자 높이) / B(제목 앞·크게) / C(제목 뒤·동그란 칩) 중 B 를 골랐다 (검증기록/probe/turn-cost-candidates.png). */
+.sky-choice-title:has(.turn-cost) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.turn-cost {
+  position: relative;
+  display: inline-flex;
+  order: -1;
+  align-items: center;
+  justify-content: center;
+  cursor: help;
+}
+.turn-cost-icon {
+  display: block;
+  width: auto;
+  height: 30px;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+/* 팝업: 모래시계 바로 위. 모래시계가 판 왼쪽 끝 가까이라 가운데 정렬이면 판(스크롤 영역) 밖으로 잘려서 왼쪽 정렬 */
+.turn-cost-tip {
+  position: absolute;
+  left: -8px;
+  bottom: calc(100% + 9px);
+  z-index: 5;
+  padding: 5px 10px 6px;
+  border-radius: 8px;
+  background: #10308a;
+  color: #ffffff;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.3;
+  white-space: nowrap;
+  translate: 0 4px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease, translate 120ms ease;
+}
+.turn-cost-tip::after {
+  content: '';
+  position: absolute;
+  left: 18px;
+  top: 100%;
+  translate: -50% 0;
+  border: 6px solid transparent;
+  border-top-color: #10308a;
+  border-bottom: 0;
+}
+.turn-cost.is-open .turn-cost-tip {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* 프리배틀 로비 제목: 모래시계 + 글자 (2026-10-21, 프리배틀/타이틀 매치 고르기가 홈 메뉴로 옮겨 가며 제목 옆으로) */
+.sky-scene .battle-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}

@@ -1,0 +1,95 @@
+{
+  "rollSample": {
+    "great": 4038,
+    "good": 11938,
+    "fail": 4024
+  },
+  "menu": [
+    "포켓몬",
+    "훈련",
+    "운영",
+    "상점",
+    "외출"
+  ],
+  "hudBefore": "낮",
+  "scene": {
+    "x": 260,
+    "y": 60.546875,
+    "w": 760,
+    "h": 638.890625,
+    "right": 1020
+  },
+  "ready": {
+    "phase": "ready",
+    "monId": "1463111b-6a95-4538-945a-169429c69dbc",
+    "anim": "Idle",
+    "row": 2,
+    "x": 165,
+    "gauge": 0,
+    "hits": 0,
+    "frozen": false,
+    "roll": null,
+    "plan": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "spa": 0,
+      "spd": 0,
+      "spe": 0
+    },
+    "left": 0,
+    "loaded": true
+  },
+  "paintedReady": {
+    "minX": 138,
+    "maxX": 184
+  },
+  "plate": "◀파이리 Lv.5▶",
+  "midGauge": 0.45816666666691497,
+  "trainMs": 3019,
+  "afterTrain": {
+    "hits": 4,
+    "roll": {
+      "grade": "great",
+      "points": 30
+    }
+  },
+  "checks": {
+    "rollGreat": true,
+    "rollGood": true,
+    "rollFail": true,
+    "rollRatio": true,
+    "roomStat": true,
+    "roomTotal": true,
+    "canAdd": true,
+    "finishRule": true,
+    "applyHpUp": true,
+    "applyNoTurn": true,
+    "farmShown": true,
+    "menuOrder": true,
+    "pokemonOnlyBox": true,
+    "trainingNoPanel": true,
+    "opened": true,
+    "lobbySize": true,
+    "hourglassFirst": true,
+    "stageSize": true,
+    "framed": true,
+    "sandbagRight": true,
+    "spriteLoaded": true,
+    "facesSandbag": true,
+    "monOnLeft": true,
+    "nameplate": true,
+    "pickNext": true,
+    "pickPrev": true,
+    "trainingPhase": true,
+    "buttonsLocked": true,
+    "escIgnoredWhileTraining": true,
+    "walkedToBag": true,
+    "gaugeMoves": true,
+    "threeSeconds": true,
+    "attackLoops": true,
+    "motionStops": true,
+    "verdictGreat": true
+  },
+  "failed": []
+}

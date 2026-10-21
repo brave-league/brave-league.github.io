@@ -16,6 +16,20 @@ export type Gender = 'male' | 'female' | 'none';
 
 export type StatusId = 'none' | 'brn' | 'par' | 'slp' | 'frz' | 'psn' | 'tox';
 
+/** 목장 알림(머리 위 말풍선)의 종류: learn = 새 기술(전구), evolve = 진화 가능(별) */
+export type PokemonNoticeKind = 'learn' | 'evolve';
+
+/**
+ * 목장 알림 하나의 상태. 말풍선은 한 마리에 하나만 뜨고, '나중에'를 누르지 않은 알림 중 at 이 가장 늦은 것이다.
+ * '나중에'를 누른 알림은 말풍선으로는 다시 뜨지 않고, 목장 오른쪽 세로 아이콘의 목록에서만 연다.
+ */
+export interface PokemonNotice {
+  /** 알림이 생긴 때 (Date.now()) */
+  at: number;
+  /** '나중에'를 눌렀다 */
+  snoozed: boolean;
+}
+
 /**
  * 세이브 안의 실제 포켓몬 한 마리. `roster`의 종족 템플릿과 다르다.
  * `id`는 세이브 안에서 절대 바뀌지 않는다 (파티·박스·배틀 결과가 이 id를 가리킨다).
@@ -28,6 +42,7 @@ export interface OwnedPokemon {
   formKey?: string;
   nickname?: string;
   level: number;
+  /** 총 경험치 (레벨 1 = 0, 원작 성장률표 기준) */
   exp: number;
   ivs?: StatSpread;
   evs?: StatSpread;
@@ -37,6 +52,13 @@ export interface OwnedPokemon {
   moves: string[];
   /** moves와 같은 순서의 남은 PP */
   pp: number[];
+  /**
+   * 레벨업으로 배웠지만 아직 배우지/그만두지 않은 기술 (목장의 전구 말풍선).
+   * 저장해 두었다가 목장에서 하나씩 처리한다.
+   */
+  pendingMoves?: string[];
+  /** 목장 알림(말풍선) 상태. 알림이 실제로 있는지는 pendingMoves·진화 조건으로 판단하고, 여기에는 순서·나중에만 둔다. */
+  notices?: Partial<Record<PokemonNoticeKind, PokemonNotice>>;
   item: string | null;
   friendship: number;
   gender: Gender;
@@ -87,10 +109,19 @@ export interface LeagueState {
 export interface CareerPlayer {
   name: string;
   money: number;
-  /** 1부터 */
+  /** 계절 안의 날. 첫 시작은 0 (튜토리얼 날), 그 뒤 1부터 */
   day: number;
+  /** 계절 차례 (1 = 첫 봄, 2 = 여름, … 5 = 다음 봄). 이름은 (season - 1) % 4 로 봄·여름·가을·겨울 */
   season: number;
   reputation: number;
+  /** 하루 중 때 ('낮' | '황혼' | '밤'). 옛 세이브에 없으면 낮 */
+  period?: string;
+  /** 트레이너 등급 ('주니어' | '슈퍼' | …, ui/pobreHud.ts POBRE_RANKS). 옛 세이브에 없으면 주니어 */
+  rank?: string;
+  /** 배틀 배속 (1 · 1.5 · 2 · 2.5). 옛 세이브에 없으면 1 */
+  battleSpeed?: number;
+  /** 카지노를 마지막으로 한 날 ("계절-날", src/app/casino.ts). 오늘과 같으면 하루 1회를 이미 썼다 */
+  casinoDay?: string;
 }
 
 /** 첫 커리어 세이브. 필드를 바꾸면 version을 올리고 migrate 함수를 남긴다. */
@@ -103,7 +134,7 @@ export interface CareerSaveV1 {
   updatedAt: string;
   player: CareerPlayer;
   owned: OwnedPokemon[];
-  /** OwnedPokemon.id, 최대 6 */
+  /** 목장에 있는 포켓몬(OwnedPokemon.id). 트레이너 등급별 수용량(주니어 6 · 슈퍼 10 · 하이퍼 15 · 마스터 20 · 브레이브 25 · 챔피언 30, src/app/ranks.ts). 배틀 출전은 그중 최대 3마리 */
   party: string[];
   /** 박스별 OwnedPokemon.id */
   boxes: string[][];

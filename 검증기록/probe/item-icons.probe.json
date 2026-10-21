@@ -1,0 +1,47 @@
+{
+  "sizes": {
+    "leftovers": [
+      40,
+      40
+    ],
+    "focussash": [
+      40,
+      40
+    ],
+    "choicescarf": [
+      40,
+      40
+    ],
+    "charizarditex": [
+      40,
+      40
+    ],
+    "lifeorb": [
+      40,
+      40
+    ]
+  },
+  "boots": [
+    160,
+    160
+  ],
+  "marks": [
+    [
+      "http://127.0.0.1:5174/assets/item/lifeorb.png",
+      40,
+      false
+    ],
+    [
+      "http://127.0.0.1:5174/assets/item/heavydutyboots.png",
+      160,
+      false
+    ]
+  ],
+  "checks": {
+    "iconsLoad40": true,
+    "bootsLoaded": true,
+    "battleIcons": true,
+    "smoothScaling": true
+  },
+  "failed": []
+}

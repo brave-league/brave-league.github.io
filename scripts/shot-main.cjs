@@ -28,7 +28,11 @@ app.commandLine.appendSwitch('force-device-scale-factor', '1');
 (async () => {
   // vite 개발 서버를 이 프로세스에서 띄우고, 그 주소를 일렉트론으로 열어 화면을 찍는다.
   const { createServer } = await import('vite');
-  const server = await createServer({ logLevel: 'warn' });
+  // 개발 창(npm run dev, 5173 고정)이 떠 있어도 캡처할 수 있게 다른 포트를 쓰고, 막혀 있으면 다음 포트로 넘어간다.
+  const server = await createServer({
+    logLevel: 'warn',
+    server: { port: Number(process.env.PBL_SHOT_PORT ?? 5174), strictPort: false },
+  });
   await server.listen();
   const url = server.resolvedUrls.local[0];
   console.log('[server]', url);

@@ -1,0 +1,72 @@
+{
+  "defaultCam": {
+    "zoom": 0.6667,
+    "tx": -800,
+    "ty": -520
+  },
+  "season": "autumn",
+  "migrated": [
+    2149.09,
+    1330.87
+  ],
+  "onScreenSpriteScale": 2.548,
+  "zoomAfterOneNotch": 0.5556,
+  "outCam": {
+    "zoom": 0.2963,
+    "tx": 0,
+    "ty": -43.56
+  },
+  "panDelta": [
+    -100,
+    -50
+  ],
+  "clampedCam": {
+    "tx": 0,
+    "ty": 0
+  },
+  "edgeFlow": 385,
+  "wallStop": [
+    240,
+    240
+  ],
+  "seasonSwitch": {
+    "봄": "spring",
+    "여름": "summer",
+    "가을": "autumn",
+    "겨울": "winter"
+  },
+  "savedView": {
+    "x": 2819.880000000002,
+    "y": 1470,
+    "zoom": 0.6666666666666666
+  },
+  "checks": {
+    "defaultZoomShows1920": true,
+    "defaultCentered": true,
+    "springBackground": true,
+    "legacyMigrated": true,
+    "spriteLooksSameAsBefore": true,
+    "noZoomBeyondDefault": true,
+    "wheelZoomsOut": true,
+    "zoomKeepsCursorPoint": true,
+    "minZoomShowsWholeWidth": true,
+    "minZoomNoGap": true,
+    "wholeWidthNoSidePan": true,
+    "spaceResets": true,
+    "panFollowsPointer": true,
+    "panClampedAtMapEdge": true,
+    "monDragMovesMon": true,
+    "monDragKeepsCamera": true,
+    "edgeAutoScroll": true,
+    "monStaysUnderPointer": true,
+    "cameraReachedMapCorner": true,
+    "monStoppedAtWall": true,
+    "walkStaysInField": true,
+    "keyboardPans": true,
+    "hudFixedOnScreen": true,
+    "seasonChangesMap": true,
+    "savedMonsInField": true,
+    "viewSaved": true
+  },
+  "failed": []
+}

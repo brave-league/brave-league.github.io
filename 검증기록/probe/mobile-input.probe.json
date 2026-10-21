@@ -1,0 +1,23 @@
+{
+  "scrollTop": 240,
+  "pinchZoom": [
+    0.6666666666666666,
+    0.46
+  ],
+  "checks": {
+    "viewport": true,
+    "htmlTouch": true,
+    "noContextMenu": true,
+    "farmShown": true,
+    "dragScrolls": true,
+    "dragNoClick": true,
+    "touchLeftToBrowser": true,
+    "plainClickOpens": true,
+    "mouseHover": true,
+    "touchTap": true,
+    "safariShown": true,
+    "pinchZoomsOut": true,
+    "pinchEnded": true
+  },
+  "failed": []
+}

@@ -194,7 +194,28 @@
     "megadrain": "homing",
     "absorb": "homing",
     "sheercold": "radial",
-    "fissure": "fan"
+    "fissure": "fan",
+    "icebeam": "laser",
+    "frostbreath": "fan",
+    "icywind": "fan",
+    "glaciate": "radial",
+    "aurorabeam": "laser",
+    "iceburn": "fan",
+    "vacuumwave": "fan",
+    "barbbarrage": "radial",
+    "malignantchain": "laser",
+    "sludgewave": "fan",
+    "landswrath": "laser",
+    "precipiceblades": "laser",
+    "earthpower": "drop",
+    "thousandwaves": "radial",
+    "thousandarrows": "laser",
+    "scorchingsands": "drop",
+    "sandsearstorm": "drop",
+    "earthquake": "radial",
+    "bounce": "vanish",
+    "aeroblast": "laser",
+    "aerialace": "uturn"
   },
   "ranges": {
     "spikecannon": "ranged",
@@ -604,7 +625,8 @@
       "charge": "0257/001"
     },
     "icebeam": {
-      "impact": "0141/001"
+      "impact": "0141/001",
+      "projectile": "0097/001"
     },
     "blizzard": {
       "impact": {
@@ -616,7 +638,8 @@
       "impact": {
         "s": "0138/001",
         "scale": 2
-      }
+      },
+      "projectile": "0021/001"
     },
     "iciclespear": {
       "impact": {
@@ -751,7 +774,8 @@
       "impact": {
         "s": "0034/001",
         "scale": 3
-      }
+      },
+      "projectile": "0002/000"
     },
     "rockslide": {
       "impact": {
@@ -776,7 +800,8 @@
         "s": "0135/000",
         "scale": 2,
         "tpf": 1
-      }
+      },
+      "projectile": "0258/000"
     },
     "gust": {
       "impact": {
@@ -969,11 +994,7 @@
       }
     },
     "focuspunch": {
-      "impact": {
-        "s": "0243/000",
-        "scale": 2,
-        "tpf": 1
-      }
+      "impact": "0099/005"
     },
     "closecombat": {
       "impact": {
@@ -1565,6 +1586,188 @@
         "s": "0021/001",
         "scale": 6
       }
+    },
+    "icespinner": {
+      "cast": "0240/000"
+    },
+    "glaciate": {
+      "projectile": {
+        "s": "0021/001",
+        "scale": 4.5
+      }
+    },
+    "icefang": {
+      "impact": "0155/000"
+    },
+    "aurorabeam": {
+      "projectile": "0003/000"
+    },
+    "iceburn": {
+      "projectile": "0021/001"
+    },
+    "triplearrows": {
+      "projectile": {
+        "s": "0136/010",
+        "tint": true
+      }
+    },
+    "sacredsword": {
+      "cast": "0146/001",
+      "impact": {
+        "s": "0242/005",
+        "scale": 6
+      }
+    },
+    "armthrust": {
+      "impact": "0099/009"
+    },
+    "meteorassault": {
+      "projectile": "0099/008"
+    },
+    "thunderouskick": {
+      "impact": "0099/008"
+    },
+    "triplekick": {
+      "impact": {
+        "s": "0099/008",
+        "scale": 1
+      }
+    },
+    "wakeupslap": {
+      "impact": "0099/009"
+    },
+    "gunkshot": {
+      "projectile": {
+        "s": "0218/000",
+        "tint": true
+      }
+    },
+    "poisonsting": {
+      "projectile": {
+        "s": "0136/018",
+        "tint": true
+      }
+    },
+    "barbbarrage": {
+      "projectile": {
+        "s": "0136/026",
+        "tint": true
+      }
+    },
+    "venoshock": {
+      "projectile": "0144/000"
+    },
+    "smog": {
+      "projectile": {
+        "s": "0056/000",
+        "tint": true
+      }
+    },
+    "malignantchain": {
+      "projectile": "0093/001"
+    },
+    "crosspoison": {
+      "impact": {
+        "s": "0254/000",
+        "tint": true
+      }
+    },
+    "clearsmog": {
+      "projectile": "0202/000"
+    },
+    "mortalspin": {
+      "cast": "0196/000"
+    },
+    "banefulbunker": {
+      "buff": "0203/000"
+    },
+    "direclaw": {
+      "cast": "0254/000"
+    },
+    "poisontail": {
+      "impact": {
+        "s": "0100/001",
+        "tint": true
+      }
+    },
+    "landswrath": {
+      "projectile": {
+        "s": "0104/000",
+        "tint": true
+      }
+    },
+    "precipiceblades": {
+      "projectile": "0034/000"
+    },
+    "earthpower": {
+      "projectile": "0002/000"
+    },
+    "drillrun": {
+      "cast": {
+        "s": "0060/006",
+        "scale": 5,
+        "tint": true
+      }
+    },
+    "bulldoze": {
+      "projectile": "0002/000"
+    },
+    "bonerush": {
+      "projectile": "0011/000"
+    },
+    "boneclub": {
+      "projectile": "0011/000"
+    },
+    "thousandarrows": {
+      "projectile": "0094/000"
+    },
+    "thousandwaves": {
+      "projectile": "0094/000"
+    },
+    "scorchingsands": {
+      "projectile": "0189/000"
+    },
+    "sandsearstorm": {
+      "projectile": "0258/000"
+    },
+    "bounce": {
+      "cast": "0006/001"
+    },
+    "beakblast": {
+      "projectile": "0005/001"
+    },
+    "skyattack": {
+      "projectile": "0045/002"
+    },
+    "bravebird": {
+      "cast": {
+        "s": "0045/002",
+        "tpf": 6
+      }
+    },
+    "aerialace": {
+      "charge": {
+        "s": "0045/002",
+        "tpf": 6
+      }
+    },
+    "peck": {
+      "impact": "0236/002"
+    },
+    "pluck": {
+      "impact": "0236/002"
+    },
+    "dragonascent": {
+      "cast": "0204/000"
+    },
+    "drillpeck": {
+      "impact": "0258/001"
+    },
+    "dreameater": {
+      "projectile": {
+        "s": "0023/015",
+        "tint": true
+      }
     }
   },
   "common": {
@@ -1627,6 +1830,9 @@
     }
   },
   "dropFrom": {
-    "frenzyplant": "ground"
+    "frenzyplant": "ground",
+    "earthpower": "ground",
+    "scorchingsands": "ground",
+    "sandsearstorm": "ground"
   }
 }

@@ -1,0 +1,112 @@
+{
+  "base": {
+    "great": 4012,
+    "good": 11938,
+    "fail": 2041,
+    "disaster": 2009
+  },
+  "pref": {
+    "great": 3918,
+    "good": 14104,
+    "fail": 1004,
+    "disaster": 974
+  },
+  "badSeen": {
+    "great": [
+      0
+    ],
+    "good": [
+      1,
+      2
+    ],
+    "fail": [
+      3
+    ],
+    "disaster": [
+      4,
+      5
+    ]
+  },
+  "hudBefore": {
+    "period": "낮",
+    "money": "1,000 G"
+  },
+  "scene": {
+    "x": 260,
+    "y": 56.125,
+    "w": 760,
+    "h": 647.734375,
+    "bottom": 703.859375
+  },
+  "jobCards": [
+    "발전소우대 타입: 전기·강철·불꽃(성공률 +10%)수당 0 ~ 800G",
+    "공사현장우대 타입: 격투·바위·땅(성공률 +10%)수당 0 ~ 800G",
+    "택배 서비스우대 타입: 비행·노말(성공률 +10%)수당 0 ~ 800G",
+    "포켓몬센터우대 타입: 페어리·풀·물(성공률 +10%)수당 0 ~ 800G",
+    "약제실우대 타입: 벌레·독(성공률 +10%)수당 0 ~ 800G",
+    "심령스팟우대 타입: 고스트·악·에스퍼(성공률 +10%)수당 0 ~ 800G",
+    "극지 탐험우대 타입: 얼음·드래곤(성공률 +10%)수당 0 ~ 800G"
+  ],
+  "workMs": 5024,
+  "lineTimes": [
+    523,
+    1534,
+    2534,
+    3534,
+    4534
+  ],
+  "stage": {
+    "mode": "pace",
+    "anim": "Walk",
+    "row": 2,
+    "x": 387.6439999999991,
+    "hits": 0,
+    "turns": 2,
+    "rowsSeen": [
+      2,
+      6
+    ],
+    "frozen": true,
+    "loaded": true
+  },
+  "pops": [
+    "성공!",
+    "+300G"
+  ],
+  "checks": {
+    "sevenJobs": true,
+    "linePools": true,
+    "preferred": true,
+    "oddsBase": true,
+    "oddsPreferred": true,
+    "ratioBase": true,
+    "ratioPreferred": true,
+    "moneyRange": true,
+    "badLineCounts": true,
+    "fiveUniqueLines": true,
+    "josa": true,
+    "applyMoney": true,
+    "farmShown": true,
+    "outingThird": true,
+    "opened": true,
+    "lobbySize": true,
+    "hourglassFirst": true,
+    "grid43": true,
+    "previews": true,
+    "prefText": true,
+    "pickList": true,
+    "prefBadge": true,
+    "pickPika": true,
+    "stageBg": true,
+    "readyPlate": true,
+    "working": true,
+    "escIgnored": true,
+    "fiveSeconds": true,
+    "linesEverySecond": true,
+    "paces": true,
+    "resultGood": true,
+    "resultLines": true,
+    "popupText": true
+  },
+  "failed": []
+}

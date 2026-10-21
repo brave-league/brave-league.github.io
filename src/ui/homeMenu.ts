@@ -1,0 +1,116 @@
+// 홈 화면 왼쪽 아래의 스카이 메뉴 (자료/ui/sky_menu_and_battle_inverse/home_sky).
+// 포켓몬 / 훈련 / 운영 / 상점 / 배틀 / 외출 버튼을 한 줄로 두고, 누르면 그 버튼 위로 하위 메뉴가 펼쳐진다.
+// - 버튼 그림 button.png(360×72) 과 펼친 메뉴 expanded.png(360×348, 5칸·첫 칸 선택 상태)를 쓴다.
+//   하위 항목이 N개면 위쪽 N칸 + 아래 테두리만 미리 잘라 둔 expanded_<N>.png(scripts/brave-ui.mjs)를 쓴다.
+//   버튼과 펼친 판 모두 미리 잘라 둔 조각(skyArt.ts)을 겹쳐 깔아, 양 끝 장식은 두고 가로를 글자 길이에 맞춘다.
+// - '배틀 > 프리배틀'은 프리배틀 로비(난이도부터), '배틀 > 타이틀 매치'는 타이틀 매치 화면(src/ui/titleMatchScreen.ts), '외출 > 사파리존'은 사파리 맵 목록, '외출 > 아르바이트'는 아르바이트, '훈련 > 트레이닝'은 훈련 창을 연다 (onSelect, 플레이어 목장). 나머지 준비중 칸은 무반응.
+// - 다른 버튼을 누르거나, 메뉴 밖을 누르거나, Esc 를 누르면 접힌다.
+import { el } from './dom';
+import { useSkyArt, useSkyPanelArt } from './skyArt';
+
+interface MenuEntry {
+  id: string;
+  label: string;
+  items: string[];
+}
+
+// 2026-10-20: 운영 자리에 훈련(▸ 트레이닝), 일정은 없애고 운영은 그 다음 자리, 외출 세 번째에 아르바이트, 네 번째에 카지노 (사용자 지시)
+const ENTRIES: MenuEntry[] = [
+  { id: 'pokemon', label: '포켓몬', items: ['박스'] },
+  { id: 'training', label: '훈련', items: ['트레이닝'] },
+  { id: 'manage', label: '운영', items: ['준비중'] },
+  { id: 'shop', label: '상점', items: ['준비중'] },
+  // 2026-10-21: 상점과 외출 사이에 배틀 (외출 > 배틀을 옮김, 사용자 지시)
+  { id: 'battle', label: '배틀', items: ['프리배틀', '타이틀 매치'] },
+  { id: 'outing', label: '외출', items: ['사파리존', '아르바이트', '카지노'] },
+];
+
+/** 펼친 메뉴 그림에서 칸 N+1 이 시작하는 y (원본 px) = expanded_<N>.png 에서 아래 테두리가 붙는 자리 */
+const ROW_CUT = [33, 89, 149, 208, 268, 323];
+/** 펼친 메뉴 그림 칸 수 */
+const MAX_ROWS = 5;
+/** 지금 기능이 연결된 하위 항목. 나머지(준비중)는 눌러도 메뉴를 그대로 둔다. */
+const ACTIONABLE = new Set(['박스', '트레이닝', '프리배틀', '타이틀 매치', '사파리존', '아르바이트', '카지노']);
+/** 아직 준비 중인 칸 (화살표 커서, 무반응) */
+const SOON = new Set(['준비중']);
+
+export class HomeMenu {
+  readonly root = el('nav', 'home-menu');
+  private open: string | null = null;
+  private readonly items = new Map<string, { item: HTMLElement; button: HTMLButtonElement; panel: HTMLElement }>();
+
+  /**
+   * @param onSelect 하위 항목을 골랐을 때 (menuId, label). '준비중'은 부르지 않는다.
+   */
+  constructor(container: HTMLElement, private readonly onSelect?: (menuId: string, label: string) => void) {
+    this.root.setAttribute('aria-label', '홈 메뉴');
+    // 버튼 그림 9조각 주소 (skyArt.ts — 조각을 겹쳐 깔아 소수 배율에서도 틈이 없다)
+    useSkyArt(this.root);
+    for (const entry of ENTRIES) this.root.append(this.buildEntry(entry));
+    container.append(this.root);
+    // 메뉴 밖을 누르면 접는다 (지도 끌기 등은 그대로 된다).
+    document.addEventListener(
+      'pointerdown',
+      (event) => {
+        if (this.open && !this.root.contains(event.target as Node)) this.setOpen(null);
+      },
+      true,
+    );
+    window.addEventListener('keydown', (event) => {
+      if (event.code === 'Escape' && this.open) {
+        event.preventDefault();
+        this.setOpen(null);
+      }
+    });
+  }
+
+  /** 지금 펼쳐진 메뉴 (없으면 null) */
+  get opened(): string | null {
+    return this.open;
+  }
+
+  setOpen(id: string | null): void {
+    this.open = id;
+    for (const [key, parts] of this.items) {
+      const isOpen = key === id;
+      parts.panel.hidden = !isOpen;
+      parts.item.classList.toggle('is-open', isOpen);
+      parts.button.setAttribute('aria-expanded', String(isOpen));
+    }
+  }
+
+  private buildEntry(entry: MenuEntry): HTMLElement {
+    const item = el('div', 'home-menu-item');
+    item.dataset.menu = entry.id;
+    const button = el('button', 'home-menu-button', entry.label);
+    button.type = 'button';
+    button.setAttribute('aria-expanded', 'false');
+    button.addEventListener('click', () => this.setOpen(this.open === entry.id ? null : entry.id));
+
+    // 하위 메뉴: 위쪽 N칸 + 아래 테두리를 잘라 둔 그림 한 장. 높이(원본 px)는 CSS 변수로 넘긴다.
+    const rows = Math.min(entry.items.length, MAX_ROWS);
+    const panel = el('div', 'home-menu-panel');
+    panel.hidden = true;
+    panel.style.setProperty('--sky-cut', String(ROW_CUT[rows]));
+    useSkyPanelArt(panel, rows);
+    entry.items.slice(0, rows).forEach((label, i) => {
+      const row = el('button', 'home-menu-row', label);
+      row.type = 'button';
+      row.dataset.item = label;
+      // 첫 칸은 그림에 선택(진한 파랑)으로 그려져 있어 흰 글자, 나머지는 짙은 파랑 (README)
+      if (i === 0) row.classList.add('is-first');
+      // 준비중 칸은 누를 것이 없다는 뜻으로 화살표 커서를 쓴다
+      if (SOON.has(label)) row.classList.add('is-soon');
+      // 기능이 연결된 칸만 메뉴를 접고 알린다. 준비중은 무반응이다.
+      row.addEventListener('click', () => {
+        if (!this.onSelect || !ACTIONABLE.has(label)) return;
+        this.setOpen(null);
+        this.onSelect(entry.id, label);
+      });
+      panel.append(row);
+    });
+    item.append(panel, button);
+    this.items.set(entry.id, { item, button, panel });
+    return item;
+  }
+}

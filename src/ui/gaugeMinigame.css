@@ -1,0 +1,380 @@
+/* 원본: 자료/ui/safari zone/미니게임 가이드/src/gaugeMinigame.css 그대로 (src/ui/gaugeMinigame.ts 가 쓴다).
+   사파리 포획에서는 safariCatchUi.css 가 .safari-gauge 에 --gm-track-w 등을 1280×720 기준 px 로 못박는다
+   (원본은 vmin 을 써서 창 크기를 따라가는데, 이 게임은 1280×720 한 장을 통째로 확대·축소하기 때문). */
+/* ============================================================
+   게이지 타이밍 미니게임 - 스타일 (원본 포켓몬센터 "훈련하기"의 CSS 이식)
+   ------------------------------------------------------------
+   · 모든 규칙은 .gm-root 안으로 한정(scope)한다 - 다른 게임의 클래스와 충돌하지 않게.
+   · 크기/색은 .gm-root 의 CSS 변수로 바꾼다(아래 표 참고). JS는 구간 띠의 left/width
+     (--gm-core-left / --gm-core-width / --gm-mid-left / --gm-mid-width)만 계산해서 넣는다.
+   · 효과음 관련 규칙/속성은 없다(이 미니게임은 소리를 쓰지 않는다).
+   ============================================================ */
+
+.gm-root {
+  /* ---- 크기(테마 조절점) ---- */
+  --gm-track-w: clamp(240px, 34vmin, 380px); /* 트랙 가로 폭(원본 34vmin/380px + 좁은 화면 하한) */
+  --gm-track-h: 34px; /* 트랙 높이(테두리 제외) */
+  --gm-track-border: 4px; /* 트랙 테두리 두께 */
+  --gm-ball-size: 40px; /* 마커 한 변 */
+  --gm-char-size: 130px; /* 캐릭터 그림 한 변 */
+  --gm-char-stage-h: 150px; /* 캐릭터가 서 있는 스테이지 높이 */
+  --gm-char-flip: 1; /* 1=그대로, -1=좌우반전(JS의 characterFlip 옵션이 여기를 바꾼다) */
+  --gm-gap: 18px; /* 캐릭터와 게이지 사이 간격 */
+
+  /* ---- 색 ---- */
+  --gm-track-bg: #ffd93b; /* 트랙 바탕(노랑) */
+  --gm-track-line: #4a3117; /* 트랙 테두리(진한 갈색) */
+  --gm-zone-mid-color: #ff9500; /* 2점 구간(주황) */
+  --gm-zone-core-color: #ff2d2d; /* 3점 구간(빨강) */
+  --gm-hairline-color: #ff2d2d; /* 가운데 기준선 */
+  --gm-label-1: #ffe066; /* 1점 라벨 색 */
+  --gm-label-2: #ff9500; /* 2점 라벨 색 */
+  --gm-label-3: #ff2d2d; /* 3점 라벨 색 */
+  --gm-label-stroke: #14141c; /* 라벨 외곽선 색 */
+
+  /* ---- 글꼴(다른 게임 폰트로 바꾸려면 여기만) ---- */
+  --gm-font: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+
+  /* JS가 start 시점에 실제 트랙 폭 기준으로 다시 계산해 넣는다.
+     아래 값은 380px 트랙 + 40px 마커 기준의 초기값(깜빡임 방지용). */
+  --gm-core-left: 47.760%;
+  --gm-core-width: 4.474%;
+  --gm-mid-left: 40.158%;
+  --gm-mid-width: 19.684%;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gm-gap);
+  font-family: var(--gm-font);
+  color: #fff;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation; /* 모바일에서 두 번 탭 확대/스크롤 지연 방지 */
+}
+
+/* hidden 속성으로 감출 때 display:flex 가 이기지 않게 */
+.gm-root[hidden] {
+  display: none !important;
+}
+
+/* ---------- 캐릭터(통통 뛰는 그림) ---------- */
+.gm-stage {
+  position: relative;
+  height: var(--gm-char-stage-h);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.gm-character {
+  width: var(--gm-char-size);
+  height: var(--gm-char-size);
+  object-fit: contain; /* 원본 비율 유지 */
+  image-rendering: pixelated; /* 픽셀아트를 또렷하게 */
+  pointer-events: none;
+  transform: scaleX(var(--gm-char-flip, 1)); /* 좌우반전(characterFlip) */
+}
+
+.gm-bounce {
+  animation: gmBounce 0.55s ease-in-out infinite;
+}
+
+/* 반전 상태에서도 통통 뛰는 동안 반전이 풀리지 않도록 transform에 scaleX를 같이 넣는다 */
+@keyframes gmBounce {
+  0%,
+  100% {
+    transform: translateY(0) scaleX(var(--gm-char-flip, 1));
+  }
+  50% {
+    transform: translateY(-16px) scaleX(var(--gm-char-flip, 1));
+  }
+}
+
+/* ---------- 게이지 트랙 ---------- */
+.gm-gauge {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gm-track {
+  position: relative;
+  width: var(--gm-track-w);
+  height: var(--gm-track-h);
+  background: var(--gm-track-bg);
+  border: var(--gm-track-border) solid var(--gm-track-line);
+  border-radius: 8px;
+  overflow: visible; /* 위로 튀어나오는 라벨/이펙트를 자르지 않는다 */
+}
+
+/* 2점(주황)·3점(빨강) 구간 - left/width 는 JS가 넣어 준다 */
+.gm-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.gm-zone-mid {
+  left: var(--gm-mid-left);
+  width: var(--gm-mid-width);
+  background: var(--gm-zone-mid-color);
+}
+
+.gm-zone-core {
+  left: var(--gm-core-left);
+  width: var(--gm-core-width);
+  background: var(--gm-zone-core-color);
+}
+
+/* 가운데 기준선(트랙 위/아래로 조금 튀어나온다) */
+.gm-hairline {
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  bottom: -6px;
+  width: 2px;
+  background: var(--gm-hairline-color);
+  transform: translateX(-1px);
+}
+
+/* 움직이는 마커 - left 는 JS가 매 프레임 px 로 넣는다 */
+.gm-ball {
+  position: absolute;
+  top: -3px;
+  width: var(--gm-ball-size);
+  height: var(--gm-ball-size);
+  object-fit: contain;
+  pointer-events: none;
+  will-change: left;
+}
+
+/* ---------- 판정 라벨(트랙 위에 떠올랐다 사라진다) ---------- */
+.gm-label {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  margin-bottom: 12px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-weight: 900;
+  -webkit-text-stroke: 4px var(--gm-label-stroke);
+  paint-order: stroke fill;
+  pointer-events: none;
+  /* 판정 이펙트(z-index 24/25)보다 위 - 흰 burst가 터지는 순간에도 점수가 읽히게 */
+  z-index: 26;
+  animation: gmLabel 0.95s ease-out forwards;
+}
+
+.gm-label.lv1 {
+  font-size: 22px;
+  color: var(--gm-label-1);
+}
+
+.gm-label.lv2 {
+  font-size: 30px;
+  color: var(--gm-label-2);
+}
+
+.gm-label.lv3 {
+  font-size: 40px;
+  color: var(--gm-label-3);
+}
+
+@keyframes gmLabel {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.5);
+  }
+  25% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.15);
+  }
+  40% {
+    transform: translateX(-50%) scale(1);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ============================================================
+   타격 이펙트 3종 (원본 styles.css 의 .hit-burst / .crit-lines / .screen-shake 이식)
+   - 2점: 흰 burst + 링 / 3점: 더 큰 burst + 링 + 집중선 + 화면 흔들림
+   ============================================================ */
+
+/* (x, y)에 터지는 빛: 어두운 중심 + 흰 링 + 사방으로 뻗는 빛줄기 */
+.gm-burst {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 25;
+}
+
+.gm-burst > span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+
+/* 사방으로 뻗는 빛줄기(SVG - 중심이 굵고 끝으로 갈수록 뾰족+투명) */
+.gm-burst .gm-spikes {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 380px;
+  height: 380px;
+  transform: translate(-50%, -50%);
+  overflow: visible;
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.65));
+  animation: gmBurstCore 0.42s cubic-bezier(0.15, 0.7, 0.3, 1) forwards;
+}
+
+/* 가운데 흰 링 */
+.gm-burst .gm-ring {
+  width: 120px;
+  height: 120px;
+  border: 11px solid rgba(255, 255, 255, 1);
+  box-shadow: 0 0 30px rgba(255, 255, 255, 0.95), inset 0 0 22px rgba(255, 255, 255, 0.85);
+  animation: gmBurstRing 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+
+@keyframes gmBurstCore {
+  0% {
+    transform: translate(-50%, -50%) scale(0.25) rotate(-14deg);
+    opacity: 1;
+  }
+  40% {
+    transform: translate(-50%, -50%) scale(1.02) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.22) rotate(8deg);
+    opacity: 0;
+  }
+}
+
+@keyframes gmBurstRing {
+  0% {
+    transform: translate(-50%, -50%) scale(0.18);
+    opacity: 1;
+    border-width: 11px;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.5);
+    opacity: 0;
+    border-width: 1px;
+  }
+}
+
+/* 3점(급소) - 빛줄기가 더 크고 링도 더 크다 */
+.gm-burst.is-crit .gm-spikes {
+  width: 560px;
+  height: 560px;
+}
+
+.gm-burst.is-crit .gm-ring {
+  width: 150px;
+  height: 150px;
+  box-shadow: 0 0 40px rgba(255, 255, 255, 0.95), inset 0 0 26px rgba(255, 255, 255, 0.8);
+}
+
+/* 집중선(원본의 "급소 집중선" - 화면 전체에 방사형으로 깔린다) */
+.gm-lines {
+  position: absolute;
+  inset: -10%;
+  pointer-events: none;
+  z-index: 24;
+  background: repeating-conic-gradient(
+    from 0deg at 50% 50%,
+    rgba(255, 255, 255, 0.9) 0deg 0.5deg,
+    rgba(255, 255, 255, 0) 0.5deg 2.6deg,
+    rgba(255, 255, 255, 0.5) 2.6deg 3deg,
+    rgba(255, 255, 255, 0) 3deg 6.5deg
+  );
+  -webkit-mask: radial-gradient(
+    ellipse 46% 42% at 50% 50%,
+    transparent 0%,
+    transparent 42%,
+    #000 78%,
+    #000 100%
+  );
+  mask: radial-gradient(ellipse 46% 42% at 50% 50%, transparent 0%, transparent 42%, #000 78%, #000 100%);
+  animation: gmLines 0.55s ease-out forwards;
+}
+
+@keyframes gmLines {
+  0% {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+/* 화면(또는 넘겨준 요소) 흔들림 */
+.gm-shake {
+  animation: gmShake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@keyframes gmShake {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  8% {
+    transform: translate(-14px, 8px) rotate(-0.6deg);
+  }
+  18% {
+    transform: translate(13px, -10px) rotate(0.5deg);
+  }
+  30% {
+    transform: translate(-11px, -6px) rotate(-0.4deg);
+  }
+  42% {
+    transform: translate(10px, 8px) rotate(0.35deg);
+  }
+  56% {
+    transform: translate(-7px, 5px) rotate(-0.25deg);
+  }
+  70% {
+    transform: translate(6px, -4px);
+  }
+  85% {
+    transform: translate(-3px, 2px);
+  }
+}
+
+/* ============================================================
+   모션 최소화 설정(OS의 "동작 줄이기")을 켠 사용자 배려
+   - 캐릭터 점프/집중선/burst/화면 흔들림만 끄고, 판정 라벨은 그대로 보여준다.
+   - 판정 결과(=라벨)는 연출이 아니라 정보라서 남긴다.
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .gm-bounce {
+    animation: none;
+  }
+  .gm-shake {
+    animation: none;
+  }
+  .gm-burst,
+  .gm-lines {
+    display: none !important;
+  }
+}

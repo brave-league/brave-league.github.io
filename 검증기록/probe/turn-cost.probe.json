@@ -1,0 +1,19 @@
+{
+  "checks": {
+    "farmShown": true,
+    "lobbyOpen": true,
+    "titleText": true,
+    "iconOnTitle": true,
+    "iconLoaded": true,
+    "besideTitle": true,
+    "beforeText": true,
+    "iconSize30": true,
+    "noIconOnTiers": true,
+    "tipHiddenFirst": true,
+    "tipText": true,
+    "tipOpens": true,
+    "tipInsidePanel": true,
+    "tipClosesOnLeave": true
+  },
+  "failed": []
+}

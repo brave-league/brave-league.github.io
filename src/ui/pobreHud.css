@@ -1,0 +1,197 @@
+/* 홈 화면 우측 상단 HUD (자료/ui/pobre_ui_v2). 좌표는 UI 로컬 246×152 기준이고 통째로 scale 한다. */
+.pobre-hud {
+  position: absolute;
+  z-index: 3;
+  transform-origin: top right;
+  /* 상태 표시라 클릭을 받지 않는다. 지도·포켓몬 조작을 그대로 통과시킨다. */
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  image-rendering: pixelated;
+  color: #34322b;
+  font-family: 'Galmuri11B', 'Malgun Gothic', sans-serif;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.pobre-hud-panel {
+  position: absolute;
+  left: 0;
+  top: 12px;
+  width: 244px;
+  height: 136px;
+  image-rendering: pixelated;
+  -webkit-user-drag: none;
+}
+
+.pobre-hud-icon {
+  position: absolute;
+  left: 172px;
+  top: 0;
+  width: 72px;
+  height: 72px;
+  image-rendering: pixelated;
+  -webkit-user-drag: none;
+}
+
+.pobre-hud-icon[hidden] {
+  display: none;
+}
+
+.pobre-hud-text {
+  position: absolute;
+  display: block;
+}
+
+/* 계절만 밝은 테두리를 두른다 (hud.js 의 outline=true, #fffdf0 3px) */
+.pobre-hud-season {
+  text-shadow:
+    -1.5px 0 0 #fffdf0,
+    1.5px 0 0 #fffdf0,
+    0 -1.5px 0 #fffdf0,
+    0 1.5px 0 #fffdf0,
+    -1px -1px 0 #fffdf0,
+    1px -1px 0 #fffdf0,
+    -1px 1px 0 #fffdf0,
+    1px 1px 0 #fffdf0;
+}
+
+/* 계절 옆 작은 '(n년차)': 계절 이름과 아래선을 맞추고 줄을 바꾸지 않는다 */
+.pobre-hud-season {
+  white-space: nowrap;
+}
+.pobre-hud-year {
+  letter-spacing: -0.02em;
+}
+/* 계절 칸: 큰 계절 이름 + 아래 작은 'n년차 · n주차' (2026-10-21) */
+.pobre-hud-season {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+/* HUD 밑의 작은 톱니바퀴: 누르면 HUD 수치를 바꾸는 설정 판이 열린다 (DEV 홈 UI 전용). */
+.pobre-gear {
+  position: absolute;
+  z-index: 7;
+  display: grid;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  place-items: center;
+  border: 2px solid #34322b;
+  border-radius: 50%;
+  background: #fff4dc;
+  color: #34322b;
+  cursor: pointer;
+}
+
+.pobre-gear:hover {
+  background: #ffe9b8;
+}
+
+.pobre-gear[aria-expanded='true'] {
+  background: #f5c451;
+}
+
+.pobre-gear svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.pobre-gear:focus-visible {
+  outline: 2px solid #ffe680;
+  outline-offset: 2px;
+}
+
+.pobre-settings {
+  position: absolute;
+  z-index: 8;
+  width: 252px;
+  padding: 10px 12px 12px;
+  border: 2px solid #8fce4f;
+  border-radius: 5px;
+  background: linear-gradient(180deg, rgba(24, 34, 16, 0.97) 0%, rgba(12, 20, 8, 0.97) 100%);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+  color: #ecffdc;
+  font-family: 'Galmuri11B', 'Malgun Gothic', sans-serif;
+  font-size: 12px;
+}
+
+.pobre-settings[hidden] {
+  display: none !important;
+}
+
+.pobre-settings h3 {
+  margin: 0 0 8px;
+  color: #f8ffe9;
+  font-size: 14px;
+}
+
+.pobre-settings-group {
+  margin: 10px 0 4px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(160, 220, 110, 0.25);
+  color: #ffe680;
+  font-size: 11px;
+}
+
+.pobre-settings label {
+  display: grid;
+  grid-template-columns: 78px 1fr;
+  align-items: center;
+  gap: 8px;
+  margin: 5px 0;
+  color: #b9d9a1;
+}
+
+.pobre-settings input,
+.pobre-settings select {
+  box-sizing: border-box;
+  width: 100%;
+  height: 26px;
+  padding: 0 6px;
+  border: 1px solid #4e6b3a;
+  border-radius: 3px;
+  background: #0b1307;
+  color: #f2ffe4;
+  font: inherit;
+}
+
+.pobre-settings input:focus,
+.pobre-settings select:focus {
+  outline: 1px solid #a8e063;
+  border-color: #a8e063;
+}
+
+.pobre-settings-reset {
+  width: 100%;
+  height: 28px;
+  margin-top: 8px;
+  border: 1px solid rgba(160, 220, 110, 0.45);
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #d7edc4;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pobre-settings-reset:hover {
+  background: rgba(160, 220, 110, 0.16);
+  color: #ffffff;
+}
+
+/* 날 칸: 계절 칸처럼 큰 글자 + 작은 괄호 (2026-10-21). 토·일 요일 글자는 빨강 */
+.pobre-hud-day {
+  text-shadow:
+    -1.5px 0 0 #fffdf0,
+    1.5px 0 0 #fffdf0,
+    0 -1.5px 0 #fffdf0,
+    0 1.5px 0 #fffdf0;
+}
+.pobre-hud-weekday.is-weekend {
+  color: #d0261b;
+}

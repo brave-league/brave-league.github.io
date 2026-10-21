@@ -1,0 +1,151 @@
+{
+  "rollSample": {
+    "great": 4068,
+    "good": 11919,
+    "fail": 4013
+  },
+  "menu": [
+    "포켓몬",
+    "훈련",
+    "운영",
+    "상점",
+    "배틀",
+    "외출"
+  ],
+  "hudBefore": "낮",
+  "scene": {
+    "x": 260,
+    "y": 60,
+    "w": 760,
+    "h": 640,
+    "right": 1020
+  },
+  "cards": [
+    "파이리Lv.5노력치 0 / 510",
+    "이상해씨Lv.5노력치 504 / 510"
+  ],
+  "ready": {
+    "phase": "ready",
+    "monId": "1b989086-07d4-4678-8d5d-750942fbcbbd",
+    "anim": "Idle",
+    "row": 2,
+    "x": 165,
+    "gauge": 0,
+    "hits": 0,
+    "frozen": false,
+    "roll": null,
+    "plan": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "spa": 0,
+      "spd": 0,
+      "spe": 0
+    },
+    "left": 0,
+    "loaded": true
+  },
+  "paintedReady": {
+    "minX": 138,
+    "maxX": 184
+  },
+  "plate": "파이리 Lv.5",
+  "midGauge": 0.4542000000004967,
+  "trainMs": 3037,
+  "afterTrain": {
+    "hits": 4,
+    "roll": {
+      "grade": "great",
+      "points": 30
+    }
+  },
+  "rowLabels": [
+    "HP",
+    "공격",
+    "방어",
+    "특수공격",
+    "특수방어",
+    "스피드"
+  ],
+  "doneRows": [
+    [
+      "hp",
+      "노력치 0 → 5",
+      "능력치 20 → 20"
+    ],
+    [
+      "atk",
+      "노력치 0 → 20",
+      "능력치 9 → 10"
+    ],
+    [
+      "spe",
+      "노력치 0 → 5",
+      "능력치 13 → 13"
+    ]
+  ],
+  "hudAfter": "황혼",
+  "checks": {
+    "rollGreat": true,
+    "rollGood": true,
+    "rollFail": true,
+    "rollRatio": true,
+    "roomStat": true,
+    "roomTotal": true,
+    "canAdd": true,
+    "finishRule": true,
+    "applyHpUp": true,
+    "applyNoTurn": true,
+    "farmShown": true,
+    "menuOrder": true,
+    "pokemonOnlyBox": true,
+    "trainingSubmenu": true,
+    "opened": true,
+    "lobbySize": true,
+    "hourglassFirst": true,
+    "pickList": true,
+    "pickByCard": true,
+    "pickBack": true,
+    "pickNoScrollbar": true,
+    "backToPick": true,
+    "stageSize": true,
+    "framed": true,
+    "sandbagRight": true,
+    "spriteLoaded": true,
+    "facesSandbag": true,
+    "monOnLeft": true,
+    "nameplate": true,
+    "trainingPhase": true,
+    "noButtonsWhileTraining": true,
+    "escIgnoredWhileTraining": true,
+    "walkedToBag": true,
+    "gaugeMoves": true,
+    "threeSeconds": true,
+    "attackLoops": true,
+    "motionStops": true,
+    "verdictGreat": true,
+    "askText": true,
+    "sixRows": true,
+    "left30": true,
+    "allSpent": true,
+    "reset": true,
+    "left5": true,
+    "escIgnoredWhileAllocating": true,
+    "planDone": true,
+    "doneTitle": true,
+    "doneRows": true,
+    "savedEvs": true,
+    "statsMatch": true,
+    "noTurnBeforeClose": true,
+    "closed": true,
+    "turnPassed": true,
+    "escBackToPick": true,
+    "quitNoTurn": true,
+    "verdictGood": true,
+    "capButtons": true,
+    "lostNotice": true,
+    "capSaved": true,
+    "verdictFail": true
+  },
+  "failed": []
+}

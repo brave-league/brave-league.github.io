@@ -1,0 +1,17 @@
+{
+  "timings": {
+    "loginToFarm": {
+      "opaqueAt": 292,
+      "total": 1147
+    }
+  },
+  "checks": {
+    "loginToFarmShown": true,
+    "loginToFarmSwapUnderCover": true,
+    "loginToFarmRhythm": true,
+    "loginToFarmPaused": true,
+    "farmAfter": true,
+    "curtainLook": true
+  },
+  "failed": []
+}

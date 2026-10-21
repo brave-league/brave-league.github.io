@@ -1,0 +1,91 @@
+{
+  "notLoaded": [],
+  "panel": [
+    451,
+    95
+  ],
+  "leftName": "이상해씨 ♂",
+  "timer": [
+    "299",
+    299
+  ],
+  "types": [
+    2,
+    2
+  ],
+  "badges": [
+    [
+      "풀",
+      "rgb(76, 174, 63)"
+    ],
+    [
+      "독",
+      "rgb(123, 71, 163)"
+    ],
+    [
+      "불꽃",
+      "rgb(255, 102, 48)"
+    ]
+  ],
+  "partyEdges": [
+    38.125,
+    38.125
+  ],
+  "hpSteps": [
+    {
+      "ratio": 0.6,
+      "left": "inset(0px 40% 0px 0px)",
+      "right": "inset(0px 0px 0px 40.351%)",
+      "color": "green",
+      "empty": false
+    },
+    {
+      "ratio": 0.3,
+      "left": "inset(0px 70% 0px 0px)",
+      "right": "inset(0px 0px 0px 70.175%)",
+      "color": "yellow",
+      "empty": false
+    },
+    {
+      "ratio": 0.1,
+      "left": "inset(0px 90% 0px 0px)",
+      "right": "inset(0px 0px 0px 90.351%)",
+      "color": "red",
+      "empty": false
+    },
+    {
+      "ratio": 0,
+      "left": "inset(0px 100% 0px 0px)",
+      "right": "inset(0px 0px 0px 100%)",
+      "color": "red",
+      "empty": true
+    }
+  ],
+  "checks": {
+    "shown": true,
+    "noKitHud": true,
+    "imagesLoaded": true,
+    "panelSize": false,
+    "symmetric": true,
+    "timerCentered": true,
+    "names": true,
+    "levels": true,
+    "hpNumbers": true,
+    "timer": true,
+    "iconPortrait": true,
+    "balls": true,
+    "typeBadges": true,
+    "typeBadgeLook": true,
+    "iconBorder": true,
+    "partyFixed": false,
+    "particlesTwinkle": true,
+    "hpClipLeft": true,
+    "hpClipRight": true,
+    "hpColors": true,
+    "hpZeroHidden": true
+  },
+  "failed": [
+    "panelSize",
+    "partyFixed"
+  ]
+}

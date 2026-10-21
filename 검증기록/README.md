@@ -71,6 +71,145 @@ $env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/l
 # DEV 런처 → 홈 UI 개발 화면 (불러오기·검색·드래그·휴지통·개발용 저장)
 $env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/dev-home.png 1280 760 검증기록/probe/dev-home.setup.js 1000
 
+# 앱 전체 1280×720 통째 확대·축소 — 비율/가운데/검은 띠, 논리 크기 1280×720·배율, 로그인·홈·무대가 화면을 채우는지,
+# 로그인 판 화면 대비 크기(uiRatio)가 창마다 같은지, 로그인 스크롤 없음, 홈 드래그 좌표
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/aspect-tiny.png 330 260 검증기록/probe/aspect-frame.setup.js 800
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/aspect-wide.png 1500 650 검증기록/probe/aspect-frame.setup.js 800
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/aspect-tall.png 900 1000 검증기록/probe/aspect-frame.setup.js 800
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/aspect-big.png 1920 1080 검증기록/probe/aspect-frame.setup.js 800
+npx electron scripts/shot-main.cjs 검증기록/probe/aspect-battle.png 1500 650 검증기록/probe/aspect-frame.setup.js 800
+
+# 소유 포켓몬 개체 데이터 — 첫 파트너 규칙(Lv.5·6V·첫 특성·레벨업 기술)·첫 시작(봄 0일·낮·500G·주니어)·개발 랜덤·능력치
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/owned-data.png 1280 760 검증기록/probe/owned-data.setup.js 600
+# 목장 [정보] — 클릭/끌기 구분·머리 위 버튼·오른쪽 아래 정보창(E)·닫기 (플레이어 목장은 맨 앞에 window.__infoTarget = 'player';)
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/mon-info.png 1280 760 검증기록/probe/mon-info.setup.js 500
+
+# 최대 HP 비례 대가 공격기 4개(철제광선·클로로블라스트·깜짝헤드·발버둥)는 원작 피해, 대가·일반 반동은 그대로
+npx electron scripts/shot-main.cjs 검증기록/probe/full-damage-moves.png 1280 760 검증기록/probe/full-damage-moves.setup.js 300
+
+# 기술 UI 1.3배 — 칸 크기, 긴 기술명(7~8자) 말줄임 없음, 메가진화 아이콘 자리
+npx electron scripts/shot-main.cjs 검증기록/probe/move-ui-scale.png 1280 760 검증기록/probe/move-ui-scale.setup.js 400
+
+# 배틀 위 HUD hud07 — 판·아이콘·이름·레벨·HP clip/색·타이머·입자·판 아래 타입 배지·몬스터볼
+npx electron scripts/shot-main.cjs 검증기록/probe/hud07.png 1280 760 검증기록/probe/hud07.setup.js 400
+
+# 드래그 선택 막기 · 도트 글꼴(Galmuri11B / 긴 글 Galmuri9) · 스카이 UI 조각 겹쳐 깔기(틈 없음)
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/ui-polish.png 1280 760 검증기록/probe/ui-polish.setup.js 600
+
+# 첫 시작: 파트너 고르기 → 받기 연출 → 플레이어 목장 (순서대로; flow 가 게스트 세이브를 지우고 시작)
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/starter-flow.png 1280 760 검증기록/probe/starter-flow.setup.js 800
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/starter-return.png 1280 760 검증기록/probe/starter-return.setup.js 2500
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/starter-reset.png 1280 760 검증기록/probe/starter-reset.setup.js 600
+# (중간 화면 캡처: starter-flow.setup.js 맨 앞에 window.__starterStop = 'list' | 'dialog' | 'reveal'; 을 붙인 파일로)
+
+# 메가전룡 보정 — 칸 가장자리 조각 0, 배율 2/3(예전 크기), 전투 메가진화
+npx electron scripts/shot-main.cjs 검증기록/probe/mega-ampharos.png 1280 760 검증기록/probe/mega-ampharos.setup.js 800
+
+# DEV 홈 UI 스카이 메뉴 — 왼쪽 아래 5버튼(글자 맞춤 9-slice·1.5배), 펼침(박스·훈련 / 운영·일정·상점 준비중 / 외출 → 배틀), 무반응, 접힘
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/home-menu.png 1280 760 검증기록/probe/home-menu.setup.js 600
+
+# 외출 > 배틀 프리배틀 — 로비/난이도/뒤로가기, 출전 2마리, 야생 2마리(레벨·진화·전설 제외, 기술 랜덤 4·전부 변화기 금지), 승리 경험치 공식×3을 출전 수로 나눠 받기, 결과 게이지, 회복·저장, 말풍선
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/free-battle.png 1280 760 검증기록/probe/free-battle.setup.js 1000
+
+# 배틀 배속 — 아래 중앙(교체 쿨타임과 같은 세로값) 타이머 그림 박스, 1→1.5→2→2.5→1배, 세이브 유지, 실제 틱 빨라짐
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/battle-speed.png 1280 760 검증기록/probe/battle-speed.setup.js 800
+
+# 레벨업 기술 습득 — 말풍선 → 배운다/교체(4칸)/여러 개/그만두기/Esc(나중에)/저장
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/move-learn.png 1280 760 검증기록/probe/move-learn.setup.js 1000
+
+# 리그 설정(2026-10-21) — 개발 서버 필요(shot-main 이 vite 를 띄움). PBL_SHOW_LOGIN 없이 실행. 끝나면 원래 파일로 되돌리고 테스트 그림을 지운다.
+npx electron scripts/shot-main.cjs 검증기록/probe/league-editor.png 1280 760 검증기록/probe/league-editor.setup.js 300
+# 입력한 채 캡처: 파일 앞에 window.__leagueProbe = { stop: 'filled' }; 를 붙인 사본으로 league-editor-filled.png (대기 0)
+
+# 카지노(2026-10-21) — 규칙(무작위 쌍·승률·배당·판돈·하루 1회·정산)·메뉴·판·투기장·토스트·나가기·예측 시작·배틀·정산
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/casino.png 1280 760 검증기록/probe/casino.setup.js 300
+# 단계 캡처: 파일 앞에 window.__casinoProbe = { stop: 'lobby' | 'arena' | 'info' | 'toast' | 'result' }; 를 붙인 사본으로 casino-<단계>.png (대기 0)
+
+# 아르바이트(2026-10-20) — 규칙(확률·우대·수당·실패 문구 수)·외출 셋째·7카드·포켓몬 목록·5초 왕복·문구·결과 팝업·돈·턴
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/parttime.png 1280 760 검증기록/probe/parttime.setup.js 300
+# 단계 캡처: 파일 앞에 window.__partTimeProbe = { stop: 'jobs' | 'pick' | 'ready' | 'working' | 'result' }; 를 붙인 사본으로 parttime-<단계>.png (대기 0)
+
+# 훈련(2026-10-20) — 메뉴·팝업·걷기/공격·게이지 3초·결과 20/60/20·투자(+1/+5/+10·초기화·한도)·끝·닫으면 턴 1·그만두기 턴 없음
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/training.png 1280 760 검증기록/probe/training.setup.js 300
+# 단계 캡처: 파일 앞에 window.__trainingProbe = { stop: 'pick' | 'ready' | 'training' | 'result' | 'allocate' | 'done' | 'cap' }; 를 붙인 사본으로 training-<단계>.png (대기 0)
+
+# 화면 전환 로딩 막(2026-10-20) — 다섯 곳(로그인→목장·목장↔배틀·목장↔사파리) 덮임·걷힘·덮인 뒤 바꾸기·리듬·줄 세우기
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/transition.png 1280 760 검증기록/probe/transition.setup.js 200
+# 덮인 순간 캡처: 파일 앞에 window.__transitionProbe = { stop: 'covered' }; 를 붙인 사본으로 transition-covered.png (대기 0)
+
+# 로그인 움직이는 배경(2026-10-20) — 캔버스·70% 몬스터볼·장면 변화·닫으면 destroy
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/login-motion.png 1280 760 검증기록/probe/login-motion.setup.js 200
+# 시각 고정 캡처: 파일 앞에 window.__motionProbe = { stop: true, at: 3 }; 를 붙인 사본으로 login-motion-<초>.png
+
+# 포켓몬 박스(2026-10-20) — 보관 규칙(30칸·차면 늘어남·수용량·최소 1마리·바꾸기)과 화면(목장 줄·정사각형 칸·아이콘·끌어 놓기·◀▶ 머물러 넘기기·정보·검색·닫기)
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/box.png 1280 760 검증기록/probe/box.setup.js 400
+# 캡처: 파일 앞에 window.__boxProbe = { stop: 'open' | 'drag' }; 를 붙인 사본으로 box-open.png / box-drag.png
+
+# 사파리 포획(2026-10-20) — 규칙(포획률·보너스·경계/보정·도망·흔들림·수용량/박스)과 화면(메뉴·끌어 놓기·미니게임·팝업·볼·별·도망 VFX·저장)
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/safari-catch.png 1280 760 검증기록/probe/safari-catch.setup.js 300
+# 단계 캡처: 파일 앞에 window.__catchProbe = { stop: 'menu' | 'gauge' | 'shake' | 'caught' | 'flee' }; 를 붙인 사본으로 safari-catch-<단계>.png (대기 0)
+
+# 정보창 개체값·노력치(2026-10-20) — 저지 등급·nV 배지, 평소 육각형은 예전 그대로, [노력치 확인] → 노력치 면(축 끝 252)·반짝이 ↔ [능력치 보기]
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/mon-info-ev.png 1280 760 검증기록/probe/mon-info-ev.setup.js 500
+# 끝 상태: 파일 앞에 window.__evProbe = { show: 'A' | 'B' | 'C', ev: false }; 를 붙이면 그 포켓몬·평소 보기로 끝난다 (mon-info-ev-default.png)
+
+# 사파리존(2026-10-20) — 규칙(레벨·타입 걸침·진화 단계·전설 제외), 목록(5×2·가격순·미리보기·해금·돈 부족), 입장(시간 그대로·맵·10마리),
+# 줌 고정·빈 땅 끌기·포켓몬 안 끌림·클릭 정보창, 퇴장 때 턴 1, 다시 들어가기
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/safari.png 1280 760 검증기록/probe/safari.setup.js 600
+# 단계 캡처: 파일 앞에 window.__safariProbe = { stop: 'lobby' | 'inside' | 'info' | 'shiny' }; 를 붙인 사본으로 safari-<단계>.png
+# (휠 축소·맵별 등장 수(들판 5)·미리보기 원래 색·이로치 1/512 도 이 probe 가 본다)
+# 미리보기를 다시 구울 때: npm run safari-thumbs → npm run assets
+
+# 턴 소모 표시(2026-10-20) — 로비 프리배틀·타이틀 매치 제목 앞 모래시계(30px), 마우스를 올리면 '이 행동은 턴을 소모합니다', 준비중 위에서도, 난이도 칸엔 없음
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/turn-cost.png 1280 760 검증기록/probe/turn-cost.setup.js 400
+
+# 게임 시간(2026-10-20) — 낮→황혼→밤→다음 날, 20일 → 다음 계절 1일, 겨울 → 2년차 봄, HUD '(n년차)', 목장 때별 조명(필터·말풍선/HUD 제외·계절 지도)
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/game-time.png 1280 760 검증기록/probe/game-time.setup.js 800
+# 때별 캡처: 파일 앞에 window.__timeProbe = { period: '황혼' | '밤' }; 를 붙인 사본으로 game-time-dusk.png / game-time-night.png
+# (free-battle 도 배틀 뒤 낮 → 황혼·HUD·조명을 본다)
+
+# 목장 알림(2026-10-20) — 별(진화)·전구(새 기술) 말풍선은 한 마리에 하나(나중에 안 누른 것 중 최신), 줌과 무관하게 52px,
+# 오른쪽 세로 아이콘(마릿수·목록·목록에서 열기·알림 없으면 숨김), 진화 창 나중에/진화시킨다(리자드·같은 자리·개체 유지), 기술 창 나중에, 배틀 보상 알림
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/evolve-bubble.png 1280 760 검증기록/probe/evolve-bubble.setup.js 800
+# 단계 캡처: 파일 앞에 window.__bubbleProbe = { stop: 'bubbles' | 'ask' | 'list' | 'evolved' }; 를 붙인 사본으로 evolve-bubble-<단계>.png
+# 크기 후보 비교(evolve-bubble-candidates.png): { size: 36|44|52|60, zoom: 10|0.01, stop: 'bubbles' } 8장을 잘라 붙였다
+
+# 위 화면 캡처용 (열린 채로 끝남)
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/battle-hub.png 1280 760 검증기록/probe/battle-hub.setup.js 400
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/battle-team.png 1280 760 검증기록/probe/battle-team.setup.js 500
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/battle-result.png 1280 760 검증기록/probe/battle-result.setup.js 500
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/move-learn-open.png 1280 760 검증기록/probe/move-learn-open.setup.js 500
+
+# 배틀 UI v2 테마(교체 줄만) + 기술 버튼 v3 + 위 HUD 가 hud07 인지(타입 색 그림·네모 아이콘·`n/m` PP, 쿨타임 = 칸 덮는 어두운 막이 왼쪽부터 걷힘)
+# 위 HUD·타이머는 원래대로. 확대 캡처는 2560 1520 으로 찍어 move-box-v3.png
+npx electron scripts/shot-main.cjs 검증기록/probe/ui-theme.png 1280 760 검증기록/probe/ui-theme.setup.js 1500
+
+# 브레이브 UI 기술 버튼(2×2 알약 + 타입 아이콘) 배틀 캡처 / 로그인 배경(08)
+npx electron scripts/shot-main.cjs 검증기록/스크린샷/battle-brave-moves.png 1280 760 scripts/shot-battle.js 1800
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/login-brave.png 1280 760 "" 1500
+
+# 목장 바닥 마스크 — 철망·철제·밧줄·목재 목장에 물/불꽃 바닥, 울타리 밖으로 바닥이 안 보이는지 (전: floor-mask-before.png)
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/floor-mask.png 1280 760 검증기록/probe/floor-mask.setup.js 1200
+
+# 목장 울타리 옆 띠 다듬기 — 울타리 36장 다시 만들기 + 돌출 있던 4재질(철망·벽돌·철제·밧줄) 목장 캡처 (전: fence-trim-before.png)
+node scripts/fence-trim.mjs
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/fence-trim.png 1280 760 검증기록/probe/fence-trim.setup.js 1200
+
+# DEV 홈 UI 목장 설치/바닥 변경/철거 — 바닥 기본값 없음, 울타리 아이콘 투명, 설치 판, 격자 미리보기(초록/빨강), 소/중/대 크기, 클릭 설치·드래그 이동, 울타리 벽, 손으로 넘기기, 앞뒤 그리기, 철거·되돌리기, Esc/우클릭
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/dev-home-build.png 1280 760 검증기록/probe/dev-home-build.setup.js 600
+
+# DEV 홈 UI 카메라 — 4320×2640 사계절 지도(가운데 3840×2160 만 땅, 숲 둘레 벽), 휠 줌(커서 고정, 가로 전체~2/3), 빈 땅 드래그, 가장자리 흐름, 벽, 키보드, 계절 그림, v2 배치 이전
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/dev-home-camera.png 1280 760 검증기록/probe/dev-home-camera.setup.js 800
+
+# DEV 홈 UI 우측 상단 HUD(pobre_ui_v2) + 톱니바퀴 설정 판 + 왼쪽으로 옮긴 포켓몬 불러오기
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/dev-home-hud.png 1280 760 검증기록/probe/dev-home-hud.setup.js 600
+
+# 마우스 말풍선(title) 금지 — 로그인·선택 화면 탭·DEV 홈 어디에도 [title] 이 없고 설명은 aria-description 으로 남는지
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/no-tooltips.png 1280 760 검증기록/probe/no-tooltips.setup.js 500
+
+# 홈 UI 포켓몬이 배틀과 같은 배율(약 2.55)인지 — 피카츄·리자몽·이상해꽃·아르세우스
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/home-sprite-scale.png 1280 760 검증기록/probe/home-sprite-scale.setup.js 800
+
 # DEV 런처 → 배틀 시뮬레이터(기존 선택/배틀 화면)
 $env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/dev-battle.png 1280 760 검증기록/probe/dev-battle.setup.js 600
 
@@ -140,10 +279,14 @@ node scripts/resize-map-bg.mjs
 - **클릭 튐 방지**: 지도는 루트 CSS 배경이 아니라 별도 `<img class="dev-home-bg">` 레이어
   (`translateZ(0)`)로 그리고, 루트는 `overflow: clip`·탭 하이라이트 제거, 검색 focus 는
   `preventScroll` 로 잡아 클릭/포커스 때 화면이 1px씩 튀지 않게 한다.
+  **진짜 원인(2026-10-18 수정)**: `포켓몬 불러오기` 버튼 클래스가 body 클래스와 같은 `dev-home-open`
+  이라, 버튼의 `:active { translateY(2px) }` 가 body 에 걸려 어딜 눌러도 화면 전체가 내려갔다 올라왔다.
+  버튼은 `dev-home-load` 로 바꿨고, probe 의 `noActiveRuleOnBody` 가 body 에 걸리는 `:active` 규칙이
+  없는지 확인한다.
 - **산책/대기**: 한 개의 `requestAnimationFrame` 루프에서 10~20px/초로 현재 위치 주변
   80~320px를 향해 걷고, 도착하면 1.2~3.5초(20% 확률로 +3초) Idle 프레임을 재생한다.
   드래그 중에는 그 개체만 멈추고, 놓으면 다시 대기→산책을 반복한다. 위치 저장은 3초 간격/상태 전환 때만.
-- **검증**: `probe/dev-home.setup.js` **33검사 통과** — DEV 버튼/메뉴, 홈 진입, `#dev-home-pending`
+- **검증**: `probe/dev-home.setup.js` **34검사 통과** — DEV 버튼/메뉴, 홈 진입, `#dev-home-pending`
   지도 배경, body 전체 높이·html 초록 배경, 커리어 저장소 미생성, 목록 스크롤·검색(피카츄),
   추가·저장, 드래그 이동·저장, 드래그 중 Hurt, 휴지통 강조·삭제·저장, 스프라이트 로드·확대,
   filter/outline 없음, `#map-screen` 없음, 위치 이동·프레임 애니메이션.

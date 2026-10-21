@@ -1,0 +1,55 @@
+{
+  "checks": {
+    "pool39": true,
+    "startCounts": true,
+    "normalizeShape": true,
+    "rosterFallback": true,
+    "tabExists": true,
+    "leagueTabs": true,
+    "juniorList": true,
+    "superList": true,
+    "noTeamNameField": true,
+    "dirtyStatus": true,
+    "rosterTabs": true,
+    "emptyNote": true,
+    "memberEdited": true,
+    "warnUnlearnable": true,
+    "fallbackNote": true,
+    "max6": true,
+    "removeWorks": true,
+    "startWarn": true,
+    "startBack": true,
+    "imagePreview": true,
+    "restored": true,
+    "imageRemoved": true
+  },
+  "failed": [],
+  "result": {
+    "leagueTabs": [
+      "주니어 리그 7/7",
+      "슈퍼 리그 8/8",
+      "하이퍼 리그 8/8",
+      "브레이브 리그 8/8",
+      "챔피언 리그 8/8"
+    ],
+    "member": {
+      "species": "0025",
+      "level": 40,
+      "nature": "timid",
+      "ability": "static",
+      "moves": [
+        "thunderbolt",
+        "flamethrower"
+      ],
+      "item": "lifeorb",
+      "ivs": null,
+      "evs": null,
+      "shiny": false,
+      "gender": null
+    },
+    "warnings": [
+      "슈퍼 1번 피카츄: 화염방사 은(는) 배울 수 없는 기술입니다."
+    ],
+    "hyperNote": "비어 있으면 슈퍼 리그 로스터를 레벨만 맞춰 씁니다 (예: Lv.55)."
+  }
+}

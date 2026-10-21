@@ -5,6 +5,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PNG } from 'pngjs';
+import { LARGE_FROM_320, SMALL_FROM_192, writeComposedFence, writeComposedFloor, writeTrimmedFence } from './fence-trim.mjs';
+import { copyBraveUi } from './brave-ui.mjs';
+import { EXCLUDED_FROM_WILD } from './excluded-dex.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.resolve(ROOT, '..', '자료');
@@ -1026,6 +1029,79 @@ function collectWalkSheetForm(entry, formKey, before, art = null) {
 }
 
 /**
+ * 새 메가 그림 중 손봐야 하는 것 (번호 → 보정). rebuildMegaFromStagedSheet 가 쓴다.
+ * - spriteScale: 화면 배율(<SpriteScale>). 새 그림이 너무 커 보이면 줄인다. SPRITE_SCALE(3) 과 곱해 정수가 되는
+ *   값이라야 픽셀이 고르게 그려진다 (2/3 → 그림 1px = 2 world px).
+ * - dropStrayBits: 칸 가장자리에 몸과 떨어져 붙은 작은 조각(옆 칸 그림이 넘어온 것)을 지운다 (dropStrayBits()).
+ *   작은 조각이 진짜 부위(뿔·불꽃)인 종도 있어서 여기 적은 종에만 쓴다.
+ */
+const MEGA_SHEET_FIXES = {
+  // 메가전룡: 새 그림(칸 48×84)이 예전(32×56)의 1.5배라 너무 커 보여 예전 크기로 그린다 (48×84 × 2/3 = 32×56 세계 크기).
+  // 프레임 3곳(2행 1열·6행 1·2열)의 칸 가장자리에 2~3px 폭 세로 조각이 있어 배틀에서 막대처럼 보였다.
+  '0181': { spriteScale: 2 / 3, dropStrayBits: true },
+};
+
+/** 조각으로 볼 덩어리의 최대 픽셀 수 */
+const STRAY_MAX_PIXELS = 40;
+/** 칸 왼쪽·오른쪽 가장자리에서 이 거리(px) 안(빈칸 STRAY_EDGE-1 개까지)에 붙은 덩어리만 조각으로 본다 */
+const STRAY_EDGE = 6;
+
+/**
+ * 시트의 칸마다 8방향으로 이어진 덩어리를 찾아, 칸에서 가장 큰 덩어리가 아니면서 작고(STRAY_MAX_PIXELS 이하)
+ * 칸 왼쪽·오른쪽 가장자리(STRAY_EDGE 안)에 붙은 것을 투명으로 지운다. png 를 그 자리에서 고친다.
+ * @returns {number} 지운 덩어리 수
+ */
+function dropStrayBits(png, frameWidth, frameHeight) {
+  const { width, height, data } = png;
+  const label = new Int32Array(width * height).fill(-1);
+  let removed = 0;
+  for (let cy = 0; cy + frameHeight <= height; cy += frameHeight) {
+    for (let cx = 0; cx + frameWidth <= width; cx += frameWidth) {
+      /** @type {{pixels: number[], x0: number, x1: number}[]} */
+      const blobs = [];
+      for (let y = cy; y < cy + frameHeight; y++) {
+        for (let x = cx; x < cx + frameWidth; x++) {
+          const start = y * width + x;
+          if (data[start * 4 + 3] === 0 || label[start] >= 0) continue;
+          const blob = { pixels: [], x0: x, x1: x };
+          label[start] = blobs.length;
+          const stack = [start];
+          while (stack.length > 0) {
+            const i = stack.pop();
+            blob.pixels.push(i);
+            const px = i % width;
+            const py = (i - px) / width;
+            blob.x0 = Math.min(blob.x0, px);
+            blob.x1 = Math.max(blob.x1, px);
+            for (let dy = -1; dy <= 1; dy++) {
+              for (let dx = -1; dx <= 1; dx++) {
+                const nx = px + dx;
+                const ny = py + dy;
+                // 칸 밖으로는 잇지 않는다 (칸마다 따로 본다).
+                if (nx < cx || ny < cy || nx >= cx + frameWidth || ny >= cy + frameHeight) continue;
+                const j = ny * width + nx;
+                if (data[j * 4 + 3] === 0 || label[j] >= 0) continue;
+                label[j] = blobs.length;
+                stack.push(j);
+              }
+            }
+          }
+          blobs.push(blob);
+        }
+      }
+      const biggest = Math.max(0, ...blobs.map((blob) => blob.pixels.length));
+      for (const blob of blobs) {
+        const atEdge = blob.x0 - cx < STRAY_EDGE || cx + frameWidth - 1 - blob.x1 < STRAY_EDGE;
+        if (blob.pixels.length === biggest || blob.pixels.length > STRAY_MAX_PIXELS || !atEdge) continue;
+        for (const i of blob.pixels) data.fill(0, i * 4, i * 4 + 4);
+        removed++;
+      }
+    }
+  }
+  return removed;
+}
+
+/**
  * 메가 폴더의 걸음 그림 한 장이 지금 쓰던 팩과 **칸 크기가 다를 때** 그 한 장으로 모습을 다시 짓는다.
  * 새 그래픽은 크기를 일부러 키워 둔 것이라(예전보다 1.2~2배), 칸 크기를 새 그림 그대로 써서
  * 게임에서도 그만큼 크게 보이게 한다. 그림만 갈아 끼울 수 없어 AnimData 의 칸 크기와 그림자 시트도
@@ -1042,12 +1118,23 @@ function rebuildMegaFromStagedSheet(entry, formKey, referenceXml, art) {
   if (image.height % 8 !== 0) return '그림 높이가 8행으로 나뉘지 않음';
   const frameHeight = Math.round(image.height / 8);
   // 새 그림의 칸 크기를 그대로 쓴다 — 화면 배율(scale)은 1 이라 예전보다 커진 크기로 그려진다.
-  const built = oneSheetAnimData(art.full, referenceXml);
+  // 보정표(MEGA_SHEET_FIXES)에 있는 종은 배율을 바꾸거나 가장자리 조각을 지운다.
+  const fix = MEGA_SHEET_FIXES[entry.no];
+  const built = oneSheetAnimData(art.full, referenceXml, fix?.spriteScale ?? 1);
   if (!built) return '걸음 그림의 격자를 못 정함';
   const frameWidth = Math.round(image.width / built.frames);
   const out = path.join(OUT, 'sprite', entry.spritePath);
   writeExact(path.join(out, 'AnimData.xml'), Buffer.from(built.xml));
-  copyExact(art.full, path.join(out, 'Walk-Anim.png'));
+  let fixNote = '';
+  if (fix?.dropStrayBits) {
+    const png = PNG.sync.read(fs.readFileSync(art.full));
+    const removed = dropStrayBits(png, frameWidth, frameHeight);
+    writeExact(path.join(out, 'Walk-Anim.png'), PNG.sync.write(png));
+    fixNote += ` 칸 가장자리의 떨어진 조각 ${removed}개를 지움.`;
+  } else {
+    copyExact(art.full, path.join(out, 'Walk-Anim.png'));
+  }
+  if (fix?.spriteScale) fixNote += ` 화면 배율 ${Number(fix.spriteScale.toFixed(6))} 로 그림.`;
   // 그림자 시트는 그림이 아니라 칸마다 발밑 표시를 찍은 것이라, 새 칸 크기로 다시 찍는다.
   writeShadowMarker(art.full, path.join(out, 'Walk-Shadow.png'), frameWidth, frameHeight, built.frames);
   // 그림 한 장으로 다시 지었으니 팩이 남겨 둔 옛 시트(공격·기절 등)는 치운다.
@@ -1059,7 +1146,7 @@ function rebuildMegaFromStagedSheet(entry, formKey, referenceXml, art) {
     `\n[sprite/${entry.spritePath}]\n` +
     `그림: 새로 준비한 걸음 그림 한 장(자료/sprite/${spriteRelative(art.full)})으로 다시 지음. ` +
     `칸 ${frameWidth}×${frameHeight} (${built.frames}프레임, ${built.note}) 을 그대로 써서 예전보다 크게 보임. ` +
-    `나머지 모션(Attack·Hurt·Idle·Faint)은 그 한 장을 가리키게 해서 그림을 늘리지 않음.\n`;
+    `나머지 모션(Attack·Hurt·Idle·Faint)은 그 한 장을 가리키게 해서 그림을 늘리지 않음.${fixNote}\n`;
   // 이로치 준비 시트도 그 그림 크기 그대로 다시 짓는다.
   const shinyArt = pickMegaWalkArt(entry.no, formKey, true);
   if (shinyArt && isSoloSheet(shinyArt.full)) {
@@ -1072,7 +1159,7 @@ function rebuildMegaFromStagedSheet(entry, formKey, referenceXml, art) {
       if (entry.shiny) walkSheetShinyForms.push(`${entry.no}(${entry.en})`);
     }
   }
-  grownMegaDone.push(`${entry.no}(${entry.en}) ${frameWidth}×${frameHeight}`);
+  grownMegaDone.push(`${entry.no}(${entry.en}) ${frameWidth}×${frameHeight}${fixNote ? ` —${fixNote}` : ''}`);
   return null;
 }
 
@@ -1595,6 +1682,8 @@ for (const file of hudArt) copy(path.join(HUD_SRC, file), path.join(HUD_OUT, '1x
 // 고지를 위해 라이선스 파일도 함께 옮긴다.
 for (const file of [
   'Galmuri11-Bold.woff2',
+  // 긴 설명 글용 기본 굵기 (index.html --font-text)
+  'Galmuri9.woff2',
   'GalmuriMono9.woff2',
   'BlackHanSans.woff2',
   'LICENSE.txt',
@@ -1602,6 +1691,8 @@ for (const file of [
 ]) {
   copy(path.join(HUD_KIT, 'fonts', file), path.join(HUD_OUT, 'fonts', file));
 }
+// 로그인 배경·배틀 UI 리스킨(자료/ui/brave_ui_assets)·기술 버튼·스카이 메뉴 그림 (scripts/brave-ui.mjs)
+console.log(`브레이브 UI 에셋 ${copyBraveUi(SRC, OUT)}개를 넣었습니다`);
 if (hudArt.length === 0) {
   console.log('배틀 HUD 그림을 찾지 못했습니다 (자료/patch code/HP bar patch/pokemon-hud-kit)');
 } else {
@@ -1628,8 +1719,11 @@ const walkSheetBaseShiny = [];
 const baseFormPacks = [];
 const noData = [];
 const learnsets = {};
+// 진화해서 된 포켓몬의 도감번호 (목록 줄 끝의 '(…로부터 진화)' 표기). 첫 파트너 무작위 후보에서 뺀다.
+const evolvedNos = new Set();
 for (const line of readLines('포켓몬 목록.txt')) {
   const [no, ko, en] = line.split(' - ').map((part) => part.trim());
+  if (line.includes('로부터 진화')) evolvedNos.add(no);
   const spritePath = findSpritePath(no, en);
   // 리전폼(가라르메더 등)이면 그 모습의 tracker 폼 폴더 이름. 초상화를 그 폼 자리에서 가져올 때 쓴다.
   const formKey = formFolderOf(no, en);
@@ -1774,6 +1868,100 @@ if (walkSheetBase.length > 0) {
 }
 
 fs.writeFileSync(path.join(OUT, 'roster.json'), JSON.stringify(roster));
+
+// ---- 박스 아이콘 (자료/ui/pokemon box ui/regular·shiny, 68×56) ----
+// 파일 이름은 영문 이름 슬러그(bulbasaur, rattata-alola, mr-mime …). roster 항목마다 en 으로 찾아
+// assets/box/<regular|shiny>/<roster key>.png 로 굽고, 어느 key 에 아이콘이 있는지(암컷 그림 포함)를 data/box_icons.json 에 적는다.
+// 슬러그가 맞지 않는 종은 BOX_ICON_ALIAS 로 잇는다 (냐스퍼·냐오닉스는 ♂/♀ 그림이 따로, 우라오스는 일격의 태세).
+// 아이콘이 없는 key 는 게임이 초상화로 대신한다 (src/ui/boxScreen.ts boxIconUrl).
+{
+  const BOX_DIR = path.join(SRC, 'ui', 'pokemon box ui');
+  const BOX_ICON_ALIAS = {
+    espurr: { m: 'espurr-m', f: 'espurr-f' },
+    meowstic: { m: 'meowstic-m', f: 'meowstic-f' },
+    urshifu: { m: 'urshifu-single-strike' },
+  };
+  const boxSlug = (name) =>
+    String(name ?? '')
+      .toLowerCase()
+      .replace(/♀/g, '-f')
+      .replace(/♂/g, '-m')
+      .replace(/[.'’:]/g, '')
+      .replace(/é/g, 'e')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+  if (fs.existsSync(path.join(BOX_DIR, 'regular'))) {
+    const icons = {};
+    let missing = 0;
+    for (const entry of roster) {
+      const slug = boxSlug(entry.en);
+      const alias = BOX_ICON_ALIAS[slug];
+      const base = alias?.m ?? slug;
+      const regular = path.join(BOX_DIR, 'regular', `${base}.png`);
+      if (!fs.existsSync(regular)) {
+        missing++;
+        continue;
+      }
+      copyExact(regular, path.join(OUT, 'box', 'regular', `${entry.key}.png`));
+      const shiny = path.join(BOX_DIR, 'shiny', `${base}.png`);
+      const hasShiny = fs.existsSync(shiny) && copyExact(shiny, path.join(OUT, 'box', 'shiny', `${entry.key}.png`));
+      let female = false;
+      if (alias?.f && fs.existsSync(path.join(BOX_DIR, 'regular', `${alias.f}.png`))) {
+        copyExact(path.join(BOX_DIR, 'regular', `${alias.f}.png`), path.join(OUT, 'box', 'regular', `${entry.key}-f.png`));
+        const fs2 = path.join(BOX_DIR, 'shiny', `${alias.f}.png`);
+        if (fs.existsSync(fs2)) copyExact(fs2, path.join(OUT, 'box', 'shiny', `${entry.key}-f.png`));
+        female = true;
+      }
+      icons[entry.key] = { shiny: Boolean(hasShiny), female };
+    }
+    writeExact(path.join(OUT, 'data', 'box_icons.json'), Buffer.from(JSON.stringify(icons)));
+    console.log(`박스 아이콘 ${Object.keys(icons).length}개 (없는 것 ${missing}개는 초상화로 대신)`);
+  }
+}
+
+// ---- 첫 파트너 (src/ui/starterScreen.ts) ----
+// starters: 1~9세대 스타팅 포켓몬 [풀, 불꽃, 물] (roster key).
+// randomPool: '나만의 포켓몬'으로 받을 수 있는 포켓몬 — 진화 전(목록에 '…로부터 진화' 표기 없음)이면서
+// 전설·환상·울트라비스트가 아닌 종의 기본 모습(같은 번호의 첫 항목). 아기 포켓몬·패러독스는 들어간다.
+const STARTERS = [
+  ['0001', '0004', '0007'],
+  ['0152', '0155', '0158'],
+  ['0252', '0255', '0258'],
+  ['0387', '0390', '0393'],
+  ['0495', '0498', '0501'],
+  ['0650', '0653', '0656'],
+  ['0722', '0725', '0728'],
+  ['0810', '0813', '0816'],
+  ['0906', '0909', '0912'],
+];
+// 무작위 후보에서 빼는 종은 scripts/excluded-dex.mjs 의 EXCLUDED_FROM_WILD 를 쓴다.
+const rosterKeys = new Set(roster.map((entry) => entry.key));
+const missingStarters = STARTERS.flat().filter((key) => !rosterKeys.has(key));
+if (missingStarters.length > 0) throw new Error(`스타팅 포켓몬이 목록에 없습니다: ${missingStarters.join(' ')}`);
+const randomPool = [];
+const seenNos = new Set();
+for (const entry of roster) {
+  if (seenNos.has(entry.no)) continue;
+  seenNos.add(entry.no);
+  if (!entry.available || evolvedNos.has(entry.no) || EXCLUDED_FROM_WILD.has(Number(entry.no))) continue;
+  randomPool.push(entry.key);
+}
+fs.mkdirSync(path.join(OUT, 'data'), { recursive: true });
+fs.writeFileSync(path.join(OUT, 'data', 'starters.json'), JSON.stringify({ starters: STARTERS, randomPool }));
+console.log(`첫 파트너: 스타팅 ${STARTERS.flat().length}마리, 무작위 후보 ${randomPool.length}마리`);
+
+// ---- 경험치·레벨업 진화표 (src/game/exp.ts) ----
+// PokeAPI 에서 한 번 받아 둔 scripts/pokemon-exp.json 을 게임이 읽는 곳으로 그대로 복사한다.
+// 없으면 npm run fetch-exp 를 먼저 실행해야 한다 (인터넷 필요).
+const EXP_SOURCE = path.join(ROOT, 'scripts', 'pokemon-exp.json');
+if (!fs.existsSync(EXP_SOURCE)) {
+  throw new Error('scripts/pokemon-exp.json 이 없습니다. 먼저 npm run fetch-exp 를 실행하세요.');
+}
+const expData = JSON.parse(fs.readFileSync(EXP_SOURCE, 'utf8'));
+fs.writeFileSync(path.join(OUT, 'data', 'pokemon_exp.json'), JSON.stringify(expData));
+console.log(
+  `경험치표: 성장률 ${Object.keys(expData.growth ?? {}).length}종, 종족 ${Object.keys(expData.species ?? {}).length}종`,
+);
 
 // ---- 메가진화 ----
 // 메가스톤의 megaEvolves 는 data/pokemon.json 의 키다 (예: charizardmegax -> Charizard-Mega-X).
@@ -2053,6 +2241,10 @@ for (const [id, stone] of megaStones) {
   megaForms[id] = { fromKey: before.key, form: entry };
 }
 
+// 로그인 화면 배경 모션 (자료/ui/web_motion_asset, src/ui/braveMotion.ts): 배경 1672×941 + 가운데 몬스터볼.
+for (const name of ['background', 'pokeball']) {
+  copyExact(path.join(SRC, 'ui', 'web_motion_asset', 'assets', `${name}.png`), path.join(OUT, 'ui', 'brave', 'motion', `${name}.png`));
+}
 // 로그인 화면의 타이틀 로고·배경 (자료/ui). 파일 이름의 공백을 피해 하이픈 이름으로 둔다.
 copy(
   path.join(SRC, 'ui', 'title logo.png'),
@@ -2067,6 +2259,92 @@ copy(
   path.join(SRC, 'ui', 'map screen.png'),
   path.join(OUT, 'ui', 'map-screen.png'),
 );
+// 홈 화면 사계절 지도 (자료/ui/home ui, 2026-10-20 새 그림 각 4320×1320). 가운데 3840×840 이 포켓몬이 다니는 땅이고
+// 바깥 240px 둘레는 나무 숲(벽)이다 — src/ui/homeCamera.ts 의 FARM_LAYOUT.
+for (const season of ['spring', 'summer', 'autumn', 'winter']) {
+  copy(
+    path.join(SRC, 'ui', 'home ui', `${season}_4320x1320.png`),
+    path.join(OUT, 'ui', 'home', `${season}.png`),
+  );
+}
+// 홈 화면 목장: 울타리 12재질(자료/ui/home ui/fence_asset_pack), 바닥 28테마(floor_theme_pack).
+// 2026-10-20 규격: 소형 96px(3칸, 자료 192px 의 모서리·띠·모서리 칸) / 중형 192px(6칸) / 대형 256px(8칸, 자료 320px 의 양쪽 4칸씩).
+// 칸을 골라 이어 붙이는 것은 scripts/fence-trim.mjs composeCells. 자료의 512px(16칸)은 쓰지 않는다. 게임은 ×3 으로 그린다 (src/ui/homeFacilities.ts). 바닥 이름은 그룹(types/common)을
+// 빼도 겹치지 않아 floor/<이름>/ 으로 평평하게 둔다.
+{
+  const fenceRoot = path.join(SRC, 'ui', 'home ui', 'fence_asset_pack', 'fence_asset_pack');
+  for (const material of fs.readdirSync(fenceRoot)) {
+    if (!fs.statSync(path.join(fenceRoot, material)).isDirectory()) continue;
+    // 옆 울타리 안쪽으로만 튀어나온 장식(철망 팔·받침 등)은 지워서 쓰고, 바닥을 울타리 모양으로 자를 마스크도 만든다
+    // (scripts/fence-trim.mjs).
+    const dir = path.join(OUT, 'ui', 'home', 'fence', material);
+    writeTrimmedFence(path.join(fenceRoot, material, 'fence_192.png'), path.join(dir, 'fence_192.png'), path.join(dir, 'mask_192.png'));
+    writeComposedFence(path.join(fenceRoot, material, 'fence_192.png'), SMALL_FROM_192, path.join(dir, 'fence_96.png'), path.join(dir, 'mask_96.png'));
+    writeComposedFence(path.join(fenceRoot, material, 'fence_320.png'), LARGE_FROM_320, path.join(dir, 'fence_256.png'), path.join(dir, 'mask_256.png'));
+  }
+  const floorRoot = path.join(SRC, 'ui', 'home ui', 'floor_theme_pack', 'floor_theme_pack');
+  for (const group of ['types', 'common']) {
+    for (const theme of fs.readdirSync(path.join(floorRoot, group))) {
+      const out = path.join(OUT, 'ui', 'home', 'floor', theme);
+      copy(path.join(floorRoot, group, theme, 'floor_192.png'), path.join(out, 'floor_192.png'));
+      writeComposedFloor(path.join(floorRoot, group, theme, 'floor_192.png'), SMALL_FROM_192, path.join(out, 'floor_96.png'));
+      writeComposedFloor(path.join(floorRoot, group, theme, 'floor_320.png'), LARGE_FROM_320, path.join(out, 'floor_256.png'));
+    }
+  }
+}
+// 홈 화면 우측 상단 HUD (자료/ui/pobre_ui_v2): 글자 없는 크림색 패널과 낮/황혼/밤 원형 아이콘.
+// 배치·글자 자리는 자료의 layout.json 을 src/ui/pobreHud.ts 가 옮겨 적어 쓴다.
+for (const name of ['panel', 'day', 'dusk', 'night']) {
+  copy(
+    path.join(SRC, 'ui', 'pobre_ui_v2', 'assets', `${name}.png`),
+    path.join(OUT, 'ui', 'pobre', `${name}.png`),
+  );
+}
+/** 투명 여백을 잘라 낸 뒤 factor 분의 1 로 줄인 PNG 를 쓴다 (픽셀 그림용: 각 칸의 가운데 점을 고른다). */
+function writeShrunkIcon(from, to, factor) {
+  if (!fs.existsSync(from)) return false;
+  const src = PNG.sync.read(fs.readFileSync(from));
+  let minX = src.width, minY = src.height, maxX = -1, maxY = -1;
+  for (let y = 0; y < src.height; y++) {
+    for (let x = 0; x < src.width; x++) {
+      if (src.data[(y * src.width + x) * 4 + 3] <= 10) continue;
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+    }
+  }
+  if (maxX < 0) return false;
+  const width = Math.max(1, Math.round((maxX - minX + 1) / factor));
+  const height = Math.max(1, Math.round((maxY - minY + 1) / factor));
+  const out = new PNG({ width, height });
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const sx = Math.min(src.width - 1, minX + Math.floor((x + 0.5) * factor));
+      const sy = Math.min(src.height - 1, minY + Math.floor((y + 0.5) * factor));
+      src.data.copy(out.data, (y * width + x) * 4, (sy * src.width + sx) * 4, (sy * src.width + sx) * 4 + 4);
+    }
+  }
+  return writeExact(to, PNG.sync.write(out));
+}
+// 목장 포켓몬 머리 위 말풍선·이모티콘 (자료/ui/pixel_game_icons_v2_webp, 512×512).
+// 앞 번호를 떼고 하이픈 이름으로 둔다: 01_speech_bubble.webp → ui/icons/speech-bubble.webp.
+{
+  const iconDir = path.join(SRC, 'ui', 'pixel_game_icons_v2_webp');
+  if (fs.existsSync(iconDir)) {
+    for (const file of fs.readdirSync(iconDir)) {
+      if (file.endsWith('.webp')) {
+        const name = file.replace(/^\d+_/, '').replace(/_/g, '-');
+        copyExact(path.join(iconDir, file), path.join(OUT, 'ui', 'icons', name));
+      } else if (file.endsWith('.png')) {
+        // 큰 PNG(예: 'timer icon.png' 1254×1254, 447KB)는 투명 여백을 잘라 1/4 로 줄여 굽는다 (픽셀 그림이라 가장 가까운 점).
+        // 이름은 공백·밑줄을 하이픈으로: timer icon.png → ui/icons/timer-icon.png
+        const name = file.replace(/^\d+_/, '').replace(/[ _]+/g, '-');
+        writeShrunkIcon(path.join(iconDir, file), path.join(OUT, 'ui', 'icons', name), 4);
+      }
+    }
+  }
+}
 // 배틀 화면의 메가진화 아이콘 (자료/ui)
 copy(
   path.join(SRC, 'ui', 'mega evolution.webp'),
@@ -2203,6 +2481,31 @@ for (const [id, move] of Object.entries(moveData)) {
   };
 }
 fs.writeFileSync(path.join(DATA_OUT, 'moves.json'), JSON.stringify(moves));
+
+// 레벨업 기술표 (scripts/levelup-moves.json, npm run fetch-levelup 으로 PokeAPI 에서 받은 것).
+// roster 의 포켓몬과 이 게임에 있는 기술만 남겨 data/levelup.json 에 쓴다 ({ dataId: [[레벨, 기술ID], ...] }).
+// 폼 자료가 없으면 기본 종(같은 도감번호의 첫 항목) 것을 쓴다. 첫 파트너의 기술을 정할 때 쓴다 (src/app/career.ts).
+const LEVELUP_FILE = path.join(ROOT, 'scripts', 'levelup-moves.json');
+if (fs.existsSync(LEVELUP_FILE)) {
+  const levelupSource = JSON.parse(fs.readFileSync(LEVELUP_FILE, 'utf8'));
+  const levelup = {};
+  const baseIdOfNo = new Map();
+  for (const entry of roster) if (entry.dataId && !baseIdOfNo.has(entry.no)) baseIdOfNo.set(entry.no, entry.dataId);
+  let missing = 0;
+  for (const entry of roster) {
+    if (!entry.dataId || levelup[entry.dataId]) continue;
+    const list = levelupSource[entry.dataId] ?? levelupSource[baseIdOfNo.get(entry.no)];
+    if (!list) {
+      missing++;
+      continue;
+    }
+    levelup[entry.dataId] = list.filter(([, move]) => moves[move]);
+  }
+  fs.writeFileSync(path.join(DATA_OUT, 'levelup.json'), JSON.stringify(levelup));
+  console.log(`레벨업 기술표 ${Object.keys(levelup).length}종 (자료 없음 ${missing}종)`);
+} else {
+  console.log('레벨업 기술표가 없습니다 (npm run fetch-levelup 을 먼저 실행하세요)');
+}
 const noDescKo = Object.keys(moves).filter((id) => !moves[id].descKo);
 if (noDescKo.length > 0) {
   console.log(
@@ -2275,18 +2578,24 @@ if (fs.existsSync(weightFile)) {
 // ---- 도구 아이콘 ----
 // 자료/item/<도구 id>.png 를 public/assets/item 으로 복사한다 (32×32 권장). 다른 자료와 마찬가지로
 // 이미 있는 파일은 건너뛴다. 그림이 없는 도구는 화면에서 이름만 나온다 (src/assets/itemIcon.ts).
+// 2026-10-21: 자료/item/item_images/<id>.webp(내용은 40×40 PNG)도 읽는다. 내용이 PNG 라 <id>.png 로 복사한다.
 const ITEM_ICON_SRC = path.join(SRC, 'item');
 const ITEM_ICON_OUT = path.join(OUT, 'item');
-if (fs.existsSync(ITEM_ICON_SRC)) {
-  for (const file of fs.readdirSync(ITEM_ICON_SRC)) {
-    if (!file.toLowerCase().endsWith('.png')) continue;
+const itemIconDirs = [ITEM_ICON_SRC, path.join(ITEM_ICON_SRC, 'item_images')].filter((dir) => fs.existsSync(dir));
+const unknownItemIcons = [];
+for (const dir of itemIconDirs) {
+  for (const file of fs.readdirSync(dir)) {
+    if (!/\.(png|webp)$/i.test(file)) continue;
     const id = toId(path.basename(file, path.extname(file)));
     if (!items[id]) {
-      console.log(`도구 아이콘인데 아는 도구가 아님(무시): ${file}`);
+      unknownItemIcons.push(file);
       continue;
     }
-    copy(path.join(ITEM_ICON_SRC, file), path.join(ITEM_ICON_OUT, `${id}.png`));
+    copyExact(path.join(dir, file), path.join(ITEM_ICON_OUT, `${id}.png`));
   }
+}
+if (unknownItemIcons.length > 0) {
+  console.log(`도구 아이콘인데 아는 도구가 아님(무시) ${unknownItemIcons.length}개: ${unknownItemIcons.slice(0, 12).join(', ')}${unknownItemIcons.length > 12 ? ' …' : ''}`);
 }
 const itemIcons = fs.existsSync(ITEM_ICON_OUT)
   ? fs.readdirSync(ITEM_ICON_OUT).filter((file) => file.endsWith('.png')).length
@@ -2294,6 +2603,92 @@ const itemIcons = fs.existsSync(ITEM_ICON_OUT)
 fs.writeFileSync(path.join(DATA_OUT, 'learnsets.json'), JSON.stringify(learnsets));
 copy(path.join(SRC, 'data', 'types.json'), path.join(DATA_OUT, 'types.json'));
 copy(path.join(SRC, 'data', 'typechart.json'), path.join(DATA_OUT, 'typechart.json'));
+
+// ---- 훈련 (자료/ui/training) ----
+// training bg.png(250×143 배경) → assets/ui/training/training-bg.png, sandback.png(21×22 샌드백) → sandbag.png (src/ui/trainingScreen.ts)
+{
+  const trainingDir = path.join(SRC, 'ui', 'training');
+  if (fs.existsSync(trainingDir)) {
+    copyExact(path.join(trainingDir, 'training bg.png'), path.join(OUT, 'ui', 'training', 'training-bg.png'));
+    copyExact(path.join(trainingDir, 'sandback.png'), path.join(OUT, 'ui', 'training', 'sandbag.png'));
+  } else {
+    console.warn('자료/ui/training 이 없습니다: 훈련 그림을 굽지 않았습니다.');
+  }
+}
+
+// ---- 리그 (2026-10-21, src/app/league.ts) ----
+// CPU 팀 데이터 scripts/league-settings.json → data/leagues.json, 트레이너 그림 자료/league/trainers/* → league/trainers/
+// (개발자 모드 '리그 설정'이 저장할 때도 둘 다 바로 쓴다, vite.config.ts)
+{
+  const leagueSettings = path.join(ROOT, 'scripts', 'league-settings.json');
+  if (fs.existsSync(leagueSettings)) copyExact(leagueSettings, path.join(OUT, 'data', 'leagues.json'));
+  const trainerDir = path.join(SRC, 'league', 'trainers');
+  if (fs.existsSync(trainerDir)) {
+    for (const file of fs.readdirSync(trainerDir)) {
+      if (/\.(png|webp|jpe?g|gif)$/i.test(file)) copyExact(path.join(trainerDir, file), path.join(OUT, 'league', 'trainers', file));
+    }
+  }
+}
+
+// ---- 타이틀 매치 (2026-10-21, src/app/titleMatch.ts) ----
+// 매치 데이터 scripts/title-matches.json → data/title_matches.json (개발자 모드 '타이틀 매치' 탭이 저장할 때도 둘 다 쓴다, vite.config.ts)
+// 배경·메달은 brave-ui.mjs 가 굽는다.
+{
+  const titleMatches = path.join(ROOT, 'scripts', 'title-matches.json');
+  if (fs.existsSync(titleMatches)) copyExact(titleMatches, path.join(OUT, 'data', 'title_matches.json'));
+}
+
+// ---- 아르바이트 (자료/ui/아르바이트) ----
+// 아르바이트 배경/0N_<이름>.png(250×143) → assets/ui/parttime/<id>.png (한글 파일 이름 대신 id, 규칙 src/app/partTime.ts)
+{
+  const jobDir = path.join(SRC, 'ui', '아르바이트', '아르바이트 배경');
+  const ids = { '01': 'power', '02': 'construction', '03': 'delivery', '04': 'center', '05': 'pharmacy', '06': 'haunt', '07': 'polar' };
+  if (fs.existsSync(jobDir)) {
+    for (const file of fs.readdirSync(jobDir)) {
+      const id = ids[file.slice(0, 2)];
+      if (id && file.endsWith('.png')) copyExact(path.join(jobDir, file), path.join(OUT, 'ui', 'parttime', `${id}.png`));
+    }
+  } else {
+    console.warn('자료/ui/아르바이트 가 없습니다: 아르바이트 배경을 굽지 않았습니다.');
+  }
+}
+
+// ---- 사파리존 (자료/ui/safari zone) ----
+// - 맵 그림 safari map/<번호>_<이름>.webp(4320×2640) → assets/safari/<id>.webp (한글 이름을 주소로 쓰지 않으려고 id 로)
+// - map info.json → data/safari_maps.json. 타입은 한글('풀') → 영문 키('Grass'), '전체' → 'all'.
+// - 목록 미리보기(assets/safari/thumb/<id>.webp)는 webp 를 줄일 도구가 없어 scripts/safari-thumbs.cjs(Electron)로 따로 굽는다
+//   (npm run safari-thumbs). 없으면 경고만 한다.
+{
+  const safariDir = path.join(SRC, 'ui', 'safari zone');
+  const infoFile = path.join(safariDir, 'map info.json');
+  if (fs.existsSync(infoFile)) {
+    const typeData = JSON.parse(fs.readFileSync(path.join(SRC, 'data', 'types.json'), 'utf8')).types;
+    const typeByKo = new Map(Object.entries(typeData).map(([key, value]) => [value.ko, key]));
+    const info = JSON.parse(fs.readFileSync(infoFile, 'utf8')).safari_zone_maps;
+    const maps = [];
+    for (const map of info) {
+      const types = map.types.map((ko) => (ko === '전체' ? 'all' : typeByKo.get(ko)));
+      if (types.some((type) => !type)) throw new Error(`사파리 맵 ${map.name}: 모르는 타입 ${map.types.join(', ')}`);
+      copyExact(path.join(safariDir, 'safari map', map.filename), path.join(OUT, 'safari', `${map.id}.webp`));
+      if (!fs.existsSync(path.join(OUT, 'safari', 'thumb', `${map.id}.webp`))) {
+        console.warn(`사파리 맵 ${map.name}: 미리보기가 없습니다. npm run safari-thumbs 를 실행하세요.`);
+      }
+      maps.push({ id: map.id, name: map.name, tier: map.tier, price: map.price, types });
+    }
+    writeExact(path.join(DATA_OUT, 'safari_maps.json'), Buffer.from(JSON.stringify(maps)));
+  }
+  // 포획 아이템 그림: ball/·food/·throw/ 의 webp → assets/safari/items/<이름>.webp (pokeball, oranberry, floatstone …)
+  for (const folder of ['ball', 'food', 'throw']) {
+    const dir = path.join(safariDir, folder);
+    if (!fs.existsSync(dir)) continue;
+    for (const file of fs.readdirSync(dir)) {
+      if (file.endsWith('.webp')) copyExact(path.join(dir, file), path.join(OUT, 'safari', 'items', file));
+    }
+  }
+  // 포획 규칙 수치 (경계도·포획 보정·행동·볼 배율). 게임은 src/app/safariCatch.ts 가 같은 값을 쓴다.
+  const catchFile = path.join(safariDir, 'catch.json');
+  if (fs.existsSync(catchFile)) copyExact(catchFile, path.join(DATA_OUT, 'safari_catch.json'));
+}
 
 // ---- 기술 이펙트 ----
 // 자료/move_VFX 의 모든 시퀀스("이펙트번호/시퀀스번호")를 프레임들을 한 장에 모은 시트로 만든다.
