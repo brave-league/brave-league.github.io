@@ -77,6 +77,13 @@
   - 몇몇 파일은 CRLF다. 고칠 때 줄 끝을 그대로 둔다.
   - 레벨업 기술표·성비처럼 인터넷이 필요한 자료는 `npm run fetch-*`로 한 번 받아 `scripts/*.json`에 둔다.
 
+## 최근 작업 (2026-10-21): 그림 캐시 서비스워커 (웹에서 스카이 UI 가 글자보다 늦게 뜨던 문제)
+- 원인: GitHub Pages 는 모든 파일에 `Cache-Control: max-age=600`(10분)만 준다. 10분이 지나면 브라우저가 그림을 쓰기 전에 서버에 다시 물어서(재검증), 그동안 CSS 배경 조각으로 그리는 스카이 UI 가 글자만 먼저 보였다. 배포마다 ETag 가 바뀌어 전부 다시 받는다. 헤더는 바꿀 수 없다.
+- `public/sw.js`: `assets/` 아래 같은 사이트 GET 만 **캐시 먼저**(있으면 바로, 없으면 받아 저장). 캐시 이름 `pbl-assets-<빌드 id>`, 설치 때 스카이 조각 24장·로그인 배경·로고를 미리 넣고(큰 계절 지도는 처음 쓸 때), 활성화 때 옛 버전 캐시를 지운다. index.html·로그인·Supabase 요청은 건드리지 않는다.
+- `src/app/serviceWorker.ts` `registerAssetCache()`(main.ts 시작): 배포본(PROD)·https 또는 localhost 에서만 `./sw.js?v=__BUILD_ID__` 등록. 개발 서버·일렉트론(app://)은 안 한다. `__BUILD_ID__` 는 vite.config.ts `define`(빌드 시각), 타입은 src/vite-env.d.ts.
+- 주의: 데이터 json 도 버전별 캐시라 다음 배포 전까지 바뀌지 않는다(개발자 모드 저장은 개발 서버라 영향 없음). 끄려면 sw.js 를 지우고 등록 호출을 빼고, 이미 깔린 기기는 sw.js 를 '모두 지우고 unregister' 하는 판으로 한 번 배포한다.
+- 확인: 빌드본(vite preview)을 일렉트론(크로미움)으로 열어 등록·캐시(스카이 조각)·두 번째 열 때 스카이 24장 모두 서비스워커에서 옴, 다시 빌드하면 새 버전으로 바뀌고 옛 캐시 삭제. (앱의 미리보기 창은 서비스워커를 막아 거기선 확인 불가.) 회귀 `home-menu`·`title-match`·`free-battle`·`fullscreen`·`build`.
+
 ## 최근 작업 (2026-10-21): 목장 지도·스카이 UI 미리 받기 (웹)
 - 웹에서 처음 목장에 들어가면 지도(4320×2640, 계절마다 ~6MB)와 스카이 UI 조각이 늦게 떠 어색했다(사용자 지시).
 - `src/ui/preload.ts`(`preloadImages`·`preloadWithin`): 받아서 decode 하고 Image 를 붙잡아 둔다.

@@ -8,6 +8,9 @@ interface ImportMetaEnv {
   readonly VITE_SUPABASE_ANON_KEY?: string;
 }
 
+/** 빌드할 때마다 바뀌는 id (vite.config.ts define). 그림 캐시 서비스워커 버전에 쓴다 */
+declare const __BUILD_ID__: string;
+
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }

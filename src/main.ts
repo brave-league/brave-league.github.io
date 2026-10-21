@@ -82,6 +82,7 @@ import { installDragScroll } from './ui/dragScroll';
 import { installTouchSupport } from './ui/touchInput';
 import { installMobileFullscreen } from './ui/fullscreen';
 import { preloadImages, preloadWithin } from './ui/preload';
+import { registerAssetCache } from './app/serviceWorker';
 import { skyArtUrls } from './ui/skyArt';
 import { seasonMapUrl } from './ui/mapBackground';
 import { SelectScreen, type Pick, type TeamPick } from './ui/selectScreen';
@@ -118,6 +119,8 @@ async function main(): Promise<void> {
   installTouchSupport();
   // 모바일 브라우저: 첫 터치에 전체화면(주소창 숨김)·가로 고정
   installMobileFullscreen();
+  // 웹 배포본: 그림·데이터를 한 번 받으면 서버에 다시 묻지 않고 꺼내 쓰는 캐시 (GitHub Pages 10분 캐시 대신)
+  registerAssetCache();
   // 웹: 목장 지도(지난번 계절)·스카이 UI 그림·목장 화면 코드를 로그인 화면 동안 미리 받는다 (2026-10-21, 사용자 지시)
   preloadImages([...skyArtUrls(), seasonMapUrl(lastSeason())]);
   void import('./ui/devHomeScreen');

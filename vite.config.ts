@@ -459,6 +459,8 @@ function leagueSettingsPlugin(): Plugin {
 }
 
 export default defineConfig({
+  // 빌드마다 바뀌는 id: 그림 캐시 서비스워커(public/sw.js) 버전 (src/app/serviceWorker.ts)
+  define: { __BUILD_ID__: JSON.stringify(Date.now().toString(36)) },
   // 상대 경로로 빌드해서 일렉트론(app://)과 웹 호스팅 하위 경로 모두에서 동작하게 한다.
   base: './',
   plugins: [moveSettingsPlugin(), mapSettingsPlugin(), durationSettingsPlugin(), leagueSettingsPlugin()],
