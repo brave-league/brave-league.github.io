@@ -1,23 +1,17 @@
 {
-  "grid": [
-    812,
-    563
-  ],
   "party": [
-    "7158f421-a5c4-4153-8549-5e6a56cebe43",
-    "440fa8e9-504d-4a3f-90ca-d4acaaeaa297",
-    "73e68d1e-2e19-4bb4-9945-eb89a08dab69",
-    "5ddfba23-2b27-4b69-bb73-62ee57d49b25"
+    "52981216-d502-4014-b936-2a8c8cf01b33",
+    "28109e00-1491-4989-be5e-f49404eef8c0",
+    "7c194266-5db2-40fe-868f-eaa758deaad5",
+    "eaaa4de7-ecac-4d5d-8065-03b19ed4b39a"
   ],
   "checks": {
-    "ranchOverflows": true,
+    "touchActionNone": true,
+    "noCursorOnTouch": true,
     "tapSelects": true,
-    "shortDragNoLift": true,
-    "longPressLifts": true,
-    "scrollBlockedWhileHeld": true,
+    "dragImmediate": true,
     "moved": true,
-    "scrollFreeWhenIdle": true,
-    "mouseDragImmediate": true
+    "mouseHoverCursor": true
   },
   "failed": []
 }

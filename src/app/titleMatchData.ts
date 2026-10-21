@@ -44,6 +44,8 @@ export interface TitleMatch {
   enemyCount: number;
   rules: TitleRules;
   desc: string;
+  /** 배틀장(맵) 키 (public/assets/map/maps.json, src/game/maps.ts). 비우면 지금 고른 맵 (2026-10-21) */
+  map?: string;
   team: LeagueMember[];
 }
 
@@ -95,6 +97,7 @@ export function normalizeMatch(value: unknown, index: number): TitleMatch | null
     enemyCount: clampInt(value.enemyCount, 1, TITLE_MAX_TEAM, Math.max(1, team.length)),
     rules: normalizeRules(value.rules),
     desc: str(value.desc, 200),
+    ...(str(value.map, 60) ? { map: str(value.map, 60) } : {}),
     team,
   };
 }

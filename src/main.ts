@@ -184,6 +184,8 @@ async function main(): Promise<void> {
   let arenaScreen: ArenaScreen | null = null;
   /** 배틀 > 타이틀 매치 화면 (src/ui/titleMatchScreen.ts) */
   let titleScreen: import('./ui/titleMatchScreen').TitleMatchScreen | null = null;
+  /** 타이틀 매치가 자기 맵으로 바꿨을 때 되돌릴 원래 맵 */
+  let titleMapRestore: MapDef | null = null;
   /** 투기장 결과 창 (뜬 동안은 다시 띄우지 않는다) */
   let arenaResult: HTMLElement | null = null;
   /** 지금 프리배틀 중인지 (Esc·R 로 선택 화면에 돌아가거나 리셋하지 않게) */
@@ -379,6 +381,12 @@ async function main(): Promise<void> {
     }
     const foes = title.enemyTeam(match, rosterByKey);
     if (foes.length === 0) throw new Error('상대 팀이 비어 있습니다.');
+    // 매치에 정해 둔 배틀장이 있으면 그 맵에서 싸우고, 끝나면 원래 고른 맵으로 되돌린다 (finishTitleMatch)
+    const matchMap = match.map ? mapList().find((m) => m.key === match.map) : undefined;
+    if (matchMap && matchMap !== currentMap()) {
+      titleMapRestore = currentMap();
+      chooseMap(matchMap);
+    }
     const playerTeam: TeamPick = {
       members: selected.map((mon) => pickOf(title.playerBattleOwned(mon, rosterByKey.get(mon.speciesKey)!, match.rules))),
       control: 'manual',
@@ -403,6 +411,10 @@ async function main(): Promise<void> {
       });
     } catch (error) {
       careerBattle = false;
+      if (titleMapRestore) {
+        chooseMap(titleMapRestore);
+        titleMapRestore = null;
+      }
       throw error;
     }
   }
@@ -419,6 +431,10 @@ async function main(): Promise<void> {
   ): Promise<void> {
     if (resultScreen || !activeCareer) return;
     const title = await import('./app/titleMatch');
+    if (titleMapRestore) {
+      chooseMap(titleMapRestore);
+      titleMapRestore = null;
+    }
     const winner = game?.winnerSide ?? null;
     const won = winner === 0;
     const outcome = title.titleOutcome(activeCareer, match, won);

@@ -175,6 +175,21 @@
   display: flex;
   gap: 4px;
 }
+/* 얼굴 + 밑에 경기 레벨 */
+.title-mon-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+.title-mon-lv {
+  color: #8fd8ff;
+  font-size: 12px;
+  line-height: 1;
+}
+.title-screen[data-theme='light'] .title-mon-lv {
+  color: #1f6fd0;
+}
 .title-mon-icon {
   width: 52px;
   height: 52px;

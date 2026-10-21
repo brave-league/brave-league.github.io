@@ -1,7 +1,7 @@
 // 개발자 모드 '타이틀 매치' 탭 (2026-10-21, 데이터 src/app/titleMatchData.ts, 규칙 src/app/titleMatch.ts).
 // 위: 계절 탭(봄·여름·가을·겨울) · ★ 거르기 · [저장] · [되돌리기]
 // 왼쪽: 그 계절 매치 목록(순서대로) + [추가] [삭제] [위로] [아래로]
-// 오른쪽: 이름·설명·★·형식·출전 수(내 쪽:상대 쪽)·규정(Lv 이하·Lv 고정·허용/금지 타입·메가/도구/전설 금지)·상대 팀(멤버 카드, 리그 설정과 같은 부품)
+// 오른쪽: 이름·설명·★·형식·맵(배틀장, 비우면 지금 고른 맵)·출전 수(내 쪽:상대 쪽)·규정(Lv 이하·Lv 고정·허용/금지 타입·메가/도구/전설 금지)·상대 팀(멤버 카드, 리그 설정과 같은 부품)
 // [저장] → POST /__dev/title-matches → scripts/title-matches.json(원본) + public/assets/data/title_matches.json(게임) 둘 다. [되돌리기] → 마지막 저장본.
 // 경고(팀 수 ≠ 상대 수, 같은 종 중복, 메가스톤 2개 이상, 모르는 종·기술, 배울 수 없는 기술 …)는 저장을 막지 않는다.
 import { ASSET_BASE, type RosterEntry } from '../assets/roster';
@@ -18,6 +18,7 @@ import {
   type TitleSeason,
 } from '../app/titleMatchData';
 import { DATA } from '../game/data';
+import { mapList } from '../game/maps';
 import { isMegaStone } from '../game/items';
 import { el } from './dom';
 import { buildPickLists, MemberKit, memberWarnings, type PickOption } from './memberEditor';
@@ -232,6 +233,18 @@ export class TitleMatchEditor {
         '형식',
         this.kit.select(TITLE_KINDS.map((k) => [k, k]), match.kind, 'kind', (v) => (match.kind = v as TitleKind)),
       ),
+      this.kit.labeled(
+        '맵',
+        this.kit.select(
+          [['', '(지금 고른 맵)'], ...mapList().map((m) => [m.key, m.ko]), ...(match.map && !mapList().some((m) => m.key === match.map) ? [[match.map, `${match.map} (없는 맵)`]] : [])],
+          match.map ?? '',
+          'map',
+          (v) => {
+            if (v) match.map = v;
+            else delete match.map;
+          },
+        ),
+      ),
       this.kit.labeled('내 쪽', this.countSelect(match.playerCount, 'playerCount', (n) => (match.playerCount = n))),
       this.kit.labeled('상대 쪽', this.countSelect(match.enemyCount, 'enemyCount', (n) => {
         match.enemyCount = n;
@@ -429,6 +442,7 @@ export class TitleMatchEditor {
     const megas = match.team.filter((m) => m.item && isMegaStone(m.item)).length;
     if (megas > 1) out.push(`메가스톤이 ${megas}개입니다 (팀당 1마리).`);
     if (match.rules.allowTypes && match.rules.banTypes?.some((t) => match.rules.allowTypes!.includes(t))) out.push('같은 타입이 허용·금지에 모두 들어 있습니다.');
+    if (match.map && !mapList().some((m) => m.key === match.map)) out.push(`없는 맵입니다: ${match.map}`);
     match.team.forEach((member, i) => out.push(...memberWarnings(member, `상대 ${i + 1}번`, this.byKey)));
     return out;
   }

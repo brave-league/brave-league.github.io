@@ -133,9 +133,11 @@ function mapSettingsPlugin(): Plugin {
         };
         if (req.method !== 'POST') return reply(405, { error: 'POST only' });
 
-        let raw = '';
-        req.on('data', (chunk) => (raw += chunk));
+        // 조각을 바이트로 모았다가 한 번에 utf-8 로 푼다 (문자열로 이어 붙이면 조각 경계에 걸친 한글이 깨진다, 2026-10-21)
+        const chunks: Buffer[] = [];
+        req.on('data', (chunk: Buffer) => chunks.push(chunk));
         req.on('end', () => {
+          const raw = Buffer.concat(chunks).toString('utf8');
           try {
             const body: unknown = JSON.parse(raw);
             if (!isObject(body)) return reply(400, { error: '설정이 필요합니다' });
@@ -203,9 +205,11 @@ function moveSettingsPlugin(): Plugin {
         };
         if (req.method !== 'POST') return reply(405, { error: 'POST only' });
 
-        let raw = '';
-        req.on('data', (chunk) => (raw += chunk));
+        // 조각을 바이트로 모았다가 한 번에 utf-8 로 푼다 (문자열로 이어 붙이면 조각 경계에 걸친 한글이 깨진다, 2026-10-21)
+        const chunks: Buffer[] = [];
+        req.on('data', (chunk: Buffer) => chunks.push(chunk));
         req.on('end', () => {
+          const raw = Buffer.concat(chunks).toString('utf8');
           try {
             const body: unknown = JSON.parse(raw);
             if (
@@ -282,9 +286,11 @@ function durationSettingsPlugin(): Plugin {
         };
         if (req.method !== 'POST') return reply(405, { error: 'POST only' });
 
-        let raw = '';
-        req.on('data', (chunk) => (raw += chunk));
+        // 조각을 바이트로 모았다가 한 번에 utf-8 로 푼다 (문자열로 이어 붙이면 조각 경계에 걸친 한글이 깨진다, 2026-10-21)
+        const chunks: Buffer[] = [];
+        req.on('data', (chunk: Buffer) => chunks.push(chunk));
         req.on('end', () => {
+          const raw = Buffer.concat(chunks).toString('utf8');
           try {
             const body: unknown = JSON.parse(raw);
             const hasDurations = isObject(body) && isObject(body.durations);
@@ -379,12 +385,15 @@ function durationSettingsPlugin(): Plugin {
 function leagueSettingsPlugin(): Plugin {
   const readBody = (req: import('node:http').IncomingMessage, limit: number): Promise<string> =>
     new Promise((resolve, reject) => {
-      let raw = '';
-      req.on('data', (chunk) => {
-        raw += chunk;
-        if (raw.length > limit) reject(new Error('너무 큽니다'));
+      // 조각을 바이트로 모았다가 한 번에 utf-8 로 푼다 (문자열로 이어 붙이면 조각 경계에 걸친 한글이 깨진다, 2026-10-21)
+      const chunks: Buffer[] = [];
+      let size = 0;
+      req.on('data', (chunk: Buffer) => {
+        chunks.push(chunk);
+        size += chunk.length;
+        if (size > limit) reject(new Error('너무 큽니다'));
       });
-      req.on('end', () => resolve(raw));
+      req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
       req.on('error', reject);
     });
   return {

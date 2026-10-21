@@ -1,6 +1,6 @@
 // 배틀 > 타이틀 매치 화면 (2026-10-21, 규칙 src/app/titleMatch.ts). 1280×720 한 장, 배경 자료/ui/타이틀매치/02_charcoal_blue.png → ui/title/title-bg.png.
 // 목록: 맨 위 '타이틀 매치 · 봄'(지금 계절) / [★1]~[★5] 탭(기본 ★1) / 카드 세로 나열(스크롤, 스크롤바 숨김) / 오른쪽 위 [나가기]
-//   카드(사용자가 고른 A안): ★ · 제목 · 형식 태그 · 규정 / 설명 / 등장 포켓몬 얼굴(박스 아이콘은 종마다 크기가 들쭉날쭉해 초상화) / 보상(클리어했으면 '연습 경기') · 클리어 메달(오른쪽 위)
+//   카드(사용자가 고른 A안): ★ · 제목 · 형식 태그 · 규정 / 설명 / 등장 포켓몬 얼굴+경기 레벨(박스 아이콘은 종마다 크기가 들쭉날쭉해 초상화) / 보상(클리어했으면 '연습 경기') · 클리어 메달(오른쪽 위)
 // 상세(카드를 누르면): 그 매치만 크게 — 상대 초상화·Lv(경기 레벨) · 규정 · 설명, 아래 내 목장 포켓몬 출전 선택
 //   규정에 안 맞는 포켓몬은 회색(이유 표시)으로 못 고르고, 최대 playerCount 마리까지 고른 순서대로 나간다. [뒤로] → 목록, [출전 (n/N)].
 // Esc: 상세 → 목록, 목록 → 나가기.
@@ -160,12 +160,15 @@ export class TitleMatchScreen {
     for (const member of match.team) {
       const entry = this.options.byKey.get(member.species);
       if (!entry) continue;
+      // 얼굴 밑에 경기 레벨 (레벨 고정·Lv.50 보정 뒤, 2026-10-21 사용자 지시)
+      const mon = el('span', 'title-mon-cell');
       const img = document.createElement('img');
       img.className = 'title-mon-icon';
       img.alt = entry.ko;
       img.draggable = false;
       img.src = portraitUrl(entry, member.shiny, member.gender === 'female');
-      mons.append(img);
+      mon.append(img, el('span', 'title-mon-lv', `Lv.${battleLevel(member.level, match.rules)}`));
+      mons.append(mon);
     }
     const reward = el('span', 'title-reward', cleared ? '연습 경기' : gold(rewardOf(match)));
     foot.append(mons, reward);

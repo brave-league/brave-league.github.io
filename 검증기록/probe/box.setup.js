@@ -112,10 +112,10 @@
   checks.gridNotCovered = lastCol.right <= q('.box-info').getBoundingClientRect().left;
   if (opts.stop === 'open') {
     const first = q('.box-grid .box-slot.has-mon');
-    first.dispatchEvent(new PointerEvent('pointerenter'));
+    first.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
     window.__pbl.box.select(first.dataset.id);
     await wait(300);
-    q('.box-grid .box-slot.has-mon:nth-child(8)')?.dispatchEvent(new PointerEvent('pointerenter'));
+    q('.box-grid .box-slot.has-mon:nth-child(8)')?.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
     return done();
   }
 
@@ -128,7 +128,7 @@
 
   // 커서
   const slot2 = q(`.box-slot[data-id="${box1[1]}"]`);
-  slot2.dispatchEvent(new PointerEvent('pointerenter'));
+  slot2.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
   const name2 = byKey.get(career.owned.find((m) => m.id === box1[1]).speciesKey).ko;
   checks.cursor = !q('.box-cursor').hidden && q('.box-cursor').textContent === `${name2} Lv.5`;
   // 누르기 → 정보

@@ -62,6 +62,11 @@
     checks.superList = root.querySelectorAll('.dev-league-trainer').length === 8 && root.querySelector('.dev-league-trainer').dataset.trainer === TRAINER;
 
     // 슈퍼에서 시작하는 첫 트레이너(trainer-8) 편집
+    // 2026-10-21: 리그 자료를 넣어 로스터가 차 있으므로, 빈 트레이너에서 시작하도록 메모리에서만 비운다 (끝에 원래 파일로 되돌린다)
+    {
+      const t = editor.data.trainers.find((x) => x.id === TRAINER);
+      for (const id of L.LEAGUE_IDS) t.rosters[id] = [];
+    }
     root.querySelector(`.dev-league-trainer[data-trainer="${TRAINER}"]`).click();
     const field = (name) => root.querySelector(`.dev-league-top [data-field="${name}"]`);
     const type = (input, value, ev = 'input') => {

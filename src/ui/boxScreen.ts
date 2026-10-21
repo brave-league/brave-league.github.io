@@ -48,11 +48,6 @@ export function boxIconUrl(icons: IconInfo, entry: RosterEntry, mon: OwnedPokemo
 const FLIP_HOLD_MS = 550;
 /** 이만큼 움직이면 클릭이 아니라 끌기 */
 const DRAG_START_PX = 6;
-/**
- * 손가락(터치)은 이만큼 길게 눌러야 집는다 (2026-10-21 모바일 대응, 사용자 지시).
- * 그 전에 6px 넘게 움직이면 집지 않고 목록 스크롤(브라우저 기본)로 넘긴다. 짧게 탭하면 정보.
- */
-export const LONG_PRESS_MS = 350;
 
 export class BoxScreen {
   readonly root: HTMLElement;
@@ -75,7 +70,7 @@ export class BoxScreen {
   private readonly info: MonInfoPanel;
   private readonly searchRow: HTMLElement;
   private readonly searchInput: HTMLInputElement;
-  private press: { spot: BoxSpot; id: string; x: number; y: number; pointerId: number; touch: boolean; timer: number } | null = null;
+  private press: { spot: BoxSpot; id: string; x: number; y: number; pointerId: number } | null = null;
   private drag: { spot: BoxSpot; id: string; ghost: HTMLImageElement } | null = null;
   private flipTimer = 0;
   private flipDir = 0;
@@ -92,14 +87,6 @@ export class BoxScreen {
     // 목장 지도로 클릭·휠이 새지 않게
     this.root.addEventListener('pointerdown', (event) => event.stopPropagation());
     this.root.addEventListener('wheel', (event) => event.stopPropagation());
-    // 손가락으로 집은 동안에는 목록이 스크롤되지 않게 한다 (집기 전에는 브라우저 스크롤 그대로)
-    this.root.addEventListener(
-      'touchmove',
-      (event) => {
-        if (this.drag) event.preventDefault();
-      },
-      { passive: false },
-    );
 
     const close = skyButton('닫기');
     close.classList.add('box-close');
@@ -186,7 +173,6 @@ export class BoxScreen {
     window.removeEventListener('pointerup', this.onUp);
     window.removeEventListener('pointercancel', this.onCancel);
     window.clearTimeout(this.flipTimer);
-    window.clearTimeout(this.press?.timer);
     this.root.remove();
     this.options.onClose(this.career);
   }
@@ -260,7 +246,10 @@ export class BoxScreen {
       if (found.mon.shiny) cell.append(el('span', 'box-shiny', '★'));
       cell.setAttribute('aria-label', `${found.mon.nickname || found.entry.ko} Lv.${found.mon.level}`);
       if (id === this.selected) cell.classList.add('is-selected');
-      cell.addEventListener('pointerenter', () => this.showCursor(cell, found));
+      // 칸 위 '이름 Lv.n' 은 마우스를 올렸을 때만 (손가락은 누르는 순간 pointerenter 가 와서 뜨지 않게, 2026-10-21 사용자 지시)
+      cell.addEventListener('pointerenter', (event) => {
+        if (event.pointerType === 'mouse') this.showCursor(cell, found);
+      });
       cell.addEventListener('pointerleave', () => {
         this.cursor.hidden = true;
       });
@@ -314,23 +303,14 @@ export class BoxScreen {
 
   // ── 누르기·끌기 ────────────────────────────────────────────────
 
+  /**
+   * 누르기: 마우스·손가락 모두 홈 UI 처럼 누른 채 6px 넘게 움직이면 바로 집어 끈다 (2026-10-21 사용자 지시, 길게 누르기 없앰).
+   * 포켓몬 칸은 touch-action: none 이라 손가락으로 칸 위를 끌어도 목록이 스크롤되지 않는다. 짧게 탭하면 정보.
+   */
   private startPress(event: PointerEvent, spot: BoxSpot, id: string): void {
     if (event.button !== 0 || this.busy) return;
-    const touch = event.pointerType === 'touch';
-    // 마우스는 바로 끌기 준비 (글자 선택·이미지 끌기를 막는다). 손가락은 막지 않아야 짧게 끌 때 목록이 스크롤된다.
-    if (!touch) event.preventDefault();
-    window.clearTimeout(this.press?.timer);
-    const press = { spot, id, x: event.clientX, y: event.clientY, pointerId: event.pointerId, touch, timer: 0 };
-    if (touch) {
-      // 길게 누르면 집는다
-      (event.currentTarget as HTMLElement | null)?.classList.add('is-holding');
-      press.timer = window.setTimeout(() => {
-        if (this.press !== press || this.drag) return;
-        this.lift(press, press.x, press.y);
-        navigator.vibrate?.(25);
-      }, LONG_PRESS_MS);
-    }
-    this.press = press;
+    event.preventDefault();
+    this.press = { spot, id, x: event.clientX, y: event.clientY, pointerId: event.pointerId };
   }
 
   /** 누른 포켓몬을 집어 든다 (반투명 그림이 포인터를 따라온다) */
@@ -345,7 +325,6 @@ export class BoxScreen {
     this.drag = { spot: press.spot, id: press.id, ghost };
     this.cursor.hidden = true;
     this.root.classList.add('is-dragging');
-    this.root.querySelectorAll('.box-slot.is-holding').forEach((node) => node.classList.remove('is-holding'));
     this.root.querySelector(`.box-slot[data-id="${press.id}"]`)?.classList.add('is-lifted');
     this.placeGhost(clientX, clientY);
   }
@@ -358,23 +337,10 @@ export class BoxScreen {
     this.drag.ghost.style.top = `${(clientY - rootRect.top) / scale}px`;
   }
 
-  /** 길게 누르기를 그만둔다 (손가락이 먼저 움직였거나 뗐다) */
-  private dropPress(): void {
-    window.clearTimeout(this.press?.timer);
-    this.press = null;
-    this.root.querySelectorAll('.box-slot.is-holding').forEach((node) => node.classList.remove('is-holding'));
-  }
-
   private onMove = (event: PointerEvent): void => {
     const press = this.press;
     if (press && !this.drag && event.pointerId === press.pointerId) {
-      const moved = Math.hypot(event.clientX - press.x, event.clientY - press.y) >= DRAG_START_PX * appScale();
-      if (press.touch) {
-        // 집기 전에 움직였다 = 스크롤. 집지 않는다.
-        if (moved) this.dropPress();
-        return;
-      }
-      if (!moved) return;
+      if (Math.hypot(event.clientX - press.x, event.clientY - press.y) < DRAG_START_PX * appScale()) return;
       this.lift(press, event.clientX, event.clientY);
     }
     if (!this.drag) return;
@@ -401,7 +367,7 @@ export class BoxScreen {
   private onUp = (event: PointerEvent): void => {
     const press = this.press;
     if (!press || event.pointerId !== press.pointerId) return;
-    this.dropPress();
+    this.press = null;
     if (!this.drag) {
       // 끌지 않고 뗐다 = 누르기 → 정보
       this.select(press.id);
@@ -412,7 +378,7 @@ export class BoxScreen {
   };
 
   private onCancel = (): void => {
-    this.dropPress();
+    this.press = null;
     if (this.drag) this.endDrag(null);
   };
 

@@ -1,0 +1,25 @@
+{
+  "maps": {
+    "before": "가을 낙엽숲",
+    "target": "기본",
+    "count": 25
+  },
+  "levels": [
+    "Lv.8",
+    "Lv.8",
+    "Lv.8"
+  ],
+  "battleMap": "기본",
+  "afterMap": "가을 낙엽숲",
+  "checks": {
+    "editorMapField": true,
+    "editorSetsMap": true,
+    "savedMap": true,
+    "listLevels": true,
+    "levelUnderIcon": true,
+    "battleUsesMatchMap": true,
+    "mapRestored": true,
+    "restored": true
+  },
+  "failed": []
+}
