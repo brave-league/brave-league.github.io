@@ -1,7 +1,7 @@
 // 모바일 브라우저 전체화면 (2026-10-21, 사용자 요청: 주소창 자동 숨기기).
 // - 브라우저는 사용자가 누르기 전에는 전체화면을 허락하지 않으므로, 손가락으로 처음 화면을 누르는 순간(pointerup) 전체화면으로 바꾸고
 //   가로로 고정한다 (안드로이드 크롬. 아이폰은 전체화면 API 가 없어 홈 화면에 추가(PWA)로만 숨겨진다 — public/manifest.webmanifest).
-// - 전체화면이 풀리면(뒤로가기 제스처 등) 왼쪽 위에 [전체화면] 버튼이 떠서 다시 켤 수 있다.
+// - 전체화면이 풀리면(뒤로가기 제스처 등) 로그인 화면 오른쪽 위 [전체화면]으로 다시 켠다 (왼쪽 위 다시 켜기 버튼은 사용자 지시로 없앴다).
 // - 터치 기기가 아니거나(PC·일렉트론), 이미 홈 화면 앱으로 열렸으면 아무것도 하지 않는다.
 
 const isTouchDevice = (): boolean => window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
@@ -47,29 +47,9 @@ export function installMobileFullscreen(): void {
   const first = (event: PointerEvent): void => {
     if (event.pointerType === 'mouse') return;
     // [전체화면] 버튼을 누른 것이면 그 버튼이 맡는다 (여기서 켜면 버튼의 click 이 바로 다시 끈다)
-    if ((event.target as Element | null)?.closest('.login-fullscreen, .fullscreen-button')) return;
+    if ((event.target as Element | null)?.closest('.login-fullscreen')) return;
     window.removeEventListener('pointerup', first, true);
     void enterFullscreen();
   };
   window.addEventListener('pointerup', first, true);
-
-  // 전체화면이 풀렸을 때 다시 켜는 버튼 (1280×720 한 장의 왼쪽 위)
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'fullscreen-button';
-  button.textContent = '전체화면';
-  button.hidden = true;
-  button.setAttribute('aria-label', '전체화면으로 보기');
-  button.addEventListener('pointerdown', (event) => event.stopPropagation());
-  button.addEventListener('click', (event) => {
-    event.stopPropagation();
-    void enterFullscreen();
-  });
-  document.body.append(button);
-  let entered = false;
-  document.addEventListener('fullscreenchange', () => {
-    if (document.fullscreenElement) entered = true;
-    // 한 번이라도 전체화면이었다가 풀렸을 때만 보인다 (처음엔 첫 터치가 알아서 켠다)
-    button.hidden = Boolean(document.fullscreenElement) || !entered;
-  });
 }

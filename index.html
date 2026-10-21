@@ -101,23 +101,6 @@
         font-synthesis: none;
         color: var(--text);
       }
-      /* 모바일: 전체화면이 풀렸을 때 다시 켜는 버튼 (src/ui/fullscreen.ts, 1280×720 한 장의 왼쪽 위) */
-      .fullscreen-button {
-        position: absolute;
-        top: 8px;
-        left: 8px;
-        z-index: 5000;
-        padding: 6px 12px;
-        border: 2px solid rgba(255, 255, 255, 0.85);
-        border-radius: 10px;
-        background: rgba(0, 0, 0, 0.6);
-        color: #fff;
-        font-family: var(--font-ui);
-        font-size: 15px;
-      }
-      .fullscreen-button[hidden] {
-        display: none;
-      }
       /* 화면을 마우스로 끌어도 글자·그림이 파랗게 선택되지 않게 한다 (입력칸만 예외). */
       *,
       *::before,

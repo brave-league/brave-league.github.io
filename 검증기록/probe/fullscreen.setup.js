@@ -30,8 +30,8 @@
   const icons = await Promise.all(manifest.icons.map((icon) => fetch(new URL(icon.src, document.querySelector('link[rel="manifest"]').href)).then((res) => res.ok)));
   checks.icons = icons.every(Boolean);
   checks.iosMeta = Boolean(document.querySelector('meta[name="apple-mobile-web-app-capable"][content="yes"]')) && Boolean(document.querySelector('link[rel="apple-touch-icon"]'));
-  // PC(마우스)에서는 왼쪽 위 '다시 켜기' 버튼·첫 터치 전체화면이 없다
-  checks.noMobileButtonOnPc = !document.querySelector('.fullscreen-button');
+  // 왼쪽 위 '다시 켜기' 버튼은 없앴다 (2026-10-21 사용자 지시)
+  checks.noLeftButton = !document.querySelector('.fullscreen-button');
   result.checks = checks;
   result.failed = Object.entries(checks).filter(([, ok]) => !ok).map(([name]) => name);
   return result;

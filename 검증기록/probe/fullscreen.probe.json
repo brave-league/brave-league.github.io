@@ -11,7 +11,7 @@
     "manifest": true,
     "icons": true,
     "iosMeta": true,
-    "noMobileButtonOnPc": true
+    "noLeftButton": true
   },
   "failed": []
 }
