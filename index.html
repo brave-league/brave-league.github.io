@@ -5,6 +5,15 @@
     <!-- 모바일: 두 번 탭·손가락 확대 막기, 노치 영역까지 (2026-10-21) -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <title>POKEMON BRAVE LEAGUE</title>
+    <!-- 홈 화면에 추가하면 주소창 없이 가로 전체화면으로 열린다 (PWA, 2026-10-21, 아이콘은 scripts/app-icons.mjs) -->
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta name="theme-color" content="#0b1530" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="브레이브 리그" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
     <script>
       // 1280×720 한 장(body)을 창에 꼭 맞게 확대·축소하는 배율. 첫 그림 전에 정하고 창 크기가 바뀌면 다시 잰다.
       (function () {
@@ -91,6 +100,23 @@
         /* 도트 글꼴은 굵기가 정해져 있어 브라우저가 가짜로 더 굵게 칠하지 않게 한다 (h1·strong 등) */
         font-synthesis: none;
         color: var(--text);
+      }
+      /* 모바일: 전체화면이 풀렸을 때 다시 켜는 버튼 (src/ui/fullscreen.ts, 1280×720 한 장의 왼쪽 위) */
+      .fullscreen-button {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        z-index: 5000;
+        padding: 6px 12px;
+        border: 2px solid rgba(255, 255, 255, 0.85);
+        border-radius: 10px;
+        background: rgba(0, 0, 0, 0.6);
+        color: #fff;
+        font-family: var(--font-ui);
+        font-size: 15px;
+      }
+      .fullscreen-button[hidden] {
+        display: none;
       }
       /* 화면을 마우스로 끌어도 글자·그림이 파랗게 선택되지 않게 한다 (입력칸만 예외). */
       *,

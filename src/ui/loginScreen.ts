@@ -7,6 +7,7 @@ import {
   type AuthService,
 } from '../app/auth';
 import { createBraveMotion, type BraveMotion } from './braveMotion';
+import { canFullscreen, isStandalone, toggleFullscreen } from './fullscreen';
 import './loginScreen.css';
 
 /** 개발 서버에서만 보이는 DEV 메뉴. 로그인/세이브 흐름과 무관하게 화면만 고른다. */
@@ -112,6 +113,21 @@ export class LoginScreen {
         </div>
       </div>
     `;
+    // 오른쪽 위 끝 [전체화면] (2026-10-21, 사용자 지시): PC 웹·모바일 모두 전체화면 ↔ 원래대로.
+    // 전체화면 API 가 없는 브라우저(아이폰)나 이미 홈 화면 앱(전체화면)으로 열렸으면 보이지 않는다.
+    if (canFullscreen() && !isStandalone()) {
+      const fullscreen = document.createElement('button');
+      fullscreen.type = 'button';
+      fullscreen.className = 'login-fullscreen';
+      fullscreen.dataset.action = 'fullscreen';
+      const label = (): void => {
+        fullscreen.textContent = document.fullscreenElement ? '창 모드' : '전체화면';
+      };
+      label();
+      fullscreen.addEventListener('click', () => void toggleFullscreen());
+      document.addEventListener('fullscreenchange', label);
+      this.root.append(fullscreen);
+    }
     // DEV 메뉴는 개발 서버에서만 만든다. 빌드본에는 버튼도, 콜백도 넘어오지 않는다.
     const devOptions = import.meta.env.DEV ? options.dev : undefined;
     if (devOptions) this.buildDevMenu(devOptions);

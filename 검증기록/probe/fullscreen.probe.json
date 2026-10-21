@@ -1,0 +1,17 @@
+{
+  "pos": {
+    "right": 18,
+    "top": 18
+  },
+  "checks": {
+    "buttonShown": true,
+    "topRight": true,
+    "entersFullscreen": true,
+    "exitsFullscreen": true,
+    "manifest": true,
+    "icons": true,
+    "iosMeta": true,
+    "noMobileButtonOnPc": true
+  },
+  "failed": []
+}

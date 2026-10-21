@@ -80,6 +80,7 @@ import { MAP_SCREEN_BACKGROUND } from './ui/mapBackground';
 import { disableTooltips } from './ui/noTooltips';
 import { installDragScroll } from './ui/dragScroll';
 import { installTouchSupport } from './ui/touchInput';
+import { installMobileFullscreen } from './ui/fullscreen';
 import { SelectScreen, type Pick, type TeamPick } from './ui/selectScreen';
 import { StarterScreen } from './ui/starterScreen';
 import { TeamBar } from './ui/teamBar';
@@ -93,6 +94,8 @@ async function main(): Promise<void> {
   // 모바일 대응 (2026-10-21): 목록은 끌어서 스크롤, 길게 누르기 메뉴 막기
   installDragScroll();
   installTouchSupport();
+  // 모바일 브라우저: 첫 터치에 전체화면(주소창 숨김)·가로 고정
+  installMobileFullscreen();
   // 사이트에 들어오면 로그인 화면을 먼저 보여 준다. 아래 로딩(맵·로스터·기술)이 끝날 때까지
   // 덮고 있다가, Google 로그인/게스트를 고르면 걷힌다. 검증 캡처는 ?skipLogin=1 로 건너뛴다.
   const auth = createAuthService();

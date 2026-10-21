@@ -77,6 +77,15 @@
   - 몇몇 파일은 CRLF다. 고칠 때 줄 끝을 그대로 둔다.
   - 레벨업 기술표·성비처럼 인터넷이 필요한 자료는 `npm run fetch-*`로 한 번 받아 `scripts/*.json`에 둔다.
 
+## 최근 작업 (2026-10-21): 전체화면(주소창 숨기기) · 홈 화면 앱(PWA)
+- **로그인 화면 오른쪽 위 끝 [전체화면]**(`src/ui/loginScreen.ts`·`.css` `.login-fullscreen`, 사용자 지시):
+  - PC 웹·모바일 모두 누르면 전체화면(+가로 고정 시도), 다시 누르면 원래대로. 글자는 '전체화면' ↔ '창 모드'.
+  - 전체화면 API 가 없는 브라우저(아이폰)나 홈 화면 앱으로 열렸으면 숨긴다.
+- **모바일 자동**(`src/ui/fullscreen.ts` `installMobileFullscreen`, main.ts): 터치 기기에서 처음 손가락을 떼는 순간 전체화면(주소창 숨김)·가로 고정. 브라우저가 사용자 동작 없이는 허락하지 않아 '처음 터치'에 건다. 한 번 켰다가 풀리면(뒤로가기 제스처) 왼쪽 위에 [전체화면] 다시 켜기 버튼. PC·일렉트론은 아무것도 안 한다.
+- **PWA**: `public/manifest.webmanifest`(display fullscreen·orientation landscape)와 아이콘 `public/icons/`(`scripts/app-icons.mjs` 가 타이틀 로고로 만든다. 전용 그림은 `자료/ui/app-icon.png` 를 두고 다시 실행), index.html 의 manifest·theme-color·apple-mobile-web-app 메타·apple-touch-icon.
+  - 크롬 메뉴 / 사파리 공유의 "홈 화면에 추가"로 열면 처음부터 주소창 없이 가로 전체화면(아이폰도). 서비스워커(오프라인 캐시)는 넣지 않았다.
+- 검증: 새 `fullscreen` 8(버튼 오른쪽 위 18px·누르면 전체화면/'창 모드'·다시 누르면 해제·manifest·아이콘·iOS 메타·PC 에선 모바일 버튼 없음, 일렉트론 userGesture), 브라우저 창 모바일 흉내로 터치 경로·아이콘 200 확인, `mobile-input`·`free-battle`·`build`. 실제 휴대폰은 사용자 확인.
+
 ## 최근 작업 (2026-10-21): 모바일(터치) 조작 대응
 - **끌어서 스크롤**(`src/ui/dragScroll.ts`, main.ts 가 `installDragScroll()`):
   - 스크롤되는 목록은 마우스·펜으로 눌러 끌어도 움직인다(타이틀 매치·사파리·박스 정보·편집기 등, 넘치는 상자를 위로 찾아 올라감).
