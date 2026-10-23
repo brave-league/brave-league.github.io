@@ -18,7 +18,7 @@ import { loadSpriteSet, type Anim, type AnimName, type SpriteSet } from '../asse
 import { SPRITE_SCALE, VIEW_H, VIEW_W } from '../config';
 import { bubbleNotice, activeNotices, evolutionTarget } from '../app/evolution';
 import { HomeAlerts } from './homeAlerts';
-import { SafariCatchUi } from './safariCatchUi';
+import { SafariCatchUi, type SafariCatchConfig } from './safariCatchUi';
 import { mountHomeLightFilters } from './homeLight';
 import { currentMap } from '../game/maps';
 import { dirFromVector } from '../game/pokemon';
@@ -51,7 +51,7 @@ import {
 import { SEASON_MAP_IMAGE, seasonMapUrl } from './mapBackground';
 import { PobreHud, type PobreHudState, type PobrePeriod, type PobreSeason } from './pobreHud';
 import { createDevOwned } from '../app/career';
-import type { OwnedPokemon } from '../shared/types';
+import type { OwnedPokemon, PokemonNoticeKind } from '../shared/types';
 import { MonInfoPanel } from './monInfoPanel';
 import { PobreHudSettings } from './pobreHudSettings';
 import './devHomeScreen.css';
@@ -182,8 +182,26 @@ const UNDO_MS = 5000;
 /**
  * 화면 모드. dev = 개발 서버의 홈 UI 편집 화면(지금까지와 같음), player = 플레이어 목장:
  * 개발용 UI(DEV 막대·포켓몬 불러오기·설치·HUD 톱니·휴지통)를 숨기고, 개발용 배치(localStorage)는 읽지도 쓰지도 않는다.
- * 세이브 파티의 포켓몬(partners)만 세우고, 휴지통 자리에 '세이브 초기화 후 타이틀로' 버튼을 둔다.
+ * 세이브 파티의 포켓몬(partners)만 세우고, 왼쪽 위에 '세이브 초기화 후 타이틀로', 오른쪽 아래에 경기일 친선전 버튼을 둔다.
  */
+/** 경기일 버튼·안내 팝업 색 후보 (2026-10-22). brave2 sidebar 색 변형 3개를 추천 후보로 쓴다. */
+export type HomeMatchTheme = 'charcoal-gold' | 'blue-red' | 'coral-cyan';
+
+/** 색 후보 → brave2 sidebar 폴더 */
+const MATCH_SIDEBAR: Record<HomeMatchTheme, string> = {
+  'charcoal-gold': '02_charcoal_gold',
+  'blue-red': '04_blue_red',
+  'coral-cyan': '03_coral_cyan',
+};
+
+export interface HomeMatchState {
+  active: boolean;
+  label: string;
+  sub: string;
+  theme?: HomeMatchTheme;
+  onStart: () => void;
+}
+
 export interface DevHomeOptions {
   /**
    * safari = 사파리존 화면: 플레이어 목장처럼 개발용 UI·저장이 없고, 지도는 사파리 맵 그림,
@@ -200,12 +218,20 @@ export interface DevHomeOptions {
   onReset?: () => void | Promise<void>;
   /** 홈 스카이 메뉴의 하위 항목을 골랐을 때 ('외출' → '배틀' 등) */
   onMenuSelect?: (menuId: string, label: string) => void;
+  /** 경기일 낮/황혼에 잠긴 탭을 눌렀을 때 (친선전 안내 팝업) */
+  onMenuBlocked?: (menuId: string) => void;
+  /** 목장이 다시 보일 때마다 (경기일 버튼·메뉴 잠금 갱신) */
+  onShown?: () => void;
   /** player: 레벨업 기술이 쌓인 포켓몬의 전구 말풍선(또는 오른쪽 전구 목록)을 눌렀을 때 */
   onLearnMoves?: (mon: OwnedPokemon) => void;
   /** player: 진화할 수 있는 포켓몬의 별 말풍선(또는 오른쪽 별 목록)을 눌렀을 때 */
   onEvolve?: (mon: OwnedPokemon) => void;
+  /** player: 부상당한 포켓몬의 반창고 말풍선/목록을 눌렀을 때 */
+  onInjury?: (mon: OwnedPokemon) => void;
   /** safari: [퇴장]을 눌렀을 때 */
   onExit?: () => void;
+  /** safari: 볼 종류·개수·도주 확률 보정 (사파리 업그레이드) */
+  safariConfig?: SafariCatchConfig;
   /** safari: 포켓몬을 잡았을 때 (세이브에 넣고 목장/박스 중 어디로 갔는지 돌려준다) */
   onCaught?: (owned: OwnedPokemon) => Promise<'ranch' | 'box'>;
 }
@@ -318,8 +344,19 @@ export class DevHomeScreen {
   /** 로비·결과·기술 배우기 창이 떠 있는 동안 목장 입력을 막는다 (배경 산책은 그대로). */
   private paused = false;
   private readonly onMenuSelect?: (menuId: string, label: string) => void;
+  private readonly onMenuBlocked?: (menuId: string) => void;
+  private readonly onShown?: () => void;
+  private readonly menu?: HomeMenu;
+  private matchButton: HTMLButtonElement | null = null;
+  private matchLabel: HTMLElement | null = null;
+  private matchSub: HTMLElement | null = null;
+  private matchStart: (() => void) | null = null;
+  private matchTheme: HomeMatchTheme = 'charcoal-gold';
+  private matchSidebar: HTMLImageElement | null = null;
+  private noticeOpen = false;
   private readonly onLearnMoves?: (mon: OwnedPokemon) => void;
   private readonly onEvolve?: (mon: OwnedPokemon) => void;
+  private readonly onInjury?: (mon: OwnedPokemon) => void;
   /** 정보창 (포켓몬 클릭 → 오른쪽 아래) */
   private readonly info: MonInfoPanel;
   /** 우측 상단 HUD (계절·년차·날·때·등급·돈) */
@@ -342,8 +379,11 @@ export class DevHomeScreen {
     this.player = options.mode === 'player' || this.safari;
     this.pendingPartners = this.player ? [...(options.partners ?? [])] : [];
     this.onMenuSelect = options.onMenuSelect;
+    this.onMenuBlocked = options.onMenuBlocked;
+    this.onShown = options.onShown;
     this.onLearnMoves = options.onLearnMoves;
     this.onEvolve = options.onEvolve;
+    this.onInjury = options.onInjury;
     this.root = document.createElement('div');
     // 사파리 화면은 목장과 동시에 있으므로 id 를 따로 둔다 (probe·코드가 #dev-home-screen 으로 목장을 찾는다).
     this.root.id = this.safari ? 'safari-screen' : 'dev-home-screen';
@@ -464,7 +504,7 @@ export class DevHomeScreen {
     if (this.player && options.hudState) hud.setState(options.hudState);
     // 왼쪽 아래 스카이 메뉴 (포켓몬 / 운영 / 일정 / 상점 / 외출). 사파리에는 없다.
     if (!this.safari) {
-      new HomeMenu(this.root, this.onMenuSelect);
+      this.menu = new HomeMenu(this.root, this.onMenuSelect, this.onMenuBlocked);
       this.setSeason(hud.getState().season);
     }
     this.setPeriodLight(hud.getState().period);
@@ -569,7 +609,7 @@ export class DevHomeScreen {
           this.removeMon(id);
         },
         onCaught: (owned) => options.onCaught?.(owned) ?? Promise.resolve('ranch'),
-      });
+      }, options.safariConfig);
     } else if (this.player) {
       // 휴지통 자리(오른쪽 아래): 테스트용 '세이브 초기화 후 타이틀로' (확인 없이 바로)
       const reset = document.createElement('button');
@@ -585,6 +625,7 @@ export class DevHomeScreen {
         });
       });
       this.root.append(reset);
+      this.buildMatchButton();
       this.alerts = new HomeAlerts(this.root, (kind, owned) => this.openNotice(kind, owned));
     }
 
@@ -634,6 +675,10 @@ export class DevHomeScreen {
     this.updateCount();
   }
 
+  isVisible(): boolean {
+    return this.root.isConnected && !this.root.hidden;
+  }
+
   show(): void {
     // 로비·결과 창을 닫고 돌아왔을 때 입력이 잠긴 채로 남지 않게 한다.
     this.paused = false;
@@ -656,6 +701,7 @@ export class DevHomeScreen {
     this.updateCount();
     this.applyCamera();
     this.startMotion();
+    this.onShown?.();
   }
 
   hide(): void {
@@ -679,6 +725,110 @@ export class DevHomeScreen {
       this.heldKeys.clear();
       this.closeInfo();
     }
+  }
+
+  /** 경기일 낮/황혼: 훈련·배틀·외출 탭 잠금/해제. */
+  setMenuBlocked(ids: readonly string[]): void {
+    this.menu?.setBlocked(ids);
+  }
+
+  /** 오늘 경기 버튼: 활성·라벨·색. 비활성이면 숨긴다. */
+  setMatchDay(state: HomeMatchState): void {
+    if (!this.matchButton) return;
+    this.matchTheme = state.theme ?? 'charcoal-gold';
+    this.matchButton.dataset.theme = this.matchTheme;
+    if (this.matchSidebar) {
+      this.matchSidebar.src = `${ASSET_BASE}ui/brave2/${MATCH_SIDEBAR[this.matchTheme]}/sidebar_left.png`;
+    }
+    this.matchButton.hidden = !state.active;
+    if (this.matchLabel) this.matchLabel.textContent = state.label;
+    if (this.matchSub) this.matchSub.textContent = state.sub;
+    this.matchStart = state.active ? state.onStart : null;
+  }
+
+  /** 잠긴 탭을 눌렀을 때: 경기를 먼저 하라는 두꺼운 팝업. 턴을 쓰지 않는다. */
+  showMatchNotice(holiday = false): void {
+    if (this.noticeOpen || !this.player) return;
+    this.noticeOpen = true;
+    // 색 후보는 버튼의 data-theme 을 따른다 (probe가 바꿔 볼 수 있게).
+    this.matchTheme = (this.matchButton?.dataset.theme as HomeMatchTheme | undefined) ?? this.matchTheme;
+    this.setPaused(true);
+    const overlay = document.createElement('div');
+    overlay.className = 'home-match-notice';
+    overlay.dataset.holiday = holiday ? 'true' : 'false';
+    overlay.addEventListener('pointerdown', (event) => event.stopPropagation());
+    const panel = document.createElement('div');
+    panel.className = 'home-match-notice-panel';
+    panel.dataset.theme = this.matchTheme;
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
+    const kicker = document.createElement('p');
+    kicker.className = 'home-match-notice-kicker';
+    kicker.textContent = holiday ? 'HOLIDAY' : 'MATCH DAY';
+    const title = document.createElement('h2');
+    title.className = 'home-match-notice-title';
+    title.textContent = holiday ? '휴일에는 외출을 할 수 없습니다!' : '경기를 먼저 진행해야 합니다!';
+    const text = document.createElement('p');
+    text.className = 'home-match-notice-text';
+    text.textContent = holiday
+      ? '일요일에는 외출할 수 없습니다. 다른 날 이용해 주십시오.'
+      : '오른쪽 아래 친선전 버튼을 눌러 오늘 경기를 먼저 끝내 주십시오.';
+    const ok = document.createElement('button');
+    ok.type = 'button';
+    ok.className = 'home-match-notice-ok';
+    ok.textContent = '확인';
+    const onKey = (event: KeyboardEvent) => {
+      if (event.code !== 'Escape') return;
+      event.preventDefault();
+      event.stopPropagation();
+      close();
+    };
+    const close = () => {
+      window.removeEventListener('keydown', onKey, true);
+      overlay.remove();
+      this.noticeOpen = false;
+      this.setPaused(false);
+    };
+    ok.addEventListener('click', close);
+    overlay.addEventListener('click', (event) => { if (event.target === overlay) close(); });
+    window.addEventListener('keydown', onKey, true);
+    panel.append(kicker, title, text, ok);
+    overlay.append(panel);
+    this.root.append(overlay);
+    ok.focus({ preventScroll: true });
+  }
+
+  private buildMatchButton(): void {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'home-match';
+    button.hidden = true;
+    button.dataset.theme = this.matchTheme;
+    button.setAttribute('aria-label', '오늘 경기');
+    const sidebar = document.createElement('img');
+    sidebar.className = 'home-match-sidebar';
+    sidebar.src = `${ASSET_BASE}ui/brave2/${MATCH_SIDEBAR[this.matchTheme]}/sidebar_left.png`;
+    sidebar.alt = '';
+    sidebar.draggable = false;
+    // 스카이 말판 없이 sidebar 위에 바로 얹는 큼지막한 글자 (2026-10-22 사용자 지시).
+    const copy = document.createElement('span');
+    copy.className = 'home-match-copy';
+    const kicker = document.createElement('span');
+    kicker.className = 'home-match-kicker';
+    kicker.textContent = 'MATCH DAY';
+    const label = document.createElement('strong');
+    label.className = 'home-match-label';
+    label.textContent = '친선전';
+    const sub = document.createElement('span');
+    sub.className = 'home-match-sub';
+    copy.append(kicker, label, sub);
+    button.append(sidebar, copy);
+    button.addEventListener('click', () => { this.matchStart?.(); });
+    this.root.append(button);
+    this.matchButton = button;
+    this.matchLabel = label;
+    this.matchSub = sub;
+    this.matchSidebar = sidebar;
   }
 
   /**
@@ -794,13 +944,17 @@ export class DevHomeScreen {
     const pending = owned.pendingMoves ?? [];
     bubble.setAttribute(
       'aria-label',
-      kind === 'evolve' ? `${entry?.ko ?? '포켓몬'}이(가) 진화할 수 있습니다` : `새 기술 ${pending.length}개를 배울 수 있습니다`,
+      kind === 'evolve'
+        ? `${entry?.ko ?? '포켓몬'}이(가) 진화할 수 있습니다`
+        : kind === 'injury'
+          ? `${entry?.ko ?? '포켓몬'}이(가) 부상당했습니다`
+          : `새 기술 ${pending.length}개를 배울 수 있습니다`,
     );
     const img = document.createElement('img');
     img.className = 'home-bubble-icon';
     img.alt = '';
     img.draggable = false;
-    img.src = `${ASSET_BASE}ui/icons/${kind === 'evolve' ? 'star' : 'lightbulb'}.webp`;
+    img.src = `${ASSET_BASE}ui/icons/${kind === 'evolve' ? 'star' : kind === 'injury' ? 'bandage' : 'lightbulb'}.webp`;
     bubble.append(img);
     if (kind === 'learn') {
       const count = document.createElement('span');
@@ -821,8 +975,9 @@ export class DevHomeScreen {
   }
 
   /** 말풍선·오른쪽 목록에서 알림을 연다. */
-  private openNotice(kind: 'learn' | 'evolve', owned: OwnedPokemon): void {
+  private openNotice(kind: PokemonNoticeKind, owned: OwnedPokemon): void {
     if (kind === 'evolve') this.onEvolve?.(owned);
+    else if (kind === 'injury') this.onInjury?.(owned);
     else this.onLearnMoves?.(owned);
   }
 

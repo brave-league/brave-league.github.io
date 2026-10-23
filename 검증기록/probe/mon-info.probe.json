@@ -2,44 +2,44 @@
   "target": "dev",
   "panelRect": [
     914,
-    302,
+    188,
     352,
-    404
+    518
   ],
   "owned": {
     "level": 50,
-    "nature": "relaxed",
-    "ability": "solarpower",
+    "nature": "naughty",
+    "ability": "blaze",
     "moves": [
-      "endure",
-      "aerialace",
-      "scaleshot",
-      "earthquake"
+      "hyperbeam",
+      "sandstorm",
+      "flamethrower",
+      "swordsdance"
     ],
     "ivs": {
-      "hp": 15,
-      "atk": 5,
-      "def": 1,
-      "spa": 10,
+      "hp": 1,
+      "atk": 19,
+      "def": 28,
+      "spa": 28,
       "spd": 20,
-      "spe": 22
+      "spe": 8
     }
   },
   "stats": {
-    "hp": 145,
-    "atk": 91,
-    "def": 91,
-    "spa": 119,
-    "spd": 100,
-    "spe": 104
+    "hp": 138,
+    "atk": 107,
+    "def": 97,
+    "spa": 128,
+    "spd": 90,
+    "spe": 109
   },
   "hexValues": [
-    "145/145",
-    "91",
-    "91",
-    "104",
-    "100",
-    "119"
+    "138/138",
+    "107",
+    "97",
+    "109",
+    "90",
+    "128"
   ],
   "types": [
     "불꽃",
@@ -47,10 +47,10 @@
   ],
   "natureOffset": 140,
   "moveNames": [
-    "버티기",
-    "제비반환",
-    "스케일샷",
-    "지진"
+    "파괴광선",
+    "모래바람",
+    "화염방사",
+    "칼춤"
   ],
   "checks": {
     "monFound": true,
@@ -58,11 +58,14 @@
     "longPressIsNotClick": true,
     "noInfoButton": true,
     "panelOpen": true,
-    "panelBottomRight": true,
+    "panelBottomRight": false,
     "hexValues": true,
     "natureColors": true,
     "portrait": true,
     "level": true,
+    "expBar": true,
+    "expValue": true,
+    "expWidth": true,
     "ability": true,
     "typesUnderFace": true,
     "natureRightFixed": true,
@@ -75,5 +78,7 @@
     "reopenOnClick": true,
     "closeOnEsc": true
   },
-  "failed": []
+  "failed": [
+    "panelBottomRight"
+  ]
 }

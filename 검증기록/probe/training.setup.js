@@ -28,6 +28,7 @@
   const { LocalCareerStore, guestDbName } = await import('/src/app/save.ts');
   const { createStarterCareer, createStarterOwned, ownedStats } = await import('/src/app/career.ts');
   const T = await import('/src/app/training.ts');
+  const W = await import('/src/app/weather.ts');
   await until(() => window.__pbl);
   const byKey = new Map(window.__pbl.roster.map((entry) => [entry.key, entry]));
 
@@ -56,9 +57,25 @@
   career.party.push(bulba.id);
   const charId = career.party[0];
   career.player = { ...career.player, period: '낮', day: 3, season: 1 };
+  // 날씨 효과가 훈련 결과를 바꾸지 않도록 중립 날씨(안개: 고스트·악 상승 / 격투·노말 하락)를 심는다.
+  career.weather = { season: 1, week: 1, id: 'fog', name: '안개', typesUp: ['Ghost', 'Dark'], typesDown: ['Fighting', 'Normal'], image: null };
   const applied = T.applyTraining(career, charId, { ...T.emptyPlan(), hp: 252 }, byKey.get('0004'));
   checks.applyHpUp = applied.statsAfter.hp > applied.statsBefore.hp && applied.mon.hp === applied.statsAfter.hp && applied.evsAfter.hp === 252;
   checks.applyNoTurn = applied.career.player.period === '낮';
+
+  // 날씨 규칙: 안개(고스트·악 상승 / 격투·노말 하락) — 고스트는 2배, 격투는 성공률 -15%p
+  const wBonus = W.trainingWeatherFor(career, ['Ghost']);
+  const wPenalty = W.trainingWeatherFor(career, ['Fighting']);
+  const wNeutral = W.trainingWeatherFor(career, ['Fire']);
+  checks.weatherBonus = wBonus?.bonus === true && wBonus.penalty === false;
+  checks.weatherPenalty = wPenalty?.bonus === false && wPenalty.penalty === true;
+  checks.weatherNeutral = wNeutral?.bonus === false && wNeutral.penalty === false;
+  checks.penaltyBoundary = T.rollTraining(() => 0.64, 0.15).grade === 'good' && T.rollTraining(() => 0.65, 0.15).grade === 'fail';
+  const pn = { great: 0, good: 0, fail: 0 };
+  for (let i = 0; i < 20000; i++) pn[T.rollTraining(Math.random, 0.15).grade]++;
+  result.penaltySample = pn;
+  const nearP = (value, target) => Math.abs(value / 20000 - target) < 0.02;
+  checks.penaltyRatio = nearP(pn.great, 0.2) && nearP(pn.good, 0.45) && nearP(pn.fail, 0.35);
 
   // ── 2) 메뉴 ──
   const store = new LocalCareerStore(guestDbName());
@@ -107,7 +124,7 @@
     return { x: rect.left / k, y: rect.top / k, w: rect.width / k, h: rect.height / k, right: rect.right / k };
   };
   result.scene = size(scene);
-  checks.lobbySize = Math.abs(result.scene.w - 760) < 1 && result.scene.h < 700;
+  checks.lobbySize = Math.abs(result.scene.w - 940) < 1 && result.scene.h <= 740;
   const title = scene.querySelector('.sky-scene-title');
   checks.hourglassFirst = title.firstElementChild?.classList.contains('turn-cost') && title.textContent.trim() === '이 행동은 턴을 소모합니다트레이닝';
   // 먼저 목장 포켓몬 목록 (◀▶ 없음): 카드 2장, 첫 포켓몬이 골라져 있다, 카드를 누르면 바뀐다
@@ -130,6 +147,12 @@
     grid.style.maxHeight = before;
   }
   if (opts.stop === 'pick') return done();
+  const weatherBar = scene.querySelector('.training-weather');
+  checks.weatherBanner = Boolean(weatherBar) && weatherBar.querySelector('.training-weather-name')?.textContent === '안개';
+  checks.weatherBannerRows = weatherBar?.querySelectorAll('.training-weather-row').length === 2 && weatherBar.querySelectorAll('.training-weather-type').length === 4;
+  checks.weatherBannerUpDown = Boolean(weatherBar?.querySelector('.training-weather-row.is-up')) && Boolean(weatherBar?.querySelector('.training-weather-row.is-down'));
+  await wait(150);
+  checks.weatherIcons = [...(weatherBar?.querySelectorAll('.training-weather-type img') ?? [])].every((img) => img.naturalWidth > 0);
   scene.querySelector('[data-action="choose"]').click();
   await until(() => screen.state().phase === 'ready');
   // [뒤로] → 목록, 다시 [다음]

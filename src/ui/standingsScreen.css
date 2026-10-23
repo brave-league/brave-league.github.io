@@ -1,0 +1,282 @@
+/*
+ * 운영 > 순위표 (src/ui/standingsScreen.ts) — A안 클래식 표.
+ * 70% 흰 팝업(896×504), 5개 리그 탭, 내 순위 띠, 순위/트레이너/승-무-패/승점/변동/최근 5경기.
+ */
+.standings-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: grid;
+  place-items: center;
+  background: rgba(22, 18, 34, 0.46);
+  backdrop-filter: blur(2px);
+  color: #2b2b38;
+  font-family: var(--font-ui);
+  user-select: none;
+}
+.standings-panel {
+  position: relative;
+  width: 896px;
+  height: 504px;
+  overflow: hidden;
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 72% 26%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 55%),
+    linear-gradient(160deg, #f7f5fb 0%, #e9e6f3 52%, #ded9ea 100%);
+  box-shadow: 0 20px 60px rgba(30, 22, 60, 0.42), inset 0 0 0 2px rgba(255, 255, 255, 0.72);
+}
+.standings-panel::before {
+  content: '';
+  position: absolute;
+  left: -110px;
+  top: -70px;
+  width: 240px;
+  height: 170px;
+  background: #9be03a;
+  rotate: -32deg;
+  pointer-events: none;
+}
+
+.standings-head {
+  position: absolute;
+  top: 10px;
+  left: 22px;
+  right: 22px;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  gap: 12px;
+}
+.standings-title-wrap { justify-self: start; }
+.standings-kicker {
+  margin: 0 0 1px;
+  font-family: var(--font-text);
+  font-size: 8px;
+  letter-spacing: 0.28em;
+  color: #6c6884;
+}
+.standings-title {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1;
+  letter-spacing: 0.06em;
+}
+.standings-round { justify-self: center; text-align: center; padding-top: 6px; }
+.standings-league { display: block; font-size: 20px; line-height: 1.1; }
+.standings-round span {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-text);
+  font-size: 9px;
+  color: #7a7690;
+}
+.standings-exit {
+  justify-self: end;
+  height: 30px;
+  padding: 0 14px;
+  border: 2px solid #c9c4dc;
+  border-radius: 999px;
+  background: #fff;
+  color: #3a3550;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  cursor: pointer;
+  box-shadow: 0 2px 0 rgba(60, 50, 90, 0.12);
+}
+.standings-exit:hover { background: #f4f2f8; }
+
+.standings-tabs {
+  position: absolute;
+  top: 66px;
+  left: 22px;
+  right: 22px;
+  z-index: 2;
+  height: 34px;
+  display: flex;
+  gap: 5px;
+}
+.standings-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 7px;
+  border: 1px solid #d8d4e6;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.72);
+  color: #6c6884;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  cursor: pointer;
+}
+.standings-tab-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--league-color);
+  flex: 0 0 auto;
+}
+.standings-tab-count { font-family: var(--font-text); font-size: 8px; opacity: 0.7; }
+.standings-tab.is-active {
+  border-color: var(--league-color);
+  background: var(--league-color);
+  color: #fff;
+  box-shadow: 0 2px 0 rgba(60, 50, 90, 0.14);
+}
+.standings-tab.is-active .standings-tab-dot { background: #fff; }
+.standings-tab.is-active .standings-tab-count { opacity: 0.85; }
+
+.standings-body {
+  position: absolute;
+  top: 108px;
+  left: 18px;
+  right: 18px;
+  bottom: 12px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-height: 0;
+}
+.standings-me {
+  flex: 0 0 28px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border: 1px solid #bcd6f4;
+  border-radius: 8px;
+  background: linear-gradient(90deg, rgba(76, 143, 232, 0.14), rgba(255, 255, 255, 0.6));
+  font-family: var(--font-text);
+  font-size: 10px;
+  color: #3c5f8f;
+}
+.standings-me b { font-family: var(--font-ui); font-size: 14px; color: #1b3f77; }
+.standings-me-badge {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #4c8fe8;
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: 8px;
+  line-height: 1;
+}
+.standings-me-form { margin-left: auto; display: flex; gap: 2px; }
+.standings-me-empty { color: #8a86a0; }
+.standings-empty {
+  margin: 0;
+  padding: 3px 10px;
+  border: 1px dashed #d8d4e6;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.55);
+  font-family: var(--font-text);
+  font-size: 9px;
+  color: #7a7690;
+}
+
+.standings-note {
+  margin: 0;
+  padding: 2px 4px 0;
+  font-family: var(--font-text);
+  font-size: 9px;
+  color: #8a86a0;
+  text-align: right;
+}
+
+.standings-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.standings-scroll::-webkit-scrollbar { width: 6px; }
+.standings-scroll::-webkit-scrollbar-thumb { background: #c9c4dc; border-radius: 3px; }
+
+.standings-table { width: 100%; font-size: 12px; }
+.standings-thead,
+.standings-row {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 88px 58px 62px 124px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+}
+.standings-thead {
+  height: 20px;
+  font-family: var(--font-text);
+  font-size: 8px;
+  color: #8a86a0;
+}
+.standings-thead span:nth-child(n+3) { text-align: center; }
+.standings-row {
+  height: 38px;
+  margin-bottom: 3px;
+  border: 1px solid #e2dfec;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.84);
+  box-shadow: 0 1px 0 rgba(60, 50, 90, 0.05);
+}
+.standings-row.is-me {
+  border-color: #bcd6f4;
+  background: rgba(76, 143, 232, 0.13);
+  box-shadow: inset 3px 0 0 #4c8fe8, 0 1px 0 rgba(60, 50, 90, 0.05);
+}
+.standings-rank { font-size: 18px; line-height: 1; }
+.standings-rank.is-gold { color: #b8860b; }
+.standings-rank.is-silver { color: #7e8794; }
+.standings-rank.is-bronze { color: #a9642b; }
+.standings-who { min-width: 0; display: flex; align-items: center; gap: 6px; }
+.standings-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.standings-name .standings-me-badge { margin-left: 4px; vertical-align: 1px; }
+.standings-face {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 2px solid var(--team-color);
+  border-radius: 7px;
+  background: linear-gradient(180deg, #586bd0, #2d3470);
+  color: #fff;
+  font-size: 12px;
+}
+.standings-face img { width: 100%; height: 100%; object-fit: cover; }
+.standings-wdl {
+  text-align: center;
+  font-family: var(--font-text);
+  font-size: 10px;
+  color: #6c6884;
+}
+.standings-pts { text-align: center; font-size: 15px; }
+.standings-chg-cell { text-align: center; }
+.standings-form-cell { display: flex; justify-content: center; }
+
+.standings-chg { font-family: var(--font-text); font-size: 10px; white-space: nowrap; }
+.standings-chg.is-up { color: #2e8b3f; }
+.standings-chg.is-down { color: #c22b2b; }
+.standings-chg.is-same { color: #9a96aa; }
+.standings-form { display: inline-flex; gap: 3px; }
+.standings-form i {
+  width: 13px;
+  height: 13px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-style: normal;
+  font-family: var(--font-text);
+  font-size: 7px;
+  line-height: 1;
+}
+.standings-form i.is-w { background: #dff7df; color: #2e7b39; border: 1px solid #9ed79f; }
+.standings-form i.is-d { background: #f0eef6; color: #77728c; border: 1px solid #cfcadd; }
+.standings-form i.is-l { background: #ffe5e5; color: #c22b2b; border: 1px solid #f0bcbc; }

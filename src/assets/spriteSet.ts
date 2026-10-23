@@ -216,6 +216,73 @@ async function load(entry: RosterEntry, art: ArtSource): Promise<SpriteSet> {
   };
 }
 
+// ---- 헤드리스(CPU 끼리 시뮬)용 ----
+// 배틀 로직은 AnimData 의 지속시간·판정 프레임·scale 만 읽는다. 그림·그림자 픽셀 측정은
+// 렌더러/연출 전용이라, CPU 끼리 시뮬에서는 PNG 를 받지 않고 메타만으로 SpriteSet 을 만든다.
+// (measureShadow 는 스프라이트 한 벌마다 수백만 픽셀을 읽어 로딩 계산 부하의 큰 부분이었다.)
+const blankImage = new Image();
+const headlessCache = new Map<string, Promise<SpriteSet>>();
+
+async function loadHeadless(entry: RosterEntry, art: ArtSource): Promise<SpriteSet> {
+  if (!entry.available || !entry.spritePath || art.faintAnim === null) {
+    throw new Error(`${entry.ko}: 출전할 수 없는 포켓몬입니다`);
+  }
+  const { dir, faintAnim, extraAnims } = art;
+  const response = await fetch(`${ASSET_BASE}${dir}AnimData.xml`);
+  if (!response.ok) throw new Error(`AnimData 로드 실패: ${entry.key}`);
+  const metas = parseAnimData(await response.text());
+  if (metas.size === 0) throw new Error(`AnimData 를 읽지 못했습니다: ${dir}AnimData.xml`);
+
+  const names: AnimName[] = [...CORE_ANIMS, ...EXTRA_ANIMS.filter((name) => extraAnims.includes(name))];
+  const loaded = {} as Partial<Record<AnimName, Anim>> &
+    Record<(typeof CORE_ANIMS)[number], Anim>;
+  for (const name of names) {
+    const meta = metas.get(name === 'Faint' ? faintAnim : name);
+    if (!meta) throw new Error(`${entry.key}: ${name} 애니메이션이 없습니다`);
+    loaded[name] = {
+      meta,
+      image: blankImage,
+      // 방향 행은 그림자·그리기 전용이다. 로직은 행을 읽지 않으므로 첫 행만 쓴다.
+      rows: 1,
+      shadow: new Float32Array(DIR_COUNT * meta.durations.length * 2),
+      procedural: meta.sheet === meta.name ? null : (PROCEDURAL_KINDS[name] ?? null),
+      // megaBoxOf 가 캔버스로 알파를 재지 않도록 프레임 크기로 채워 둔다 (연출 위치 전용).
+      visible: { width: meta.frameWidth, height: meta.frameHeight, cx: 0, cy: 0 },
+    };
+  }
+
+  const anims: Record<AnimName, Anim> = {
+    ...loaded,
+    Shoot: loaded.Shoot ?? loaded.Charge ?? loaded.Attack,
+    Charge: loaded.Charge ?? loaded.Shoot ?? loaded.Idle,
+  };
+  return {
+    key: entry.key,
+    anims,
+    faintStyle: FAINT_STYLES[faintAnim] ?? 'lastFrame',
+  };
+}
+
+/**
+ * CPU 끼리 시뮬용 스프라이트. PNG·그림자 픽셀 없이 AnimData 메타만 읽는다.
+ * 렌더러에 넘기면 빈 그림이 나오므로, 화면에 보이는 배틀에는 절대 쓰지 않는다.
+ */
+export function loadHeadlessSpriteSet(entry: RosterEntry, shiny = false, female = false): Promise<SpriteSet> {
+  const { info, root } = artOf(entry, shiny, female);
+  const art: ArtSource = {
+    dir: `${root}/${info.sprite}/`,
+    faintAnim: info.faintAnim ?? entry.faintAnim,
+    extraAnims: info.extraAnims,
+  };
+  let pending = headlessCache.get(art.dir);
+  if (!pending) {
+    pending = loadHeadless(entry, art);
+    pending.catch(() => headlessCache.delete(art.dir));
+    headlessCache.set(art.dir, pending);
+  }
+  return pending;
+}
+
 /**
  * 포켓몬의 스프라이트 묶음을 불러온다. 한 번 불러온 것은 재사용한다 (읽은 폴더로 가른다).
  * @param shiny 이로치로 그릴지. 이로치 스프라이트가 없으면 일반 색으로 나온다.

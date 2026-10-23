@@ -1,0 +1,555 @@
+// 봄·가을 친선전 출전 선택 (2026-10-21 E안: 왼쪽 내 6카드 · 가운데 선택 3슬롯 · 오른쪽 상대 6카드).
+// - 왼쪽: 친선전 스쿼드 3~6마리 큰 카드. 3마리를 고르면 초록 카드 + 출전 순서 1·2·3, 마지막 선택에 노란 화살표.
+// - 오른쪽: 상대 6마리. 이름·레벨·타입만 보이고, 어느 3마리를 낼지는 ? 로 가린다.
+// - 가운데: 안내문 + 선택한 3마리 슬롯 + VS + 3vs3 단판/보상.
+// - 배경: 자료/ui/web_motion_asset (src/ui/braveMotion.ts) 움직이는 배경.
+// - [출전]은 토요일(today)에만. [스쿼드 바꾸기]는 현재 파티에서 3~6마리를 다시 고른다.
+import { itemIconEl } from '../assets/itemIcon';
+import { canParticipate, participationBlockReason } from '../app/fatigue';
+import { ASSET_BASE, portraitUrl, type RosterEntry } from '../assets/roster';
+import {
+  FRIENDLY_SQUAD_MIN,
+  FRIENDLY_SQUAD_SIZE,
+  FRIENDLY_TEAM_SIZE,
+  FRIENDLY_WIN_GOLD,
+  friendlyStatusText,
+  type FriendlyStatus,
+  type FriendlyWeekPlan,
+} from '../app/friendly';
+import { LEAGUE_KO, type LeagueMember } from '../app/league';
+import { DATA } from '../game/data';
+import type { CareerSaveV1, OwnedPokemon } from '../shared/types';
+import { createBraveMotion, type BraveMotion } from './braveMotion';
+import { el } from './dom';
+import './friendlyScreen.css';
+
+export interface FriendlyTrainerInfo {
+  name: string;
+  /** 플레이어는 프로필 아바타 URL, 상대는 assets 기준 경로. 없으면 글자 placeholder */
+  image: string | null;
+}
+
+export interface FriendlyScreenOptions {
+  career: CareerSaveV1;
+  /** 왼쪽 위 트레이너 (플레이어 이름·아바타) */
+  playerTrainer: FriendlyTrainerInfo;
+  /** 목장 전체 (스쿼드 다시 고르기용) */
+  party: OwnedPokemon[];
+  /** 저장된 3~6마리 스쿼드 (3마리 미만이면 빈 배열 → 스쿼드 선택부터) */
+  squad: OwnedPokemon[];
+  plan: FriendlyWeekPlan;
+  status: FriendlyStatus;
+  byKey: Map<string, RosterEntry>;
+  /** 6마리 스쿼드 저장. 실패하면 던진다. */
+  onSquadChange: (ids: string[]) => Promise<void>;
+  /** 3마리 출전. 실패하면 던진다. */
+  onStart: (ids: string[]) => Promise<void>;
+  /** [나가기]·Esc (턴을 쓰지 않는다) */
+  onExit: () => void;
+}
+
+type Mode = 'battle' | 'squad';
+
+export class FriendlyScreen {
+  readonly root = el('div', 'friendly-screen');
+  private readonly canvas = document.createElement('canvas');
+  private readonly content = el('div', 'friendly-content');
+  private motion: BraveMotion | null = null;
+  private closed = false;
+  private mode: Mode;
+  private squad: OwnedPokemon[];
+  private selected: string[] = [];
+  private focus: string | null = null;
+  private draft: string[];
+  private busy = false;
+  private error = '';
+
+  constructor(private readonly options: FriendlyScreenOptions) {
+    this.root.setAttribute('role', 'dialog');
+    this.root.setAttribute('aria-label', '친선전');
+    this.root.style.setProperty('--friendly-bg', `url("${ASSET_BASE}ui/brave/motion/background.png")`);
+    this.canvas.className = 'friendly-motion';
+    this.canvas.setAttribute('aria-hidden', 'true');
+    this.root.append(this.canvas, this.content);
+    this.root.addEventListener('pointerdown', (event) => event.stopPropagation());
+    this.root.addEventListener('wheel', (event) => event.stopPropagation());
+    this.squad = options.squad.length >= FRIENDLY_SQUAD_MIN ? [...options.squad] : [];
+    this.mode = this.squad.length >= FRIENDLY_SQUAD_MIN ? 'battle' : 'squad';
+    this.draft = this.squad.map((mon) => mon.id);
+    this.render();
+  }
+
+  show(): void {
+    if (this.root.isConnected) return;
+    document.body.append(this.root);
+    window.addEventListener('keydown', this.onKey, true);
+    void this.startMotion();
+  }
+
+  close(): void {
+    this.closed = true;
+    window.removeEventListener('keydown', this.onKey, true);
+    this.motion?.destroy();
+    this.motion = null;
+    this.root.remove();
+  }
+
+  /** probe·디버그용 */
+  state(): { mode: Mode; selected: string[]; squad: string[]; week: number; league: string; status: string } {
+    return {
+      mode: this.mode,
+      selected: [...this.selected],
+      squad: this.squad.map((mon) => mon.id),
+      week: this.options.plan.week,
+      league: this.options.plan.league,
+      status: this.options.status.kind,
+    };
+  }
+
+  private onKey = (event: KeyboardEvent): void => {
+    if (event.code !== 'Escape' || this.busy) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (this.mode === 'squad' && this.squad.length >= FRIENDLY_SQUAD_MIN) {
+      this.mode = 'battle';
+      this.error = '';
+      this.render();
+      return;
+    }
+    this.options.onExit();
+  };
+
+  private async startMotion(): Promise<void> {
+    try {
+      const scene = await createBraveMotion({
+        canvas: this.canvas,
+        backgroundUrl: `${ASSET_BASE}ui/brave/motion/background.png`,
+        ballUrl: `${ASSET_BASE}ui/brave/motion/pokeball.png`,
+        options: { ballOpacity: 0.08 },
+        autoplay: !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+      });
+      if (this.closed) {
+        scene.destroy();
+        return;
+      }
+      this.motion = scene;
+      this.canvas.classList.add('is-ready');
+    } catch (error) {
+      console.warn('친선전 배경 모션을 시작하지 못했습니다', error);
+    }
+  }
+
+  private render(): void {
+    this.content.replaceChildren();
+    if (this.mode === 'squad') {
+      this.content.append(this.buildSquad());
+      return;
+    }
+    this.content.append(this.buildTop(), this.buildBoard(), this.buildFoot());
+    if (this.error) this.content.append(el('p', 'friendly-error', this.error));
+  }
+
+  // ---- 상단 ----
+
+  private buildTop(): HTMLElement {
+    const plan = this.options.plan;
+    const status = this.options.status;
+    const top = el('header', 'friendly-top');
+    const left = this.buildTrainerHeader(this.options.playerTrainer, 'player');
+    const right = this.buildTrainerHeader(
+      { name: plan.trainer.name || '상대 트레이너', image: plan.trainer.image },
+      'opponent',
+      plan.trainer.color,
+    );
+
+    const center = el('div', 'friendly-top-center');
+    const tabs = el('div', 'friendly-tabs');
+    tabs.append(el('span', 'friendly-tab is-active', '친선전'), el('span', 'friendly-tab', '3 vs 3 단판'));
+    const vs = this.buildVs();
+    vs.classList.add('is-top');
+    const date = el('p', 'friendly-top-date', `${status.seasonName} ${plan.week}주차 토요일 · ${LEAGUE_KO[plan.league]} 리그`);
+    center.append(tabs, vs, date);
+
+    top.append(left, center, right);
+    return top;
+  }
+
+  /** 양쪽 위 트레이너: 초상화 + 밑에 이름 (2026-10-22 사용자 지시) */
+  private buildTrainerHeader(
+    trainer: FriendlyTrainerInfo,
+    side: 'player' | 'opponent',
+    color?: string,
+  ): HTMLElement {
+    const wrap = el('div', `friendly-trainer is-${side}`);
+    if (color) wrap.style.setProperty('--foe-color', color);
+    const face = el('span', 'friendly-trainer-face');
+    const name = trainer.name || (side === 'player' ? '나' : '상대 트레이너');
+    const fallback = () => {
+      face.replaceChildren(document.createTextNode(name.slice(0, 1) || '?'));
+      face.classList.add('is-empty');
+    };
+    if (trainer.image) {
+      const img = document.createElement('img');
+      // 상대는 편집기에서 같은 파일명으로 바꿔도 바로 보이게 캐시를 피한다. 플레이어는 프로필 URL 그대로.
+      img.src = side === 'opponent' ? `${ASSET_BASE}${trainer.image}?v=${Date.now()}` : trainer.image;
+      img.alt = name;
+      img.draggable = false;
+      img.addEventListener('error', fallback);
+      face.append(img);
+    } else {
+      fallback();
+    }
+    wrap.append(face, el('span', 'friendly-trainer-name', name));
+    return wrap;
+  }
+
+  // ---- 본문 ----
+
+  private buildBoard(): HTMLElement {
+    const board = el('div', 'friendly-board');
+    const left = el('div', 'friendly-left');
+    this.squad.forEach((mon, index) => left.append(this.playerCard(mon, index)));
+
+    const center = el('div', 'friendly-center');
+    const instruction = el('div', 'friendly-instruction');
+    instruction.append(
+      document.createTextNode('싸울 포켓몬을 '),
+      el('br', ''),
+      el('b', '', '3마리'),
+      document.createTextNode(' 선택해 주십시오.'),
+    );
+    const status = el('p', `friendly-status is-${this.options.status.kind}`, friendlyStatusText(this.options.status));
+    // 안내문은 예전 상대 초상화가 있던 가운데 아래로, VS 는 위 트레이너 초상화 사이로 (2026-10-22).
+    center.append(status, this.buildSlots(), this.buildMeta(), instruction);
+
+    const right = el('div', 'friendly-right');
+    for (const member of this.options.plan.members) right.append(this.foeCard(member));
+
+    board.append(left, center, right);
+    return board;
+  }
+
+  /** 브레이브는 리그 규칙처럼 양쪽 Lv.50 상한 — 화면에도 경기 레벨을 보여 준다. */
+  private levelOf(level: number): number {
+    return this.options.plan.league === 'brave' ? Math.min(50, level) : level;
+  }
+
+  /**
+   * 초상화. 이로치/암컷/폼 그림이 없어 깨지면 기본 모습 초상화로 한 번 더 시도하고,
+   * 그것도 없으면 깨진 아이콘 대신 숨긴다 (2026-10-22 리그 설정 폼 깨짐).
+   */
+  private portrait(entry: RosterEntry, shiny: boolean, female: boolean): HTMLImageElement {
+    const img = document.createElement('img');
+    img.src = portraitUrl(entry, shiny, female);
+    img.alt = entry.ko;
+    img.draggable = false;
+    img.addEventListener('error', () => {
+      const fallback = `${ASSET_BASE}portrait/${entry.portrait ? entry.key : entry.no}.png`;
+      if (!img.dataset.fallback && img.src !== fallback) {
+        img.dataset.fallback = '1';
+        img.src = fallback;
+        return;
+      }
+      img.style.visibility = 'hidden';
+    });
+    return img;
+  }
+
+  private playerCard(mon: OwnedPokemon, slot: number): HTMLButtonElement {
+    const entry = this.options.byKey.get(mon.speciesKey);
+    const order = this.selected.indexOf(mon.id);
+    const blocked = canParticipate(mon) ? null : (participationBlockReason(mon) ?? '행동불가');
+    const picked = order >= 0 && !blocked;
+    const card = el('button', `friendly-card${picked ? ' is-picked' : ''}${this.focus === mon.id ? ' is-focus' : ''}`);
+    card.type = 'button';
+    card.dataset.id = mon.id;
+    if (blocked) {
+      card.disabled = true;
+      card.classList.add('is-blocked');
+      card.setAttribute('aria-disabled', 'true');
+    }
+    card.setAttribute('aria-pressed', String(picked));
+    card.append(el('span', 'friendly-no', String(slot + 1)));
+
+    const main = el('span', 'friendly-main');
+    const name = el('span', 'friendly-name');
+    name.append(document.createTextNode(entry?.ko ?? mon.speciesKey), el('i', 'friendly-lv', `Lv.${this.levelOf(mon.level)}`));
+    main.append(name);
+
+    const sub = el('span', 'friendly-sub');
+    if (mon.item) {
+      const icon = itemIconEl(mon.item);
+      icon.classList.add('friendly-item');
+      sub.append(icon, el('span', 'friendly-item-name', DATA.items[mon.item]?.ko ?? mon.item));
+    }
+    sub.append(this.typeIcons(entry?.types ?? []));
+    const gender = mon.gender === 'male' ? '♂' : mon.gender === 'female' ? '♀' : '';
+    if (gender) sub.append(el('i', `friendly-gender${mon.gender === 'male' ? ' is-male' : ''}`, gender));
+    main.append(sub);
+
+    const face = el('span', 'friendly-face');
+    if (entry) face.append(this.portrait(entry, mon.shiny, mon.gender === 'female'));
+    card.append(main, face);
+
+    if (picked) card.append(el('span', 'friendly-order', String(order + 1)));
+    card.addEventListener('click', () => {
+      if (!this.busy) this.toggle(mon.id);
+    });
+    return card;
+  }
+
+  private foeCard(member: LeagueMember): HTMLElement {
+    const entry = this.options.byKey.get(member.species);
+    const card = el('div', 'friendly-foe');
+    const face = el('span', 'friendly-face');
+    if (entry) face.append(this.portrait(entry, member.shiny, member.gender === 'female'));
+    const main = el('span', 'friendly-main');
+    const name = el('span', 'friendly-name');
+    name.append(document.createTextNode(entry?.ko ?? member.species), el('i', 'friendly-lv', `Lv.${this.levelOf(member.level)}`));
+    main.append(name, this.typeIcons(entry?.types ?? []));
+    card.append(face, main, el('span', 'friendly-foe-lock', '?'));
+    return card;
+  }
+
+  private typeIcons(types: string[]): HTMLElement {
+    const wrap = el('span', 'friendly-types');
+    for (const type of types) {
+      const img = document.createElement('img');
+      img.className = 'friendly-type';
+      img.src = `${ASSET_BASE}ui/brave/types/${type.toLowerCase()}.png`;
+      img.alt = type;
+      img.draggable = false;
+      wrap.append(img);
+    }
+    return wrap;
+  }
+
+  private buildSlots(): HTMLElement {
+    const slots = el('div', 'friendly-slots');
+    for (let index = 0; index < FRIENDLY_TEAM_SIZE; index += 1) {
+      const id = this.selected[index];
+      const mon = id ? this.squad.find((other) => other.id === id) : undefined;
+      const entry = mon ? this.options.byKey.get(mon.speciesKey) : undefined;
+      const slot = el('div', `friendly-slot${mon ? ' is-filled' : ''}`);
+      if (mon && entry) {
+        slot.append(this.portrait(entry, mon.shiny, mon.gender === 'female'), el('span', 'friendly-order', String(index + 1)));
+      } else {
+        slot.append(el('span', 'friendly-empty', '?'));
+      }
+      slots.append(slot);
+    }
+    return slots;
+  }
+
+  private buildVs(): HTMLElement {
+    const vs = el('div', 'friendly-vs');
+    vs.append(el('span', '', 'VS'));
+    return vs;
+  }
+
+  private buildMeta(): HTMLElement {
+    const meta = el('div', 'friendly-meta');
+    meta.append(document.createTextNode('3 vs 3 · 단판'), el('br', ''), el('b', '', '승리 1,000 G'));
+    return meta;
+  }
+
+  // ---- 하단 ----
+
+  private buildFoot(): HTMLElement {
+    const foot = el('footer', 'friendly-foot');
+    const left = el('div', 'friendly-foot-left');
+    const progress = el('div', 'friendly-progress');
+    progress.append(
+      el('span', '', `${this.selected.length} / ${FRIENDLY_TEAM_SIZE} 선택 완료`),
+      this.progressBar(),
+    );
+    const squadBtn = el('button', 'friendly-ghost', '스쿼드 바꾸기');
+    squadBtn.type = 'button';
+    squadBtn.addEventListener('click', () => {
+      if (this.busy) return;
+      this.draft = this.squad.map((mon) => mon.id);
+      this.mode = 'squad';
+      this.error = '';
+      this.render();
+    });
+    const exit = el('button', 'friendly-ghost', '나가기');
+    exit.type = 'button';
+    exit.addEventListener('click', () => {
+      if (!this.busy) this.options.onExit();
+    });
+    left.append(progress, squadBtn, exit);
+
+    const center = el('div', 'friendly-foot-center');
+    const start = el('button', 'friendly-start', this.busy ? '준비 중…' : `출전 (${this.selected.length} / ${FRIENDLY_TEAM_SIZE})`);
+    start.type = 'button';
+    start.disabled = this.busy || this.options.status.kind !== 'today' || this.selected.length !== FRIENDLY_TEAM_SIZE;
+    start.addEventListener('click', () => void this.startBattle());
+    center.append(start);
+
+    const right = el('div', 'friendly-foot-right');
+    const reward = el('span', 'friendly-reward');
+    reward.append(document.createTextNode('승리 보상 '), el('b', '', `${FRIENDLY_WIN_GOLD.toLocaleString('ko-KR')} G`));
+    right.append(reward);
+
+    foot.append(left, center, right);
+    return foot;
+  }
+
+  private progressBar(): HTMLElement {
+    const bar = el('div', 'friendly-bar is-progress');
+    const fill = el('i', 'is-purple');
+    fill.style.width = `${(this.selected.length / FRIENDLY_TEAM_SIZE) * 100}%`;
+    bar.append(fill);
+    return bar;
+  }
+
+  private async startBattle(): Promise<void> {
+    if (this.busy) return;
+    if (this.options.status.kind !== 'today') {
+      this.error = friendlyStatusText(this.options.status);
+      this.render();
+      return;
+    }
+    if (this.selected.length !== FRIENDLY_TEAM_SIZE) {
+      this.error = '출전할 3마리를 골라 주십시오.';
+      this.render();
+      return;
+    }
+    this.busy = true;
+    this.error = '';
+    this.render();
+    try {
+      await this.options.onStart([...this.selected]);
+    } catch (error) {
+      this.error = error instanceof Error ? error.message : '친선전을 시작하지 못했습니다.';
+      this.busy = false;
+      this.render();
+    }
+  }
+
+  private toggle(id: string): void {
+    const mon = this.squad.find((other) => other.id === id);
+    if (!mon || !canParticipate(mon)) return;
+    const index = this.selected.indexOf(id);
+    if (index >= 0) {
+      this.selected.splice(index, 1);
+      this.focus = this.selected[this.selected.length - 1] ?? null;
+    } else if (this.selected.length < FRIENDLY_TEAM_SIZE) {
+      this.selected.push(id);
+      this.focus = id;
+    } else {
+      return;
+    }
+    this.error = '';
+    this.render();
+  }
+
+  // ---- 스쿼드 3~6마리 고르기 ----
+
+  private buildSquad(): HTMLElement {
+    const wrap = el('div', 'friendly-squad');
+    const panel = el('section', 'friendly-squad-panel');
+    const head = el('header', 'friendly-squad-head');
+    const title = el('h2', '', '친선전 스쿼드');
+    const note = el('p', '', `현재 파티에서 ${FRIENDLY_SQUAD_MIN}~${FRIENDLY_SQUAD_SIZE}마리를 골라 주십시오. (${FRIENDLY_SQUAD_MIN}마리부터 확정 가능)`);
+    head.append(title, note);
+
+    const grid = el('div', 'friendly-squad-grid');
+    if (this.options.party.length === 0) {
+      grid.append(el('p', 'friendly-squad-empty', '파티가 비어 있습니다.'));
+    } else {
+      for (const mon of this.options.party) grid.append(this.squadCard(mon));
+    }
+
+    const foot = el('footer', 'friendly-squad-foot');
+    const count = el('span', 'friendly-squad-count', `${this.draft.length} / ${FRIENDLY_SQUAD_SIZE}`);
+    const confirm = el('button', 'friendly-start', this.busy ? '저장 중…' : `스쿼드 확정 (${this.draft.length} / ${FRIENDLY_SQUAD_SIZE})`);
+    confirm.type = 'button';
+    confirm.disabled =
+      this.busy ||
+      this.draft.length < FRIENDLY_SQUAD_MIN ||
+      this.draft.length > FRIENDLY_SQUAD_SIZE ||
+      this.options.party.length < FRIENDLY_SQUAD_MIN;
+    confirm.addEventListener('click', () => void this.saveSquad());
+    const cancel = el('button', 'friendly-ghost', this.squad.length >= FRIENDLY_SQUAD_MIN ? '취소' : '나가기');
+    cancel.type = 'button';
+    cancel.addEventListener('click', () => {
+      if (this.busy) return;
+      if (this.squad.length >= FRIENDLY_SQUAD_MIN) {
+        this.mode = 'battle';
+        this.error = '';
+        this.render();
+      } else {
+        this.options.onExit();
+      }
+    });
+    foot.append(count, cancel, confirm);
+
+    panel.append(head, grid, foot);
+    if (this.error) panel.append(el('p', 'friendly-error', this.error));
+    wrap.append(panel);
+    return wrap;
+  }
+
+  private squadCard(mon: OwnedPokemon): HTMLButtonElement {
+    const entry = this.options.byKey.get(mon.speciesKey);
+    const order = this.draft.indexOf(mon.id);
+    const picked = order >= 0;
+    const card = el('button', `friendly-squad-card${picked ? ' is-picked' : ''}`);
+    card.type = 'button';
+    card.dataset.id = mon.id;
+    card.setAttribute('aria-pressed', String(picked));
+    const face = el('span', 'friendly-squad-face');
+    if (entry) face.append(this.portrait(entry, mon.shiny, mon.gender === 'female'));
+    const main = el('span', 'friendly-main');
+    const name = el('span', 'friendly-name');
+    name.append(document.createTextNode(entry?.ko ?? mon.speciesKey), el('i', 'friendly-lv', `Lv.${this.levelOf(mon.level)}`));
+    main.append(name);
+    const sub = el('span', 'friendly-sub');
+    if (mon.item) {
+      const icon = itemIconEl(mon.item);
+      icon.classList.add('friendly-item');
+      sub.append(icon, el('span', 'friendly-item-name', DATA.items[mon.item]?.ko ?? mon.item));
+    }
+    sub.append(this.typeIcons(entry?.types ?? []));
+    main.append(sub);
+    card.append(face, main);
+    if (picked) card.append(el('span', 'friendly-order', String(order + 1)));
+    card.addEventListener('click', () => {
+      if (this.busy) return;
+      const at = this.draft.indexOf(mon.id);
+      if (at >= 0) this.draft.splice(at, 1);
+      else if (this.draft.length < FRIENDLY_SQUAD_SIZE) this.draft.push(mon.id);
+      else return;
+      this.error = '';
+      this.render();
+    });
+    return card;
+  }
+
+  private async saveSquad(): Promise<void> {
+    if (this.busy) return;
+    if (this.draft.length < FRIENDLY_SQUAD_MIN || this.draft.length > FRIENDLY_SQUAD_SIZE) {
+      this.error = `친선전 스쿼드는 ${FRIENDLY_SQUAD_MIN}~${FRIENDLY_SQUAD_SIZE}마리여야 합니다.`;
+      this.render();
+      return;
+    }
+    this.busy = true;
+    this.error = '';
+    this.render();
+    try {
+      const ids = [...this.draft];
+      await this.options.onSquadChange(ids);
+      const byId = new Map(this.options.party.map((mon) => [mon.id, mon]));
+      this.squad = ids.map((id) => byId.get(id)).filter((mon): mon is OwnedPokemon => Boolean(mon));
+      this.mode = 'battle';
+      this.selected = [];
+      this.focus = null;
+    } catch (error) {
+      this.error = error instanceof Error ? error.message : '스쿼드를 저장하지 못했습니다.';
+    } finally {
+      this.busy = false;
+      this.render();
+    }
+  }
+}

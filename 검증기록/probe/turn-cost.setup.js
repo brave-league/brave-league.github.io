@@ -54,7 +54,7 @@
   checks.beforeText = iconRect.right <= textRect.left;
   checks.iconSize30 = Math.abs(iconRect.height / (scene.getBoundingClientRect().height / scene.offsetHeight) - 30) < 1.5;
   // 난이도 칸에는 모래시계가 없다
-  checks.noIconOnTiers = document.querySelectorAll('.sky-choice[data-tier]').length === 3 && !document.querySelector('.sky-choice[data-tier] [data-turn-cost]');
+  checks.noIconOnTiers = document.querySelectorAll('.sky-choice[data-tier]').length === 9 && !document.querySelector('.sky-choice[data-tier] [data-turn-cost]');
 
   // 팝업
   const wrap = title.querySelector('[data-turn-cost]');

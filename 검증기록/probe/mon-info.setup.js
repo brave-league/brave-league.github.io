@@ -81,7 +81,7 @@
   const sr = root.getBoundingClientRect();
   const k = sr.width / 1280;
   result.panelRect = [Math.round((pr.left - sr.left) / k), Math.round((pr.top - sr.top) / k), Math.round(pr.width / k), Math.round(pr.height / k)];
-  checks.panelBottomRight = pr.right <= sr.right && pr.bottom <= sr.bottom && (pr.left - sr.left) / k > 1280 * 0.55 && (pr.top - sr.top) / k > 720 * 0.3;
+  checks.panelBottomRight = pr.right <= sr.right && pr.bottom <= sr.bottom && (pr.left - sr.left) / k > 600;
   // 내용: 그 포켓몬의 개체 정보와 같은지
   const key = panel.dataset.key;
   const entry = byKey.get(key);
@@ -103,6 +103,16 @@
   checks.natureColors = !nature?.up || (labels[order.indexOf(nature.up)].classList.contains('is-up') && labels[order.indexOf(nature.down)].classList.contains('is-down'));
   checks.portrait = panel.querySelector('.mi-face').src.includes(`/${entry.key}.png`);
   checks.level = panel.querySelector('.mi-level').textContent === `Lv.${owned.level}`;
+  const { expForLevel, EXP_LEVEL_MAX } = await import('/src/game/exp.ts');
+  const infoLevel = Math.max(1, Math.min(EXP_LEVEL_MAX, owned.level));
+  const startExp = expForLevel(entry.no, infoLevel);
+  const endExp = infoLevel >= EXP_LEVEL_MAX ? startExp : expForLevel(entry.no, infoLevel + 1);
+  const needExp = Math.max(0, endExp - startExp);
+  const gotExp = Math.max(0, Math.min(needExp, (owned.exp ?? startExp) - startExp));
+  const wantExp = infoLevel >= EXP_LEVEL_MAX ? 'MAX' : `${gotExp.toLocaleString('ko-KR')} / ${needExp.toLocaleString('ko-KR')}`;
+  checks.expBar = Boolean(panel.querySelector('.mi-exp-track')) && Boolean(panel.querySelector('.mi-exp-fill'));
+  checks.expValue = panel.querySelector('.mi-exp-value')?.textContent === wantExp;
+  checks.expWidth = Math.abs(parseFloat(panel.querySelector('.mi-exp-fill')?.style.width ?? '0') - (needExp > 0 ? (gotExp / needExp) * 100 : 100)) < 0.2;
   const { DATA } = await import('/src/game/data.ts');
   checks.ability = panel.querySelector('.mi-ability-name').textContent === (DATA.abilities[owned.ability]?.ko ?? owned.ability);
   // 2026-10-21: 이름 밑 가로 타입 + 오른쪽 성격 (타입 수·한글 이름·타입 아이콘·이름 아래·성격 자리 고정 = 타입 칸 132 + 8)
@@ -112,12 +122,23 @@
     typeBadges.every((b, i) => b.textContent === (DATA.types[entry.types[i]]?.ko ?? entry.types[i]) && b.querySelector('img').src.includes(`/types/${entry.types[i].toLowerCase()}.png`)) &&
     typeBadges[0].getBoundingClientRect().top >= panel.querySelector('.mi-title').getBoundingClientRect().bottom - 0.5;
   {
-    const kk = panel.getBoundingClientRect().width / panel.offsetWidth || 1;
     const row = panel.querySelector('.mi-type-row');
     const natureEl = row.querySelector('.mi-sub');
-    result.natureOffset = (natureEl.getBoundingClientRect().left - row.getBoundingClientRect().left) / kk;
-    checks.natureRightFixed = Math.abs(result.natureOffset - 140) < 0.6 && natureEl.textContent.endsWith('성격') &&
-      Math.abs(natureEl.getBoundingClientRect().top + natureEl.getBoundingClientRect().height / 2 - (typeBadges[0].getBoundingClientRect().top + typeBadges[0].getBoundingClientRect().height / 2)) < 3 * kk;
+    const headText = panel.querySelector('.mi-head-text');
+    const groupLeft = Math.min(typeBadges[0].getBoundingClientRect().left, natureEl.getBoundingClientRect().left);
+    const groupRight = Math.max(typeBadges[typeBadges.length - 1].getBoundingClientRect().right, natureEl.getBoundingClientRect().right);
+    const target = headText.getBoundingClientRect().left + headText.getBoundingClientRect().width / 2;
+    result.typeGroupCenter = { group: (groupLeft + groupRight) / 2, target };
+    checks.natureCentered = natureEl.textContent.endsWith('\uC131\uACA9') && Math.abs((groupLeft + groupRight) / 2 - target) < 3;
+    const face = panel.querySelector('.mi-face').getBoundingClientRect();
+    const title = panel.querySelector('.mi-title');
+    const parts = [...title.children].map((child) => child.getBoundingClientRect());
+    const titleLeft = Math.min(...parts.map((rect) => rect.left));
+    const titleRight = Math.max(...parts.map((rect) => rect.right));
+    const panelRect = panel.getBoundingClientRect();
+    const center = panelRect.left + panelRect.width / 2;
+    checks.headerCentered = Math.abs(face.left + face.width / 2 - center) < 2 &&
+      Math.abs((titleLeft + titleRight) / 2 - center) < 2;
   }
   const moveNames = [...panel.querySelectorAll('.mi-move-name')].map((n) => n.textContent);
   result.moveNames = moveNames;

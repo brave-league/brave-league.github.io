@@ -92,21 +92,24 @@
   // 4) 프리배틀 → 바로 난이도 3줄
   const tierButtons = await until(() => {
     const rows = [...document.querySelectorAll('.sky-choice[data-tier]')];
-    return rows.length === 3 ? rows : null;
+    return rows.length === 9 ? rows : null;
   });
   result.tiers = tierButtons?.map((button) => button.querySelector('.sky-choice-desc')?.textContent);
-  checks.threeTiers = Boolean(tierButtons);
+  result.tierGroups = [...document.querySelectorAll('.sky-tier-group-title')].map((node) => node.textContent);
+  checks.nineTiers = Boolean(tierButtons);
+  checks.tierGroups = JSON.stringify(result.tierGroups) === JSON.stringify(['초급 배틀', '중급 배틀', '고급 배틀']);
   checks.tierTexts =
-    result.tiers?.[0] === '초급 배틀 (LV.1~5 야생의 랜덤한 포켓몬과 대결합니다.)' &&
-    result.tiers?.[1] === '중급 배틀 (LV.10~20의 야생의 랜덤한 포켓몬과 대결합니다.)' &&
-    result.tiers?.[2] === '고급 배틀 (LV.20~30의 야생의 랜덤한 포켓몬과 대결합니다.)';
+    result.tiers?.[0] === 'LV.1~5 야생과 대결합니다.' &&
+    result.tiers?.[3] === 'LV.15~20 야생과 대결합니다.' &&
+    result.tiers?.[6] === 'LV.25~30 야생과 대결합니다.' &&
+    result.tiers?.[8] === 'LV.35~40 야생과 대결합니다.';
   // 뒤로가기: 난이도 → 목장 (로비가 닫힌다) → 메뉴로 다시 들어온다
   document.querySelector('.sky-scene-foot [data-action="back"]').click();
   await wait(150);
   checks.backToHub = !document.querySelector('.sky-scene');
   (await openFree()).click();
-  await until(() => document.querySelectorAll('.sky-choice[data-tier]').length === 3);
-  document.querySelector('.sky-choice[data-tier="intermediate"]').click();
+  await until(() => document.querySelectorAll('.sky-choice[data-tier]').length === 9);
+  document.querySelector('.sky-choice[data-tier="intermediate-1"]').click();
 
   // 5) 출전 2마리
   const cards = await until(() => {

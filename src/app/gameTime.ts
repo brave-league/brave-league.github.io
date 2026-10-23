@@ -5,6 +5,7 @@
 // 계절은 세이브에 '차례'(player.season: 1 = 첫 봄, 5 = 2년차 봄)로 남으므로 년차도 거기서 나온다.
 import type { CareerPlayer, CareerSaveV1 } from '../shared/types';
 import { withUpdatedAt } from './career';
+import { tickHospital } from './center';
 
 /** 한 계절의 날 수 */
 export const DAYS_PER_SEASON = 21;
@@ -41,10 +42,9 @@ export function weekdayOf(day: number): Weekday {
   return WEEKDAYS[(((d - 1) % DAYS_PER_WEEK) + DAYS_PER_WEEK) % DAYS_PER_WEEK];
 }
 
-/** 토·일인지 (화면에서 빨간 글자) */
+/** 일요일인지 (화면에서 빨간 글자 — 토요일은 빨강 아님) */
 export function isWeekend(day: number): boolean {
-  const weekday = weekdayOf(day);
-  return weekday === '토' || weekday === '일';
+  return weekdayOf(day) === '일';
 }
 
 /** 계절 차례 → 년차 (1~4 = 1년차, 5~8 = 2년차 …) */
@@ -66,5 +66,6 @@ export function advancePlayerTime(player: CareerPlayer): CareerPlayer {
 
 /** 세이브에 행동 한 번을 적는다 (배틀이 끝날 때마다). */
 export function advanceTime(career: CareerSaveV1): CareerSaveV1 {
-  return withUpdatedAt({ ...career, player: advancePlayerTime(career.player) });
+  const advanced = { ...career, player: advancePlayerTime(career.player) };
+  return withUpdatedAt(tickHospital(advanced));
 }

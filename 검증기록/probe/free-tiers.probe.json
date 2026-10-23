@@ -1,0 +1,64 @@
+{
+  "groups": [
+    "초급 배틀",
+    "중급 배틀",
+    "고급 배틀"
+  ],
+  "tiers": [
+    [
+      "beginner-1",
+      "1단계",
+      "LV.1~5 야생과 대결합니다."
+    ],
+    [
+      "beginner-2",
+      "2단계",
+      "LV.5~10 야생과 대결합니다."
+    ],
+    [
+      "beginner-3",
+      "3단계",
+      "LV.10~15 야생과 대결합니다."
+    ],
+    [
+      "intermediate-1",
+      "1단계",
+      "LV.15~20 야생과 대결합니다."
+    ],
+    [
+      "intermediate-2",
+      "2단계",
+      "LV.20~25 야생과 대결합니다."
+    ],
+    [
+      "intermediate-3",
+      "3단계",
+      "LV.25~30 야생과 대결합니다."
+    ],
+    [
+      "advanced-1",
+      "1단계",
+      "LV.25~30 야생과 대결합니다."
+    ],
+    [
+      "advanced-2",
+      "2단계",
+      "LV.30~35 야생과 대결합니다."
+    ],
+    [
+      "advanced-3",
+      "3단계",
+      "LV.35~40 야생과 대결합니다."
+    ]
+  ],
+  "checks": {
+    "farmShown": true,
+    "nineTiers": true,
+    "groups": true,
+    "stages": true,
+    "ranges": true,
+    "fits": true,
+    "noScroll": true
+  },
+  "failed": []
+}

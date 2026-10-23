@@ -1,0 +1,26 @@
+{
+  "hudWeekday": "일",
+  "weekends": [
+    "7",
+    "14",
+    "21"
+  ],
+  "periodAfter": "낮",
+  "checks": {
+    "farmShown": true,
+    "hudSunday": true,
+    "hudRed": true,
+    "outingBlocked": true,
+    "outingGray": true,
+    "otherTabsOpen": true,
+    "scheduleOpened": true,
+    "weekends": true,
+    "saturdayNotRed": true,
+    "legend": true,
+    "notice": true,
+    "noticeTitle": true,
+    "noticeText": true,
+    "noTurn": true
+  },
+  "failed": []
+}

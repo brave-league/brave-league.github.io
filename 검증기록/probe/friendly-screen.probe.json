@@ -1,0 +1,43 @@
+{
+  "foeLevels": [
+    7,
+    8,
+    9,
+    10,
+    10,
+    10
+  ],
+  "screen": {
+    "cards": 6,
+    "foes": 6,
+    "selected": 3,
+    "trainers": [
+      "게스트",
+      "곤충채집소년"
+    ],
+    "start": "출전 (3 / 3)"
+  },
+  "checks": {
+    "farmShown": true,
+    "hasMatchButton": true,
+    "screenOpened": true,
+    "playerCards": true,
+    "foeCards": true,
+    "typeIcons": true,
+    "motion": true,
+    "picked": true,
+    "slots": true,
+    "orderBadges": true,
+    "startEnabled": true,
+    "trainers": true,
+    "trainerNames": true,
+    "vsTop": true,
+    "instructionBelow": true,
+    "noBars": true,
+    "noRule": true,
+    "foeNamesOnly": true,
+    "foeDropped": true,
+    "status": true
+  },
+  "failed": []
+}

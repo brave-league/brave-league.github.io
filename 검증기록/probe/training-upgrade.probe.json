@@ -1,0 +1,62 @@
+{
+  "nav": [
+    "기구 추가현재 LV.0최대 LV.4",
+    "안전 교육현재 LV.0최대 LV.3",
+    "시설 확장현재 LV.0최대 LV.2"
+  ],
+  "saved": {
+    "money": 15000,
+    "training": {
+      "gear": 1,
+      "safety": 1,
+      "space": 1
+    },
+    "evs": [
+      35,
+      35,
+      0
+    ]
+  },
+  "checks": {
+    "capacityStart": true,
+    "farmShown": true,
+    "opened": true,
+    "upgradeButton": true,
+    "upgradeOpened": true,
+    "upgradeTitle": true,
+    "upgradeMoney": true,
+    "upgradeNav": true,
+    "upgradeNavCentered": true,
+    "upgradeNavHeight": true,
+    "upgradeNavLabel": true,
+    "upgradeLevels": true,
+    "upgradeCurrent": true,
+    "upgradeBuy": true,
+    "gearBought": true,
+    "gearCurrent": true,
+    "gearNext": true,
+    "safetyDetail": true,
+    "safetyBought": true,
+    "spaceDetail": true,
+    "spaceLevels": true,
+    "spaceBought": true,
+    "capacity2": true,
+    "backPick": true,
+    "multiSelected": true,
+    "orderBadges": true,
+    "nextLabel": true,
+    "resultPhase": true,
+    "resultCount": true,
+    "resultPoints": true,
+    "resultRows": true,
+    "allocFirst": true,
+    "allocSecond": true,
+    "firstNextLabel": true,
+    "donePhase": true,
+    "doneGroups": true,
+    "savedMoney": true,
+    "savedUpgrades": true,
+    "savedEvs": true
+  },
+  "failed": []
+}

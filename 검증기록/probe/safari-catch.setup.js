@@ -78,14 +78,17 @@
   const store = new LocalCareerStore(guestDbName());
   await store.delete(0).catch(() => {});
   const career = createStarterCareer('게스트', byKey.get('0004'));
+  // 2026-10-23: 기본 몬스터볼 3개, 볼 등급 업그레이드는 그 등급 볼 하나를 쓴다. 일요일 외출 잠금 피해 수요일.
+  career.player = { ...career.player, day: 3 };
+  career.safariUpgrades = { balls: 0, ballTier: 1, habitat: 0, friendly: 0 };
   await store.save(career);
-  document.querySelector('[data-action="guest"]').click();
+  document.querySelector('[data-action="guest"]')?.click();
   const farmEl = await until(() => document.querySelector('#dev-home-screen.is-player:not([hidden])'));
   if (!farmEl) return done();
   await wait(300);
-  farmEl.querySelector('.home-menu-item[data-menu="outing"] .home-menu-button').click();
-  (await until(() => farmEl.querySelector('.home-menu-panel:not([hidden]) .home-menu-row[data-item="사파리존"]'))).click();
-  (await until(() => document.querySelector('.safari-card[data-map="map_01"] [data-action="enter"]'))).click();
+  farmEl.querySelector('.home-menu-item[data-menu="outing"] .home-menu-button')?.click();
+  (await until(() => farmEl.querySelector('.home-menu-panel:not([hidden]) .home-menu-row[data-item="사파리존"]')))?.click();
+  (await until(() => document.querySelector('.safari-card[data-map="map_01"] [data-action="enter"]')))?.click();
   const sfEl = await until(() => document.querySelector('#safari-screen:not([hidden])'));
   checks.inSafari = Boolean(sfEl);
   if (!sfEl) return done();
@@ -102,21 +105,24 @@
   const menu = sfEl.querySelector('.safari-catch-menu');
   const items = [...menu.querySelectorAll(':scope > .safari-item, :scope > .safari-ball-wrap > .safari-item')];
   result.menu = items.map((b) => b.querySelector('.safari-item-name').textContent);
-  checks.menu3 = JSON.stringify(result.menu) === JSON.stringify(['몬스터볼', '먹이', '돌']);
+  checks.menu3 = JSON.stringify(result.menu) === JSON.stringify(['슈퍼볼', '먹이', '돌']);
   const toggle = menu.querySelector('[data-toggle="ball"]');
-  toggle.click();
+  toggle?.click();
   await wait(100);
   const ballButtons = [...menu.querySelectorAll('.safari-ball-menu .safari-item')];
   checks.ballMenu = !menu.querySelector('.safari-ball-menu').hidden &&
-    ballButtons.map((b) => b.dataset.item).join() === 'pokeball,greatball,ultraball';
-  checks.infinite = [...menu.querySelectorAll('.safari-item-count')].every((n) => n.textContent === '∞');
+    ballButtons.map((b) => b.dataset.item).join() === 'greatball';
+  // 2026-10-23: 볼은 3개(업그레이드 +1/+2/+3), 먹이·돌은 무한
+  const counts = [...menu.querySelectorAll('.safari-item-count')].map((n) => n.textContent);
+  result.counts = counts;
+  checks.counts = counts.includes('3개') && counts.filter((n) => n === '∞').length >= 2;
   const menuRect = menu.getBoundingClientRect();
   const rootRect = sfEl.getBoundingClientRect();
   const appScale = rootRect.width / 1280;
   checks.menuBottomCenter = Math.abs((menuRect.left + menuRect.width / 2 - rootRect.left) / appScale - 640) < 4 &&
     (rootRect.bottom - menuRect.bottom) / appScale < 30;
   if (opts.stop === 'menu') return done();
-  toggle.click();
+  toggle?.click();
 
   // 끌기 도우미
   const pe = (type, target, x, y) =>
@@ -139,20 +145,20 @@
   const baitBtn = menu.querySelector('.safari-item[data-item="bait"]');
   const ghost = () => sfEl.querySelector('.safari-drag-ghost');
   const worldEl = sfEl.querySelector('[data-dev-home-world]');
-  rockBtn.click();
+  rockBtn?.click();
   pe('pointermove', window, rootRect.left + 300 * appScale, rootRect.top + 200 * appScale);
   checks.clickHolds = ui.holding === 'rock' && Boolean(ghost()) && rockBtn.classList.contains('is-held');
   const gx = parseFloat(ghost().style.left);
   checks.ghostFollows = Math.abs(gx - 300) < 1;
-  baitBtn.click();
+  baitBtn?.click();
   checks.clickSwaps = ui.holding === 'bait' && sfEl.querySelectorAll('.safari-drag-ghost').length === 1 && baitBtn.classList.contains('is-held') && !rockBtn.classList.contains('is-held');
-  baitBtn.click();
+  baitBtn?.click();
   checks.sameClickDrops = ui.holding === null && !ghost();
-  rockBtn.click();
+  rockBtn?.click();
   window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', bubbles: true }));
   checks.escDrops = ui.holding === null && !ghost();
   // 빈 땅을 누르면 내려놓기 (지도는 끌리지 않는다)
-  rockBtn.click();
+  rockBtn?.click();
   const camBefore = JSON.stringify(sf.camera.view());
   pe('pointerdown', worldEl, rootRect.left + 30 * appScale, rootRect.top + 300 * appScale);
   pe('pointermove', window, rootRect.left + 130 * appScale, rootRect.top + 300 * appScale);
@@ -165,7 +171,7 @@
   await focus(ids[0]);
   ui.rng = () => 0.99;
   let c = monCenter(ids[0]);
-  rockBtn.click();
+  rockBtn?.click();
   pe('pointermove', window, c.x, c.y);
   checks.ghostOver = ghost()?.classList.contains('is-over');
   const monEl0 = sfEl.querySelector(`.dev-home-mon[data-id="${ids[0]}"]`);
@@ -263,7 +269,7 @@
   checks.baitState = ui.stateOf(ids[4]).flee === 0 && near(ui.stateOf(ids[4]).modifier, 0.8);
 
   // 퇴장 → 목장에 잡은 포켓몬
-  sfEl.querySelector('[data-safari-exit]').click();
+  sfEl.querySelector('[data-safari-exit]')?.click();
   await until(() => !farmEl.hidden);
   await wait(300);
   checks.farmHasCaught = window.__pbl.farm.mons.length === 2;

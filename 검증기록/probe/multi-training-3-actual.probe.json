@@ -1,0 +1,24 @@
+{
+  "heights": [
+    330,
+    330,
+    330
+  ],
+  "widths": [
+    206,
+    206,
+    206
+  ],
+  "checks": {
+    "selected3": true,
+    "stack": true,
+    "strips": true,
+    "alt": true,
+    "mons": true,
+    "bags": true,
+    "height": true,
+    "width": true,
+    "training": true
+  },
+  "failed": []
+}

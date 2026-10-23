@@ -1,7 +1,7 @@
 // 아르바이트 검증 (2026-10-20, 외출 > 아르바이트, src/ui/partTimeScreen.ts · 규칙 src/app/partTime.ts)
-//  1) 규칙: 결과 경계(기본 대성공 .2·성공 .8·실패 .9 / 우대 대성공 .2·성공 .9·실패 .95)·2만 번 비율, 수당 범위(10G 단위),
+//  1) 규칙: 결과 경계(기본 .2/.8/.9, 기술 +15%면 .2/.95/.975 — 2026-10-23 우대는 성공률이 아니라 시급 +20%)·2만 번 비율, 수당 범위(10G 단위),
 //     결과별 실패 문구 수(대성공 0 / 성공 1~2 / 실패 3 / 대실패 4~5)·5줄·겹침 없음·조사, 우대 판정, 돈 넣기
-//  2) 화면: 외출 세 번째 아르바이트 → 7카드(미리보기 그림·우대 타입·성공률 +10%) → 포켓몬 목록(우대 표시) → 시설 배경 장면
+//  2) 화면: 외출 세 번째 아르바이트 → 7카드(미리보기 그림·우대 타입·시급 +20%) → 포켓몬 목록(우대 표시) → 시설 배경 장면
 //     → 5초 좌우 왕복(오른쪽·왼쪽 행 모두, x 왕복)·게이지·1초마다 문구·버튼 없음 → 결과 팝업 글자 → 닫기 = 돈 + 턴 1 + HUD
 //     · 시작 전 뒤로/Esc 는 턴 없음
 // 실행: $env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/parttime.png 1280 760 검증기록/probe/parttime.setup.js 300
@@ -43,21 +43,26 @@
     let i = 0;
     return () => (i++ === 0 ? first : 0.5);
   };
-  const g = (entry, job, r) => P.rollPartTime(job, entry, '피카츄', seq(r)).grade;
+  const g = (entry, job, r, bonus = 0) => P.rollPartTime(job, entry, '피카츄', seq(r), bonus).grade;
   checks.oddsBase = g(bulbaE, power, 0.19) === 'great' && g(bulbaE, power, 0.2) === 'good' && g(bulbaE, power, 0.79) === 'good' &&
-    g(bulbaE, power, 0.8) === 'fail' && g(bulbaE, power, 0.89) === 'fail' && g(bulbaE, power, 0.9) === 'disaster';
-  checks.oddsPreferred = g(pika, power, 0.19) === 'great' && g(pika, power, 0.89) === 'good' && g(pika, power, 0.9) === 'fail' &&
-    g(pika, power, 0.94) === 'fail' && g(pika, power, 0.95) === 'disaster';
-  const count = (entry) => {
+    g(bulbaE, power, 0.8) === 'fail' && g(bulbaE, power, 0.89) === 'fail' && g(bulbaE, power, 0.91) === 'disaster';
+  // 2026-10-23: 우대 타입은 성공률에 영향을 주지 않는다 (시급 +20%만)
+  checks.oddsPreferred = g(pika, power, 0.19) === 'great' && g(pika, power, 0.79) === 'good' && g(pika, power, 0.8) === 'fail' &&
+    g(pika, power, 0.89) === 'fail' && g(pika, power, 0.91) === 'disaster';
+  checks.oddsSkill = g(pika, power, 0.19, 0.15) === 'great' && g(pika, power, 0.94, 0.15) === 'good' &&
+    g(pika, power, 0.95, 0.15) === 'fail' && g(pika, power, 0.974, 0.15) === 'fail' && g(pika, power, 0.975, 0.15) === 'disaster';
+  const count = (entry, bonus = 0) => {
     const n = { great: 0, good: 0, fail: 0, disaster: 0 };
-    for (let i = 0; i < 20000; i++) n[P.rollPartTime(power, entry, 'x').grade]++;
+    for (let i = 0; i < 20000; i++) n[P.rollPartTime(power, entry, 'x', Math.random, bonus).grade]++;
     return n;
   };
   result.base = count(bulbaE);
   result.pref = count(pika);
   const near = (a, b) => Math.abs(a / 20000 - b) < 0.015;
   checks.ratioBase = near(result.base.great, 0.2) && near(result.base.good, 0.6) && near(result.base.fail, 0.1) && near(result.base.disaster, 0.1);
-  checks.ratioPreferred = near(result.pref.great, 0.2) && near(result.pref.good, 0.7) && near(result.pref.fail, 0.05) && near(result.pref.disaster, 0.05);
+  checks.ratioPreferred = near(result.pref.great, 0.2) && near(result.pref.good, 0.6) && near(result.pref.fail, 0.1) && near(result.pref.disaster, 0.1);
+  result.skill = count(pika, 0.15);
+  checks.ratioSkill = near(result.skill.great, 0.2) && near(result.skill.good, 0.75) && near(result.skill.fail, 0.025) && near(result.skill.disaster, 0.025);
   let moneyOk = true;
   let badOk = true;
   let fiveOk = true;
@@ -87,6 +92,14 @@
   career.owned.push(pikaMon);
   career.party.push(pikaMon.id);
   career.player = { ...career.player, period: '낮', day: 3, season: 1, money: 1000 };
+  // 이번 주 경제 배율을 모두 1.0 으로 고정해 기존 금액 경계를 그대로 확인한다.
+  career.economy = {
+    season: 1,
+    week: 1,
+    multipliers: Object.fromEntries(P.PART_TIME_JOBS.map((job) => [job.id, 1])),
+    up: [],
+    down: [],
+  };
   checks.applyMoney = P.applyPartTime(career, 640).player.money === 1640 && P.applyPartTime(career, 640).player.period === '낮';
 
   // ── 2) 화면 ──
@@ -121,7 +134,7 @@
     return { x: r.left / k, y: r.top / k, w: r.width / k, h: r.height / k, bottom: r.bottom / k };
   };
   result.scene = size(scene);
-  checks.lobbySize = Math.abs(result.scene.w - 760) < 1 && result.scene.bottom <= 712;
+  checks.lobbySize = Math.abs(result.scene.w - 940) < 1 && result.scene.bottom <= 746;
   const title = scene.querySelector('.sky-scene-title');
   checks.hourglassFirst = title.firstElementChild?.classList.contains('turn-cost') && title.textContent.endsWith('아르바이트');
   const jobCards = [...scene.querySelectorAll('.parttime-card')];
@@ -130,7 +143,7 @@
   const tops = [...new Set(jobCards.map((c) => Math.round(size(c).y)))];
   checks.grid43 = jobCards.length === 7 && tops.length === 2 && jobCards.filter((c) => Math.round(size(c).y) === tops[0]).length === 4;
   checks.previews = jobCards.every((c) => c.querySelector('img').naturalWidth === 250) && jobCards[0].querySelector('img').src.endsWith('ui/parttime/power.png');
-  checks.prefText = jobCards[0].querySelector('.parttime-pref').textContent === '우대 타입: 전기·강철·불꽃' && jobCards[0].querySelector('.parttime-bonus').textContent === '(성공률 +10%)';
+  checks.prefText = jobCards[0].querySelector('.parttime-pref').textContent === '우대 타입 전기·강철·불꽃' && jobCards[0].querySelector('.parttime-bonus').textContent === '(시급 +20%)';
   if (opts.stop === 'jobs') return done();
 
   // 발전소 → 포켓몬 목록 (피카츄 우대)

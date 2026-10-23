@@ -1,9 +1,10 @@
+import './ui/fontScale.css';
 import { preloadItemIcons } from './assets/itemIcon';
 import { preloadMegaFx } from './assets/megaFx';
 import { preloadSwapFx } from './assets/releaseFx';
 import { preloadRings } from './assets/ring';
 import { ASSET_BASE, loadMegaForms, loadRoster, type RosterEntry } from './assets/roster';
-import { loadSpriteSet } from './assets/spriteSet';
+import { loadHeadlessSpriteSet, loadSpriteSet } from './assets/spriteSet';
 import { preloadVfx } from './assets/vfx';
 import { createAuthService } from './app/auth';
 import { SupabaseCareerStore, SyncedCareerStore } from './app/cloudSave';
@@ -11,6 +12,7 @@ import {
   buildOfOwned,
   createStarterCareer,
   hasChosenStarter,
+  healParty,
   normalizeOwned,
   partyMons,
   withUpdatedAt,
@@ -62,9 +64,13 @@ import { MoveDemo } from './ui/moveDemo';
 import { MoveLearnPanel } from './ui/moveLearnPanel';
 import { EvolvePanel } from './ui/evolvePanel';
 import { evolutionTarget, evolveOwned, snoozeNotice } from './app/evolution';
+import { applyActionFatigue, injuryHpScale, injuryStages } from './app/fatigue';
+import { battleExpMultiplier, battleFatigueCost, battleGroupUnlocked } from './app/battleUpgrades';
+import { partTimeFatigueCost } from './app/partTimeUpgrades';
 import type { PokemonNoticeKind } from './shared/types';
 import { advanceTime, periodOf, seasonNameOf, yearOf } from './app/gameTime';
 import { loadSafariMaps, rollSafariMons, safariMapImage, unlockSafari, type SafariMap } from './app/safari';
+import { SAFARI_UPGRADE_CATEGORIES, buySafariUpgrade, safariBallCount, safariBallType, safariFleeReduction, safariLevel, safariSpawnCount, type SafariUpgradeId } from './app/safariUpgrades';
 import { addCaught, loadCatchRules } from './app/safariCatch';
 import type { SafariLobby } from './ui/safariLobby';
 import type { BoxScreen } from './ui/boxScreen';
@@ -75,6 +81,17 @@ import type { ArenaScreen } from './ui/arenaScreen';
 import { loadingCurtainState, preloadLoadingCurtain, runTransition } from './ui/loadingCurtain';
 import { MovePanel } from './ui/movePanel';
 import type { DevHomeScreen } from './ui/devHomeScreen';
+import { HOLIDAY_BLOCKED_MENUS, MATCH_BLOCKED_MENUS, advanceToEvening, friendlyMatchInfo, isHoliday } from './app/matchDay';
+import { ensureLeagueSeason, LEAGUE_MATCH_DAYS } from './app/leagueFixtures';
+import { simulateCpuDay } from './app/leagueSim';
+import { ensureWeeklyNews, markNewsSeen, unseenNews, updateChampion } from './app/news';
+import { ensureWeeklyEconomy } from './app/economy';
+import { ensureWeeklyWeather } from './app/weather';
+import type { NewsItem } from './shared/types';
+import { enemyOwned } from './app/titleMatch';
+import type { LeagueId, LeagueMember } from './app/league';
+import { runDayTransition } from './ui/dayTransition';
+import { NewsPopup } from './ui/newsPopup';
 import { LoginScreen, shouldShowLogin } from './ui/loginScreen';
 import { MAP_SCREEN_BACKGROUND } from './ui/mapBackground';
 import { disableTooltips } from './ui/noTooltips';
@@ -184,6 +201,17 @@ async function main(): Promise<void> {
   let arenaScreen: ArenaScreen | null = null;
   /** 배틀 > 타이틀 매치 화면 (src/ui/titleMatchScreen.ts) */
   let titleScreen: import('./ui/titleMatchScreen').TitleMatchScreen | null = null;
+  let friendlyScreen: import('./ui/friendlyScreen').FriendlyScreen | null = null;
+  let scheduleScreen: import('./ui/scheduleScreen').ScheduleScreen | null = null;
+  let standingsScreen: import('./ui/standingsScreen').StandingsScreen | null = null;
+  /** 주간 뉴스 팝업·운영 > 뉴스 목록·개발자 뉴스 추가 */
+  let newsPopup: import('./ui/newsPopup').NewsPopup | null = null;
+  let injuryPopup: import('./ui/injuryPopup').InjuryPopup | null = null;
+  let newsArchive: import('./ui/newsArchive').NewsArchive | null = null;
+  let centerScreen: import('./ui/centerScreen').CenterScreen | null = null;
+  let battleHub: import('./ui/battleHub').BattleHub | null = null;
+  let safariUpgradeDialog: import('./ui/upgradeDialog').UpgradeDialog | null = null;
+  let newsTimer = 0;
   /** 타이틀 매치가 자기 맵으로 바꿨을 때 되돌릴 원래 맵 */
   let titleMapRestore: MapDef | null = null;
   /** 투기장 결과 창 (뜬 동안은 다시 띄우지 않는다) */
@@ -194,6 +222,8 @@ async function main(): Promise<void> {
   let battleSpeed: BattleSpeed = 1;
   /** 배속 저장은 눌린 순서대로 줄 세운다 (배틀 결과 저장과 순서가 뒤집혀 옛 세이브를 덮지 않게). */
   let battleSpeedSave: Promise<void> = Promise.resolve();
+  /** CPU 리그 시뮬용 헤드리스 팀(AnimData 메타·메가 포함) 캐시 — 리그:트레이너:라인업 */
+  const cpuTeamCache = new Map<string, TeamSetup>();
   // 로그인 화면이 먼저 뜨면 목장이 배틀 화면(select·fx·카메라)보다 먼저 열릴 수 있다.
   // 외출 > 배틀은 이 약속이 풀린 뒤에 시작한다.
   const battleReadyHolder: { resolve: (() => void) | null } = { resolve: null };
@@ -230,20 +260,37 @@ async function main(): Promise<void> {
           }
           window.location.reload();
         },
-        // 배틀 > 프리배틀: 프리배틀 로비(난이도 고르기부터)를 연다.
         onMenuSelect: (menuId, label) => {
-          if (menuId === 'battle' && label === '프리배틀') void openBattleLobby();
-          if (menuId === 'battle' && label === '타이틀 매치') void openTitleMatch();
+          // 일요일에는 외출 자체를 열지 않는다 (2026-10-23: 잠금 팝업만, 턴 없음)
+          if (menuId === 'outing' && activeCareer && isHoliday(activeCareer)) {
+            farm?.showMatchNotice(true);
+            return;
+          }
+          if (menuId === 'battle') void openBattleHub();
+          if (menuId === 'manage' && label === '일정') void openSchedule();
+          if (menuId === 'manage' && label === '순위표') void openStandings();
+          if (menuId === 'manage' && label === '뉴스') void openNewsArchive();
+          if (menuId === 'manage' && label === '포켓몬센터') void openCenter();
           if (menuId === 'outing' && label === '사파리존') void openSafariLobby();
           if (menuId === 'pokemon' && label === '박스') void openBoxScreen();
           if (menuId === 'training' && label === '트레이닝') void openTraining();
           if (menuId === 'outing' && label === '아르바이트') void openPartTime();
           if (menuId === 'outing' && label === '카지노') void openCasino();
         },
+        // 경기일 낮/황혼: 잠긴 탭을 누르면 경기 안내 팝업 (턴을 쓰지 않는다).
+        onMenuBlocked: (menuId) =>
+          farm?.showMatchNotice(Boolean(activeCareer && menuId === 'outing' && isHoliday(activeCareer))),
+        // 목장이 다시 보일 때마다 오늘 경기 버튼/탭 잠금을 갱신하고, 월요일 뉴스를 띄운다.
+        onShown: () => {
+          refreshMatchDay();
+          scheduleWeeklyNews();
+        },
         // 레벨업 기술이 쌓인 포켓몬의 전구 말풍선(또는 오른쪽 전구 목록).
         onLearnMoves: (owned) => openMoveLearn(owned),
         // 진화할 수 있는 포켓몬의 별 말풍선(또는 오른쪽 별 목록).
         onEvolve: (owned) => openEvolve(owned),
+        // 부상당한 포켓몬의 반창고 말풍선/오른쪽 알림 → 부상 확인 팝업
+        onInjury: (owned) => openInjury(owned),
       });
       farm.setRoster(roster);
       created = true;
@@ -267,6 +314,46 @@ async function main(): Promise<void> {
    * 바꾸기가 끝나면 막이 아직 덮인 채로 돌려준다 — 그래서 부른 쪽(결과 창·로비 등)이 막 뒤에서 닫히고,
    * 막은 최소 시간을 채운 뒤 혼자 걷힌다. work 가 실패하면 그 오류를 던진다(막은 걷힌다).
    */
+  /** 리그 데이터(public/assets/data/leagues.json)는 친선전을 처음 열 때 한 번만 읽는다. */
+  let leagueSettingsTask: Promise<import('./app/league').LeagueSettings> | null = null;
+  let leagueSettingsValue: import('./app/league').LeagueSettings | null = null;
+  function leagueSettings(): Promise<import('./app/league').LeagueSettings> {
+    leagueSettingsTask ??= import('./app/league')
+      .then((module) => module.loadLeagueSettings(ASSET_BASE))
+      .then((settings) => {
+        leagueSettingsValue = settings;
+        return settings;
+      });
+    return leagueSettingsTask;
+  }
+  // 리그 설정 편집기에서 저장하면 다음 친선전부터 새 로스터/그림을 읽는다 (2026-10-22).
+  window.addEventListener('pbl:league-settings-saved', () => {
+    leagueSettingsTask = null;
+    leagueSettingsValue = null;
+  });
+
+  /** 경기일 버튼 색 후보 (사용자 선택 전 기본 골드) */
+  const MATCH_BUTTON_THEME = 'charcoal-gold' as const;
+
+  /**
+   * 경기일(친선전) 낮/황혼: 오른쪽 아래 경기 버튼을 띄우고 훈련·배틀·외출 탭을 잠근다.
+   * 저녁/완료/비경기일에는 버튼을 숨기고 탭을 푼다.
+   */
+  function refreshMatchDay(): void {
+    const career = activeCareer;
+    const home = farm;
+    if (!career || !home) return;
+    const info = friendlyMatchInfo(career);
+    home.setMenuBlocked(info ? MATCH_BLOCKED_MENUS : isHoliday(career) ? HOLIDAY_BLOCKED_MENUS : []);
+    home.setMatchDay({
+      active: Boolean(info),
+      label: info?.label ?? '',
+      sub: info?.sub ?? '',
+      theme: MATCH_BUTTON_THEME,
+      onStart: () => void openFriendly(),
+    });
+  }
+
   function switchScreen(work: () => void | Promise<void>): Promise<void> {
     return new Promise<void>((resolve, reject) => {
       runTransition(async () => {
@@ -277,6 +364,58 @@ async function main(): Promise<void> {
           reject(error);
         }
       }).catch(() => undefined);
+    });
+  }
+
+  function dayChanged(before: CareerSaveV1, after: CareerSaveV1): boolean {
+    return before.player.day !== after.player.day || before.player.season !== after.player.season;
+  }
+
+  /**
+   * 날짜가 바뀌었으면 검은 전환 + "봄 / 5일" 두 줄을 띄우고, 그동안 그날 CPU 리그 경기를
+   * 실제 엔진으로 시뮬레이션한 뒤 work(목장 복귀 등)로 넘긴다. 날짜가 그대로면 기존 로딩 막.
+   */
+  async function advanceDayTransition(
+    before: CareerSaveV1,
+    after: CareerSaveV1,
+    store: CareerStore,
+    work: () => void | Promise<void>,
+    loading = true,
+  ): Promise<void> {
+    if (!dayChanged(before, after)) {
+      if (loading) await switchScreen(work);
+      else await work();
+      return;
+    }
+    const season = seasonNameOf(after.player.season);
+    const day = after.player.day;
+    await runDayTransition(season, day, async () => {
+      let next = after;
+      try {
+        const settings = await leagueSettings();
+        next = ensureLeagueSeason(next, settings);
+        const leagueSeason = season === '여름' || season === '겨울';
+        if (leagueSeason && (LEAGUE_MATCH_DAYS as readonly number[]).includes(day)) {
+          next = await simulateCpuDay(next, settings, day, buildCpuTeam, speciesTypes);
+        }
+        // 여름·겨울 마지막 경기일(15일)이 끝나면 브레이브 1위가 다음 챔피언이 된다.
+        if (leagueSeason && day === 15) {
+          next = updateChampion(next, settings);
+        }
+        // 월요일(1·8·15일)이면 이번 주 리그·날씨·경제 뉴스, 계절 1일이면 챔피언 뉴스까지.
+        next = ensureWeeklyNews(next, settings, rosterByKey);
+      } catch (error) {
+        console.warn('리그 CPU 시뮬레이션 또는 주간 뉴스를 만들지 못했습니다.', error);
+      }
+      activeCareer = next;
+      try {
+        await store.save(next);
+      } catch (error) {
+        console.warn('날짜 전환 결과를 저장하지 못했습니다.', error);
+      }
+      await work();
+      // 목장이 이미 보이는 흐름(훈련·아르바이트)에서도 월요일 뉴스가 뜨게 한다.
+      scheduleWeeklyNews();
     });
   }
 
@@ -322,6 +461,8 @@ async function main(): Promise<void> {
       build: buildOfOwned(entry, normalized),
       shiny: normalized.shiny,
       gender: normalized.gender,
+      injuryStages: injuryStages(normalized),
+      injuryHpScale: injuryHpScale(normalized),
     };
   }
 
@@ -430,6 +571,7 @@ async function main(): Promise<void> {
     store: CareerStore,
   ): Promise<void> {
     if (resultScreen || !activeCareer) return;
+    const before = activeCareer;
     const title = await import('./app/titleMatch');
     if (titleMapRestore) {
       chooseMap(titleMapRestore);
@@ -439,8 +581,8 @@ async function main(): Promise<void> {
     const won = winner === 0;
     const outcome = title.titleOutcome(activeCareer, match, won);
     const rewarded = won && !outcome.practice;
-    const result = applyBattleResult(activeCareer, rosterByKey, ids, foes, rewarded);
-    let career = result.career;
+    const result = applyBattleResult(activeCareer, rosterByKey, ids, foes, rewarded, battleExpMultiplier(activeCareer));
+    let career = applyActionFatigue(result.career, ids, battleFatigueCost(activeCareer)).career;
     if (rewarded) {
       career = title.markCleared({ ...career, player: { ...career.player, money: career.player.money + outcome.gold } }, match.id);
     }
@@ -472,14 +614,15 @@ async function main(): Promise<void> {
           saved = true;
         }
         const after = activeCareer;
-        await switchScreen(() => {
+        await advanceDayTransition(before, after, store, () => {
           careerBattle = false;
           game = null;
           fx.reset();
           resultScreen = null;
           if (farm) {
-            farm.refreshPartners(partyMons(after, rosterByKey));
-            farm.setHudState(hudStateOf(after));
+            const latest = activeCareer ?? after;
+            farm.refreshPartners(partyMons(latest, rosterByKey));
+            farm.setHudState(hudStateOf(latest));
             farm.show();
             farm.setPaused(false);
           }
@@ -490,7 +633,470 @@ async function main(): Promise<void> {
     screen.show();
   }
 
+  /**
+   * 배틀 > 친선전 (2026-10-21 E안): 봄·가을 1·2·3주차 토요일, 3v3 단판.
+   * 왼쪽 내 6마리 스쿼드 중 3마리, 오른쪽 상대 6마리(이름·레벨·타입만, 3마리 선택은 ?).
+   * 승리 1,000G, 턴 1회. 레벨 -10/-5/0·퇴화·기술 제거는 src/app/friendly.ts.
+   */
+  async function openFriendly(): Promise<void> {
+    const current = activeCareer;
+    const home = farm;
+    const store = activeStore;
+    if (
+      !current ||
+      !home ||
+      !store ||
+      friendlyScreen ||
+      battleLobby ||
+      titleScreen ||
+      resultScreen ||
+      moveLearn ||
+      evolvePanel ||
+      safariLobby ||
+      inSafari ||
+      careerBattle
+    ) {
+      return;
+    }
+    home.setPaused(true);
+    try {
+      await switchScreen(async () => {
+        const [settings, friendly, screenModule] = await Promise.all([
+          leagueSettings(),
+          import('./app/friendly'),
+          import('./ui/friendlyScreen'),
+        ]);
+        const career = activeCareer ?? current;
+        const status = friendly.friendlyStatus(career);
+        const plans = friendly.friendlySchedule(career, settings, rosterByKey);
+        const plan = plans.find((item) => item.week === status.week) ?? plans[0];
+        if (!plan) throw new Error('친선전 상대 로스터를 찾지 못했습니다.');
+        const party = partyMons(career, rosterByKey);
+        const squad = friendly.friendlySquad(career, party);
+        const screen = new screenModule.FriendlyScreen({
+          career,
+          playerTrainer: {
+            name: career.player.name || profile?.displayName || '나',
+            image: profile?.avatarUrl ?? null,
+          },
+          party,
+          squad,
+          plan,
+          status,
+          byKey: rosterByKey,
+          onSquadChange: async (ids) => {
+            if (!activeCareer) throw new Error('세이브를 찾지 못했습니다.');
+            const next = friendly.setFriendlySquad(activeCareer, ids);
+            activeCareer = next;
+            await store.save(next);
+          },
+          onStart: (ids) => startFriendly(plan, ids),
+          onExit: () => void leaveFriendly(),
+        });
+        friendlyScreen = screen;
+        screen.show();
+        home.hide();
+      });
+    } catch (error) {
+      home.setPaused(false);
+      console.error('친선전 화면을 열지 못했습니다', error);
+    }
+  }
+
+  async function leaveFriendly(): Promise<void> {
+    const home = farm;
+    const screen = friendlyScreen;
+    if (!home) return;
+    await switchScreen(() => {
+      screen?.close();
+      friendlyScreen = null;
+      home.show();
+      home.setPaused(false);
+    });
+  }
+
+  /** 친선전 배틀 시작: 내 3마리는 경기용 사본(브레이브는 Lv.50 상한), 상대는 변환된 3마리. */
+  async function startFriendly(plan: import('./app/friendly').FriendlyWeekPlan, ids: string[]): Promise<void> {
+    const current = activeCareer;
+    const store = activeStore;
+    if (!current || !store) throw new Error('세이브를 찾지 못했습니다.');
+    const [friendly, title] = await Promise.all([import('./app/friendly'), import('./app/titleMatch')]);
+    const status = friendly.friendlyStatus(current);
+    if (status.kind !== 'today') throw new Error(friendly.friendlyStatusText(status));
+    const party = partyMons(current, rosterByKey);
+    const squad = friendly.friendlySquad(current, party);
+    if (squad.length < friendly.FRIENDLY_SQUAD_MIN) throw new Error('친선전 스쿼드 3마리를 먼저 골라 주십시오.');
+    const squadIds = new Set(squad.map((mon) => mon.id));
+    if (
+      ids.length !== friendly.FRIENDLY_TEAM_SIZE ||
+      new Set(ids).size !== ids.length ||
+      ids.some((id) => !squadIds.has(id))
+    ) {
+      throw new Error('친선전 스쿼드에서 3마리를 골라 주십시오.');
+    }
+    const selected = ids
+      .map((id) => current.owned.find((mon) => mon.id === id))
+      .filter((mon): mon is OwnedPokemon => Boolean(mon));
+    if (selected.length !== friendly.FRIENDLY_TEAM_SIZE) throw new Error('출전할 포켓몬을 찾지 못했습니다.');
+    const foes = friendly.friendlyFoes(plan, rosterByKey, {});
+    if (foes.length === 0) throw new Error('상대 팀이 비어 있습니다.');
+    const playerTeam: TeamPick = {
+      members: selected.map((mon) => {
+        const entry = rosterByKey.get(mon.speciesKey);
+        if (!entry) throw new Error('종족 정보가 없습니다.');
+        return pickOf(title.playerBattleOwned(mon, entry, {}));
+      }),
+      control: 'manual',
+      autoSend: false,
+      mega: 'select',
+    };
+    const foeTeam: TeamPick = {
+      members: foes.map((foe) => pickOf(foe.owned)),
+      control: 'ai',
+      autoSend: true,
+      mega: 'auto',
+    };
+    careerBattle = true;
+    try {
+      await switchScreen(async () => {
+        await startBattle(playerTeam, foeTeam, () => {
+          void finishFriendly(plan, foes, ids, store);
+        });
+        friendlyScreen?.close();
+        friendlyScreen = null;
+      });
+    } catch (error) {
+      careerBattle = false;
+      throw error;
+    }
+  }
+
+  /** 친선전 결과: 승리 1,000G·플래그, 경험치 없음, 회복 + 1턴, 결과 창 [확인] → 목장. */
+  async function finishFriendly(
+    plan: import('./app/friendly').FriendlyWeekPlan,
+    foes: WildOpponent[],
+    ids: string[],
+    store: CareerStore,
+  ): Promise<void> {
+    if (resultScreen || !activeCareer) return;
+    const before = activeCareer;
+    const friendly = await import('./app/friendly');
+    const winner = game?.winnerSide ?? null;
+    const won = winner === 0;
+    const outcome = friendly.friendlyOutcome(activeCareer, won, activeCareer.player.season, plan.week);
+    let career = healParty(outcome.career, rosterByKey);
+    career = applyActionFatigue(career, ids, battleFatigueCost(activeCareer)).career;
+    // 친선전을 마치면 그날 저녁까지 — 낮에서 2턴, 황혼에서 1턴 (2026-10-22).
+    career = advanceToEvening(career, advanceTime);
+    activeCareer = career;
+    let saved = false;
+    let saveError = '';
+    try {
+      await battleSpeedSave;
+      await store.save(career);
+      saved = true;
+    } catch (error) {
+      console.error('친선전 결과를 저장하지 못했습니다', error);
+      saveError = error instanceof Error ? error.message : '친선전 결과를 저장하지 못했습니다.';
+    }
+    const screen = new BattleResultScreen({
+      win: won,
+      draw: winner === null,
+      wilds: foes,
+      rows: [],
+      totalGain: 0,
+      byKey: rosterByKey,
+      saveError,
+      friendly: { name: plan.trainer.name || '상대 트레이너', gold: outcome.gold },
+      onConfirm: async () => {
+        if (!activeCareer) throw new Error('세이브를 찾지 못했습니다.');
+        if (!saved) {
+          await store.save(activeCareer);
+          saved = true;
+        }
+        const after = activeCareer;
+        await advanceDayTransition(before, after, store, () => {
+          careerBattle = false;
+          game = null;
+          fx.reset();
+          resultScreen = null;
+          if (farm) {
+            const latest = activeCareer ?? after;
+            farm.refreshPartners(partyMons(latest, rosterByKey));
+            farm.setHudState(hudStateOf(latest));
+            farm.show();
+            farm.setPaused(false);
+          }
+        });
+      },
+    });
+    resultScreen = screen;
+    screen.show();
+  }
+
+  /**
+   * 운영 > 일정 (2026-10-21): 지금 계절 21일 달력.
+   * 봄·가을은 친선전 3회(상대 이름), 여름·겨울은 내 리그 7라운드 + 결승·시상.
+   */
+  async function openSchedule(): Promise<void> {
+    const current = activeCareer;
+    const home = farm;
+    if (
+      !current ||
+      !home ||
+      scheduleScreen ||
+      friendlyScreen ||
+      battleLobby ||
+      titleScreen ||
+      resultScreen ||
+      moveLearn ||
+      evolvePanel ||
+      safariLobby ||
+      inSafari ||
+      careerBattle
+    ) {
+      return;
+    }
+    home.setPaused(true);
+    try {
+      // 로딩 막을 쓰지 않고 바로 팝업을 띄운다 (2026-10-22 사용자 지시).
+      // 봄·가을 친선전 상대 이름만 리그 데이터가 준비돼 있으면 바로 넣고, 없으면 뒤에서 채운다.
+      const schedule = await import('./app/schedule');
+      const season = seasonNameOf(current.player.season);
+      let plans: import('./app/friendly').FriendlyWeekPlan[] = [];
+      if ((season === '봄' || season === '가을') && leagueSettingsValue) {
+        const friendly = await import('./app/friendly');
+        plans = friendly.friendlySchedule(current, leagueSettingsValue, rosterByKey);
+      }
+      const { ScheduleScreen } = await import('./ui/scheduleScreen');
+      const screen = new ScheduleScreen({
+        career: current,
+        events: schedule.seasonEvents(current, plans),
+        onExit: () => leaveSchedule(),
+      });
+      scheduleScreen = screen;
+      screen.show();
+      if ((season === '봄' || season === '가을') && !leagueSettingsValue) {
+        void leagueSettings()
+          .then(async (settings) => {
+            const friendly = await import('./app/friendly');
+            const filled = friendly.friendlySchedule(current, settings, rosterByKey);
+            scheduleScreen?.setEvents(schedule.seasonEvents(current, filled));
+          })
+          .catch((error) => console.warn('일정의 친선전 상대를 불러오지 못했습니다', error));
+      }
+    } catch (error) {
+      home.setPaused(false);
+      console.error('일정 화면을 열지 못했습니다', error);
+    }
+  }
+
+  function leaveSchedule(): void {
+    const home = farm;
+    const screen = scheduleScreen;
+    scheduleScreen = null;
+    screen?.close();
+    home?.setPaused(false);
+  }
+
+  /** 운영 > 순위표: 5개 리그 탭 + 승점/순위 변동/최근 5경기 (A안). */
+  async function openStandings(): Promise<void> {
+    const current = activeCareer;
+    const home = farm;
+    if (
+      !current ||
+      !home ||
+      standingsScreen ||
+      scheduleScreen ||
+      friendlyScreen ||
+      battleLobby ||
+      titleScreen ||
+      resultScreen ||
+      moveLearn ||
+      evolvePanel ||
+      safariLobby ||
+      inSafari ||
+      careerBattle
+    ) {
+      return;
+    }
+    home.setPaused(true);
+    try {
+      const settings = await leagueSettings();
+      const { StandingsScreen } = await import('./ui/standingsScreen');
+      const screen = new StandingsScreen({
+        career: current,
+        settings,
+        playerTrainer: {
+          name: current.player.name || profile?.displayName || '나',
+          image: profile?.avatarUrl ?? null,
+        },
+        onExit: () => leaveStandings(),
+      });
+      standingsScreen = screen;
+      screen.show();
+    } catch (error) {
+      home.setPaused(false);
+      console.error('순위표를 열지 못했습니다', error);
+    }
+  }
+
+  function leaveStandings(): void {
+    const home = farm;
+    const screen = standingsScreen;
+    standingsScreen = null;
+    screen?.close();
+    home?.setPaused(false);
+  }
+
   /** 배틀 > 프리배틀: 스카이 로비(난이도 → 출전 선택)를 연다. */
+  // ---- 주간 뉴스 · 날씨 · 경제 (2026-10-22) ----
+
+  /** 뉴스 팝업 뒤에 다른 화면이 떠 있는지 */
+  function anyScreenOpen(): boolean {
+    return Boolean(
+      newsPopup ||
+        newsArchive ||
+        battleLobby ||
+        battleHub ||
+        centerScreen ||
+        safariUpgradeDialog ||
+        resultScreen ||
+        moveLearn ||
+        evolvePanel ||
+        safariLobby ||
+        inSafari ||
+        careerBattle ||
+        trainingScreen ||
+        partTimeScreen ||
+        boxScreen ||
+        casinoLobby ||
+        arenaScreen ||
+        titleScreen ||
+        friendlyScreen ||
+        scheduleScreen ||
+        standingsScreen,
+    );
+  }
+
+  /** 훈련·아르바이트가 이번 주 날씨·경제를 쓰기 전에 확실히 만들어 둔다. */
+  function prepareWeeklyEffects(): void {
+    if (!activeCareer) return;
+    const next = ensureWeeklyEconomy(ensureWeeklyWeather(activeCareer));
+    if (next === activeCareer) return;
+    activeCareer = next;
+    void activeStore?.save(next).catch((error) => console.warn('주간 날씨·경제를 저장하지 못했습니다.', error));
+  }
+
+  /** 날짜 전환 뒤 목장이 보이면 잠깐 뒤에 이번 주 뉴스를 띄운다. */
+  function scheduleWeeklyNews(): void {
+    if (newsTimer) window.clearTimeout(newsTimer);
+    newsTimer = window.setTimeout(() => {
+      newsTimer = 0;
+      void maybeShowWeeklyNews();
+    }, 350);
+  }
+
+  async function maybeShowWeeklyNews(): Promise<void> {
+    if (!activeCareer || !activeStore || !farm || !farm.isVisible()) return;
+      if (newsPopup || newsArchive || anyScreenOpen()) return;
+    try {
+      const settings = await leagueSettings();
+      const before = activeCareer;
+      const next = ensureWeeklyNews(before, settings, rosterByKey);
+      if (next !== before) {
+        activeCareer = next;
+        await activeStore.save(next);
+      }
+    if (newsPopup || newsArchive || anyScreenOpen()) return;
+      const items = unseenNews(next);
+      if (items.length > 0) showNewsPopup(items, '이번 주 뉴스', true);
+    } catch (error) {
+      console.warn('주간 뉴스를 불러오지 못했습니다.', error);
+    }
+  }
+
+  function showNewsPopup(items: NewsItem[], kicker: string, markSeenOnClose: boolean): void {
+    if (newsPopup || items.length === 0) return;
+    const home = farm;
+    home?.setPaused(true);
+    const popup = new NewsPopup({
+      items,
+      kicker,
+      onClose: () => {
+        newsPopup = null;
+        if (markSeenOnClose && activeCareer) {
+          const next = markNewsSeen(activeCareer);
+          activeCareer = next;
+          void activeStore?.save(next).catch((error) => console.warn('뉴스 확인 상태를 저장하지 못했습니다.', error));
+        }
+        home?.setPaused(false);
+      },
+    });
+    newsPopup = popup;
+    popup.show();
+  }
+
+  async function openNewsArchive(): Promise<void> {
+    const current = activeCareer;
+    const home = farm;
+    if (!current || !home || newsArchive || newsPopup || anyScreenOpen()) return;
+    home.setPaused(true);
+    // 운영 > 뉴스를 연 것도 이번 주 뉴스를 본 것으로 친다(닫은 뒤 팝업이 또 뜨지 않게).
+    const seen = markNewsSeen(current);
+    if (seen !== current) {
+      activeCareer = seen;
+      void activeStore?.save(seen).catch((error) => console.warn('뉴스 확인 상태를 저장하지 못했습니다.', error));
+    }
+    try {
+      const { NewsArchive } = await import('./ui/newsArchive');
+      const screen = new NewsArchive({
+        career: current,
+        onClose: () => {
+          newsArchive = null;
+          home.setPaused(false);
+        },
+      });
+      newsArchive = screen;
+      screen.show();
+    } catch (error) {
+      home.setPaused(false);
+      console.error('뉴스 목록을 열지 못했습니다.', error);
+    }
+  }
+
+  /** 배틀 버튼 → 팝업(프리배틀·타이틀매치 카드 + 업그레이드) (2026-10-23). */
+  async function openBattleHub(): Promise<void> {
+    const current = activeCareer;
+    const home = farm;
+    const store = activeStore;
+    if (!current || !home || !store || battleHub || anyScreenOpen() || careerBattle) return;
+    const { BattleHub } = await import('./ui/battleHub');
+    const hub = new BattleHub({
+      career: current,
+      onSave: async (next) => {
+        await store.save(next);
+        activeCareer = next;
+        home.setHudState(hudStateOf(next));
+      },
+      onFree: () => {
+        battleHub = null;
+        void openBattleLobby();
+      },
+      onTitle: () => {
+        battleHub = null;
+        void openTitleMatch();
+      },
+      onClose: () => {
+        battleHub = null;
+        if (!careerBattle && !resultScreen) home.setPaused(false);
+      },
+    });
+    battleHub = hub;
+    home.setPaused(true);
+    hub.show();
+  }
+
   async function openBattleLobby(): Promise<void> {
     const current = activeCareer;
     const home = farm;
@@ -498,6 +1104,11 @@ async function main(): Promise<void> {
     const lobby = new BattleLobby({
       party: partyMons(current, rosterByKey),
       byKey: rosterByKey,
+      unlockedGroups: [
+        'beginner',
+        ...(battleGroupUnlocked(current, 'intermediate') ? (['intermediate'] as const) : []),
+        ...(battleGroupUnlocked(current, 'advanced') ? (['advanced'] as const) : []),
+      ],
       onStart: (tier, ids) => startFreeBattle(tier, ids),
       onClose: () => {
         battleLobby = null;
@@ -568,7 +1179,20 @@ async function main(): Promise<void> {
     const won = winner === 0;
     const draw = winner === null;
     // 배틀 중에 바꾼 배속도 activeCareer 에 들어 있으므로, 그 최신 세이브를 기준으로 보상을 계산한다.
-    const result = applyBattleResult(activeCareer ?? snapshot, rosterByKey, ids, wilds, won);
+    const result = applyBattleResult(
+      activeCareer ?? snapshot,
+      rosterByKey,
+      ids,
+      wilds,
+      won,
+      battleExpMultiplier(activeCareer ?? snapshot),
+    );
+    // 배틀 참여 3마리 피로도 +20 (체력 배분 업그레이드로 감소) + 부상 판정 (행동 전 피로도 기준).
+    result.career = applyActionFatigue(
+      result.career,
+      ids,
+      battleFatigueCost(activeCareer ?? snapshot),
+    ).career;
     // 배틀 한 판 = 행동 한 번: 낮 → 황혼 → 밤 → 다음 날 낮 (승패와 상관없이). 21일 밤을 넘기면 다음 계절 1일.
     result.career = advanceTime(result.career);
     activeCareer = result.career;
@@ -598,17 +1222,19 @@ async function main(): Promise<void> {
           await store.save(activeCareer);
           saved = true;
         }
-        // 로딩 막 뒤에서 배틀을 치우고 목장을 다시 세운다 (결과 창은 막 뒤에서 닫힌다)
+        // 날짜가 바뀌었으면 전환 연출 + CPU 리그 시뮬, 아니면 기존 로딩 막 뒤에서 목장 복귀
         const after = activeCareer;
-        await switchScreen(() => {
+        await advanceDayTransition(snapshot, after, store, () => {
           careerBattle = false;
           game = null;
           fx.reset();
           resultScreen = null;
           if (farm) {
-            farm.refreshPartners(partyMons(after, rosterByKey));
-            farm.setHudState(hudStateOf(after));
+            const latest = activeCareer ?? after;
+            farm.refreshPartners(partyMons(latest, rosterByKey));
+            farm.setHudState(hudStateOf(latest));
             farm.show();
+            farm.setPaused(false);
           }
         });
       },
@@ -673,6 +1299,38 @@ async function main(): Promise<void> {
    * 외출 > 사파리존: 맵 목록 창(가격 오름차순, 해금·입장). 입장하면 사파리 화면으로 가고, [퇴장]할 때 턴을 한 번 쓴다.
    * 야생 10마리는 들어갈 때마다 새로 뽑는다 (src/app/safari.ts). [퇴장]하면 목장으로 돌아온다.
    */
+  async function openSafariUpgrade(): Promise<void> {
+    if (!activeCareer || !activeStore || safariUpgradeDialog) return;
+    const { UpgradeDialog } = await import('./ui/upgradeDialog');
+    const levels = () => ({
+      balls: safariLevel(activeCareer!, 'balls'),
+      ballTier: safariLevel(activeCareer!, 'ballTier'),
+      habitat: safariLevel(activeCareer!, 'habitat'),
+      friendly: safariLevel(activeCareer!, 'friendly'),
+    });
+    const dialog = new UpgradeDialog({
+      title: '사파리존 업그레이드',
+      categories: SAFARI_UPGRADE_CATEGORIES,
+      levels: levels(),
+      money: activeCareer.player.money,
+      onBuy: async (id) => {
+        if (!activeCareer || !activeStore) return null;
+        const next = buySafariUpgrade(activeCareer, id as SafariUpgradeId);
+        if (!next) return null;
+        activeCareer = next;
+        farm?.setHudState(hudStateOf(next));
+        await activeStore.save(next);
+        safariLobby?.setCareer(next);
+        return { levels: levels(), money: next.player.money };
+      },
+      onClose: () => {
+        safariUpgradeDialog = null;
+      },
+    });
+    safariUpgradeDialog = dialog;
+    dialog.show();
+  }
+
   async function openSafariLobby(): Promise<void> {
     const current = activeCareer;
     const home = farm;
@@ -705,6 +1363,7 @@ async function main(): Promise<void> {
       onEnter: async (map) => {
         await enterSafari(map);
       },
+      onUpgrade: () => void openSafariUpgrade(),
       onClose: () => {
         safariLobby = null;
         if (!inSafari) home.setPaused(false);
@@ -724,13 +1383,18 @@ async function main(): Promise<void> {
     if (!activeCareer || !home || !store) throw new Error('세이브를 찾지 못했습니다.');
     const now = activeCareer;
     const roster = [...rosterByKey.values()];
-    const mons = rollSafariMons(roster, map, now.player.rank);
+    const mons = rollSafariMons(roster, map, now.player.rank, safariSpawnCount(now));
     if (!safariScreen) {
       const { DevHomeScreen: Screen } = await import('./ui/devHomeScreen');
       await loadCatchRules();
       safariScreen = new Screen({
         mode: 'safari',
         onExit: () => void leaveSafari(),
+        safariConfig: {
+          ballType: safariBallType(now),
+          ballCount: safariBallCount(now),
+          fleeReduction: safariFleeReduction(now),
+        },
         // 잡았다: 목장(등급별 수용량) 또는 박스에 넣고 바로 저장한다
         onCaught: async (owned) => {
           const entry = rosterByKey.get(owned.speciesKey);
@@ -766,17 +1430,7 @@ async function main(): Promise<void> {
   async function leaveSafari(): Promise<void> {
     if (!inSafari) return;
     inSafari = false;
-    if (activeCareer) {
-      const next = advanceTime(activeCareer);
-      activeCareer = next;
-      try {
-        await activeStore?.save(next);
-      } catch (error) {
-        console.error('사파리 퇴장 시간을 저장하지 못했습니다', error);
-      }
-    }
-    // 로딩 막 뒤에서 사파리를 숨기고 목장을 다시 세운다
-    await switchScreen(() => {
+    const showFarm = (): void => {
       safariScreen?.hide();
       if (farm && activeCareer) {
         farm.setHudState(hudStateOf(activeCareer));
@@ -784,7 +1438,22 @@ async function main(): Promise<void> {
         farm.refreshPartners(partyMons(activeCareer, rosterByKey));
         farm.show();
       }
-    });
+    };
+    if (activeCareer && activeStore) {
+      const before = activeCareer;
+      const next = advanceTime(activeCareer);
+      activeCareer = next;
+      try {
+        await activeStore.save(next);
+      } catch (error) {
+        console.error('사파리 퇴장 시간을 저장하지 못했습니다', error);
+      }
+      // 날짜가 넘어갔으면 전환 연출 + 그날 CPU 리그 경기, 아니면 기존 로딩 막
+      await advanceDayTransition(before, next, activeStore, showFarm);
+      return;
+    }
+    // 로딩 막 뒤에서 사파리를 숨기고 목장을 다시 세운다
+    await switchScreen(showFarm);
   }
 
   /**
@@ -827,6 +1496,7 @@ async function main(): Promise<void> {
     if (!activeCareer || !home || !store || trainingScreen || partTimeScreen || boxScreen || battleLobby || resultScreen || moveLearn || evolvePanel || safariLobby || inSafari || careerBattle) {
       return;
     }
+    prepareWeeklyEffects();
     const { TrainingScreen: Screen } = await import('./ui/trainingScreen');
     if (trainingScreen) return;
     home.setPaused(true);
@@ -840,17 +1510,65 @@ async function main(): Promise<void> {
       onClose: (outcome) => {
         trainingScreen = null;
         if (outcome && activeCareer) {
+          const before = activeCareer;
           const next = advanceTime(activeCareer);
           activeCareer = next;
-          void store.save(next).catch((error) => console.error('훈련 뒤 시간을 저장하지 못했습니다', error));
-          home.setHudState(hudStateOf(next));
-          home.refreshPartners(partyMons(next, rosterByKey));
+          void (async () => {
+            try {
+              await store.save(next);
+            } catch (error) {
+              console.error('훈련 뒤 시간을 저장하지 못했습니다', error);
+            }
+            await advanceDayTransition(
+              before,
+              next,
+              store,
+              () => {
+                const latest = activeCareer ?? next;
+                home.setHudState(hudStateOf(latest));
+                home.refreshPartners(partyMons(latest, rosterByKey));
+                home.setPaused(false);
+              },
+              false,
+            );
+          })();
+          return;
         }
         home.setPaused(false);
       },
     });
     trainingScreen = screen;
     screen.show();
+  }
+
+  /** 운영 > 포켓몬센터: 회복·입원 + 업그레이드 (무료·턴 없음). */
+  async function openCenter(): Promise<void> {
+    const current = activeCareer;
+    const home = farm;
+    const store = activeStore;
+    if (!current || !home || !store || centerScreen || anyScreenOpen()) return;
+    home.setPaused(true);
+    try {
+      const { CenterScreen } = await import('./ui/centerScreen');
+      const screen = new CenterScreen({
+        career: current,
+        byKey: rosterByKey,
+        onSave: async (next) => {
+          activeCareer = next;
+          home.setHudState(hudStateOf(next));
+          await store.save(next);
+        },
+        onClose: () => {
+          centerScreen = null;
+          home.setPaused(false);
+        },
+      });
+      centerScreen = screen;
+      screen.show();
+    } catch (error) {
+      home.setPaused(false);
+      console.error('포켓몬센터를 열지 못했습니다.', error);
+    }
   }
 
   /**
@@ -863,19 +1581,46 @@ async function main(): Promise<void> {
     if (!activeCareer || !home || !store || partTimeScreen || trainingScreen || boxScreen || battleLobby || resultScreen || moveLearn || evolvePanel || safariLobby || inSafari || careerBattle) {
       return;
     }
+    prepareWeeklyEffects();
     const [{ PartTimeScreen: Screen }, { applyPartTime }] = await Promise.all([import('./ui/partTimeScreen'), import('./app/partTime')]);
     if (partTimeScreen) return;
     home.setPaused(true);
     const screen = new Screen({
       career: activeCareer,
       byKey: rosterByKey,
+      onSave: async (next) => {
+        activeCareer = next;
+        home.setHudState(hudStateOf(next));
+        await store.save(next);
+      },
       onClose: (outcome) => {
         partTimeScreen = null;
         if (outcome && activeCareer) {
-          const next = advanceTime(applyPartTime(activeCareer, outcome.roll.money));
+          const before = activeCareer;
+          let next = applyPartTime(activeCareer, outcome.roll.money);
+          next = applyActionFatigue(next, [outcome.monId], partTimeFatigueCost(next)).career;
+          next = advanceTime(next);
           activeCareer = next;
-          void store.save(next).catch((error) => console.error('아르바이트 결과를 저장하지 못했습니다', error));
-          home.setHudState(hudStateOf(next));
+          void (async () => {
+            try {
+              await store.save(next);
+            } catch (error) {
+              console.error('아르바이트 결과를 저장하지 못했습니다', error);
+            }
+            await advanceDayTransition(
+              before,
+              next,
+              store,
+              () => {
+                const latest = activeCareer ?? next;
+                home.setHudState(hudStateOf(latest));
+                home.refreshPartners(partyMons(latest, rosterByKey));
+                home.setPaused(false);
+              },
+              false,
+            );
+          })();
+          return;
         }
         home.setPaused(false);
       },
@@ -1025,6 +1770,34 @@ async function main(): Promise<void> {
     } catch (error) {
       console.warn('알림 상태를 저장하지 못했습니다', error);
     }
+  }
+
+  /** 부상당한 포켓몬의 반창고 말풍선/오른쪽 알림 → 부상 확인 팝업. */
+  function openInjury(owned: OwnedPokemon): void {
+    const currentCareer = activeCareer;
+    const home = farm;
+    if (!currentCareer || !home || injuryPopup) return;
+    const current = currentCareer.owned.find((mon) => mon.id === owned.id);
+    const entry = current ? rosterByKey.get(current.speciesKey) : undefined;
+    if (!current || !entry) return;
+    const mon = normalizeOwned(current, entry);
+    void import('./ui/injuryPopup')
+      .then(({ InjuryPopup }) => {
+        if (injuryPopup) return;
+        const popup = new InjuryPopup({
+          mon,
+          entry,
+          onClose: () => {
+            injuryPopup = null;
+            home.setPaused(false);
+            void snoozeAndRefresh(mon.id, 'injury');
+          },
+        });
+        injuryPopup = popup;
+        home.setPaused(true);
+        popup.show();
+      })
+      .catch((error) => console.warn('부상 팝업을 열지 못했습니다.', error));
   }
 
   /** 진화할 수 있는 포켓몬의 별 말풍선 → 진화 창 (진화시킨다 / 나중에). */
@@ -1253,27 +2026,67 @@ async function main(): Promise<void> {
   }
 
   /** 이 포켓몬이 지닌 메가스톤이 이 포켓몬의 것이면, 메가진화한 모습의 스프라이트까지 불러온다. */
-  async function megaOf(pick: Pick): Promise<MegaLook | null> {
+  async function megaOf(pick: Pick, headless = false): Promise<MegaLook | null> {
     const form = pick.build.item ? megaForms[pick.build.item] : undefined;
     if (!form || form.fromKey !== pick.entry.key) return null;
-    // 이로치·성별은 메가진화한 모습에도 물려준다. 그 모습에 그런 그림이 없으면 loadSpriteSet 이
-    // 알아서 있는 그림(일반판·기본 그림)을 쓴다. 메가진화한 모습은 아직 성별 그림을 따로 두지 않는다.
-    return { entry: form.form, sprites: await loadSpriteSet(form.form, pick.shiny, pick.gender === 'female') };
+    // 이로치·성별은 메가진화한 모습에도 물려준다. 그 모습에 그런 그림이 없으면 로더가
+    // 알아서 있는 그림(일반판·기본 그림)을 쓴다. 헤드리스는 그림 없이 메타만 읽는다.
+    const sprites = await (headless ? loadHeadlessSpriteSet : loadSpriteSet)(
+      form.form,
+      pick.shiny,
+      pick.gender === 'female',
+    );
+    return { entry: form.form, sprites };
   }
 
   /** 팀 전원의 스프라이트를 불러와 배틀에 넘길 꼴로 만든다. 포켓몬 하나만 넘기면 한 마리짜리 팀으로 친다. */
-  async function loadTeam(side: Pick | TeamPick): Promise<TeamSetup> {
+  async function loadTeam(side: Pick | TeamPick, headless = false): Promise<TeamSetup> {
     const team: TeamPick =
       'members' in side ? side : { members: [side], control: 'ai', autoSend: true, mega: 'auto' };
     const members = await Promise.all(
       team.members.map(async (pick) => ({
         ...pick,
         // 암컷 그림이 따로 있는 포켓몬은 그 그림을 불러온다 (없으면 수컷과 같은 그림이 온다).
-        sprites: await loadSpriteSet(pick.entry, pick.shiny, pick.gender === 'female'),
-        mega: await megaOf(pick),
+        sprites: await (headless ? loadHeadlessSpriteSet : loadSpriteSet)(
+          pick.entry,
+          pick.shiny,
+          pick.gender === 'female',
+        ),
+        mega: await megaOf(pick, headless),
       })),
     );
     return { members, control: team.control, autoSend: team.autoSend, mega: team.mega, noSwitch: team.noSwitch };
+  }
+
+  /** 종족 키 -> 타입. CPU가 상대 6마리 타입을 보고 3마리를 고를 때 쓴다. */
+  function speciesTypes(species: string): readonly string[] {
+    return rosterByKey.get(species)?.types ?? [];
+  }
+
+  /** CPU 리그 시뮬용: 상대 3마리를 그림 없이 AnimData 메타만 붙인 TeamSetup 으로 (라인업별 캐시). */
+  async function buildCpuTeam(
+    league: LeagueId,
+    trainerId: string,
+    members: LeagueMember[],
+  ): Promise<TeamSetup> {
+    const key = `${league}:${trainerId}:${members.map((member) => member.species).join(',')}`;
+    const cached = cpuTeamCache.get(key);
+    if (cached) return cached;
+    // 리그 설정에 이 게임에 없는 종이 섞여 있어도 그 마리만 빼고 경기를 진행한다.
+    const picks = members.flatMap((member) => {
+      const entry = rosterByKey.get(member.species);
+      if (!entry) {
+        console.warn(`상대 ${member.species} 종족 정보를 찾지 못해 이번 라인업에서 뺍니다.`);
+        return [];
+      }
+      return [pickOf(enemyOwned(member, entry, {}))];
+    });
+    if (picks.length === 0) throw new Error(`상대 ${trainerId} 의 출전 포켓몬이 없습니다.`);
+    const team: TeamPick = { members: picks, control: 'ai', autoSend: true, mega: 'auto' };
+    // CPU 끼리 시뮬은 화면에 그리지 않는다. PNG·그림자 픽셀 측정을 건너뛰고 메타만 쓴다.
+    const setup = await loadTeam(team, true);
+    cpuTeamCache.set(key, setup);
+    return setup;
   }
 
   /** 양쪽 팀이 지닌 도구 id 를 모은다 (배틀 화면에 아이콘이 바로 보이도록 미리 불러 두려고). */
@@ -1397,6 +2210,26 @@ async function main(): Promise<void> {
           learnPendingMove,
           discardPendingMove,
         },
+        /** 리그 CPU 시뮬 (probe 전용): 지금 세이브에 시즌 픽스처를 만들고 그날 CPU 경기를 돌린다 */
+        league: {
+          simulateDay: async (day: number, options?: { format?: 'best-of-3' | 'single' }) => {
+            if (!activeCareer) throw new Error('세이브를 찾지 못했습니다.');
+            const settings = await leagueSettings();
+            const next = await simulateCpuDay(
+              ensureLeagueSeason(activeCareer, settings),
+              settings,
+              day,
+              buildCpuTeam,
+              speciesTypes,
+              options?.format ?? 'single',
+            );
+            activeCareer = next;
+            await activeStore?.save(next);
+            farm?.setHudState(hudStateOf(next));
+            farm?.refreshPartners(partyMons(next, rosterByKey));
+            return next;
+          },
+        },
         get career() {
           return activeCareer;
         },
@@ -1483,7 +2316,8 @@ async function main(): Promise<void> {
     const digit = /^Digit([1-6])$/.exec(event.code);
     if (digit && !event.repeat) {
       const side = event.shiftKey ? 1 : 0;
-      if (game.isManual(side)) game.requestSwitch(side, Number(digit[1]) - 1);
+      // 직접 조작은 기술 시전 중에도 교체할 수 있다 (2026-10-22 사용자 지시).
+      if (game.isManual(side)) game.requestSwitch(side, Number(digit[1]) - 1, true);
     }
   });
 

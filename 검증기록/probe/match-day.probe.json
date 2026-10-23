@@ -1,0 +1,39 @@
+{
+  "matchRect": {
+    "left": 926,
+    "top": 632,
+    "right": 1266,
+    "bottom": 706
+  },
+  "resetRect": {
+    "left": 12,
+    "top": 10
+  },
+  "blocked": [
+    "training",
+    "battle",
+    "outing"
+  ],
+  "checks": {
+    "farmShown": true,
+    "matchButton": true,
+    "bottomRight": true,
+    "label": true,
+    "sub": true,
+    "sidebar": true,
+    "copy": true,
+    "labelSize": true,
+    "noSkyPlaque": true,
+    "theme": true,
+    "resetTopLeft": true,
+    "blockedTabs": true,
+    "otherTabsOpen": true,
+    "notice": true,
+    "noticeMessage": true,
+    "noticeClosed": true,
+    "friendlyOpened": true,
+    "backToFarm": true,
+    "stillBlocked": true
+  },
+  "failed": []
+}

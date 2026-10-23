@@ -25,6 +25,10 @@ export interface ExpSpecies {
   tradeOrItemEvo?: boolean;
   /** 더 진화하지 않는 최종진화형(진화 없는 종 포함)이면 true — 지하 투기장은 이 종만 (src/app/casino.ts) */
   final?: boolean;
+  /** 진화 전 도감번호 (없으면 진화 전이 없는 종) */
+  prevo?: string;
+  /** 진화 전에서 이 종으로 진화하는 데 필요한 레벨 (레벨업 진화는 그 레벨, 친밀도 15, 도구 25, 통신 30 — 약속값) */
+  evoReq?: number;
   /**
    * 레벨업 진화 대상: [대상 도감번호, 레벨, 성별 조건(0 무관 · 1 암컷 · 2 수컷), 공격-방어 조건(null · 1 공격>방어 · 0 같음 · -1 공격<방어)].
    * 진화 판단은 src/app/evolution.ts 가 한다.

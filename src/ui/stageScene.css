@@ -92,3 +92,32 @@
 .stage-pick-grid::-webkit-scrollbar {
   display: none;
 }
+
+/* 훈련 고르기 카드 이름 왼쪽 타입 아이콘 */
+.stage-pick-name-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.stage-pick-type {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.sky-mon-card.is-blocked {
+  opacity: 0.55;
+  cursor: default;
+  filter: grayscale(0.85);
+}
+.sky-mon-block {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #ffe0dd;
+  color: #8e2a22;
+  font-family: var(--font-ui);
+  font-size: 11px;
+}

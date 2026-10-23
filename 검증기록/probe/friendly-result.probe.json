@@ -1,0 +1,23 @@
+{
+  "text": "친선전 결과승리!승리 보상 1,000 G반바지 꼬마와의 친선전: 꼬렛 Lv.10 · 구구 Lv.10 · 깨비참 Lv.10확인",
+  "saved": {
+    "money": 1500,
+    "flag": true
+  },
+  "checks": {
+    "farmShown": true,
+    "hasMatchButton": true,
+    "screenOpened": true,
+    "battleStarted": true,
+    "resultOpened": true,
+    "kicker": true,
+    "win": true,
+    "gold": true,
+    "reward": true,
+    "sub": true,
+    "money": true,
+    "flag": true,
+    "turn": true
+  },
+  "failed": []
+}

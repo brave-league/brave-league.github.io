@@ -8,6 +8,7 @@ import { ASSET_BASE, portraitUrl } from '../assets/roster';
 import type { OwnedPokemon, PokemonNoticeKind } from '../shared/types';
 import { el } from './dom';
 import { useSkyArt } from './skyDialog';
+import { injuryDef, injuriesOf } from '../app/fatigue';
 
 export interface HomeAlertItem {
   kind: PokemonNoticeKind;
@@ -22,6 +23,7 @@ export interface HomeAlertItem {
 const KINDS: { kind: PokemonNoticeKind; icon: string; title: string }[] = [
   { kind: 'evolve', icon: 'star', title: '진화할 수 있는 포켓몬' },
   { kind: 'learn', icon: 'lightbulb', title: '새 기술을 배울 수 있는 포켓몬' },
+  { kind: 'injury', icon: 'bandage', title: '부상당한 포켓몬' },
 ];
 
 export class HomeAlerts {
@@ -138,7 +140,11 @@ export class HomeAlerts {
         el(
           'span',
           'home-alerts-detail',
-          kind === 'evolve' ? '진화할 수 있다!' : `새 기술 ${(item.owned.pendingMoves ?? []).length}개`,
+          kind === 'evolve'
+            ? '진화할 수 있다!'
+            : kind === 'injury'
+              ? injuriesOf(item.owned).map((type) => injuryDef(type).ko).join(' · ')
+              : `새 기술 ${(item.owned.pendingMoves ?? []).length}개`,
         ),
       );
       row.append(face, text);

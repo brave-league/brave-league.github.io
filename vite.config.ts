@@ -28,6 +28,12 @@ const TITLE_SETTINGS_FILE = path.resolve(__dirname, 'scripts/title-matches.json'
 const TITLE_MATCHES_FILE = path.resolve(__dirname, 'public/assets/data/title_matches.json');
 const LEAGUE_IMAGE_SRC = path.resolve(__dirname, '..', '자료', 'league', 'trainers');
 const LEAGUE_IMAGE_OUT = path.resolve(__dirname, 'public/assets/league/trainers');
+const NEWS_IMAGE_SRC = path.resolve(__dirname, '..', '자료', 'news');
+const NEWS_IMAGE_OUT = path.resolve(__dirname, 'public/assets/ui/news');
+const UI_IMAGE_SRC = path.resolve(__dirname, '..', '자료', 'ui');
+const UI_IMAGE_OUT = path.resolve(__dirname, 'public/assets/ui');
+const NEWS_WEATHER_IDS = ['heatwave', 'storm', 'thunderstorm', 'coldwave', 'yellowdust', 'fog', 'smog', 'clear', 'aurora'] as const;
+const NEWS_KINDS = ['champion', 'league', 'economy'] as const;
 /**
  * 맵 키 = 그림 파일 이름. 한글·띄어쓰기도 되고, 경로에 못 쓰는 문자만 막는다
  * (scripts/copy-assets.mjs 도 같은 규칙으로 거른다).
@@ -373,6 +379,201 @@ function durationSettingsPlugin(): Plugin {
 }
 
 /**
+ * 개발자 모드 '뉴스' 탭 그림 업로드 (2026-10-22, 개발 서버에서만).
+ * POST /__dev/news-image { slot: 'weather:heatwave' | 'news:champion' | 'news:league' | 'news:economy', data: <base64 png> }
+ *   -> 자료/news/... (원본)와 public/assets/ui/news/... 에 같이 쓴다. 게임은 고정 경로(ui/news/...)를 읽는다.
+ * { slot, remove: true } 면 그 그림을 지운다.
+ */
+function newsImagesPlugin(): Plugin {
+  const readBody = (req: import('node:http').IncomingMessage, limit: number): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const chunks: Buffer[] = [];
+      let size = 0;
+      req.on('data', (chunk: Buffer) => {
+        chunks.push(chunk);
+        size += chunk.length;
+        if (size > limit) reject(new Error('너무 큽니다'));
+      });
+      req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+      req.on('error', reject);
+    });
+  return {
+    name: 'pbl-news-images',
+    apply: 'serve',
+    configureServer(server) {
+      // 개발 중 새로 올린 뉴스 그림은 Vite 의 public 목록 캐시에 안 잡힌다.
+      // /assets/ui/news/* 를 디스크에서 바로 읽고, 없으면 404 로 끝내 SPA fallback(HTML)이 이미지로 새지 않게 한다.
+      server.middlewares.use((req, res, next) => {
+        const raw = (req.url ?? '').split('?')[0];
+        if (!raw.startsWith('/assets/ui/news/')) return next();
+        if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+        let rel = '';
+        try {
+          rel = decodeURIComponent(raw.slice('/assets/ui/news/'.length));
+        } catch {
+          res.statusCode = 400;
+          return res.end('bad path');
+        }
+        const out = path.resolve(NEWS_IMAGE_OUT);
+        const file = path.resolve(out, rel);
+        if (!file.startsWith(out + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
+          res.statusCode = 404;
+          return res.end('not found');
+        }
+        const ext = path.extname(file).toLowerCase();
+        const types: Record<string, string> = { '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif' };
+        res.setHeader('Content-Type', types[ext] ?? 'application/octet-stream');
+        res.setHeader('Cache-Control', 'no-store');
+        if (req.method === 'HEAD') {
+          res.statusCode = 200;
+          return res.end();
+        }
+        fs.createReadStream(file).pipe(res);
+      });
+      server.middlewares.use('/__dev/news-image', (req, res) => {
+        const reply = (status: number, body: Json): void => {
+          res.statusCode = status;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify(body));
+        };
+        if (req.method !== 'POST') return reply(405, { error: 'POST only' });
+        readBody(req, 12_000_000)
+          .then((raw) => {
+            const body: unknown = JSON.parse(raw);
+            if (!isObject(body)) return reply(400, { error: '본문이 없습니다' });
+            const slot = String(body.slot ?? '');
+            let rel = '';
+            if (slot.startsWith('weather:')) {
+              const id = slot.slice('weather:'.length);
+              if (!(NEWS_WEATHER_IDS as readonly string[]).includes(id)) return reply(400, { error: `날씨 id 가 잘못됐습니다: ${id}` });
+              rel = `weather/${id}.png`;
+            } else if (slot.startsWith('news:')) {
+              const kind = slot.slice('news:'.length);
+              if (!(NEWS_KINDS as readonly string[]).includes(kind)) return reply(400, { error: `뉴스 종류가 잘못됐습니다: ${kind}` });
+              rel = `${kind}.png`;
+            } else {
+              return reply(400, { error: `슬롯이 잘못됐습니다: ${slot}` });
+            }
+            const before = rel.lastIndexOf('/');
+            const dirRel = before >= 0 ? rel.slice(0, before) : '';
+            const name = rel.slice(before + 1).replace(/\.png$/, '');
+            for (const root of [NEWS_IMAGE_SRC, NEWS_IMAGE_OUT]) {
+              const dir = dirRel ? path.join(root, dirRel) : root;
+              if (!fs.existsSync(dir)) continue;
+              for (const file of fs.readdirSync(dir)) if (file.startsWith(`${name}.`)) fs.rmSync(path.join(dir, file));
+            }
+            if (body.remove === true) return reply(200, { ok: true });
+            const data = Buffer.from(String(body.data ?? ''), 'base64');
+            if (data.length === 0) return reply(400, { error: '그림 내용이 비었습니다' });
+            for (const root of [NEWS_IMAGE_SRC, NEWS_IMAGE_OUT]) {
+              const dir = dirRel ? path.join(root, dirRel) : root;
+              fs.mkdirSync(dir, { recursive: true });
+              fs.writeFileSync(path.join(root, rel), data);
+            }
+            reply(200, { ok: true, path: `ui/news/${rel}` });
+          })
+          .catch((error) => reply(400, { error: String(error) }));
+      });
+    },
+  };
+}
+
+/**
+ * 개발자 모드 '포켓몬센터'·'배틀' 그림 업로드 (2026-10-23, 개발 서버에서만).
+ * POST /__dev/ui-image { slot: 'center:heal' | 'center:hospital' | 'battle:free' | 'battle:title', data: <base64 png> }
+ *   -> 자료/ui/<경로> (원본)와 public/assets/ui/<경로> 에 같이 쓴다.
+ * { slot, remove: true } 면 그 그림을 지운다.
+ */
+function uiImagesPlugin(): Plugin {
+  const SLOTS: Record<string, string> = {
+    'center:heal': 'center/heal.png',
+    'center:hospital': 'center/hospital.png',
+    'battle:free': 'battle/free.png',
+    'battle:title': 'battle/title.png',
+  };
+  const readBody = (req: import('node:http').IncomingMessage, limit: number): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const chunks: Buffer[] = [];
+      let size = 0;
+      req.on('data', (chunk: Buffer) => {
+        chunks.push(chunk);
+        size += chunk.length;
+        if (size > limit) reject(new Error('너무 큽니다'));
+      });
+      req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+      req.on('error', reject);
+    });
+  return {
+    name: 'pbl-ui-images',
+    apply: 'serve',
+    configureServer(server) {
+      // 새로 올린 그림은 Vite public 캐시에 없으므로 디스크에서 바로 읽는다.
+      server.middlewares.use((req, res, next) => {
+        const raw = (req.url ?? '').split('?')[0];
+        if (!raw.startsWith('/assets/ui/center/') && !raw.startsWith('/assets/ui/battle/')) return next();
+        if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+        let rel = '';
+        try {
+          rel = decodeURIComponent(raw.slice('/assets/ui/'.length));
+        } catch {
+          res.statusCode = 400;
+          return res.end('bad path');
+        }
+        const out = path.resolve(UI_IMAGE_OUT);
+        const file = path.resolve(out, rel);
+        if (!file.startsWith(out + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
+          res.statusCode = 404;
+          return res.end('not found');
+        }
+        const ext = path.extname(file).toLowerCase();
+        const types: Record<string, string> = { '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif' };
+        res.setHeader('Content-Type', types[ext] ?? 'application/octet-stream');
+        res.setHeader('Cache-Control', 'no-store');
+        if (req.method === 'HEAD') {
+          res.statusCode = 200;
+          return res.end();
+        }
+        fs.createReadStream(file).pipe(res);
+      });
+      server.middlewares.use('/__dev/ui-image', (req, res) => {
+        const reply = (status: number, body: Json): void => {
+          res.statusCode = status;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify(body));
+        };
+        if (req.method !== 'POST') return reply(405, { error: 'POST only' });
+        readBody(req, 12_000_000)
+          .then((raw) => {
+            const body: unknown = JSON.parse(raw);
+            if (!isObject(body)) return reply(400, { error: '본문이 없습니다' });
+            const slot = String(body.slot ?? '');
+            const rel = SLOTS[slot];
+            if (!rel) return reply(400, { error: `슬롯이 잘못됐습니다: ${slot}` });
+            const before = rel.lastIndexOf('/');
+            const dirRel = rel.slice(0, before);
+            const name = rel.slice(before + 1).replace(/\.png$/, '');
+            for (const root of [UI_IMAGE_SRC, UI_IMAGE_OUT]) {
+              const dir = path.join(root, dirRel);
+              if (!fs.existsSync(dir)) continue;
+              for (const file of fs.readdirSync(dir)) if (file.startsWith(`${name}.`)) fs.rmSync(path.join(dir, file));
+            }
+            if (body.remove === true) return reply(200, { ok: true });
+            const data = Buffer.from(String(body.data ?? ''), 'base64');
+            if (data.length === 0) return reply(400, { error: '그림 내용이 비었습니다' });
+            for (const root of [UI_IMAGE_SRC, UI_IMAGE_OUT]) {
+              const dir = path.join(root, dirRel);
+              fs.mkdirSync(dir, { recursive: true });
+              fs.writeFileSync(path.join(root, rel), data);
+            }
+            reply(200, { ok: true, path: `ui/${rel}` });
+          })
+          .catch((error) => reply(400, { error: String(error) }));
+      });
+    },
+  };
+}
+
+/**
  * 개발자 모드 '리그 설정' 탭 저장용 엔드포인트 (개발 서버에서만 동작, 2026-10-21).
  * POST /__dev/league-settings  { leagues: { junior: { teams: [...] }, ... } }
  *   -> src/app/league.ts normalizeLeagueSettings 로 맞춘 뒤 scripts/league-settings.json(원본)과
@@ -472,7 +673,7 @@ export default defineConfig({
   define: { __BUILD_ID__: JSON.stringify(Date.now().toString(36)) },
   // 상대 경로로 빌드해서 일렉트론(app://)과 웹 호스팅 하위 경로 모두에서 동작하게 한다.
   base: './',
-  plugins: [moveSettingsPlugin(), mapSettingsPlugin(), durationSettingsPlugin(), leagueSettingsPlugin()],
+  plugins: [moveSettingsPlugin(), mapSettingsPlugin(), durationSettingsPlugin(), leagueSettingsPlugin(), newsImagesPlugin(), uiImagesPlugin()],
   server: {
     host: '127.0.0.1',
     port: 5173,
@@ -485,6 +686,8 @@ export default defineConfig({
         '**/scripts/duration-settings.json',
         '**/scripts/league-settings.json',
         '**/scripts/title-matches.json',
+        '**/public/assets/ui/center/**',
+        '**/public/assets/ui/battle/**',
       ],
     },
   },

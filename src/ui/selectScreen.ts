@@ -66,6 +66,10 @@ export interface Pick {
    * 그런 그림이 없는 포켓몬은 성능·그림 모두 그대로다 (표시만 다르다).
    */
   gender: Gender;
+  /** 부상으로 인한 전투 시작 랭크 -2 (능력치별, 전투 중 유지) */
+  injuryStages?: Partial<Record<StatKey, number>>;
+  /** 허리 부상: 전투 최대 HP 배율 (1 = 정상) */
+  injuryHpScale?: number;
 }
 
 /** 한쪽 진영의 팀: 포켓몬 1~6마리(첫 번째가 먼저 나온다)와 교체 방식 */

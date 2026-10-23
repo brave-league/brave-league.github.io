@@ -1,0 +1,154 @@
+// 운영 > 순위표 데이터 (2026-10-22).
+// - 5개 리그 탭: 리그 설정의 startLeague 로 나눈다. 플레이어는 자기 등급 리그에만 들어간다.
+// - 승점/전적은 career.league.standings (키 = trainer id, 플레이어 = 'player') 에서 읽는다.
+//   리그 루프(2단계)가 아직 없어서 지금은 비어 있으면 0점·경기 전으로 나온다.
+// - previousRank / form 은 TeamRecord 의 선택 필드. 2단계에서 라운드마다 채운다.
+import type { CareerSaveV1, TeamRecord } from '../shared/types';
+import type { LeagueId, LeagueSettings, LeagueTrainer } from './league';
+import { rankOf } from './ranks';
+
+export const STANDINGS_PLAYER_KEY = 'player';
+export const STANDINGS_ROUNDS = 7;
+
+export type FormResult = 'W' | 'D' | 'L';
+
+export interface StandingsTeam {
+  id: string;
+  name: string;
+  color: string;
+  image: string | null;
+  player: boolean;
+  played: number;
+  wins: number;
+  losses: number;
+  draws: number;
+  points: number;
+  rank: number;
+  /** null 이면 변동 표시 없음 */
+  previousRank: number | null;
+  form: FormResult[];
+}
+
+export interface StandingsPlayer {
+  name: string;
+  image: string | null;
+}
+
+const EMPTY_RECORD: TeamRecord = { played: 0, wins: 0, losses: 0, draws: 0, points: 0 };
+
+export function leagueOfRank(rank: string | null | undefined): LeagueId {
+  switch (rankOf(rank)) {
+    case '주니어':
+      return 'junior';
+    case '슈퍼':
+      return 'super';
+    case '하이퍼':
+      return 'hyper';
+    case '마스터':
+      return 'master';
+    default:
+      return 'brave';
+  }
+}
+
+/** 플레이어가 지금 속한 리그 (순위표 기본 탭) */
+export function playerLeague(career: CareerSaveV1): LeagueId {
+  return leagueOfRank(career.player.rank);
+}
+
+export function standingsRoundLabel(career: CareerSaveV1): string {
+  const week = Math.min(STANDINGS_ROUNDS, Math.max(1, Math.floor(career.league.week) || 1));
+  const records = recordsFor(career, playerLeague(career));
+  const anyPlayed = Object.values(records).some((record) => record.played > 0);
+  return anyPlayed ? `${week}라운드` : '경기 전';
+}
+
+/** 리그별 기록: 5개 리그 맵 → 내 리그는 기존 standings 로 폴백 */
+export function recordsFor(career: CareerSaveV1, league: LeagueId): Record<string, TeamRecord> {
+  const byLeague = career.league.standingsByLeague?.[league];
+  if (byLeague) return byLeague;
+  return league === playerLeague(career) ? career.league.standings ?? {} : {};
+}
+
+/** 한 리그의 순위표. 플레이어는 자기 리그에만 포함한다. */
+export function buildStandings(
+  career: CareerSaveV1,
+  settings: LeagueSettings,
+  league: LeagueId,
+  player: StandingsPlayer,
+): StandingsTeam[] {
+  const records = recordsFor(career, league);
+  const teams: StandingsTeam[] = [];
+  for (const trainer of settings.trainers) {
+    if (trainer.startLeague !== league) continue;
+    teams.push(trainerTeam(trainer, records[trainer.id]));
+  }
+  if (league === playerLeague(career)) {
+    teams.push(playerTeam(player, records[STANDINGS_PLAYER_KEY]));
+  }
+  teams.sort(compareTeams);
+  teams.forEach((team, index) => {
+    team.rank = index + 1;
+  });
+  return teams;
+}
+
+export function hasAnyResult(teams: StandingsTeam[]): boolean {
+  return teams.some((team) => team.played > 0);
+}
+
+function trainerTeam(trainer: LeagueTrainer, record: TeamRecord | undefined): StandingsTeam {
+  return fromRecord({
+    id: trainer.id,
+    name: trainer.name || trainer.id,
+    color: trainer.color,
+    image: trainer.image,
+    player: false,
+    record,
+  });
+}
+
+function playerTeam(player: StandingsPlayer, record: TeamRecord | undefined): StandingsTeam {
+  return fromRecord({
+    id: STANDINGS_PLAYER_KEY,
+    name: player.name || '나',
+    color: '#4c8fe8',
+    image: player.image,
+    player: true,
+    record,
+  });
+}
+
+function fromRecord(base: {
+  id: string;
+  name: string;
+  color: string;
+  image: string | null;
+  player: boolean;
+  record: TeamRecord | undefined;
+}): StandingsTeam {
+  const record = base.record ?? EMPTY_RECORD;
+  return {
+    id: base.id,
+    name: base.name,
+    color: base.color,
+    image: base.image,
+    player: base.player,
+    played: record.played,
+    wins: record.wins,
+    losses: record.losses,
+    draws: record.draws,
+    points: record.points,
+    rank: 0,
+    previousRank: typeof record.previousRank === 'number' ? record.previousRank : null,
+    form: Array.isArray(record.form) ? record.form.slice(-5) : [],
+  };
+}
+
+function compareTeams(a: StandingsTeam, b: StandingsTeam): number {
+  if (b.points !== a.points) return b.points - a.points;
+  if (b.wins !== a.wins) return b.wins - a.wins;
+  if (b.draws !== a.draws) return b.draws - a.draws;
+  if (a.losses !== b.losses) return a.losses - b.losses;
+  return a.name.localeCompare(b.name, 'ko');
+}

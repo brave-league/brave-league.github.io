@@ -118,3 +118,20 @@
     translate: 2px 0;
   }
 }
+.parttime-pay-mult {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  vertical-align: 1px;
+}
+.parttime-pay-mult.is-up {
+  background: #ffe3e0;
+  color: #c22a1e;
+}
+.parttime-pay-mult.is-down {
+  background: #dfeaff;
+  color: #1d4fae;
+}

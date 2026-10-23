@@ -325,3 +325,36 @@
 .dev-league-field.is-small .dev-pick {
   width: 160px;
 }
+.dev-league-maps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+}
+.dev-league-maps-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.dev-league-maps-head strong {
+  font-size: 13px;
+}
+.dev-league-map-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.dev-league-map select {
+  width: 100%;
+  min-width: 0;
+  padding: 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #0e1735;
+  color: #eef2ff;
+  font-family: inherit;
+  font-size: 12px;
+}

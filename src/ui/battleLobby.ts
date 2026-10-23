@@ -5,7 +5,8 @@
 import type { RosterEntry } from '../assets/roster';
 import { ASSET_BASE, portraitUrl } from '../assets/roster';
 import { ownedStats } from '../app/career';
-import { FREE_BATTLE_TIERS, type FreeBattleTier } from '../app/freeBattle';
+import { canParticipate, participationBlockReason } from '../app/fatigue';
+import { FREE_BATTLE_TIERS, type FreeBattleTier, type FreeBattleTierGroup } from '../app/freeBattle';
 import type { OwnedPokemon } from '../shared/types';
 import { el } from './dom';
 import { hoverPopup } from './touchInput';
@@ -38,6 +39,8 @@ export interface BattleLobbyOptions {
   party: OwnedPokemon[];
   /** 종족 키 → 로스터 항목 */
   byKey: Map<string, RosterEntry>;
+  /** 해금된 난이도 묶음. 없으면 전부 해금 (업그레이드 없이 여는 probe 호환) */
+  unlockedGroups?: FreeBattleTierGroup[];
   /** 출전을 누르면 실제 배틀을 시작한다. 끝나면 로비가 닫힌다. 오류를 던지면 로비에 보여 준다. */
   onStart: (tier: FreeBattleTier, ids: string[]) => Promise<void>;
   /** 뒤로가기로 로비를 닫았을 때 (목장 입력 재개) */
@@ -136,22 +139,57 @@ export class BattleLobby {
   private renderBody(): HTMLElement {
     const body = el('div', 'sky-scene-body');
     if (this.screen === 'tiers') {
-      for (const tier of FREE_BATTLE_TIERS) {
-        const button = this.choiceButton(tier.ko, tier.desc, () => {
+      body.append(this.renderTiers());
+    } else {
+      body.append(this.renderParty());
+    }
+    if (this.error) body.append(el('p', 'sky-scene-error', this.error));
+    return body;
+  }
+
+  /** 초급·중급·고급을 묶고, 각 묶음 안에 1~3단계를 나란히 (2026-10-22). */
+  private renderTiers(): HTMLElement {
+    const wrap = el('div', 'sky-tier-groups');
+    const groups: Array<{ id: 'beginner' | 'intermediate' | 'advanced'; ko: string }> = [
+      { id: 'beginner', ko: '초급 배틀' },
+      { id: 'intermediate', ko: '중급 배틀' },
+      { id: 'advanced', ko: '고급 배틀' },
+    ];
+    for (const group of groups) {
+      const locked = this.options.unlockedGroups ? !this.options.unlockedGroups.includes(group.id) : false;
+      const section = el('section', `sky-tier-group${locked ? ' is-locked' : ''}`);
+      section.append(
+        el(
+          'h3',
+          'sky-tier-group-title',
+          locked
+            ? `${group.ko} · 잠김 (${group.id === 'intermediate' ? '10,000' : '20,000'}G 해금)`
+            : group.ko,
+        ),
+      );
+      const row = el('div', 'sky-tier-stages');
+      for (const tier of FREE_BATTLE_TIERS.filter((entry) => entry.group === group.id)) {
+        const button = this.choiceButton(`${tier.stage}단계`, tier.desc, () => {
           this.tier = tier;
           this.selected = [];
           this.error = '';
           this.screen = 'team';
           this.render();
         });
+        button.classList.add('sky-tier-stage');
         button.dataset.tier = tier.id;
-        body.append(button);
+        button.setAttribute('aria-label', `${group.ko} ${tier.stage}단계 (${tier.desc})`);
+        if (locked) {
+          button.disabled = true;
+          button.classList.add('is-locked');
+          button.setAttribute('aria-disabled', 'true');
+        }
+        row.append(button);
       }
-    } else {
-      body.append(this.renderParty());
+      section.append(row);
+      wrap.append(section);
     }
-    if (this.error) body.append(el('p', 'sky-scene-error', this.error));
-    return body;
+    return wrap;
   }
 
   private renderParty(): HTMLElement {
@@ -165,13 +203,19 @@ export class BattleLobby {
       const entry = this.options.byKey.get(mon.speciesKey);
       if (!entry) continue;
       const order = this.selected.indexOf(mon.id);
+      const blocked = canParticipate(mon) ? null : (participationBlockReason(mon) ?? '행동불가');
       const maxHp = ownedStats(entry, mon).hp;
       const card = document.createElement('button');
       card.type = 'button';
       card.className = 'sky-mon-card';
       card.dataset.id = mon.id;
-      card.classList.toggle('is-selected', order >= 0);
-      card.setAttribute('aria-pressed', String(order >= 0));
+      card.classList.toggle('is-selected', order >= 0 && !blocked);
+      card.setAttribute('aria-pressed', String(order >= 0 && !blocked));
+      if (blocked) {
+        card.disabled = true;
+        card.classList.add('is-blocked');
+        card.setAttribute('aria-disabled', 'true');
+      }
       card.setAttribute('aria-label', `${entry.ko} Lv.${mon.level} ${order >= 0 ? `${order + 1}번째 출전` : '출전 선택'}`);
 
       const face = document.createElement('span');
@@ -187,8 +231,9 @@ export class BattleLobby {
       info.append(el('strong', 'sky-mon-name', mon.nickname || entry.ko));
       info.append(el('span', 'sky-mon-level', `Lv.${mon.level}`));
       info.append(el('span', 'sky-mon-hp', `HP ${Math.max(0, Math.min(maxHp, mon.hp))} / ${maxHp}`));
+      if (blocked) info.append(el('span', 'sky-mon-block', blocked));
       card.append(face, info);
-      card.addEventListener('click', () => this.toggle(mon.id));
+      card.addEventListener('click', () => { if (!blocked) this.toggle(mon.id); });
       grid.append(card);
     }
     wrap.append(grid);

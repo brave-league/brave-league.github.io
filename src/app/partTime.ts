@@ -31,10 +31,10 @@ export const PART_TIME_GRADES: Record<PartTimeGrade, { label: string; min: numbe
 /** 결과 순서 (확률을 누적할 때) */
 const GRADE_ORDER: PartTimeGrade[] = ['great', 'good', 'fail', 'disaster'];
 
-export function partTimeOdds(preferred: boolean): Record<PartTimeGrade, number> {
-  return preferred
-    ? { great: 0.2, good: 0.7, fail: 0.05, disaster: 0.05 }
-    : { great: 0.2, good: 0.6, fail: 0.1, disaster: 0.1 };
+export function partTimeOdds(successBonus = 0): Record<PartTimeGrade, number> {
+  const good = Math.min(0.8, 0.6 + Math.max(0, successBonus));
+  const rest = Math.max(0, 1 - 0.2 - good) / 2;
+  return { great: 0.2, good, fail: rest, disaster: rest };
 }
 
 export const PART_TIME_JOBS: PartTimeJob[] = [
@@ -281,8 +281,8 @@ export function badCountFor(grade: PartTimeGrade, rng: () => number): number {
   return 4 + Math.floor(rng() * 2); // 4~5
 }
 
-function pickGrade(preferred: boolean, r: number): PartTimeGrade {
-  const odds = partTimeOdds(preferred);
+function pickGrade(successBonus: number, r: number): PartTimeGrade {
+  const odds = partTimeOdds(successBonus);
   let acc = 0;
   for (const grade of GRADE_ORDER) {
     acc += odds[grade];
@@ -305,8 +305,8 @@ function sample<T>(list: T[], n: number, rng: () => number): T[] {
  * 결과를 정하고 그 결과에 맞는 5줄을 만든다. rng 첫 값이 결과를 정한다 (probe 가 경계를 확인).
  * 대성공은 좋은 일 2줄(+ 보통), 성공은 좋은 일 1줄 + 실패 1~2줄, 실패·대실패는 실패 3 / 4~5줄 + 보통.
  */
-export function rollPartTime(job: PartTimeJob, entry: RosterEntry, name: string, rng: () => number = Math.random): PartTimeRoll {
-  const grade = pickGrade(isPreferred(entry, job), rng());
+export function rollPartTime(job: PartTimeJob, _entry: RosterEntry, name: string, rng: () => number = Math.random, successBonus = 0): PartTimeRoll {
+  const grade = pickGrade(successBonus, rng());
   const { min, max } = PART_TIME_GRADES[grade];
   const money = min + Math.round((rng() * (max - min)) / 10) * 10;
   const bad = badCountFor(grade, rng);

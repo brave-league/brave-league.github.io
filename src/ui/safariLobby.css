@@ -103,24 +103,27 @@
 .sky-scene.is-safari .safari-card {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  padding: 7px 7px 9px;
+  gap: 3px;
+  padding: 6px 6px 7px;
 }
 .sky-scene.is-safari .safari-thumb {
   width: 100%;
   /* 2:1 로 위아래를 조금 잘라 카드 두 줄이 스크롤 없이 들어가게 한다 */
-  aspect-ratio: 2 / 1;
+  aspect-ratio: 3 / 1;
   height: auto;
 }
 .sky-scene.is-safari .safari-text {
   padding: 0 3px;
-  min-height: 64px;
+  min-height: 0;
+  gap: 2px;
 }
 .sky-scene.is-safari .safari-desc {
-  font-size: 12px;
+  font-size: 18px !important;
+  line-height: 1.25 !important;
 }
 .sky-scene.is-safari .safari-name {
-  font-size: 17px;
+  font-size: 21px;
+  line-height: 1.15;
 }
 .sky-scene.is-safari .safari-action {
   display: flex;
@@ -128,5 +131,6 @@
   align-items: center;
   /* 설명이 두 줄인 카드도 버튼·'필요' 줄이 같은 높이에 오게 아래에 붙인다 */
   margin-top: auto;
-  min-height: 36px;
+  min-height: 32px;
 }
+.sky-scene.is-safari .safari-count { font-size: 14px !important; }

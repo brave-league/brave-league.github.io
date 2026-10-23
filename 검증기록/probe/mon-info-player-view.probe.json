@@ -1,0 +1,81 @@
+{
+  "target": "player",
+  "panelRect": [
+    766,
+    146,
+    500,
+    560
+  ],
+  "owned": {
+    "level": 5,
+    "nature": "docile",
+    "ability": "overgrow",
+    "moves": [
+      "tackle",
+      "growl",
+      "vinewhip"
+    ],
+    "ivs": {
+      "hp": 31,
+      "atk": 31,
+      "def": 31,
+      "spa": 31,
+      "spd": 31,
+      "spe": 31
+    }
+  },
+  "stats": {
+    "hp": 21,
+    "atk": 11,
+    "def": 11,
+    "spa": 13,
+    "spd": 13,
+    "spe": 11
+  },
+  "hexValues": [
+    "21/21",
+    "11",
+    "11",
+    "11",
+    "13",
+    "13"
+  ],
+  "types": [
+    "풀",
+    "독"
+  ],
+  "typeGroupCenter": {
+    "group": 1016,
+    "target": 1016
+  },
+  "moveNames": [
+    "몸통박치기",
+    "울음소리",
+    "덩굴채찍"
+  ],
+  "checks": {
+    "monFound": true,
+    "dragIsNotClick": true,
+    "longPressIsNotClick": true,
+    "noInfoButton": true,
+    "panelOpen": true,
+    "panelBottomRight": true,
+    "hexValues": true,
+    "natureColors": true,
+    "portrait": true,
+    "level": true,
+    "expBar": true,
+    "expValue": true,
+    "expWidth": true,
+    "ability": true,
+    "typesUnderFace": true,
+    "natureCentered": true,
+    "headerCentered": true,
+    "moves": true,
+    "movePp": true,
+    "abilityDescFull": true,
+    "noOverflow": true,
+    "battleMoveArt": true
+  },
+  "failed": []
+}

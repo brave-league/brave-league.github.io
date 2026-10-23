@@ -1,0 +1,56 @@
+{
+  "power": "하루 0 ~ 1,440G×1.8 상승",
+  "center": "하루 0 ~ 533G÷1.5 하락",
+  "delivery": "하루 0 ~ 800G",
+  "roll": {
+    "grade": "good",
+    "money": 540,
+    "lines": [
+      {
+        "text": "파이리가 차단기를 내려 버렸다!",
+        "bad": true,
+        "good": false
+      },
+      {
+        "text": "파이리가 계기판을 꼼꼼히 확인하고 있다.",
+        "bad": false,
+        "good": false
+      },
+      {
+        "text": "파이리가 꾸벅꾸벅 졸고 있다...",
+        "bad": true,
+        "good": false
+      },
+      {
+        "text": "파이리가 배전반 먼지를 털어 냈다.",
+        "bad": false,
+        "good": false
+      },
+      {
+        "text": "파이리가 출력 기록을 갈아 치웠다!",
+        "bad": false,
+        "good": true
+      }
+    ]
+  },
+  "pops": [
+    "성공!",
+    "+540G"
+  ],
+  "savedMoney": 1540,
+  "checks": {
+    "multiplierPower": true,
+    "multiplierCenter": true,
+    "rewardPower": true,
+    "rewardCenter": true,
+    "farmShown": true,
+    "opened": true,
+    "powerPay": true,
+    "centerPay": true,
+    "deliveryPay": true,
+    "resultScaled": true,
+    "resultPopup": true,
+    "savedReward": true
+  },
+  "failed": []
+}

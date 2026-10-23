@@ -1,0 +1,69 @@
+{
+  "panelSize": {
+    "w": 1040,
+    "h": 650
+  },
+  "multipliers": [
+    "×1.1",
+    "×0.8",
+    "×0.9",
+    "×1.5",
+    "×0.7",
+    "×0.7",
+    "÷1.5"
+  ],
+  "news": {
+    "count": 4,
+    "lastWeekKey": "1:1",
+    "lastSeenKey": "1:1",
+    "champion": "레드"
+  },
+  "archiveSize": {
+    "w": 1120,
+    "h": 650
+  },
+  "groups": [
+    "1년 1주차 뉴스챔피언 · 리그 · 날씨 · 경제 · 4건트레이너 레드, 챔피언 등극!"
+  ],
+  "checks": {
+    "farmShown": true,
+    "noFarmDevButton": true,
+    "popupAppeared": true,
+    "count4": true,
+    "championTitle": true,
+    "championKind": true,
+    "championPlaceholder": true,
+    "panelSize": true,
+    "boxLook": true,
+    "covers": true,
+    "leagueSecond": true,
+    "leaguePortrait": true,
+    "leagueSquare": true,
+    "leagueImageLoaded": true,
+    "weatherThird": true,
+    "weatherRows": true,
+    "weatherChips": true,
+    "weatherLabels": true,
+    "weatherIconsLoaded": true,
+    "economyFourth": true,
+    "economySeven": true,
+    "economyUp": true,
+    "economyDown": true,
+    "economyWage": true,
+    "nextDisabled": true,
+    "prevWorks": true,
+    "closed": true,
+    "seenSaved": true,
+    "tenMax": true,
+    "noRepeat": true,
+    "menuNews": true,
+    "archiveOpened": true,
+    "archiveSize": true,
+    "archiveOneGroup": true,
+    "archiveCount": true,
+    "archiveReplay": true,
+    "backToArchive": true,
+    "archiveClosed": true
+  },
+  "failed": []
+}

@@ -1,0 +1,21 @@
+{
+  "text": "여름 / 5일",
+  "checks": {
+    "overlay": true,
+    "opaque": true,
+    "fadeInDuration": true,
+    "black": true,
+    "fixed": true,
+    "aboveCurtain": true,
+    "coversViewport": true,
+    "textCentered": true,
+    "seasonLine": true,
+    "dayLine": true,
+    "twoLines": true,
+    "white": true,
+    "dayBigger": true,
+    "workStarted": true,
+    "workPending": true
+  },
+  "failed": []
+}

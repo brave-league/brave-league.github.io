@@ -17,6 +17,7 @@ import {
   stageMultiplier,
   type Build,
   type StatBlock,
+  type StatKey,
 } from './build';
 import {
   DATA,
@@ -218,6 +219,10 @@ export class Pokemon {
   /** 설정(레벨·성격·종족값·노력치)으로 계산한 능력치. 랭크·상태이상은 stat() 에서 반영한다. */
   stats: StatBlock;
   maxHp: number;
+  /** 부상으로 인한 랭크 -2. 전투 중에는 계속 유지된다 (2026-10-23) */
+  injuryStages: Partial<Record<StatKey, number>> = {};
+  /** 허리 부상: 전투 최대 HP 배율 */
+  injuryHpScale = 1;
   /** 특성 ID (효과는 abilities.ts). 미라·트레이스 같은 특성으로 배틀 중에 바뀔 수 있다. */
   ability: string | null;
   /** 화학변화가스 때문에 특성이 꺼져 있는지 (Game 이 매 틱 정한다) */
@@ -729,6 +734,7 @@ export class Pokemon {
     // 종족값은 메가진화한 것으로 바뀌고, 레벨·성격·노력치는 그대로 쓴다.
     this.stats = calcStats(mega.entry, { ...this.build, base: baseStatsOf(mega.entry) });
     this.maxHp = this.stats.hp;
+    this.applyInjuryHp();
     this.hp = Math.min(this.hp, this.maxHp);
     // 메가진화한 모습의 특성으로 바뀐다 (원작과 같다). 원래 특성이 기억해 둔 값은 지운다.
     this.ability = mega.entry.abilities[0]?.id ?? null;
@@ -758,6 +764,7 @@ export class Pokemon {
     this.baseTypes = base.types;
     this.stats = base.stats;
     this.maxHp = base.maxHp;
+    this.applyInjuryHp();
     this.ability = base.ability;
     // 원래 특성으로 돌아왔으니 그 특성이 기억해 둔 값은 지운다.
     this.abilityState = {};
@@ -806,6 +813,13 @@ export class Pokemon {
   }
 
   /** 쓰러진 포켓몬을 되살린다 (회생의기도). 벤치에 그대로 있고, 상태이상은 없어진다. */
+  /** 허리 부상 배율을 현재 최대 HP에 적용 (메가진화·변신 복귀 뒤에도 다시 부른다) */
+  applyInjuryHp(): void {
+    if (this.injuryHpScale === 1) return;
+    this.maxHp = Math.max(1, Math.floor(this.maxHp * this.injuryHpScale));
+    this.hp = Math.min(this.hp, this.maxHp);
+  }
+
   revive(hp: number): void {
     if (this.alive) return;
     this.state = 'idle';
@@ -1147,7 +1161,9 @@ export class Pokemon {
    */
   stat(key: BattleStat, ignoreStages = false): number {
     const effect = effectOf(this);
-    let value = this.stats[key] * (ignoreStages ? 1 : stageMultiplier(this.stages[key]));
+    const injury = (this.injuryStages as Partial<Record<BattleStat, number>>)[key] ?? 0;
+    const stage = Math.max(-6, Math.min(6, this.stages[key] - injury));
+    let value = this.stats[key] * (ignoreStages ? 1 : stageMultiplier(stage));
     if (key === 'spe' && this.ailment === 'par' && !effect.ignoreParSpeed) value *= 0.5;
     // 순풍: 이 쪽의 스피드가 2배가 된다 (이동 속도와 기술 발동 시간이 같이 빨라진다).
     if (key === 'spe' && tailwindNow(this.side)) value *= 2;

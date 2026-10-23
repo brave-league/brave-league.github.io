@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>동시 훈련 세로 박스 가로 나열 후보</title>
+<style>
+  @font-face { font-family: 'Galmuri11B'; src: url('../../public/assets/hud/fonts/Galmuri11-Bold.woff2') format('woff2'); }
+  @font-face { font-family: 'Galmuri9'; src: url('../../public/assets/hud/fonts/Galmuri9.woff2') format('woff2'); }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; width: 1280px; height: 720px; overflow: hidden;
+    background: #07090f; color: #10308a;
+    font-family: 'Galmuri11B', 'Malgun Gothic', sans-serif;
+    -webkit-font-smoothing: none;
+  }
+  #stage {
+    position: relative; width: 1280px; height: 720px; overflow: hidden;
+    background: radial-gradient(circle at 50% 38%, #dff5ff 0%, #8ecff2 42%, #3b7fb5 100%);
+  }
+  #stage::before {
+    content: ''; position: absolute; inset: 0; z-index: 0;
+    background: radial-gradient(ellipse at 50% 45%, rgba(4, 8, 20, 0.02) 0%, rgba(4, 8, 20, 0.5) 65%, rgba(3, 5, 12, 0.82) 100%);
+    pointer-events: none;
+  }
+  .panel {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    z-index: 2; width: 760px; height: 640px; padding: 22px 40px 20px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, rgba(247, 252, 255, 0.98), rgba(214, 236, 255, 0.97));
+    box-shadow: 0 20px 60px rgba(0, 8, 30, 0.5), inset 0 0 0 2px rgba(255,255,255,.9);
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .head { width: 100%; text-align: left; }
+  .kicker { margin: 0; color: #4b5f8f; font-family: 'Galmuri9'; font-size: 10px; letter-spacing: .14em; }
+  h1 { margin: 2px 0 2px; font-size: 28px; letter-spacing: .02em; }
+  .lead { margin: 0; color: #3a4d7a; font-family: 'Galmuri9'; font-size: 12px; }
+  .weather {
+    width: 100%; display: flex; align-items: center; gap: 8px; margin: 5px 0 6px;
+    padding: 4px 10px; border-radius: 9px; background: rgba(255,255,255,.72);
+    box-shadow: inset 0 0 0 1px rgba(120,110,160,.16);
+    color: #3a4d7a; font-family: 'Galmuri9'; font-size: 10px;
+  }
+  .weather b { font-family: 'Galmuri11B'; font-size: 13px; color: #1f3b73; }
+  .weather .pill { padding: 1px 6px; border-radius: 999px; background: #fff; }
+  .row {
+    display: flex; align-items: stretch; justify-content: center; gap: 8px;
+    width: 100%; margin-top: 2px;
+  }
+  .box {
+    position: relative; flex: none; overflow: hidden;
+    border: 3px solid #10308a; border-radius: 12px; background: #e8f1ff;
+    background-image: url('../../public/assets/ui/training/training-bg.png');
+    background-size: cover;
+    background-position: center bottom;
+    image-rendering: pixelated;
+    box-shadow: 0 3px 0 rgba(16,48,138,.18);
+  }
+  .row.two .box { width: 300px; height: 330px; }
+  .row.three .box { width: 206px; height: 330px; }
+  .box::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(8,20,50,.1));
+    pointer-events: none;
+  }
+  .mon {
+    position: absolute; z-index: 1; object-fit: contain;
+    image-rendering: pixelated; transform-origin: 50% 100%;
+  }
+  .row.two .mon { width: 116px; height: 116px; left: 38px; bottom: 18px; }
+  .row.three .mon { width: 84px; height: 84px; left: 24px; bottom: 14px; }
+  .bag {
+    position: absolute; z-index: 1;
+    image-rendering: pixelated; transform-origin: 50% 100%;
+  }
+  .row.two .bag { width: 64px; height: 67px; right: 32px; bottom: 16px; }
+  .row.three .bag { width: 46px; height: 48px; right: 18px; bottom: 14px; }
+  .name {
+    position: absolute; left: 7px; top: 6px; z-index: 3;
+    padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,.88);
+    color: #10308a; font-family: 'Galmuri9'; font-size: 9px; white-space: nowrap;
+    box-shadow: 0 1px 0 rgba(16,48,138,.16);
+  }
+  .name b { font-family: 'Galmuri11B'; font-size: 10px; }
+  .order {
+    position: absolute; right: 6px; top: 6px; z-index: 3;
+    width: 17px; height: 17px; display: grid; place-items: center;
+    border-radius: 50%; background: #10308a; color: #fff; font-size: 9px;
+  }
+  .impact {
+    position: absolute; z-index: 2; width: 22px; height: 22px; border-radius: 50%;
+    background: radial-gradient(circle, #fff3a0 0%, rgba(255,220,60,.7) 40%, transparent 70%);
+    right: 46px; bottom: 58px;
+  }
+  .row.three .impact { right: 30px; bottom: 50px; width: 18px; height: 18px; }
+  .caption {
+    width: 100%; display: flex; justify-content: center; gap: 7px; margin-top: 5px;
+    color: #3f567f; font-family: 'Galmuri9'; font-size: 10px;
+  }
+  .caption b { color: #10308a; font-family: 'Galmuri11B'; }
+  .gauge-row { width: 100%; display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+  .gauge { flex: 1; height: 14px; border-radius: 999px; background: #dfe6f3; overflow: hidden; box-shadow: inset 0 0 0 2px #10308a; }
+  .gauge-fill { height: 100%; width: 58%; background: linear-gradient(90deg, #6fd3ff, #2c8ee8); }
+  .gauge-text { color: #10308a; font-family: 'Galmuri9'; font-size: 10px; }
+  .foot { width: 100%; margin-top: auto; display: flex; align-items: center; gap: 12px; padding-top: 12px; }
+  .sky-btn {
+    height: 59px; min-width: 124px; padding: 0 18px; border: 0; border-radius: 10px;
+    background: linear-gradient(180deg, #79d3ff, #2a8bdd);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.7), 0 3px 0 #0d3d83;
+    color: #fff; font-family: 'Galmuri11B'; font-size: 18px; text-shadow: 0 2px 0 #12518f;
+  }
+  .sky-btn.primary { margin-left: auto; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <section class="panel">
+    <header class="head">
+      <p class="kicker">훈련</p>
+      <h1>트레이닝</h1>
+      <p class="lead" id="lead">2마리가 함께 훈련합니다.</p>
+    </header>
+    <div class="weather">
+      <span class="pill">날씨</span><b>안개</b>
+      <span>· 노력치 상승 <b>고스트·악</b></span>
+      <span>· 성공률 감소 <b>격투·노말</b></span>
+    </div>
+    <div class="row" id="row"></div>
+    <div class="caption"><b id="captionTitle">2마리 동시 훈련</b><span>· 한 번의 3초 훈련으로 각자 결과를 받습니다</span></div>
+    <div class="gauge-row"><div class="gauge"><div class="gauge-fill"></div></div><span class="gauge-text">훈련중...</span></div>
+    <footer class="foot">
+      <button class="sky-btn">뒤로</button>
+      <button class="sky-btn">업그레이드</button>
+      <button class="sky-btn primary">훈련 시작</button>
+    </footer>
+  </section>
+</div>
+<script>
+  const n = Number(new URLSearchParams(location.search).get('n') || '2') === 3 ? 3 : 2;
+  const roster = [
+    { key: '0001', name: '이상해씨' },
+    { key: '0004', name: '파이리' },
+    { key: '0007', name: '꼬부기' },
+  ].slice(0, n);
+  const row = document.getElementById('row');
+  row.classList.add(n === 2 ? 'two' : 'three');
+  document.getElementById('lead').textContent = `${n}마리가 함께 훈련합니다.`;
+  document.getElementById('captionTitle').textContent = `${n}마리 동시 훈련`;
+  roster.forEach((mon, index) => {
+    const box = document.createElement('div');
+    box.className = 'box';
+    box.innerHTML = `
+      <span class="name"><b>${mon.name}</b> Lv.5</span>
+      <span class="order">${index + 1}</span>
+      <img class="mon" src="../../public/assets/portrait/${mon.key}.png" alt="">
+      <img class="bag" src="../../public/assets/ui/training/sandbag.png" alt="">
+      <span class="impact"></span>
+    `;
+    row.append(box);
+  });
+</script>
+</body>
+</html>

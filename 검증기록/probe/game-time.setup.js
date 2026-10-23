@@ -1,7 +1,7 @@
 // 게임 시간 검증 (2026-10-20, 2026-10-21 한 계절 21일 = 3주·요일):
 //  1) 규칙: 행동 한 번마다 낮 → 황혼 → 밤, 밤 다음은 다음 날 낮. 첫 시작 0일 밤 → 1일 낮.
 //     21일 밤 → 다음 계절 1일 낮, 겨울(차례 4) 21일 밤 → 봄(차례 5) 1일 = 2년차. 주차(1~3)·요일(1일 = 월, 토·일 주말).
-//  2) HUD: 계절 아래 작은 'n년차 · n주', 큰 'n일' + 작은 '(요일)', 토·일 빨강 · 때 아이콘
+//  2) HUD: 계절 아래 작은 'n년차 · n주', 큰 'n일' + 작은 '(요일)', 일요일만 빨강 · 때 아이콘
 //  3) 조명: 루트 data-period 가 때를 따른다(낮 day / 황혼 dusk / 밤 night), 지도·포켓몬 그림에 필터, 말풍선·HUD 는 필터 없음,
 //     계절이 바뀌면 지도 그림도 바뀜
 // 실행: $env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/game-time.png 1280 760 검증기록/probe/game-time.setup.js 800
@@ -48,7 +48,7 @@
   const notYet = advancePlayerTime({ ...player, season: 1, day: 20, period: '밤' });
   checks.day20to21 = label(notYet) === '1년 봄 21일 낮';
   checks.weeks = [1, 7, 8, 14, 15, 21].map(weekOf).join() === '1,1,2,2,3,3';
-  checks.weekdays = [1, 2, 3, 4, 5, 6, 7, 8, 21].map(weekdayOf).join('') === '월화수목금토일월일' && isWeekend(6) && isWeekend(7) && !isWeekend(8) && isWeekend(21);
+  checks.weekdays = [1, 2, 3, 4, 5, 6, 7, 8, 21].map(weekdayOf).join('') === '월화수목금토일월일' && !isWeekend(6) && isWeekend(7) && !isWeekend(8) && isWeekend(21);
   const endWinter = advancePlayerTime({ ...player, season: 4, day: 21, period: '밤' });
   checks.winterToYear2 = label(endWinter) === '2년 봄 1일 낮' && endWinter.season === 5;
   checks.year3 = yearOf(9) === 3 && seasonNameOf(12) === '겨울';

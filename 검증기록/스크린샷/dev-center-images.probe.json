@@ -1,0 +1,42 @@
+{
+  "tabs": [
+    "기술",
+    "맵",
+    "지속시간",
+    "상태연출",
+    "UI 테마",
+    "리그 설정",
+    "타이틀 매치",
+    "뉴스",
+    "포켓몬센터",
+    "배틀"
+  ],
+  "centerTab": true,
+  "slots": [
+    "weather:heatwave",
+    "weather:storm",
+    "weather:thunderstorm",
+    "weather:coldwave",
+    "weather:yellowdust",
+    "weather:fog",
+    "weather:smog",
+    "weather:clear",
+    "weather:aurora",
+    "news:champion",
+    "news:league",
+    "news:economy",
+    "center:heal",
+    "center:hospital",
+    "battle:free",
+    "battle:title"
+  ],
+  "upload": 200,
+  "body": {
+    "ok": true,
+    "path": "ui/center/heal.png"
+  },
+  "imageStatus": 200,
+  "bytes": 69,
+  "remove": 200,
+  "text": "봄\n1년차 · 1주\n3일(수)\n낮\n주니어 트레이너\n60,000 G\n포켓몬\n훈련\n운영\n상점\n배틀\n외출\n세이브 초기화 후 타이틀로\n개발자 모드\n기술\n맵\n지속시간\n상태연출\nUI 테마\n리그 설정\n타이틀 매치\n뉴스\n포켓몬센터\n배틀\n그림을 끌어다 놓거나 칸을 클릭해 올립니다\n닫기 (F2)\n포켓몬센터 그림\n\n회복·입원 카드 그림을 끌어다 놓거나 칸을 클릭하세요. PNG로 변환해 public/assets/ui/center에 저장합니다.\n\n센터 카드\n없음\n회복\n지우기\n없음\n입원\n지우기"
+}

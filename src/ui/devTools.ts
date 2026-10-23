@@ -43,11 +43,13 @@ import { DurationPanel } from './durationPanel';
 import { MapPanel } from './mapPanel';
 import { LeagueEditor } from './leagueEditor';
 import { TitleMatchEditor } from './titleMatchEditor';
+import { NewsDevPanel } from './newsDevPanel';
+import { UiImageDevPanel } from './uiImageDevPanel';
 import type { RosterEntry } from '../assets/roster';
 import { typeBadge } from './selectScreen';
 
 /** 개발자 모드의 탭 */
-type DevTab = 'move' | 'map' | 'duration' | 'ailment' | 'theme' | 'league' | 'title';
+type DevTab = 'move' | 'map' | 'duration' | 'ailment' | 'theme' | 'league' | 'title' | 'news' | 'center' | 'battle';
 
 const SAVE_URL = '/__dev/move-settings';
 const SAVE_DELAY_MS = 400;
@@ -263,6 +265,11 @@ export class DevTools {
   /** '리그 설정' 탭 (리그별 CPU 팀·트레이너·포켓몬, 2026-10-21) */
   readonly leagueEditor: LeagueEditor;
   readonly titleEditor: TitleMatchEditor;
+  /** '뉴스' 탭 (주간 뉴스 문구·그림·팝업 미리보기, 2026-10-22) */
+  readonly newsPanel: NewsDevPanel;
+  /** '포켓몬센터'·'배틀' 그림 탭 (2026-10-23) */
+  readonly centerImages: UiImageDevPanel;
+  readonly battleImages: UiImageDevPanel;
   /** 지금 보고 있는 탭 */
   private mode: DevTab = 'move';
   private tabButtons: Array<[DevTab, HTMLButtonElement]> = [];
@@ -298,6 +305,33 @@ export class DevTools {
     this.themePanel = new UiThemePanel();
     this.leagueEditor = new LeagueEditor({ roster: options.roster });
     this.titleEditor = new TitleMatchEditor({ roster: options.roster });
+    this.newsPanel = new NewsDevPanel();
+    this.centerImages = new UiImageDevPanel({
+      title: '포켓몬센터 그림',
+      hint: '회복·입원 카드 그림을 끌어다 놓거나 칸을 클릭하세요. PNG로 변환해 public/assets/ui/center에 저장합니다.',
+      groups: [
+        {
+          title: '센터 카드',
+          slots: [
+            { slot: 'center:heal', label: '회복', path: 'ui/center/heal.png' },
+            { slot: 'center:hospital', label: '입원', path: 'ui/center/hospital.png' },
+          ],
+        },
+      ],
+    });
+    this.battleImages = new UiImageDevPanel({
+      title: '배틀 그림',
+      hint: '프리배틀·타이틀매치 카드 그림을 끌어다 놓거나 칸을 클릭하세요. PNG로 변환해 public/assets/ui/battle에 저장합니다.',
+      groups: [
+        {
+          title: '배틀 카드',
+          slots: [
+            { slot: 'battle:free', label: '프리배틀', path: 'ui/battle/free.png' },
+            { slot: 'battle:title', label: '타이틀매치', path: 'ui/battle/title.png' },
+          ],
+        },
+      ],
+    });
     this.root.append(
       header,
       this.moveBody,
@@ -307,6 +341,9 @@ export class DevTools {
       this.themePanel.root,
       this.leagueEditor.root,
       this.titleEditor.root,
+      this.newsPanel.root,
+      this.centerImages.root,
+      this.battleImages.root,
     );
     this.root.hidden = true;
     document.body.append(this.root);
@@ -335,6 +372,9 @@ export class DevTools {
       ['theme', 'UI 테마', '배틀 화면 양옆 교체 줄과 기술 칸의 색 테마를 따로 고릅니다'],
       ['league', '리그 설정', '리그마다 CPU 팀(트레이너·그림·포켓몬)을 입력합니다'],
       ['title', '타이틀 매치', '계절마다 타이틀 매치(난이도·형식·규정·상대 팀)를 고칩니다'],
+      ['news', '뉴스', '주간 뉴스 문구·그림·팝업 레이아웃을 미리 봅니다'],
+      ['center', '포켓몬센터', '포켓몬센터 회복·입원 카드 그림을 올립니다'],
+      ['battle', '배틀', '배틀 팝업의 프리배틀·타이틀매치 카드 그림을 올립니다'],
     ];
     for (const [mode, label, hint] of options) {
       const button = el('button', 'segment', label);
@@ -360,15 +400,29 @@ export class DevTools {
     this.themePanel.root.hidden = mode !== 'theme';
     this.leagueEditor.root.hidden = mode !== 'league';
     this.titleEditor.root.hidden = mode !== 'title';
+    this.newsPanel.root.hidden = mode !== 'news';
+    this.centerImages.root.hidden = mode !== 'center';
+    this.battleImages.root.hidden = mode !== 'battle';
     if (mode === 'map') this.mapPanel.refresh();
     if (mode === 'duration') this.durationPanel.refresh();
     if (mode === 'ailment') this.ailmentPanel.refresh();
     if (mode === 'theme') this.themePanel.refresh();
     if (mode === 'league') void this.leagueEditor.refresh();
     if (mode === 'title') void this.titleEditor.refresh();
+    if (mode === 'news') this.newsPanel.refresh();
+    if (mode === 'center') this.centerImages.refresh();
+    if (mode === 'battle') this.battleImages.refresh();
     // 리그 설정·타이틀 매치는 자동 저장이 아니라 [저장] 버튼으로 쓴다
     this.setStatus(
-      mode === 'league' ? '리그 설정은 [저장]을 눌러야 파일에 들어갑니다' : mode === 'title' ? '타이틀 매치는 [저장]을 눌러야 파일에 들어갑니다' : '바꾸면 자동으로 저장됩니다',
+      mode === 'league'
+        ? '리그 설정은 [저장]을 눌러야 파일에 들어갑니다'
+        : mode === 'title'
+          ? '타이틀 매치는 [저장]을 눌러야 파일에 들어갑니다'
+          : mode === 'news'
+            ? '뉴스는 [미리보기]·[주간 4건 예시]로 팝업을 확인합니다'
+            : mode === 'center' || mode === 'battle'
+              ? '그림을 끌어다 놓거나 칸을 클릭해 올립니다'
+              : '바꾸면 자동으로 저장됩니다',
     );
   }
 

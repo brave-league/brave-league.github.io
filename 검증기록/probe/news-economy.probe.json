@@ -1,0 +1,28 @@
+{
+  "multipliers": [
+    "power:×1.5",
+    "construction:×1.1",
+    "delivery:×1.1",
+    "center:÷1.5",
+    "pharmacy:×1.1",
+    "haunt:×1.1",
+    "polar:×1.1"
+  ],
+  "fit": {
+    "scrollHeight": 402,
+    "clientHeight": 402,
+    "lastBottom": 495,
+    "copyBottom": 560
+  },
+  "checks": {
+    "popup": true,
+    "weatherPlaceholder": true,
+    "weatherChips": true,
+    "economy": true,
+    "economyWithImage": true,
+    "allRowsVisible": true,
+    "noScroll": true,
+    "pager": true
+  },
+  "failed": []
+}

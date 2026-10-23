@@ -1,0 +1,31 @@
+{
+  "panel": {
+    "top": 146,
+    "bottom": 706
+  },
+  "checks": {
+    "bands": true,
+    "injuryStages": true,
+    "injuryRoll": true,
+    "injuryUnique": true,
+    "farm": true,
+    "bubble": true,
+    "alert": true,
+    "popup": true,
+    "popupRows": true,
+    "popupInside": true,
+    "popupClosed": true,
+    "bubbleSnoozed": true,
+    "alertRemains": true,
+    "boxOpened": true,
+    "boxBars": true,
+    "boxInjury": true,
+    "trainBlocked": true,
+    "trainBlockedLabel": true,
+    "gauges": true,
+    "fatigueText": true,
+    "injuryBadges": true,
+    "gaugesCentered": true
+  },
+  "failed": []
+}

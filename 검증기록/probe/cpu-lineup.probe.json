@@ -1,0 +1,33 @@
+{
+  "pickedVsWater": [
+    "grass",
+    "electric",
+    "water"
+  ],
+  "pickedVsMixed": [
+    "grass",
+    "water",
+    "electric"
+  ],
+  "byLevel": [
+    "water:50",
+    "grass:30",
+    "electric:20"
+  ],
+  "checks": {
+    "picksThree": true,
+    "typeLead": true,
+    "typeSet": true,
+    "fireExcluded": true,
+    "inputNotMutated": true,
+    "mixedLead": true,
+    "mixedFireExcluded": true,
+    "levelFallback": true,
+    "championPlayer": true,
+    "championStored": true,
+    "championTrainer": true,
+    "championNone": true,
+    "championKeepsRed": true
+  },
+  "failed": []
+}

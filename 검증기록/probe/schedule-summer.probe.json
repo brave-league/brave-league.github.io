@@ -1,0 +1,46 @@
+{
+  "labels": [
+    "주니어리그 1차전",
+    "주니어리그 2차전",
+    "주니어리그 3차전",
+    "주니어리그 4차전",
+    "주니어리그 5차전",
+    "주니어리그 6차전",
+    "주니어리그 7차전",
+    "주니어리그 결승",
+    "주니어리그 시상"
+  ],
+  "state": {
+    "days": 21,
+    "labels": [
+      "주니어리그 1차전",
+      "주니어리그 2차전",
+      "주니어리그 3차전",
+      "주니어리그 4차전",
+      "주니어리그 5차전",
+      "주니어리그 6차전",
+      "주니어리그 7차전",
+      "주니어리그 결승",
+      "주니어리그 시상"
+    ]
+  },
+  "checks": {
+    "farmShown": true,
+    "hasScheduleMenu": true,
+    "screenOpened": true,
+    "days": true,
+    "weeks": true,
+    "weekends": true,
+    "events": true,
+    "today": true,
+    "todayDay": true,
+    "todayEvent": true,
+    "leagueLabels": true,
+    "finalWeekend": true,
+    "header": true,
+    "seasonLarge": true,
+    "eventLines": true,
+    "todayText": true
+  },
+  "failed": []
+}

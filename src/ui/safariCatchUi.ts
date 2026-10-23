@@ -56,7 +56,11 @@ export interface SafariCatchHost {
   onCaught: (owned: OwnedPokemon) => Promise<'ranch' | 'box'>;
 }
 
-const BALLS: SafariBall[] = ['pokeball', 'greatball', 'ultraball'];
+export interface SafariCatchConfig {
+  ballType?: SafariBall;
+  ballCount?: number;
+  fleeReduction?: number;
+}
 const TIMING_COLOR: Record<GaugeGrade, string> = { core: '#ff4a3d', mid: '#ff9a1f', outer: '#8fa7c9' };
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
@@ -77,8 +81,15 @@ export class SafariCatchUi {
   private busy = false;
   /** 손에 든 아이템 (한 번 눌러 들고, 포켓몬을 누르면 쓰고, 빈 땅을 누르면 내려놓는다) */
   private held: { item: SafariItem; ghost: HTMLImageElement } | null = null;
+  private readonly ballType: SafariBall;
+  private ballsLeft: number;
+  private readonly fleeReduction: number;
+  private ballToggle: HTMLButtonElement | null = null;
 
-  constructor(private readonly host: SafariCatchHost) {
+  constructor(private readonly host: SafariCatchHost, config: SafariCatchConfig = {}) {
+    this.ballType = config.ballType ?? 'pokeball';
+    this.ballsLeft = Math.max(1, Math.floor(config.ballCount ?? 3));
+    this.fleeReduction = Math.max(0, config.fleeReduction ?? 0);
     // 팝업 층: BattleFX 가 이 안에 .fx-world 등을 만든다. 1280×720 그대로라 --u = 1px.
     this.fxField = el('div', 'safari-fx');
     host.root.append(this.fxField);
@@ -94,11 +105,12 @@ export class SafariCatchUi {
     this.menu.addEventListener('pointerdown', (event) => event.stopPropagation());
     this.ballMenu = el('div', 'safari-ball-menu');
     this.ballMenu.hidden = true;
-    for (const ball of BALLS) this.ballMenu.append(this.itemButton(ball, SAFARI_BALLS[ball].ko, true));
-    const ballToggle = this.itemButton('pokeball', '몬스터볼', false);
+    this.ballMenu.append(this.itemButton(this.ballType, SAFARI_BALLS[this.ballType].ko, true));
+    const ballToggle = this.itemButton(this.ballType, SAFARI_BALLS[this.ballType].ko, false);
     ballToggle.classList.add('is-toggle');
     ballToggle.dataset.toggle = 'ball';
     ballToggle.setAttribute('aria-expanded', 'false');
+    this.ballToggle = ballToggle;
     ballToggle.addEventListener('click', () => {
       if (this.busy) return;
       this.ballMenu.hidden = !this.ballMenu.hidden;
@@ -107,6 +119,7 @@ export class SafariCatchUi {
     const ballWrap = el('div', 'safari-ball-wrap');
     ballWrap.append(this.ballMenu, ballToggle);
     this.menu.append(ballWrap, this.itemButton('bait', '먹이', true), this.itemButton('rock', '돌', true));
+    this.updateBallCount();
     host.root.append(this.menu);
 
     // 미니게임 자리 (화면 아래 가운데, 메뉴 위)
@@ -149,13 +162,23 @@ export class SafariCatchUi {
   stateOf(id: string): CatchState {
     let state = this.states.get(id);
     if (!state) {
-      state = newCatchState();
+      state = newCatchState(this.fleeReduction);
       this.states.set(id, state);
     }
     return state;
   }
 
   /** 메뉴 칸 하나 (usable 이면 눌러 손에 들 수 있다) */
+  private updateBallCount(): void {
+    if (this.ballToggle) {
+      const count = this.ballToggle.querySelector('.safari-item-count');
+      if (count) count.textContent = `${this.ballsLeft}개`;
+      this.ballToggle.disabled = this.ballsLeft <= 0;
+    }
+    const menuItem = this.ballMenu.querySelector('.safari-item-count');
+    if (menuItem) menuItem.textContent = `${this.ballsLeft}개`;
+  }
+
   private itemButton(item: SafariItem, label: string, usable: boolean): HTMLButtonElement {
     const button = el('button', 'sky-button safari-item');
     button.type = 'button';
@@ -253,6 +276,9 @@ export class SafariCatchUi {
   // ── 볼 ───────────────────────────────────────────────────────
 
   private async throwBallAt(ball: SafariBall, id: string): Promise<void> {
+    if (this.ballsLeft <= 0) return;
+    this.ballsLeft -= 1;
+    this.updateBallCount();
     const target = this.host.mon(id)!;
     // 1) 미니게임
     this.phase = 'gauge';

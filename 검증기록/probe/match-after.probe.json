@@ -1,0 +1,22 @@
+{
+  "saved": {
+    "day": 5,
+    "period": "밤",
+    "money": 1500,
+    "flag": true
+  },
+  "checks": {
+    "farmShown": true,
+    "matchButton": true,
+    "screenOpened": true,
+    "battleStarted": true,
+    "resultOpened": true,
+    "backToFarm": true,
+    "buttonHidden": true,
+    "tabsUnblocked": true,
+    "evening": true,
+    "money": true,
+    "flag": true
+  },
+  "failed": []
+}

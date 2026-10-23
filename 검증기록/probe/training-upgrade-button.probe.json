@@ -1,0 +1,23 @@
+{
+  "rect": {
+    "button": [
+      371.984375,
+      617,
+      175.984375,
+      59
+    ],
+    "panel": [
+      170,
+      60,
+      940,
+      640
+    ]
+  },
+  "checks": {
+    "button": true,
+    "insidePanel": true,
+    "normalSize": true,
+    "visible": true
+  },
+  "failed": []
+}

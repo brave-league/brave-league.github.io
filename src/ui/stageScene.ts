@@ -28,6 +28,16 @@ export interface PickMonOptions {
   mons: OwnedPokemon[];
   byKey: Map<string, RosterEntry>;
   selectedId: string | null;
+  /** 카드 이름 오른쪽에 타입 아이콘 표시 (훈련 고르기) */
+  showTypes?: boolean;
+  /** 피로도 100 등으로 고를 수 없으면 이유 (카드 잠금) */
+  disabledReason?: (mon: OwnedPokemon, entry: RosterEntry) => string | null;
+  /** 카드에 붙일 상태 배지 (훈련 날씨: 노력치 2배/성공률 감소) */
+  badges?: (mon: OwnedPokemon, entry: RosterEntry) => Array<{ text: string; tone: 'up' | 'down' }>;
+  /** 여러 마리 고르기 (고른 순서 = 이 배열 순서) */
+  selectedIds?: string[];
+  /** 여러 마리일 때 최대 수 */
+  maxSelected?: number;
   onPick: (id: string) => void;
   /** 카드 셋째 줄 (예: 노력치 합계, 타입) */
   detail?: (mon: OwnedPokemon, entry: RosterEntry) => string;
@@ -41,12 +51,19 @@ export function pickMonList(options: PickMonOptions): HTMLElement {
   for (const mon of options.mons) {
     const entry = options.byKey.get(mon.speciesKey);
     if (!entry) continue;
-    const selected = mon.id === options.selectedId;
+    const order = options.selectedIds?.indexOf(mon.id) ?? -1;
+    const blocked = options.disabledReason?.(mon, entry) ?? null;
+    const selected = !blocked && (order >= 0 || mon.id === options.selectedId);
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'sky-mon-card';
     card.dataset.id = mon.id;
     card.classList.toggle('is-selected', selected);
+    if (blocked) {
+      card.disabled = true;
+      card.classList.add('is-blocked');
+      card.setAttribute('aria-disabled', 'true');
+    }
     card.setAttribute('aria-pressed', String(selected));
     const face = el('span', 'sky-mon-face');
     const img = document.createElement('img');
@@ -56,12 +73,36 @@ export function pickMonList(options: PickMonOptions): HTMLElement {
     face.append(img);
     const badge = options.badge?.(mon, entry);
     if (badge) face.append(el('span', 'sky-mon-order stage-pick-badge', badge));
+    if (order >= 0 && (options.maxSelected ?? 1) > 1) {
+      face.append(el('span', 'stage-pick-order', String(order + 1)));
+    }
     const info = el('span', 'sky-mon-info');
-    info.append(el('strong', 'sky-mon-name', mon.nickname || entry.ko), el('span', 'sky-mon-level', `Lv.${mon.level}`));
+    const nameRow = el('span', 'stage-pick-name-row');
+    nameRow.append(el('strong', 'sky-mon-name', mon.nickname || entry.ko));
+    if (options.showTypes) {
+      for (const type of entry.types) {
+        const icon = document.createElement('img');
+        icon.className = 'stage-pick-type';
+        icon.src = `${ASSET_BASE}ui/brave/types/${type.toLowerCase()}.png`;
+        icon.alt = '';
+        icon.draggable = false;
+        nameRow.append(icon);
+      }
+    }
+    info.append(nameRow, el('span', 'sky-mon-level', `Lv.${mon.level}`));
+    const badges = options.badges?.(mon, entry) ?? [];
+    if (badges.length > 0) {
+      const badgeRow = el('span', 'stage-pick-badges');
+      for (const badge of badges) {
+        badgeRow.append(el('span', `stage-pick-badge is-${badge.tone}`, badge.text));
+      }
+      info.append(badgeRow);
+    }
     const detail = options.detail?.(mon, entry);
     if (detail) info.append(el('span', 'sky-mon-hp', detail));
+    if (blocked) info.append(el('span', 'sky-mon-block', blocked));
     card.append(face, info);
-    card.addEventListener('click', () => options.onPick(mon.id));
+    card.addEventListener('click', () => { if (!blocked) options.onPick(mon.id); });
     grid.append(card);
   }
   return grid;

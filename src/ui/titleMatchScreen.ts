@@ -6,6 +6,7 @@
 // Esc: 상세 → 목록, 목록 → 나가기.
 import { ASSET_BASE, portraitUrl, type RosterEntry } from '../assets/roster';
 import { ownedStats } from '../app/career';
+import { canParticipate, participationBlockReason } from '../app/fatigue';
 import {
   battleLevel,
   ineligibleReason,
@@ -239,7 +240,9 @@ export class TitleMatchScreen {
     for (const mon of this.options.party) {
       const entry = this.options.byKey.get(mon.speciesKey);
       if (!entry) continue;
-      const reason = ineligibleReason(entry, mon, match.rules);
+      const ruleReason = ineligibleReason(entry, mon, match.rules);
+      const fatigueReason = canParticipate(mon) ? null : participationBlockReason(mon);
+      const reason = [ruleReason, fatigueReason].filter(Boolean).join(' · ') || null;
       const order = this.selected.indexOf(mon.id);
       const card = el('button', `title-mon${order >= 0 ? ' is-selected' : ''}${reason ? ' is-blocked' : ''}`);
       card.type = 'button';

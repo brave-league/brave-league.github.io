@@ -1,0 +1,29 @@
+{
+  "face": {
+    "src": "http://127.0.0.1:5174/assets/league/trainers/trainer-41.png?v=1792655316407",
+    "naturalWidth": 256,
+    "complete": true
+  },
+  "foeLevels": [
+    "Lv.50",
+    "Lv.50",
+    "Lv.50",
+    "Lv.50",
+    "Lv.50",
+    "Lv.50"
+  ],
+  "checks": {
+    "farmShown": true,
+    "matchButton": true,
+    "screenOpened": true,
+    "trainerFace": true,
+    "src": true,
+    "loaded": true,
+    "visible": true,
+    "playerTrainerFace": true,
+    "trainerNames": true,
+    "vsTop": true,
+    "levelCap": true
+  },
+  "failed": []
+}

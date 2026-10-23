@@ -11,7 +11,7 @@
 // 이 파일은 브라우저 자료(DATA)에 기대지 않는다 — vite.config.ts 가 저장할 때 같은 normalize 로 거른다.
 // 2단계(등록·일정·경기·승강·뉴스)는 따로 만든다. 사용자 결정:
 //  - 여름·겨울 리그, 그 전 계절 3주차에 로스터 등록. 정규 3판 2선(판마다 6마리 중 3마리), 결승 5판 3선.
-//  - 모든 리그가 같은 달력: 월·수·금 7라운드(1주 월수금 · 2주 월수금 · 3주 월), 3주차 토 1·2위 결승, 3주차 일 시상.
+//  - 모든 리그가 같은 달력: 화·목·토 7라운드(1주 화목토 · 2주 화목토 · 3주 화), 3주차 토 1·2위 결승, 3주차 일 시상.
 //  - 8명 리그(주니어·슈퍼)는 7라운드 = 모두와 한 번씩(풀리그).
 //  - 12명 리그(하이퍼·마스터·브레이브)는 스위스 방식 7라운드: 1라운드는 무작위로 짝, 2라운드부터 승점(승 3·무 1, 동점이면 판 득실)이
 //    비슷한 사람끼리 붙이고 이미 만난 상대는 피한다. 11명 중 7명과 싸우고, 7라운드 순위 1·2위가 결승.
@@ -85,6 +85,13 @@ export interface LeagueTrainer {
 
 export interface LeagueSettings {
   trainers: LeagueTrainer[];
+  /** 리그별로 쓸 맵 key (maps.json). 빈 문자열이면 현재 맵을 쓴다 */
+  maps: Record<LeagueId, string>;
+}
+
+/** 리그별 맵 기본값 (비어 있음 = 현재 맵) */
+export function emptyLeagueMaps(): Record<LeagueId, string> {
+  return { junior: '', super: '', hyper: '', master: '', brave: '' };
 }
 
 const DEFAULT_COLORS = ['#d83a3a', '#2f7fd8', '#2e9e4f', '#e0a51c', '#8a4fd6', '#e06b1c', '#2bb3b3', '#c2477f'];
@@ -123,7 +130,10 @@ export function emptyMember(species = ''): LeagueMember {
 }
 
 export function emptyLeagueSettings(): LeagueSettings {
-  return { trainers: Array.from({ length: CPU_TRAINER_COUNT }, (_, i) => emptyTrainer(i)) };
+  return {
+    trainers: Array.from({ length: CPU_TRAINER_COUNT }, (_, i) => emptyTrainer(i)),
+    maps: emptyLeagueMaps(),
+  };
 }
 
 /**
@@ -209,7 +219,14 @@ export function normalizeTrainer(value: unknown, index: number): LeagueTrainer {
 /** 저장 파일·요청 본문을 믿지 않고 맞춘다: CPU 트레이너 51명, 리그별 로스터 6마리·기술 4개, 레벨 1~100 */
 export function normalizeLeagueSettings(value: unknown): LeagueSettings {
   const raw = isObject(value) && Array.isArray(value.trainers) ? (value.trainers as unknown[]) : [];
-  return { trainers: Array.from({ length: CPU_TRAINER_COUNT }, (_, i) => normalizeTrainer(raw[i], i)) };
+  const maps = emptyLeagueMaps();
+  if (isObject(value) && isObject(value.maps)) {
+    for (const id of LEAGUE_IDS) maps[id] = str(value.maps[id], 80);
+  }
+  return {
+    trainers: Array.from({ length: CPU_TRAINER_COUNT }, (_, i) => normalizeTrainer(raw[i], i)),
+    maps,
+  };
 }
 
 /** 게임이 읽는 리그 데이터 (public/assets/data/leagues.json). 파일이 없으면 빈 틀 */

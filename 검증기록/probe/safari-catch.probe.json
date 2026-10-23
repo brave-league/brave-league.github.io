@@ -1,11 +1,17 @@
 {
   "menu": [
-    "몬스터볼",
+    "슈퍼볼",
     "먹이",
     "돌"
   ],
+  "counts": [
+    "3개",
+    "3개",
+    "∞",
+    "∞"
+  ],
   "caught": [
-    "썬더라이 Lv.6"
+    "해너츠 Lv.8"
   ],
   "checks": {
     "baseCaterpie": true,
@@ -25,7 +31,7 @@
     "inSafari": true,
     "menu3": true,
     "ballMenu": true,
-    "infinite": true,
+    "counts": true,
     "menuBottomCenter": true,
     "clickHolds": true,
     "ghostFollows": true,

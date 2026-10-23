@@ -129,7 +129,7 @@ export function portraitUrl(entry: RosterEntry, shiny = false, female = false): 
     if (shiny && entry.femaleShiny?.portrait) return `${ASSET_BASE}portrait-shiny-female/${entry.key}.png`;
     if (entry.female?.portrait) return `${ASSET_BASE}portrait-female/${entry.key}.png`;
   }
-  return shiny && entry.shiny?.portrait
-    ? `${ASSET_BASE}portrait-shiny/${entry.key}.png`
-    : `${ASSET_BASE}portrait/${entry.key}.png`;
+  if (shiny && entry.shiny?.portrait) return `${ASSET_BASE}portrait-shiny/${entry.key}.png`;
+  // 폼 초상화가 없으면 기본 모습(번호) 초상화로 (2026-10-22: 리그 설정의 폼이 인게임에서 깨지던 문제)
+  return `${ASSET_BASE}portrait/${entry.portrait ? entry.key : entry.no}.png`;
 }

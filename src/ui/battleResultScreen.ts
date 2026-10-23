@@ -18,6 +18,8 @@ export interface BattleResultOptions {
   saveError?: string;
   /** 타이틀 매치 결과면 (2026-10-21): 매치 이름·첫 클리어 골드·연습 경기 여부 */
   title?: { name: string; gold: number; practice: boolean };
+  /** 친선전 결과면 (2026-10-21): 상대 트레이너 이름·승리 보상 (패배·무승부는 0) */
+  friendly?: { name: string; gold: number };
   onConfirm: () => Promise<void> | void;
 }
 
@@ -68,31 +70,53 @@ export class BattleResultScreen {
   private render(animate = false): void {
     const head = el('header', 'sky-scene-head');
     const titleMatch = this.options.title;
-    const kicker = el('p', 'sky-scene-kicker', titleMatch ? '타이틀 매치 결과' : '프리배틀 결과');
+    const friendly = this.options.friendly;
+    const kicker = el('p', 'sky-scene-kicker', friendly ? '친선전 결과' : titleMatch ? '타이틀 매치 결과' : '프리배틀 결과');
     // 타이틀 매치에서 이기면 '<매치 이름> 클리어!' (2026-10-21)
-    const titleText = this.options.draw ? '무승부' : this.options.win ? (titleMatch ? `${titleMatch.name} 클리어!` : '승리!') : '패배…';
+    const titleText = this.options.draw
+      ? '무승부'
+      : this.options.win
+        ? friendly
+          ? '승리!'
+          : titleMatch
+            ? `${titleMatch.name} 클리어!`
+            : '승리!'
+        : '패배…';
     const title = el('h2', 'sky-scene-title', titleText);
     title.id = this.headingId;
     title.classList.add(this.options.win ? 'is-win' : this.options.draw ? 'is-draw' : 'is-lose');
     const lead = el(
       'p',
       'sky-scene-lead',
-      // 타이틀 매치: 보상 정보만 (경험치는 아래 게이지에 글과 같이 보인다)
-      titleMatch
-        ? !this.options.win
-          ? '보상 없음 — 이기면 첫 클리어 보상을 받습니다.'
-          : titleMatch.practice
-            ? '연습 경기 — 이미 클리어한 매치라 보상이 없습니다.'
-            : `보상 ${titleMatch.gold.toLocaleString('ko-KR')} G`
-        : this.options.win
-          ? this.options.rows.some((row) => row.gain > 0)
-            ? `야생 경험치 ${this.options.totalGain.toLocaleString()} EXP 를 ${this.options.rows.length}마리로 나눠 받았습니다.`
-            : '이미 최대 레벨입니다.'
-          : '이기면 경험치를 얻습니다.',
+      // 친선전: 승리 보상만. 타이틀 매치: 보상 정보만. 프리배틀: 경험치.
+      friendly
+        ? this.options.win
+          ? `승리 보상 ${friendly.gold.toLocaleString('ko-KR')} G`
+          : '보상 없음 — 이겨야 1,000 G를 받습니다.'
+        : titleMatch
+          ? !this.options.win
+            ? '보상 없음 — 이기면 첫 클리어 보상을 받습니다.'
+            : titleMatch.practice
+              ? '연습 경기 — 이미 클리어한 매치라 보상이 없습니다.'
+              : `보상 ${titleMatch.gold.toLocaleString('ko-KR')} G`
+          : this.options.win
+            ? this.options.rows.some((row) => row.gain > 0)
+              ? `야생 경험치 ${this.options.totalGain.toLocaleString()} EXP 를 ${this.options.rows.length}마리로 나눠 받았습니다.`
+              : '이미 최대 레벨입니다.'
+            : '이기면 경험치를 얻습니다.',
     );
-    lead.dataset.reward = titleMatch && this.options.win && !titleMatch.practice ? String(titleMatch.gold) : '0';
+    lead.dataset.reward = friendly
+      ? this.options.win
+        ? String(friendly.gold)
+        : '0'
+      : titleMatch && this.options.win && !titleMatch.practice
+        ? String(titleMatch.gold)
+        : '0';
     head.append(kicker, title, lead);
-    if (titleMatch) {
+    if (friendly) {
+      const names = this.options.wilds.map((wild) => `${wild.entry.ko} Lv.${wild.level}`).join(' · ');
+      head.append(el('p', 'sky-scene-sub', `${friendly.name}와의 친선전: ${names}`));
+    } else if (titleMatch) {
       const names = this.options.wilds.map((wild) => `${wild.entry.ko} Lv.${wild.level}`).join(' · ');
       head.append(el('p', 'sky-scene-sub', `${titleMatch.name}: ${names}`));
     } else if (this.options.wilds.length > 0) {

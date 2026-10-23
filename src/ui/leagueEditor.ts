@@ -25,6 +25,8 @@ import {
 } from '../app/league';
 import { el } from './dom';
 import { buildPickLists, MemberKit, memberWarnings, type PickOption } from './memberEditor';
+import { fillEmptyRosters, type FillReport } from '../app/leagueFill';
+import { loadMaps, mapList } from '../game/maps';
 import './leagueEditor.css';
 
 const SAVE_URL = '/__dev/league-settings';
@@ -59,6 +61,8 @@ export class LeagueEditor {
   private itemOptions: PickOption[] = [];
   private byKey = new Map<string, RosterEntry>();
   private loading: Promise<void> | null = null;
+  /** 마지막 자동 채우기 결과 (probe·디버그용) */
+  lastFill: FillReport | null = null;
   private readonly kit = new MemberKit({
     byKey: () => this.byKey,
     speciesOptions: () => this.speciesOptions,
@@ -77,11 +81,23 @@ export class LeagueEditor {
     revert.type = 'button';
     revert.dataset.action = 'league-revert';
     revert.addEventListener('click', () => this.revert());
+    // 빈 리그 로스터를 시작 리그 6마리로 채운다 (레벨·진화·기술·개체값·도구를 그 리그 규칙에 맞춰, src/app/leagueFill.ts). [저장]해야 파일에 들어간다
+    const fill = el('button', 'btn-small', '빈 리그 자동 채우기');
+    fill.type = 'button';
+    fill.dataset.action = 'league-fill';
+    fill.addEventListener('click', () => {
+      if (!this.settings) return;
+      const report = fillEmptyRosters(this.settings, this.options.roster());
+      this.lastFill = report;
+      this.render();
+      this.setStatus(`빈 리그 ${report.rosters}칸(${report.members}마리)을 채웠습니다 · 종 바뀜 ${report.changes.length} — [저장]을 눌러야 파일에 들어갑니다`, 'warn');
+    });
     head.append(
       el('p', 'dev-hint', `CPU 트레이너 ${CPU_TRAINER_COUNT}명(리그 5개 8·8·12·12·12명 − 플레이어)을 입력합니다. 트레이너는 승강으로 리그를 오가며, 왼쪽은 시작 리그로 나눠 보입니다. 저장하면 scripts/league-settings.json 과 게임 데이터에 같이 들어갑니다.`),
       this.leagueTabs,
       save,
       revert,
+      fill,
       this.status,
     );
     const body = el('div', 'dev-league-body');
@@ -109,6 +125,11 @@ export class LeagueEditor {
     if (!this.loading) {
       this.loading = (async () => {
         this.buildLists();
+        try {
+          await loadMaps();
+        } catch (error) {
+          console.warn('리그 설정: 맵 목록을 읽지 못했습니다.', error);
+        }
         this.settings = await loadLeagueSettings(ASSET_BASE);
         this.savedJson = JSON.stringify(this.settings);
         this.render();
@@ -326,8 +347,43 @@ export class LeagueEditor {
       this.render();
     });
     const warnings = el('ul', 'dev-league-warnings');
-    this.form.replaceChildren(top, rosterTabs, note, members, add, warnings);
+    this.form.replaceChildren(this.renderMaps(), top, rosterTabs, note, members, add, warnings);
     this.renderWarnings();
+  }
+
+  /** 리그별 맵 선택 (maps.json 의 key). 빈 값 = 현재 맵 */
+  private renderMaps(): HTMLElement {
+    const wrap = el('div', 'dev-league-maps');
+    const head = el('div', 'dev-league-maps-head');
+    head.append(el('strong', '', '리그별 맵'), el('span', 'dev-hint', '비우면 그 리그 경기는 현재 맵을 씁니다 · [저장]해야 반영됩니다.'));
+    const grid = el('div', 'dev-league-map-grid');
+    const maps = mapList();
+    for (const id of LEAGUE_IDS) {
+      const label = el('label', 'dev-league-field dev-league-map');
+      label.append(el('span', '', `${LEAGUE_KO[id].replace(' 리그', '')} 맵`));
+      const select = document.createElement('select');
+      select.dataset.mapLeague = id;
+      const none = document.createElement('option');
+      none.value = '';
+      none.textContent = '기본 (현재 맵)';
+      select.append(none);
+      for (const map of maps) {
+        const option = document.createElement('option');
+        option.value = map.key;
+        option.textContent = map.ko || map.key;
+        select.append(option);
+      }
+      const stored = this.settings!.maps[id] ?? '';
+      select.value = stored && maps.some((map) => map.key === stored) ? stored : '';
+      select.addEventListener('change', () => {
+        this.settings!.maps[id] = select.value;
+        this.changed();
+      });
+      label.append(select);
+      grid.append(label);
+    }
+    wrap.append(head, grid);
+    return wrap;
   }
 
   private textField(label: string, value: string, field: string, set: (v: string) => void): HTMLElement {
@@ -440,6 +496,8 @@ export class LeagueEditor {
       this.savedJson = JSON.stringify(this.settings);
       this.render();
       this.setStatus('저장됨', 'ok');
+      // 친선전 화면은 리그 데이터를 한 번 캐시한다 — 저장 뒤 새 그림·이름이 바로 보이게 알린다 (2026-10-22).
+      window.dispatchEvent(new Event('pbl:league-settings-saved'));
       return true;
     } catch (error) {
       this.setStatus(`저장하지 못했습니다: ${(error as Error).message}`, 'error');

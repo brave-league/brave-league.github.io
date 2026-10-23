@@ -1,0 +1,53 @@
+/*
+ * 날짜 전환 연출 (src/ui/dayTransition.ts).
+ * 행동 결과를 닫은 뒤 검은 화면으로 페이드 인 → 중앙 두 줄("봄" / "5일") → 페이드아웃.
+ * 그 사이에 CPU 리그 시뮬레이션이 돌아간다.
+ */
+.day-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 2100;
+  display: grid;
+  place-items: center;
+  background: #000;
+  opacity: 0;
+  transition: opacity 560ms ease-out;
+  pointer-events: auto;
+  user-select: none;
+}
+.day-transition.is-shown {
+  opacity: 1;
+}
+.day-transition.is-leaving {
+  transition: opacity 720ms ease-in;
+  opacity: 0;
+}
+.day-transition-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: #ffffff;
+  font-family: var(--font-ui);
+  text-align: center;
+  text-shadow: 0 0 18px rgba(255, 255, 255, 0.22);
+}
+.day-transition-season {
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  line-height: 1;
+  opacity: 0.92;
+}
+.day-transition-day {
+  font-size: 72px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .day-transition,
+  .day-transition.is-leaving {
+    transition: none;
+  }
+}

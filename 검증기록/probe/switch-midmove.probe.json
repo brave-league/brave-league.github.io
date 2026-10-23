@@ -1,0 +1,23 @@
+{
+  "dropOk": true,
+  "stateBeforeDrop": "attack",
+  "after": {
+    "shown": 1,
+    "start": 0,
+    "bench": 1
+  },
+  "checks": {
+    "farmShown": true,
+    "battleStarted": true,
+    "bench": true,
+    "attackObserved": true,
+    "aiStillBlocked": true,
+    "attackForDrag": true,
+    "slotFound": true,
+    "dropOk": true,
+    "switched": true,
+    "switchedToBench": true,
+    "benchActive": true
+  },
+  "failed": []
+}

@@ -332,3 +332,165 @@
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
+
+/* 경험치 게이지 (2026-10-23) */
+.mi-exp {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.mi-exp-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  color: var(--mi-dim);
+  font-family: var(--font-text);
+  font-size: 16px;
+  line-height: 1.2;
+}
+.mi-exp-value {
+  color: #d8e6ff;
+  font-family: var(--font-ui);
+  font-size: 15px;
+}
+.mi-exp-track {
+  height: 12px;
+  overflow: hidden;
+  border: 1px solid #3a4258;
+  border-radius: 999px;
+  background: #1b2440;
+}
+.mi-exp-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #6fd3ff, #2c8ee8);
+  box-shadow: 0 0 6px rgba(80, 180, 255, 0.5);
+}
+
+/* 정보창 가로 확장 + 글자 균형 (2026-10-23) */
+.mi-panel {
+  width: 500px;
+  gap: 7px;
+}
+.mi-name { font-size: 22px !important; }
+.mi-level { font-size: 16px !important; }
+.mi-sub { font-size: 14px !important; }
+.mi-type { font-size: 13px !important; }
+.mi-v-badge { font-size: 11px !important; }
+.mi-ability-label { font-size: 13px !important; }
+.mi-ability-name { font-size: 17px !important; }
+.mi-ability-desc {
+  font-size: 16px !important;
+  line-height: 1.55 !important;
+}
+.mi-move-name { font-size: 16px !important; }
+.mi-move-pp { font-size: 12px !important; }
+.mi-exp {
+  width: 360px;
+  justify-self: start;
+}
+.mi-exp-line { font-size: 15px !important; }
+.mi-exp-value { font-size: 14px !important; }
+.mi-exp-track { height: 10px; }
+.mi-hex-label { font-size: 13px !important; }
+.mi-hex-value { font-size: 14px !important; }
+.mi-hex-judge { font-size: 12px !important; }
+
+/* 플레이어 목장: 정보창을 아래까지 세로로 길게 (2026-10-23) */
+.dev-home-screen.is-player .mi-panel {
+  bottom: 14px !important;
+  min-height: 560px;
+  align-content: space-between;
+}
+
+/* 정보창 상단: 초상화·이름·타입/성격 가운데 정렬 (2026-10-23) */
+.mi-head {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+}
+.mi-head-text {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.mi-title {
+  justify-content: center;
+  width: 100%;
+}
+.mi-type-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+.mi-types { justify-content: center; }
+.mi-type-row .mi-sub { margin-top: 0; }
+
+/* 경험치·피로도 게이지 + 부상 배지 (2026-10-23) */
+.mi-gauges {
+  width: min(360px, 100%);
+  justify-self: center;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mi-gauge-row {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr) auto;
+  gap: 7px;
+  align-items: center;
+}
+.mi-gauge-label {
+  color: var(--mi-dim);
+  font-family: var(--font-text);
+  font-size: 14px;
+}
+.mi-gauge-value {
+  color: #d8e6ff;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.mi-fatigue-track {
+  height: 10px;
+  overflow: hidden;
+  border: 1px solid #3a4258;
+  border-radius: 999px;
+  background: #1b2440;
+}
+.mi-fatigue-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+.mi-fatigue-row.is-unable .mi-gauge-value {
+  color: #ff9a9a;
+  font-weight: 700;
+}
+.mi-injuries {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+.mi-injury {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px 2px 3px;
+  border-radius: 999px;
+  background: #ffe0dd;
+  color: #8e2a22;
+  font-family: var(--font-ui);
+  font-size: 12px;
+}
+.mi-injury img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}

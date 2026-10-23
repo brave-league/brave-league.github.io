@@ -1,6 +1,6 @@
 // 외출 > 아르바이트 팝업 (2026-10-20, 규칙 src/app/partTime.ts, 장면 src/ui/stageScene.ts).
 // 배틀 로비와 같은 크기의 스카이 판, 제목 앞 모래시계.
-//  알바 고르기: 4+3 카드(시설 배경 미리보기·이름·우대 타입(성공률 +10%)·수당) → 누르면 포켓몬 고르기 / [뒤로] = 닫기(턴 없음)
+//  알바 고르기: 4+3 카드(시설 배경 미리보기·이름·우대 타입(시급 +20%)·수당) → 누르면 포켓몬 고르기 / [뒤로] = 닫기(턴 없음)
 //  포켓몬 고르기: 목장 포켓몬 카드(우대 타입이면 '우대') → [다음] / [뒤로]
 //  준비: 시설 배경 위 포켓몬 → [아르바이트 시작] / [뒤로]
 //  일하는 중: 5초 좌우 왕복 + 게이지 + '아르바이트 중...', 게이지 밑에 1초마다 문구 한 줄(실패 문구는 빨강). 버튼 없음.
@@ -18,6 +18,11 @@ import {
   type PartTimeJob,
   type PartTimeRoll,
 } from '../app/partTime';
+import { isEconomyDown, multiplierLabel, partTimeMultiplier } from '../app/economy';
+import { canParticipate, participationBlockReason } from '../app/fatigue';
+import { partTimeSkillBonus, partTimeWageMultiplier } from '../app/partTimeUpgrades';
+import { PART_TIME_UPGRADE_CATEGORIES, buyPartTimeUpgrade, partTimeLevel, type PartTimeUpgradeId } from '../app/partTimeUpgrades';
+import { UpgradePanel } from './upgradePanel';
 import { DATA } from '../game/data';
 import type { CareerSaveV1, OwnedPokemon } from '../shared/types';
 import { turnCostIcon } from './battleLobby';
@@ -28,7 +33,7 @@ import './battleLobby.css';
 import './trainingScreen.css';
 import './partTimeScreen.css';
 
-export type PartTimePhase = 'jobs' | 'pick' | 'ready' | 'working' | 'result';
+export type PartTimePhase = 'jobs' | 'pick' | 'ready' | 'working' | 'result' | 'upgrade';
 
 /** 포켓몬이 서는 자리와 왕복 범위 (판 px) */
 const MON_HOME_X = 300;
@@ -44,6 +49,8 @@ export interface PartTimeOutcome {
 export interface PartTimeScreenOptions {
   career: CareerSaveV1;
   byKey: Map<string, RosterEntry>;
+  /** 업그레이드 구매를 바로 저장한다 */
+  onSave: (career: CareerSaveV1) => Promise<void>;
   /** 창이 닫혔다. 일을 마쳤으면 결과(돈을 넣고 턴을 넘길 것), 시작 전에 그만뒀으면 null */
   onClose: (outcome: PartTimeOutcome | null) => void;
 }
@@ -58,6 +65,8 @@ export class PartTimeScreen {
   workMs = 5000;
 
   private readonly options: PartTimeScreenOptions;
+  private career: CareerSaveV1;
+  private upgrading = false;
   private readonly panel: HTMLElement;
   private readonly mons: OwnedPokemon[];
   private phase: PartTimePhase = 'jobs';
@@ -72,8 +81,9 @@ export class PartTimeScreen {
 
   constructor(options: PartTimeScreenOptions) {
     this.options = options;
+    this.career = options.career;
     this.mons = partyMons(options.career, options.byKey).filter((mon) => options.byKey.has(mon.speciesKey));
-    this.monId = this.mons[0]?.id ?? null;
+    this.monId = this.mons.find((mon) => canParticipate(mon))?.id ?? null;
     this.root = el('div', 'sky-scene-backdrop parttime-backdrop');
     useSkyArt(this.root);
     this.root.hidden = true;
@@ -134,6 +144,10 @@ export class PartTimeScreen {
     if (event.code !== 'Escape') return;
     event.preventDefault();
     event.stopPropagation();
+    if (this.phase === 'upgrade') {
+      this.closeUpgrade();
+      return;
+    }
     // 고르기·준비 단계는 한 단계 뒤로(첫 단계면 닫기), 결과는 닫기. 일하는 중에는 막는다.
     if (this.phase === 'jobs' || this.phase === 'result') this.close();
     else if (this.phase !== 'working') this.back();
@@ -151,6 +165,14 @@ export class PartTimeScreen {
   }
 
   private renderHead(): HTMLElement {
+    if (this.phase === 'upgrade') {
+      const head = el('header', 'sky-scene-head training-upgrade-head');
+      head.append(el('p', 'training-upgrade-kicker', '아르바이트'));
+      head.append(el('h2', 'training-upgrade-title', '아르바이트 업그레이드'));
+      head.append(el('p', 'training-upgrade-lead', '시설을 업그레이드해 아르바이트 효율을 높이세요.'));
+      head.append(el('span', 'training-upgrade-money', `소지금 ${this.career.player.money.toLocaleString('ko-KR')}G`));
+      return head;
+    }
     const head = el('header', 'sky-scene-head');
     const title = el('h2', 'sky-scene-title training-title');
     title.append(turnCostIcon(), el('span', '', this.job && this.phase !== 'jobs' ? `아르바이트 · ${this.job.name}` : '아르바이트'));
@@ -162,7 +184,7 @@ export class PartTimeScreen {
       this.phase === 'jobs'
         ? '어떤 아르바이트를 할까요?'
         : this.phase === 'pick'
-          ? '일할 포켓몬을 고르세요. 우대 타입이면 성공률이 10% 오릅니다.'
+          ? '일할 포켓몬을 고르세요. 우대 타입이면 시급이 20% 오릅니다.'
           : this.phase === 'ready'
             ? '[아르바이트 시작]을 누르면 5초 동안 일합니다.'
             : '';
@@ -172,6 +194,22 @@ export class PartTimeScreen {
 
   private renderBody(): HTMLElement {
     const body = el('div', 'sky-scene-body training-body');
+    if (this.phase === 'upgrade') {
+      body.classList.add('is-upgrade');
+      const panel = new UpgradePanel({
+        categories: PART_TIME_UPGRADE_CATEGORIES,
+        levels: {
+          career: partTimeLevel(this.career, 'career'),
+          skill: partTimeLevel(this.career, 'skill'),
+          knowhow: partTimeLevel(this.career, 'knowhow'),
+        },
+        money: this.career.player.money,
+        busy: this.upgrading,
+        onBuy: (id) => void this.buyUpgrade(id as PartTimeUpgradeId),
+      });
+      body.append(panel.root);
+      return body;
+    }
     if (this.phase === 'jobs') {
       body.append(this.renderJobs());
     } else if (this.mons.length === 0) {
@@ -184,9 +222,12 @@ export class PartTimeScreen {
           byKey: this.options.byKey,
           selectedId: this.monId,
           onPick: (id) => {
+            const picked = this.mons.find((mon) => mon.id === id);
+            if (!picked || !canParticipate(picked)) return;
             this.monId = id;
             this.render();
           },
+          disabledReason: (mon) => (canParticipate(mon) ? null : (participationBlockReason(mon) ?? '행동불가')),
           detail: (_mon, entry) => entry.types.map(typeKo).join(' · '),
           badge: (_mon, entry) => (isPreferred(entry, job) ? '우대' : null),
         }),
@@ -202,6 +243,7 @@ export class PartTimeScreen {
 
   private renderJobs(): HTMLElement {
     const grid = el('div', 'parttime-jobs');
+    const currentEntry = this.current ? this.options.byKey.get(this.current.speciesKey) : undefined;
     for (const job of PART_TIME_JOBS) {
       const card = document.createElement('button');
       card.type = 'button';
@@ -212,12 +254,27 @@ export class PartTimeScreen {
       thumb.src = `${ASSET_BASE}ui/parttime/${job.id}.png`;
       thumb.alt = '';
       thumb.draggable = false;
+      const economy = partTimeMultiplier(this.career, job.id);
+      const wage = currentEntry ? partTimeWageMultiplier(this.career, currentEntry, job) : 1;
+      const multiplier = economy * wage;
+      const pay = el('span', 'parttime-pay', `하루 0 ~ ${Math.round(800 * multiplier).toLocaleString('ko-KR')}G`);
+      if (multiplier !== 1) {
+        const specialDown = isEconomyDown(this.career, job.id);
+        const label = specialDown ? `÷${(1 / multiplier).toFixed(1)}` : multiplierLabel(multiplier);
+        pay.append(
+          el(
+            'span',
+            `parttime-pay-mult ${multiplier > 1 ? 'is-up' : 'is-down'}`,
+            `${label} ${multiplier > 1 ? '상승' : '하락'}`,
+          ),
+        );
+      }
       card.append(
         thumb,
         el('strong', 'parttime-name', job.name),
-        el('span', 'parttime-pref', `우대 타입: ${job.preferred.map(typeKo).join('·')}`),
-        el('span', 'parttime-bonus', '(성공률 +10%)'),
-        el('span', 'parttime-pay', '수당 0 ~ 800G'),
+        el('span', 'parttime-pref', `우대 타입 ${job.preferred.map(typeKo).join('·')}`),
+        el('span', 'parttime-bonus', '(시급 +20%)'),
+        pay,
       );
       card.addEventListener('click', () => this.chooseJob(job));
       grid.append(card);
@@ -248,7 +305,7 @@ export class PartTimeScreen {
       const job = this.job!;
       const entry = this.current ? this.options.byKey.get(this.current.speciesKey) : undefined;
       const pref = entry && isPreferred(entry, job);
-      wrap.append(el('p', 'sky-scene-note training-hint', pref ? '우대 타입! 성공률이 10% 오릅니다.' : `우대 타입: ${job.preferred.map(typeKo).join('·')}`));
+      wrap.append(el('p', 'sky-scene-note training-hint', pref ? '우대 타입! 시급이 20% 오릅니다.' : `우대 타입: ${job.preferred.map(typeKo).join('·')}`));
       return wrap;
     }
     const track = el('div', 'training-gauge');
@@ -280,6 +337,11 @@ export class PartTimeScreen {
       button.addEventListener('click', onClick);
       foot.append(button);
     };
+    if (this.phase === 'upgrade') {
+      add('닫기', 'close-upgrade', () => this.closeUpgrade(), true);
+      return foot;
+    }
+    if (this.phase === 'jobs' || this.phase === 'ready') add('업그레이드', 'open-upgrade', () => this.openUpgrade());
     if (this.phase === 'jobs') {
       add('뒤로', 'quit', () => this.close());
     } else if (this.phase === 'pick') {
@@ -287,7 +349,7 @@ export class PartTimeScreen {
       add('다음', 'choose', () => void this.toReady(), true, !this.current);
     } else if (this.phase === 'ready') {
       add('뒤로', 'back', () => this.back());
-      add('아르바이트 시작', 'start', () => this.start(), true, !this.view.loaded);
+      add('아르바이트 시작', 'start', () => this.start(), true, !this.view.loaded || !this.current || !canParticipate(this.current));
     } else if (this.phase === 'result') {
       add('닫기', 'close', () => this.close(), true);
     }
@@ -295,6 +357,42 @@ export class PartTimeScreen {
   }
 
   // ---- 동작 ----
+
+  private openUpgrade(): void {
+    if (this.phase !== 'jobs' && this.phase !== 'ready') return;
+    this.phase = 'upgrade';
+    this.error = '';
+    this.render();
+  }
+
+  private closeUpgrade(): void {
+    if (this.phase !== 'upgrade') return;
+    this.phase = 'jobs';
+    this.error = '';
+    this.render();
+  }
+
+  private async buyUpgrade(id: PartTimeUpgradeId): Promise<void> {
+    if (this.upgrading) return;
+    const next = buyPartTimeUpgrade(this.career, id);
+    if (!next) {
+      this.error = '돈이 부족하거나 최대 레벨입니다.';
+      this.render();
+      return;
+    }
+    this.upgrading = true;
+    this.error = '';
+    this.render();
+    try {
+      await this.options.onSave(next);
+      this.career = next;
+    } catch (error) {
+      this.error = `저장하지 못했습니다: ${(error as Error).message}`;
+    } finally {
+      this.upgrading = false;
+      this.render();
+    }
+  }
 
   private chooseJob(job: PartTimeJob): void {
     if (this.phase !== 'jobs') return;
@@ -336,9 +434,12 @@ export class PartTimeScreen {
   private start(): void {
     const mon = this.current;
     const entry = mon ? this.options.byKey.get(mon.speciesKey) : undefined;
-    if (this.phase !== 'ready' || !mon || !entry || !this.job || !this.view.loaded) return;
-    // 결과는 처음부터 정해 두고, 문구가 그 결과에 맞게 나온다
-    this.roll = rollPartTime(this.job, entry, mon.nickname || entry.ko, this.rng);
+    if (this.phase !== 'ready' || !mon || !entry || !this.job || !this.view.loaded || !canParticipate(mon)) return;
+    // 결과는 처음부터 정해 두고, 문구가 그 결과에 맞게 나온다.
+    // 이번 주 경제 배율은 결과 금액에 바로 곱해 화면과 저장 금액을 맞춘다.
+    const roll = rollPartTime(this.job, entry, mon.nickname || entry.ko, this.rng, partTimeSkillBonus(this.career));
+    const multiplier = partTimeMultiplier(this.career, this.job.id) * partTimeWageMultiplier(this.career, entry, this.job);
+    this.roll = multiplier === 1 ? roll : { ...roll, money: Math.max(0, Math.round(roll.money * multiplier)) };
     this.phase = 'working';
     this.shown = 0;
     this.gaugeValue = 0;

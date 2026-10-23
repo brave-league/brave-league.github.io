@@ -3,7 +3,7 @@
     "level": 16,
     "notices": {
       "evolve": {
-        "at": 1792572641285,
+        "at": 1792596887109,
         "snoozed": false
       }
     },
@@ -31,7 +31,7 @@
     "atMin": 52,
     "cssSize": 52
   },
-  "gapAtMin": 4.97735595703125,
+  "gapAtMin": 4.36968994140625,
   "askTitle": "어라…!? 파이리의 모습이…!",
   "askLead": "진화시킬까?",
   "evolveRows": [

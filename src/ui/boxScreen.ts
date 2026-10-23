@@ -13,6 +13,7 @@ import type { CareerSaveV1, OwnedPokemon } from '../shared/types';
 import { appScale, el } from './dom';
 import { MonInfoPanel } from './monInfoPanel';
 import { skyButton, useSkyArt } from './skyDialog';
+import { fatigueBand, injuriesOf, injuryDef } from '../app/fatigue';
 import './boxScreen.css';
 
 export interface BoxScreenOptions {
@@ -244,6 +245,25 @@ export class BoxScreen {
       });
       cell.append(img);
       if (found.mon.shiny) cell.append(el('span', 'box-shiny', '★'));
+      const band = fatigueBand(found.mon.fatigue ?? 0);
+      const fatigueBar = el('div', 'box-fatigue');
+      fatigueBar.title = `피로도 ${found.mon.fatigue ?? 0} / 100`;
+      const fatigueFill = el('i', `is-${band.key}`);
+      fatigueFill.style.width = `${Math.max(0, Math.min(100, found.mon.fatigue ?? 0))}%`;
+      fatigueFill.style.background = band.color;
+      fatigueBar.append(fatigueFill);
+      cell.append(fatigueBar);
+      const injuries = injuriesOf(found.mon);
+      if (injuries.length > 0) {
+        const badge = el('span', 'box-injury');
+        const icon = document.createElement('img');
+        icon.src = `${ASSET_BASE}ui/icons/bandage.webp`;
+        icon.alt = '';
+        icon.draggable = false;
+        badge.append(icon);
+        badge.title = injuries.map((type) => injuryDef(type).ko).join(' · ');
+        cell.append(badge);
+      }
       cell.setAttribute('aria-label', `${found.mon.nickname || found.entry.ko} Lv.${found.mon.level}`);
       if (id === this.selected) cell.classList.add('is-selected');
       // 칸 위 '이름 Lv.n' 은 마우스를 올렸을 때만 (손가락은 누르는 순간 pointerenter 가 와서 뜨지 않게, 2026-10-21 사용자 지시)

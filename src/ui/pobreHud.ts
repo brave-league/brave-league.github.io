@@ -252,7 +252,7 @@ export class PobreHud {
     el.style.fontSize = '';
   }
 
-  /** 날 칸: 큰 'n일' + 작은 '(요일)' 한 줄 (사용자 결정 C3안). 토·일 요일 글자는 빨강 */
+  /** 날 칸: 큰 'n일' + 작은 '(요일)' 한 줄 (사용자 결정 C3안). 일요일만 빨강 */
   private setDayText(day: number): void {
     const el = this.texts.get('day');
     if (!el) return;

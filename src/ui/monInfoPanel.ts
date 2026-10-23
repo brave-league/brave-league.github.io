@@ -8,6 +8,8 @@
 import { ASSET_BASE, portraitUrl, type RosterEntry } from '../assets/roster';
 import { NATURES, type StatKey } from '../game/build';
 import { DATA } from '../game/data';
+import { EXP_LEVEL_MAX, expForLevel } from '../game/exp';
+import { fatigueBand, injuriesOf, injuryDef } from '../app/fatigue';
 import { abilityDescription } from '../game/abilityText';
 import { GENDER_SYMBOLS } from '../game/gender';
 import { ownedStats } from '../app/career';
@@ -219,6 +221,48 @@ export class MonInfoPanel {
     headText.append(title, typeRow);
     head.append(face, headText);
 
+    // 경험치 게이지: 현재 레벨 구간에서 다음 레벨까지 얼마나 찼는지
+    const level = Math.max(1, Math.min(EXP_LEVEL_MAX, mon.level));
+    const startExp = expForLevel(entry.no, level);
+    const endExp = level >= EXP_LEVEL_MAX ? startExp : expForLevel(entry.no, level + 1);
+    const needExp = Math.max(0, endExp - startExp);
+    const gotExp = Math.max(0, Math.min(needExp, (mon.exp ?? startExp) - startExp));
+    const ratio = needExp > 0 ? gotExp / needExp : 1;
+    const gauges = el('div', 'mi-gauges');
+    const expRow = el('div', 'mi-gauge-row');
+    expRow.append(el('span', 'mi-gauge-label', '경험치'));
+    const expTrack = el('div', 'mi-exp-track');
+    const expFill = el('div', 'mi-exp-fill');
+    expFill.style.width = `${Math.round(ratio * 1000) / 10}%`;
+    expTrack.append(expFill);
+    expRow.append(expTrack, el('span', 'mi-gauge-value mi-exp-value', level >= EXP_LEVEL_MAX ? 'MAX' : `${gotExp.toLocaleString('ko-KR')} / ${needExp.toLocaleString('ko-KR')}`));
+    const fatigue = Math.max(0, Math.min(100, Math.floor(mon.fatigue) || 0));
+    const band = fatigueBand(fatigue);
+    const fatRow = el('div', `mi-gauge-row mi-fatigue-row is-${band.key}`);
+    fatRow.append(el('span', 'mi-gauge-label', '피로도'));
+    const fatTrack = el('div', 'mi-fatigue-track');
+    fatTrack.dataset.band = band.key;
+    const fatFill = el('div', 'mi-fatigue-fill');
+    fatFill.style.width = `${fatigue}%`;
+    fatFill.style.background = band.color;
+    fatTrack.append(fatFill);
+    const fatigueText = fatigue >= 100 ? '100 · 행동불가' : `${fatigue} · 부상확률`;
+    fatRow.append(fatTrack, el('span', 'mi-gauge-value mi-fatigue-value', fatigueText));
+    gauges.append(expRow, fatRow);
+
+    const injuries = injuriesOf(mon);
+    const injuryRow = el('div', 'mi-injuries');
+    for (const type of injuries) {
+      const def = injuryDef(type);
+      const chip = el('span', 'mi-injury');
+      const icon = document.createElement('img');
+      icon.src = `${ASSET_BASE}ui/icons/bandage.webp`;
+      icon.alt = '';
+      icon.draggable = false;
+      chip.append(icon, el('span', '', def.ko));
+      injuryRow.append(chip);
+    }
+
     const abilityBox = el('div', 'mi-ability');
     abilityBox.append(
       el('span', 'mi-ability-label', '특성'),
@@ -242,7 +286,7 @@ export class MonInfoPanel {
     hex.append(evToggle);
 
     this.root.dataset.key = entry.key;
-    this.root.replaceChildren(head, hex, abilityBox, moves);
+    this.root.replaceChildren(head, gauges, injuryRow, hex, abilityBox, moves);
     this.root.hidden = false;
   }
 

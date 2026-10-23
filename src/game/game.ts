@@ -96,6 +96,10 @@ export interface Fighter {
    * 어떤 스톤을 지녔는지(build.item)와 이 포켓몬이 맞는지는 팀을 만들 때(main.ts) 정한다.
    */
   mega: MegaLook | null;
+  /** 부상으로 인한 전투 시작 랭크 -2 (전투 중 유지) */
+  injuryStages?: Partial<Record<import('./build').StatKey, number>>;
+  /** 허리 부상: 전투 최대 HP 배율 */
+  injuryHpScale?: number;
 }
 
 /** 교체를 누가 정하는지: manual = 사람이 버튼으로, ai = AI 가 상성을 보고 */
@@ -375,6 +379,9 @@ export class Game implements Battle {
       fighter.gender,
     );
     pokemon.mega = fighter.mega;
+    pokemon.injuryStages = fighter.injuryStages ?? {};
+    pokemon.injuryHpScale = fighter.injuryHpScale ?? 1;
+    pokemon.applyInjuryHp();
     return pokemon;
   }
 
@@ -958,8 +965,10 @@ export class Game implements Battle {
    * 이 쪽이 지금 스스로 교체할 수 있는지. 교체 쿨타임 중이거나(방금 바꿨거나 상대의 응수 지연을
    * 받았거나), 기술을 쓰는 중이거나, 묶여 있거나(switchBlocked), 들여보낼 포켓몬이 없으면 못 한다.
    * 메가진화 연출이 흐르는 동안에도 못 한다 (그동안 둘 다 제자리에서 기다린다).
+   * @param allowMidMove 사람이 직접 조작할 때는 true — 기술 시전 중에도 교체를 받는다 (2026-10-22 사용자 지시).
+   *   시전 중 기술은 switchOut → leaveField 의 endMove 로 취소되고, 발사된 투사체는 switchOut 이 지운다.
    */
-  canSwitch(side: Side): boolean {
+  canSwitch(side: Side, allowMidMove = false): boolean {
     const active = this.fighters[side];
     return (
       !this.over &&
@@ -968,7 +977,7 @@ export class Game implements Battle {
       this.megaFx[1] === null &&
       this.switchCooldown[side] <= 0 &&
       active.alive &&
-      active.state !== 'attack' &&
+      (allowMidMove || active.state !== 'attack') &&
       this.hasBench(side) &&
       !this.switchBlocked(side)
     );
@@ -977,9 +986,10 @@ export class Game implements Battle {
   /**
    * 교체를 요청한다 (사람이 아이콘을 끌어다 놓았거나 AI 가 정했을 때).
    * 쓰던 기술도 이어지지 않고, 날아가던 공격·쿨타임·상태이상·날씨·배틀 시계도 그대로 서 있다
+   * @param allowMidMove 사람의 직접 조작(드래그·단축키)이면 true. AI 는 기본값(false)으로 기술 중 교체를 막는다.
    * @returns 받아들여졌으면 true
    */
-  requestSwitch(side: Side, index: number): boolean {
+  requestSwitch(side: Side, index: number, allowMidMove = false): boolean {
     const target = this.teams[side][index];
     if (this.over || !target || !target.alive || target === this.fighters[side]) return false;
     if (this.phase === 'replace') {
@@ -987,7 +997,7 @@ export class Game implements Battle {
       this.choice[side] = index;
       return true;
     }
-    if (!this.canSwitch(side)) return false;
+    if (!this.canSwitch(side, allowMidMove)) return false;
     // 따라가때리기: 상대가 바로 쓸 수 있으면, 나가는 포켓몬을 먼저 때린다.
     const out = this.fighters[side];
     const hunter = this.fighters[1 - side];

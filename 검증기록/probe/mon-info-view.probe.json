@@ -1,0 +1,79 @@
+{
+  "target": "dev",
+  "panelRect": [
+    914,
+    188,
+    352,
+    518
+  ],
+  "owned": {
+    "level": 50,
+    "nature": "lax",
+    "ability": "blaze",
+    "moves": [
+      "round",
+      "swordsdance",
+      "dig",
+      "hyperbeam"
+    ],
+    "ivs": {
+      "hp": 30,
+      "atk": 8,
+      "def": 30,
+      "spa": 1,
+      "spd": 28,
+      "spe": 25
+    }
+  },
+  "stats": {
+    "hp": 153,
+    "atk": 93,
+    "def": 107,
+    "spa": 114,
+    "spd": 93,
+    "spe": 117
+  },
+  "hexValues": [
+    "153/153",
+    "93",
+    "107",
+    "117",
+    "93",
+    "114"
+  ],
+  "types": [
+    "불꽃",
+    "비행"
+  ],
+  "natureOffset": 140,
+  "moveNames": [
+    "돌림노래",
+    "칼춤",
+    "구멍파기",
+    "파괴광선"
+  ],
+  "checks": {
+    "monFound": true,
+    "dragIsNotClick": true,
+    "longPressIsNotClick": true,
+    "noInfoButton": true,
+    "panelOpen": true,
+    "panelBottomRight": true,
+    "hexValues": true,
+    "natureColors": true,
+    "portrait": true,
+    "level": true,
+    "expBar": true,
+    "expValue": true,
+    "expWidth": true,
+    "ability": true,
+    "typesUnderFace": true,
+    "natureRightFixed": true,
+    "moves": true,
+    "movePp": true,
+    "abilityDescFull": true,
+    "noOverflow": true,
+    "battleMoveArt": true
+  },
+  "failed": []
+}

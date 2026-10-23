@@ -96,8 +96,11 @@ export async function loadCatchRules(): Promise<void> {
   }
 }
 
-export function newCatchState(): CatchState {
-  return { flee: CATCH_RULES.flee.start, modifier: CATCH_RULES.modifier.start };
+export function newCatchState(fleeReduction = 0): CatchState {
+  return {
+    flee: clamp(CATCH_RULES.flee.start - Math.max(0, fleeReduction), CATCH_RULES.flee.min, CATCH_RULES.flee.max),
+    modifier: CATCH_RULES.modifier.start,
+  };
 }
 
 const clamp = (value: number, low: number, high: number): number => Math.min(high, Math.max(low, value));

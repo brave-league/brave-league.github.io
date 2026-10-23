@@ -133,6 +133,9 @@
     "endeavor": {
       "cooldown": 1800,
       "windup": 89
+    },
+    "thunder": {
+      "projectileSpeed": 30
     }
   },
   "styles": {
@@ -215,7 +218,8 @@
     "earthquake": "radial",
     "bounce": "vanish",
     "aeroblast": "laser",
-    "aerialace": "uturn"
+    "aerialace": "uturn",
+    "rockthrow": "drop"
   },
   "ranges": {
     "spikecannon": "ranged",

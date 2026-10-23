@@ -1,5 +1,5 @@
 {
-  "sampled": 570,
+  "sampled": 300,
   "bad": [],
   "forest10": [
     "이상해씨",
@@ -21,8 +21,8 @@
     67
   ],
   "listFit": [
-    484,
-    484
+    473,
+    473
   ],
   "order": [
     "야생의 들판 0",
@@ -43,24 +43,19 @@
   ],
   "confirm": "숲을 1,500G에 해금할까요?",
   "mons": [
-    "나무지기 Lv.10",
-    "들눈해 Lv.10",
-    "세꿀버리 Lv.8",
-    "타타륜 Lv.8",
-    "대로트 Lv.10",
-    "치코리타 Lv.5",
-    "메이클 Lv.6",
-    "소미안 Lv.8",
-    "아노딥스 Lv.9",
-    "페이검 Lv.5"
+    "꼬시레 Lv.5",
+    "모다피 Lv.7",
+    "네오비트 Lv.10",
+    "모다피 Lv.5",
+    "그푸리 Lv.9"
   ],
   "zoomOut": 0.46,
   "zoomMin": 0.46,
   "pan": {
     "from": 2160,
-    "to": 1225.37510729841
+    "to": 1221.3925560063735
   },
-  "shinySheet": "sprite-shiny/0708/0000/0001/Walk-Anim.png",
+  "shinySheet": "sprite-shiny/0548/0000/0001/Walk-Anim.png",
   "checks": {
     "tenMaps": true,
     "fieldIsFree": true,
@@ -103,7 +98,7 @@
     "farmHidden": true,
     "noTurnOnEnter": true,
     "mapImage": true,
-    "tenMons": true,
+    "fiveMons": true,
     "monsMatchMap": true,
     "noHudMenu": true,
     "dayLightInside": true,

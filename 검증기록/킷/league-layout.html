@@ -1,0 +1,1131 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>친선전 레이아웃 후보</title>
+<style>
+  @font-face {
+    font-family: 'Galmuri11B';
+    src: url('../../public/assets/hud/fonts/Galmuri11-Bold.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Galmuri9';
+    src: url('../../public/assets/hud/fonts/Galmuri9.woff2') format('woff2');
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    width: 1280px;
+    height: 720px;
+    overflow: hidden;
+    background: #07090f;
+    color: #fff;
+    font-family: 'Galmuri11B', 'Malgun Gothic', sans-serif;
+    -webkit-font-smoothing: none;
+  }
+  #stage {
+    position: relative;
+    width: 1280px;
+    height: 720px;
+    overflow: hidden;
+    background: url('../../public/assets/ui/brave/motion/background.png') center / cover no-repeat;
+  }
+  #stage::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background:
+      radial-gradient(ellipse at 50% 46%, rgba(4, 8, 20, 0.05) 0%, rgba(4, 8, 20, 0.42) 58%, rgba(3, 5, 12, 0.82) 100%),
+      linear-gradient(180deg, rgba(3, 6, 15, 0.78) 0%, rgba(3, 6, 15, 0.12) 26%, rgba(3, 6, 15, 0.2) 68%, rgba(3, 6, 15, 0.88) 100%);
+    pointer-events: none;
+  }
+  #stage::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: radial-gradient(circle at 50% 50%, rgba(127, 227, 255, 0.06), transparent 46%);
+    mix-blend-mode: screen;
+    pointer-events: none;
+  }
+  .variant {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .variant[hidden] { display: none; }
+
+  /* 공통 상단 */
+  .topbar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 104px;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+  }
+  .brand { text-align: center; }
+  .kicker {
+    font-family: 'Galmuri9', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    color: #8fd8ff;
+    opacity: 0.9;
+  }
+  h1 {
+    margin: 3px 0 0;
+    font-size: 28px;
+    line-height: 1;
+    letter-spacing: 0.1em;
+    color: #fff;
+    text-shadow: 0 0 18px rgba(127, 227, 255, 0.35), 0 2px 0 #000;
+  }
+  .matchline {
+    position: absolute;
+    top: 75px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+    font-family: 'Galmuri9', sans-serif;
+    font-size: 11px;
+    color: #cfe4ff;
+  }
+  .matchline .sep { color: rgba(207, 228, 255, 0.35); }
+  .rule {
+    color: #ffd84a;
+    border: 1px solid rgba(255, 216, 74, 0.42);
+    background: rgba(255, 216, 74, 0.09);
+    padding: 2px 7px;
+  }
+  .exit {
+    position: absolute;
+    top: 26px;
+    right: 30px;
+    z-index: 4;
+    height: 34px;
+    padding: 0 16px;
+    border: 1px solid rgba(207, 228, 255, 0.35);
+    background: rgba(6, 10, 20, 0.62);
+    color: #cfe4ff;
+    font-family: 'Galmuri11B', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .exit::after { content: ' ✕'; font-size: 10px; color: #8fd8ff; }
+
+  /* 공통 로스터 */
+  .side {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    border: 1px solid rgba(127, 196, 255, 0.28);
+    background:
+      linear-gradient(180deg, rgba(10, 18, 34, 0.72), rgba(5, 9, 19, 0.74)),
+      rgba(5, 9, 19, 0.5);
+    box-shadow: 0 0 24px rgba(0, 0, 0, 0.4), inset 0 0 34px rgba(127, 196, 255, 0.035);
+  }
+  .side.mine {
+    border-color: rgba(255, 216, 74, 0.4);
+    background:
+      linear-gradient(180deg, rgba(24, 20, 12, 0.62), rgba(8, 9, 16, 0.74)),
+      rgba(5, 9, 19, 0.5);
+    box-shadow: 0 0 24px rgba(0, 0, 0, 0.4), inset 0 0 34px rgba(255, 216, 74, 0.04);
+  }
+  .side-head {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 42px;
+    padding: 0 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    background: linear-gradient(90deg, rgba(127, 196, 255, 0.1), transparent 70%);
+  }
+  .mine .side-head {
+    background: linear-gradient(90deg, rgba(255, 216, 74, 0.1), transparent 70%);
+  }
+  .side-label {
+    font-family: 'Galmuri9', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: #8fd8ff;
+  }
+  .mine .side-label { color: #ffd84a; }
+  .side-head strong { font-size: 16px; line-height: 1; }
+  .side-head .tag {
+    margin-left: auto;
+    font-family: 'Galmuri9', sans-serif;
+    font-size: 10px;
+    color: #9fb4d4;
+    border: 1px solid rgba(159, 180, 212, 0.3);
+    background: rgba(0, 0, 0, 0.28);
+    padding: 3px 7px;
+    white-space: nowrap;
+  }
+  .side-head .tag.mine { color: #ffd84a; border-color: rgba(255, 216, 74, 0.4); }
+  .roster {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    gap: 9px;
+    padding: 10px;
+  }
+  .roster.grid-3x2 { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+  .roster.row-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .mon {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    min-height: 0;
+    padding: 6px 4px 5px;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.018));
+    overflow: hidden;
+  }
+  .mon::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 42%, rgba(127, 227, 255, 0.08), transparent 68%);
+    pointer-events: none;
+  }
+  .mon img {
+    width: 92px;
+    height: 92px;
+    object-fit: contain;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 5px 7px rgba(0, 0, 0, 0.55));
+    position: relative;
+    z-index: 1;
+  }
+  .mon .name {
+    position: relative;
+    z-index: 1;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+    line-height: 1.1;
+  }
+  .mon .lv {
+    position: relative;
+    z-index: 1;
+    font-family: 'Galmuri9', sans-serif;
+    font-size: 10px;
+    color: #9fb4d4;
+    line-height: 1;
+  }
+  .foe .mon { border-color: rgba(127, 196, 255, 0.13); }
+  .foe .mon::before { background: radial-gradient(circle at 50% 42%, rgba(127, 196, 255, 0.09), transparent 68%); }
+
+  /* 내 쪽 선택 상태 */
+  .mine .mon { cursor: pointer; transition: opacity 0.15s, border-color 0.15s, box-shadow 0.15s; }
+  .mine .mon:not(.is-picked) { opacity: 0.48; }
+  .mine .mon.is-picked {
+    border-color: #ffd84a;
+    background: linear-gradient(180deg, rgba(255, 216, 74, 0.17), rgba(255, 216, 74, 0.035));
+    box-shadow: 0 0 16px rgba(255, 216, 74, 0.22), inset 0 0 18px rgba(255, 216, 74, 0.07);
+  }
+  .mine .mon.is-picked::before { background: radial-gradient(circle at 50% 42%, rgba(255, 216, 74, 0.16), transparent 70%); }
+  .order {
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    z-index: 2;
+    width: 21px;
+    height: 21px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #ffd84a;
+    color: #171204;
+    font-size: 12px;
+    line-height: 1;
+    box-shadow: 0 0 10px rgba(255, 216, 74, 0.5);
+  }
+
+  /* 공통 하단 */
+  .foot {
+    position: absolute;
+    left: 30px;
+    right: 30px;
+    bottom: 20px;
+    height: 58px;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+  }
+  .foot .reward {
+    font-family: 'Galmuri9', sans-serif;
+    font-size: 11px;
+    color: #9fb4d4;
+  }
+  .foot .reward b { color: #ffd84a; font-family: 'Galmuri11B', sans-serif; font-size: 13px; }
+  .start {
+    min-width: 210px;
+    height: 46px;
+    padding: 0 24px;
+    border: 1px solid #ffe68a;
+    background: linear-gradient(180deg, #ffe27a, #d99b18);
+    color: #171204;
+    font-family: 'Galmuri11B', sans-serif;
+    font-size: 17px;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    box-shadow: 0 0 22px rgba(255, 216, 74, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  }
+  .start:hover { filter: brightness(1.06); }
+
+  /* ── A안: 좌우 3×2 대칭 ── */
+  .a-grid {
+    position: absolute;
+    top: 112px;
+    left: 30px;
+    right: 30px;
+    bottom: 92px;
+    display: grid;
+    grid-template-columns: 1fr 84px 1fr;
+    gap: 14px;
+  }
+  .a-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-align: center;
+  }
+  .vs {
+    font-size: 38px;
+    line-height: 1;
+    color: #ffd84a;
+    letter-spacing: 0.06em;
+    text-shadow: 0 0 22px rgba(255, 216, 74, 0.45), 0 2px 0 #000;
+  }
+  .vs-ring {
+    position: relative;
+    width: 66px;
+    height: 66px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(255, 216, 74, 0.38);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 216, 74, 0.13), rgba(4, 8, 18, 0.45) 68%);
+    box-shadow: 0 0 22px rgba(255, 216, 74, 0.18);
+  }
+  .vs-ring::before,
+  .vs-ring::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    width: 1px;
+    height: 16px;
+    background: linear-gradient(rgba(255, 216, 74, 0.5), transparent);
+    transform: translateX(-50%);
+  }
+  .vs-ring::before { bottom: 100%; }
+  .vs-ring::after { top: 100%; transform: translateX(-50%) rotate(180deg); }
+  .center-meta {
+    font-family: 'Galmuri9', sans-serif;
+    font-size: 10px;
+    line-height: 1.65;
+    color: #cfe4ff;
+    white-space: nowrap;
+  }
+  .center-meta b { color: #ffd84a; font-family: 'Galmuri11B', sans-serif; font-size: 11px; }
+
+  /* ── B안: 상하 6칸 진영 ── */
+  .b-stack {
+    position: absolute;
+    top: 110px;
+    left: 34px;
+    right: 34px;
+    bottom: 86px;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) 58px minmax(0, 1fr);
+    gap: 8px;
+  }
+  .b-stack .side-head { height: 34px; }
+  .b-stack .roster { padding: 8px; gap: 8px; }
+  .b-stack .mon { padding: 4px 3px; }
+  .b-stack .mon img { width: 76px; height: 76px; }
+  .b-stack .mon .name { font-size: 12px; }
+  .b-stack .mon .lv { font-size: 9px; }
+  .b-band {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+  }
+  .b-band::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 216, 74, 0.38) 22%, rgba(255, 216, 74, 0.38) 78%, transparent);
+  }
+  .b-band .vs-ring { width: 52px; height: 52px; background: radial-gradient(circle, rgba(255, 216, 74, 0.16), rgba(4, 8, 18, 0.8) 70%); }
+  .b-band .vs { font-size: 26px; }
+  .b-band .center-meta { position: relative; z-index: 1; padding: 0 14px; background: rgba(4, 8, 18, 0.72); }
+
+  /* ── C안: 아치 스타디움 ── */
+  .c-arc { position: absolute; inset: 0; }
+  .c-arc .side-head {
+    position: absolute;
+    top: 108px;
+    left: 30px;
+    width: 250px;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid rgba(127, 196, 255, 0.22);
+    background: rgba(5, 9, 19, 0.72);
+    justify-content: flex-start;
+  }
+  .c-arc .side-head.mine {
+    top: auto;
+    bottom: 88px;
+    left: 30px;
+    border-color: rgba(255, 216, 74, 0.34);
+  }
+  /* 좁은 아치 헤더에서는 영문 라벨을 빼고 이름·태그만 한 줄로 */
+  .c-arc .side-head .side-label { display: none; }
+  .c-arc .side-head strong { font-size: 14px; }
+  .c-arc .side-head .tag { font-size: 9px; padding: 2px 5px; }
+  .c-mon {
+    position: absolute;
+    width: 104px;
+    height: 118px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: linear-gradient(180deg, rgba(10, 18, 34, 0.68), rgba(5, 9, 19, 0.6));
+    box-shadow: 0 0 18px rgba(0, 0, 0, 0.35);
+  }
+  .c-mon img {
+    width: 66px;
+    height: 66px;
+    object-fit: contain;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.55));
+  }
+  .c-mon .name { font-size: 12px; line-height: 1; max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .c-mon .lv { font-family: 'Galmuri9', sans-serif; font-size: 9px; color: #9fb4d4; line-height: 1; }
+  .c-mon.foe { border-color: rgba(127, 196, 255, 0.14); }
+  .c-mon.mine:not(.is-picked) { opacity: 0.45; }
+  .c-mon.mine.is-picked {
+    border-color: #ffd84a;
+    background: linear-gradient(180deg, rgba(255, 216, 74, 0.17), rgba(5, 9, 19, 0.62));
+    box-shadow: 0 0 18px rgba(255, 216, 74, 0.24);
+  }
+  .c-center {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+  }
+  .c-center .vs-ring { width: 96px; height: 96px; background: radial-gradient(circle, rgba(255, 216, 74, 0.16), rgba(4, 8, 18, 0.38) 70%); box-shadow: 0 0 40px rgba(255, 216, 74, 0.22); }
+  .c-center .vs { font-size: 46px; }
+  .c-center .center-meta { background: rgba(4, 8, 18, 0.62); padding: 4px 10px; }
+
+  /* ── D/E안: 참고 스샷형 (왼쪽 큰 카드 6 + 오른쪽 상대 6 + 중앙 안내) ── */
+  .d-top {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 100px;
+    z-index: 5;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 16px;
+    padding: 0 20px;
+    background: linear-gradient(180deg, rgba(4, 8, 18, 0.82), transparent);
+  }
+  .d-top-left,
+  .d-top-right { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .d-line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .d-top-right .d-line { justify-content: flex-end; }
+  .d-clock { font-size: 19px; line-height: 1; color: #c9b8ff; }
+  .d-top-left b { font-size: 13px; line-height: 1; }
+  .d-top-left .d-sub { font-family: 'Galmuri9', sans-serif; font-size: 9px; color: #9fb4d4; }
+  .d-bar { height: 4px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+  .d-bar i { display: block; height: 100%; }
+  .d-top-left .d-bar { width: 170px; }
+  .d-top-left .d-bar i { width: 62%; background: #8f6cff; box-shadow: 0 0 10px rgba(143, 108, 255, 0.6); }
+  .d-top-right .d-bar { width: 180px; }
+  .d-top-right .d-bar i { width: 100%; background: #ff4f8b; box-shadow: 0 0 10px rgba(255, 79, 139, 0.55); }
+  .d-tabs { display: flex; align-items: center; gap: 6px; }
+  .d-tab {
+    padding: 7px 18px;
+    font-size: 14px;
+    line-height: 1;
+    color: #b9c8e8;
+    background: rgba(8, 12, 24, 0.55);
+    border: 1px solid rgba(143, 156, 255, 0.18);
+  }
+  .d-tab.is-active {
+    color: #fff;
+    background: linear-gradient(180deg, #6d4bd8, #3b2a86);
+    border-color: #a88cff;
+    box-shadow: 0 0 16px rgba(124, 92, 255, 0.35);
+  }
+  .d-rule,
+  .d-lock {
+    font-family: 'Galmuri9', sans-serif;
+    font-size: 10px;
+    padding: 3px 7px;
+    white-space: nowrap;
+  }
+  .d-rule { color: #ffd84a; border: 1px solid rgba(255, 216, 74, 0.4); background: rgba(255, 216, 74, 0.08); }
+  .d-lock { color: #ff9bc0; border: 1px solid rgba(255, 90, 150, 0.45); background: rgba(255, 60, 130, 0.12); }
+
+  .d-board {
+    position: absolute;
+    top: 108px;
+    left: 20px;
+    right: 20px;
+    bottom: 74px;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 400px minmax(0, 1fr) 400px;
+    gap: 30px;
+  }
+  .d-left {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .d-card {
+    position: relative;
+    flex: 1 1 0;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 36px 1fr 74px;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px 5px 8px;
+    border: 2px solid rgba(143, 156, 255, 0.55);
+    border-radius: 10px;
+    background: linear-gradient(90deg, rgba(92, 62, 176, 0.95), rgba(44, 29, 92, 0.95));
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+  .d-card:not(.is-picked) { opacity: 0.82; }
+  .d-card.is-picked {
+    border-color: #eaffb0;
+    background: linear-gradient(90deg, #d6ff5e, #8bdc2a);
+    color: #16220a;
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.28), 0 0 18px rgba(190, 255, 60, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  }
+  .d-card.is-focus::before {
+    content: '';
+    position: absolute;
+    left: -20px;
+    top: 50%;
+    transform: translateY(-50%);
+    border-left: 14px solid #ffd84a;
+    border-top: 9px solid transparent;
+    border-bottom: 9px solid transparent;
+    filter: drop-shadow(0 0 6px rgba(255, 216, 74, 0.6));
+  }
+  .d-no {
+    width: 30px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(0, 0, 0, 0.22);
+    color: #fff;
+    font-size: 15px;
+    line-height: 1;
+    transform: skewX(-6deg);
+  }
+  .d-card.is-picked .d-no {
+    border-color: rgba(22, 34, 10, 0.35);
+    background: rgba(255, 255, 255, 0.35);
+    color: #16220a;
+  }
+  .d-main { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .d-name { font-size: 19px; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .d-name .d-lv { font-family: 'Galmuri9', sans-serif; font-size: 11px; color: #ffd84a; margin-left: 6px; }
+  .d-card.is-picked .d-name .d-lv { color: #3d520f; }
+  .d-sub {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-family: 'Galmuri9', sans-serif;
+    font-size: 9px;
+    color: #cfe4ff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .d-card.is-picked .d-sub { color: #2c3d0c; }
+  .d-item { width: 16px; height: 16px; object-fit: contain; image-rendering: pixelated; }
+  .d-types { display: flex; align-items: center; gap: 3px; }
+  .d-type { width: 17px; height: 17px; object-fit: contain; image-rendering: pixelated; }
+  .d-gender { margin-left: 4px; font-size: 12px; color: #ff9bc0; }
+  .d-gender.male { color: #8fd8ff; }
+  .d-card.is-picked .d-gender { color: #3d520f; }
+  .d-face { width: 74px; height: 74px; display: grid; place-items: center; }
+  .d-face img { width: 72px; height: 72px; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45)); }
+  .d-card.is-picked .d-face img { filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3)); }
+  .d-order {
+    position: absolute;
+    right: 84px;
+    top: 6px;
+    z-index: 2;
+    width: 21px;
+    height: 21px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #ffd84a;
+    color: #171204;
+    font-size: 12px;
+    line-height: 1;
+    box-shadow: 0 0 10px rgba(255, 216, 74, 0.55);
+  }
+
+  .d-right {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .d-right-head {
+    flex: 0 0 28px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 8px;
+    border: 1px solid rgba(255, 90, 150, 0.3);
+    background: rgba(60, 10, 35, 0.62);
+    font-family: 'Galmuri9', sans-serif;
+    font-size: 9px;
+    color: #ff9bc0;
+  }
+  .d-right-head b { color: #fff; font-family: 'Galmuri11B', sans-serif; font-size: 13px; }
+  .d-right-head .d-lock { margin-left: auto; }
+  .d-foe {
+    flex: 1 1 0;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 58px 1fr 26px;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border: 2px solid rgba(255, 90, 150, 0.55);
+    border-radius: 9px;
+    background: linear-gradient(90deg, rgba(128, 28, 72, 0.95), rgba(62, 12, 38, 0.95));
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  }
+  .d-foe .d-face { width: 56px; height: 56px; }
+  .d-foe .d-face img { width: 54px; height: 54px; }
+  .d-foe .d-main { gap: 4px; }
+  .d-foe .d-name { font-size: 15px; }
+  .d-foe .d-name .d-lv { color: #ffc2d8; font-size: 10px; margin-left: 4px; }
+  .d-foe .d-sub { display: flex; }
+  .d-foe .d-type { width: 16px; height: 16px; }
+  .d-foe .d-lock {
+    margin-left: 0;
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    font-size: 11px;
+    background: rgba(0, 0, 0, 0.25);
+  }
+
+  .d-center {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    text-align: center;
+  }
+  .d-instruction {
+    font-size: 18px;
+    line-height: 1.55;
+    color: #fff;
+    background: rgba(4, 8, 18, 0.55);
+    padding: 8px 14px;
+    border: 1px solid rgba(143, 156, 255, 0.18);
+    text-shadow: 0 2px 4px #000;
+  }
+  .d-instruction b { color: #ffd84a; }
+  .d-vs {
+    width: 92px;
+    height: 92px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(255, 216, 74, 0.4);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 216, 74, 0.14), rgba(4, 8, 18, 0.5) 68%);
+    box-shadow: 0 0 30px rgba(255, 216, 74, 0.18);
+  }
+  .d-vs span { font-size: 38px; color: #ffd84a; text-shadow: 0 0 18px rgba(255, 216, 74, 0.5); }
+  .d-meta {
+    font-family: 'Galmuri9', sans-serif;
+    font-size: 10px;
+    line-height: 1.6;
+    color: #cfe4ff;
+    background: rgba(4, 8, 18, 0.55);
+    padding: 4px 10px;
+  }
+  .d-meta b { color: #ffd84a; font-family: 'Galmuri11B', sans-serif; font-size: 12px; }
+  .d-slots { display: flex; gap: 8px; }
+  .d-slot {
+    position: relative;
+    width: 62px;
+    height: 62px;
+    display: grid;
+    place-items: center;
+    border: 1px dashed rgba(255, 216, 74, 0.4);
+    background: rgba(4, 8, 18, 0.55);
+  }
+  .d-slot.is-filled {
+    border-style: solid;
+    border-color: #ffd84a;
+    background: linear-gradient(180deg, rgba(255, 216, 74, 0.12), rgba(4, 8, 18, 0.55));
+  }
+  .d-slot img { width: 52px; height: 52px; object-fit: contain; image-rendering: pixelated; }
+  .d-slot .d-order { right: 2px; top: 2px; width: 16px; height: 16px; font-size: 9px; }
+  .d-slot .d-empty { font-family: 'Galmuri9', sans-serif; font-size: 18px; color: rgba(255, 216, 74, 0.5); }
+
+  .d-foot {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: 16px;
+    height: 54px;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .d-progress {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 40px;
+    padding: 0 14px;
+    border: 1px solid rgba(143, 156, 255, 0.35);
+    background: rgba(8, 12, 24, 0.72);
+    border-radius: 8px;
+  }
+  .d-progress span { font-family: 'Galmuri9', sans-serif; font-size: 10px; color: #cfe4ff; }
+  .d-progress .d-bar { width: 120px; }
+  .d-progress .d-bar i { width: 50%; background: #8f6cff; box-shadow: 0 0 8px rgba(143, 108, 255, 0.5); }
+  .d-foot-right { display: flex; align-items: center; gap: 16px; }
+  .d-reward { font-family: 'Galmuri9', sans-serif; font-size: 10px; color: #9fb4d4; }
+  .d-reward b { color: #ffd84a; font-family: 'Galmuri11B', sans-serif; font-size: 12px; }
+  .d-foot .start { min-width: 190px; height: 44px; }
+
+  .variant-tag {
+    position: absolute;
+    right: 12px;
+    bottom: 8px;
+    z-index: 9;
+    font-family: 'Galmuri9', sans-serif;
+    font-size: 10px;
+    color: rgba(207, 228, 255, 0.5);
+    letter-spacing: 0.08em;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- A안: 좌우 3×2 대칭 -->
+  <section class="variant" data-variant="a">
+    <header class="topbar">
+      <div class="brand">
+        <div class="kicker">FRIENDLY MATCH</div>
+        <h1>친선전</h1>
+        <div class="matchline"><span>주니어 리그</span><span class="sep">·</span><span>봄 1주차 금요일</span><span class="sep">·</span><span class="rule">상대 Lv. −10</span></div>
+      </div>
+    </header>
+    <button class="exit">나가기</button>
+    <main class="a-grid">
+      <section class="side foe">
+        <div class="side-head"><span class="side-label">OPPONENT</span><strong>곤충채집소년</strong><span class="tag">선택 미공개</span></div>
+        <div class="roster grid-3x2" data-side="foe"></div>
+      </section>
+      <div class="a-center">
+        <div class="vs-ring"><span class="vs">VS</span></div>
+        <div class="center-meta">3 vs 3 · 단판<br><b>승리 1,000 G</b></div>
+      </div>
+      <section class="side mine">
+        <div class="side-head"><span class="side-label">MY ROSTER</span><strong>내 로스터</strong><span class="tag mine">3 / 6 선택</span></div>
+        <div class="roster grid-3x2" data-side="mine" data-picked="0,2,4"></div>
+      </section>
+    </main>
+    <footer class="foot"><span class="reward">승리 보상 <b>1,000 G</b></span><button class="start">출전 (3 / 3)</button></footer>
+    <span class="variant-tag">A안 · 좌우 3×2 대칭</span>
+  </section>
+
+  <!-- B안: 상하 6칸 진영 -->
+  <section class="variant" data-variant="b" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <div class="kicker">FRIENDLY MATCH</div>
+        <h1>친선전</h1>
+        <div class="matchline"><span>주니어 리그</span><span class="sep">·</span><span>봄 1주차 금요일</span><span class="sep">·</span><span class="rule">상대 Lv. −10</span></div>
+      </div>
+    </header>
+    <button class="exit">나가기</button>
+    <main class="b-stack">
+      <section class="side foe">
+        <div class="side-head"><span class="side-label">OPPONENT</span><strong>곤충채집소년</strong><span class="tag">선택 미공개</span></div>
+        <div class="roster row-6" data-side="foe"></div>
+      </section>
+      <div class="b-band">
+        <div class="vs-ring"><span class="vs">VS</span></div>
+        <div class="center-meta">3 vs 3 · 단판 · <b>승리 1,000 G</b></div>
+      </div>
+      <section class="side mine">
+        <div class="side-head"><span class="side-label">MY ROSTER</span><strong>내 로스터</strong><span class="tag mine">3 / 6 선택</span></div>
+        <div class="roster row-6" data-side="mine" data-picked="0,2,4"></div>
+      </section>
+    </main>
+    <footer class="foot"><span class="reward">승리 보상 <b>1,000 G</b></span><button class="start">출전 (3 / 3)</button></footer>
+    <span class="variant-tag">B안 · 상하 6칸 진영</span>
+  </section>
+
+  <!-- C안: 아치 스타디움 -->
+  <section class="variant" data-variant="c" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <div class="kicker">FRIENDLY MATCH</div>
+        <h1>친선전</h1>
+        <div class="matchline"><span>주니어 리그</span><span class="sep">·</span><span>봄 1주차 금요일</span><span class="sep">·</span><span class="rule">상대 Lv. −10</span></div>
+      </div>
+    </header>
+    <button class="exit">나가기</button>
+    <div class="c-arc">
+      <div class="side-head"><span class="side-label">OPPONENT</span><strong>곤충채집소년</strong><span class="tag">선택 미공개</span></div>
+      <div data-arc="foe"></div>
+      <div class="c-center">
+        <div class="vs-ring"><span class="vs">VS</span></div>
+        <div class="center-meta">3 vs 3 · 단판<br><b>승리 1,000 G</b></div>
+      </div>
+      <div data-arc="mine" data-picked="0,2,4"></div>
+      <div class="side-head mine"><span class="side-label">MY ROSTER</span><strong>내 로스터</strong><span class="tag mine">3 / 6 선택</span></div>
+    </div>
+    <footer class="foot"><span class="reward">승리 보상 <b>1,000 G</b></span><button class="start">출전 (3 / 3)</button></footer>
+    <span class="variant-tag">C안 · 아치 스타디움</span>
+  </section>
+
+  <!-- D안: 참고 스샷형 (왼쪽 큰 카드 6 / 오른쪽 상대 6 / 중앙 안내) -->
+  <section class="variant" data-variant="d" hidden>
+    <header class="d-top">
+      <div class="d-top-left">
+        <div class="d-line"><span class="d-clock">◷</span><b>봄 1주차 금요일</b><span class="d-sub">친선전 준비</span></div>
+        <div class="d-bar"><i></i></div>
+      </div>
+      <div class="d-tabs"><span class="d-tab is-active">친선전</span><span class="d-tab">3 vs 3 단판</span></div>
+      <div class="d-top-right">
+        <div class="d-line"><span class="d-rule">상대 Lv. −10</span><span class="d-lock">상대 선택 미공개</span></div>
+        <div class="d-bar"><i></i></div>
+      </div>
+    </header>
+    <div class="d-board">
+      <div class="d-left" data-deck="mine" data-picked="0,2,4" data-focus="4"></div>
+      <div class="d-center">
+        <div class="d-instruction">싸울 포켓몬을<br><b>3마리</b> 선택해 주십시오.</div>
+        <div class="d-vs"><span>VS</span></div>
+        <div class="d-meta">3 vs 3 · 단판<br><b>승리 1,000 G</b></div>
+      </div>
+      <div class="d-right" data-deck="foe">
+        <div class="d-right-head"><span>OPPONENT</span><b>곤충채집소년</b><span class="d-lock">?</span></div>
+      </div>
+    </div>
+    <footer class="d-foot">
+      <div class="d-progress"><span>3 / 6 선택 완료</span><div class="d-bar"><i></i></div></div>
+      <div class="d-foot-right"><span class="d-reward">승리 보상 <b>1,000 G</b></span><button class="start">출전 (3 / 3)</button></div>
+    </footer>
+    <span class="variant-tag">D안 · 참고 스샷형</span>
+  </section>
+
+  <!-- E안: 참고 스샷형 + 선택한 3마리 슬롯 -->
+  <section class="variant" data-variant="e" hidden>
+    <header class="d-top">
+      <div class="d-top-left">
+        <div class="d-line"><span class="d-clock">◷</span><b>봄 1주차 금요일</b><span class="d-sub">친선전 준비</span></div>
+        <div class="d-bar"><i></i></div>
+      </div>
+      <div class="d-tabs"><span class="d-tab is-active">친선전</span><span class="d-tab">3 vs 3 단판</span></div>
+      <div class="d-top-right">
+        <div class="d-line"><span class="d-rule">상대 Lv. −10</span><span class="d-lock">상대 선택 미공개</span></div>
+        <div class="d-bar"><i></i></div>
+      </div>
+    </header>
+    <div class="d-board">
+      <div class="d-left" data-deck="mine" data-picked="0,2,4" data-focus="4"></div>
+      <div class="d-center">
+        <div class="d-instruction">싸울 포켓몬을<br><b>3마리</b> 선택해 주십시오.</div>
+        <div class="d-slots" data-slots="0,2,4"></div>
+        <div class="d-vs"><span>VS</span></div>
+        <div class="d-meta">3 vs 3 · 단판<br><b>승리 1,000 G</b></div>
+      </div>
+      <div class="d-right" data-deck="foe">
+        <div class="d-right-head"><span>OPPONENT</span><b>곤충채집소년</b><span class="d-lock">?</span></div>
+      </div>
+    </div>
+    <footer class="d-foot">
+      <div class="d-progress"><span>3 / 6 선택 완료</span><div class="d-bar"><i></i></div></div>
+      <div class="d-foot-right"><span class="d-reward">승리 보상 <b>1,000 G</b></span><button class="start">출전 (3 / 3)</button></div>
+    </footer>
+    <span class="variant-tag">E안 · 참고 스샷형 + 선택 3슬롯</span>
+  </section>
+</div>
+<script>
+  const FOES = [
+    { key: '0011', name: '단데기', lv: 17, types: ['bug'] },
+    { key: '0166', name: '레디안', lv: 18, types: ['bug', 'flying'] },
+    { key: '0048', name: '콘팡', lv: 19, types: ['bug', 'poison'] },
+    { key: '0012', name: '버터플', lv: 20, types: ['bug', 'flying'] },
+    { key: '0015', name: '독침붕', lv: 20, types: ['bug', 'poison'] },
+    { key: '0123', name: '스라크', lv: 20, types: ['bug', 'flying'] },
+  ];
+  const MINE = [
+    { key: '0006', name: '리자몽', lv: 20, item: '리자몽나이트X', itemIcon: 'charizarditex', gender: '♂', types: ['fire', 'flying'] },
+    { key: '0009', name: '거북왕', lv: 19, item: '먹다남은음식', itemIcon: 'leftovers', gender: '♂', types: ['water'] },
+    { key: '0003', name: '이상해꽃', lv: 20, item: '이상해꽃나이트', itemIcon: 'venusaurite', gender: '♀', types: ['grass', 'poison'] },
+    { key: '0025', name: '피카츄', lv: 18, item: '전기구슬', itemIcon: 'lightball', gender: '♀', types: ['electric'] },
+    { key: '0094', name: '팬텀', lv: 19, item: '팬텀나이트', itemIcon: 'gengarite', gender: '♂', types: ['ghost', 'poison'] },
+    { key: '0149', name: '망나뇽', lv: 20, item: '구애스카프', itemIcon: 'choicescarf', gender: '♀', types: ['dragon', 'flying'] },
+  ];
+
+  const portrait = (key) => `../../public/assets/portrait/${key}.png`;
+
+  function cell(mon, side, picked, orderIndex) {
+    const el = document.createElement('div');
+    el.className = `mon ${side}${picked ? ' is-picked' : ''}`;
+    if (picked) {
+      const order = document.createElement('span');
+      order.className = 'order';
+      order.textContent = String(orderIndex + 1);
+      el.append(order);
+    }
+    const img = document.createElement('img');
+    img.src = portrait(mon.key);
+    img.alt = mon.name;
+    img.draggable = false;
+    const name = document.createElement('span');
+    name.className = 'name';
+    name.textContent = mon.name;
+    const lv = document.createElement('span');
+    lv.className = 'lv';
+    lv.textContent = `Lv.${mon.lv}`;
+    el.append(img, name, lv);
+    return el;
+  }
+
+  function fillRoster(target) {
+    const side = target.dataset.side;
+    const pickedList = (target.dataset.picked || '').split(',').filter(Boolean).map(Number);
+    const list = side === 'foe' ? FOES : MINE;
+    list.forEach((mon, i) => {
+      const order = pickedList.indexOf(i);
+      target.append(cell(mon, side, order >= 0, order));
+    });
+  }
+
+  function fillArc(target) {
+    const side = target.dataset.arc;
+    const pickedList = (target.dataset.picked || '').split(',').filter(Boolean).map(Number);
+    const list = side === 'foe' ? FOES : MINE;
+    // 위·아래로 살짝 휘어진 6칸. 가운데가 낮고 바깥이 높다.
+    const foePos = [
+      { left: 98, top: 168 },
+      { left: 294, top: 126 },
+      { left: 490, top: 108 },
+      { left: 686, top: 108 },
+      { left: 882, top: 126 },
+      { left: 1078, top: 168 },
+    ];
+    const minePos = [
+      { left: 98, top: 444 },
+      { left: 294, top: 486 },
+      { left: 490, top: 504 },
+      { left: 686, top: 504 },
+      { left: 882, top: 486 },
+      { left: 1078, top: 444 },
+    ];
+    const positions = side === 'foe' ? foePos : minePos;
+    list.forEach((mon, i) => {
+      const order = pickedList.indexOf(i);
+      const el = cell(mon, side, order >= 0, order);
+      el.classList.add('c-mon');
+      el.style.left = `${positions[i].left}px`;
+      el.style.top = `${positions[i].top}px`;
+      target.append(el);
+    });
+  }
+
+  function portraitImg(mon, className) {
+    const img = document.createElement('img');
+    img.className = className;
+    img.src = portrait(mon.key);
+    img.alt = mon.name;
+    img.draggable = false;
+    return img;
+  }
+
+  function typeIcons(types) {
+    const wrap = document.createElement('span');
+    wrap.className = 'd-types';
+    for (const type of types) {
+      const img = document.createElement('img');
+      img.className = 'd-type';
+      img.src = `../../public/assets/ui/brave/types/${type}.png`;
+      img.alt = type;
+      img.draggable = false;
+      wrap.append(img);
+    }
+    return wrap;
+  }
+
+  function fillDeck(target) {
+    const side = target.dataset.deck;
+    const pickedList = (target.dataset.picked || '').split(',').filter(Boolean).map(Number);
+    const focus = Number(target.dataset.focus ?? -1);
+    const list = side === 'mine' ? MINE : FOES;
+    list.forEach((mon, i) => {
+      const order = pickedList.indexOf(i);
+      const picked = order >= 0;
+      const card = document.createElement('div');
+      card.className = `${side === 'mine' ? 'd-card' : 'd-foe'}${picked ? ' is-picked' : ''}${i === focus ? ' is-focus' : ''}`;
+
+      const main = document.createElement('div');
+      main.className = 'd-main';
+      const name = document.createElement('span');
+      name.className = 'd-name';
+      name.append(document.createTextNode(mon.name));
+      const lv = document.createElement('i');
+      lv.className = 'd-lv';
+      lv.textContent = `Lv.${mon.lv}`;
+      name.append(lv);
+      main.append(name);
+
+      if (side === 'mine') {
+        const no = document.createElement('span');
+        no.className = 'd-no';
+        no.textContent = String(i + 1);
+
+        const sub = document.createElement('span');
+        sub.className = 'd-sub';
+        const itemImg = document.createElement('img');
+        itemImg.className = 'd-item';
+        itemImg.src = `../../public/assets/item/${mon.itemIcon}.png`;
+        itemImg.alt = '';
+        itemImg.draggable = false;
+        const itemName = document.createElement('span');
+        itemName.textContent = mon.item;
+        const gender = document.createElement('i');
+        gender.className = `d-gender${mon.gender === '♂' ? ' male' : ''}`;
+        gender.textContent = mon.gender;
+        sub.append(itemImg, itemName, typeIcons(mon.types), gender);
+        main.append(sub);
+
+        const face = document.createElement('span');
+        face.className = 'd-face';
+        face.append(portraitImg(mon, ''));
+        card.append(no, main, face);
+      } else {
+        const sub = document.createElement('span');
+        sub.className = 'd-sub';
+        sub.append(typeIcons(mon.types));
+        main.append(sub);
+
+        const face = document.createElement('span');
+        face.className = 'd-face';
+        face.append(portraitImg(mon, ''));
+        const lock = document.createElement('span');
+        lock.className = 'd-lock';
+        lock.textContent = '?';
+        card.append(face, main, lock);
+      }
+
+      if (picked) {
+        const orderBadge = document.createElement('span');
+        orderBadge.className = 'd-order';
+        orderBadge.textContent = String(order + 1);
+        card.append(orderBadge);
+      }
+      target.append(card);
+    });
+  }
+
+  function fillSlots(target) {
+    const pickedList = (target.dataset.slots || '').split(',').filter(Boolean).map(Number);
+    for (let slot = 0; slot < 3; slot++) {
+      const index = pickedList[slot];
+      const mon = index === undefined ? null : MINE[index];
+      const el = document.createElement('div');
+      el.className = `d-slot${mon ? ' is-filled' : ''}`;
+      if (mon) {
+        el.append(portraitImg(mon, ''));
+        const order = document.createElement('span');
+        order.className = 'd-order';
+        order.textContent = String(slot + 1);
+        el.append(order);
+      } else {
+        const empty = document.createElement('span');
+        empty.className = 'd-empty';
+        empty.textContent = '?';
+        el.append(empty);
+      }
+      target.append(el);
+    }
+  }
+
+  document.querySelectorAll('[data-side]').forEach(fillRoster);
+  document.querySelectorAll('[data-arc]').forEach(fillArc);
+  document.querySelectorAll('[data-deck]').forEach(fillDeck);
+  document.querySelectorAll('[data-slots]').forEach(fillSlots);
+
+  const params = new URLSearchParams(location.search);
+  const variant = params.get('v') || 'a';
+  document.querySelectorAll('.variant').forEach((el) => { el.hidden = el.dataset.variant !== variant; });
+</script>
+</body>
+</html>

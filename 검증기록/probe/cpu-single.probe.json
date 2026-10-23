@@ -1,0 +1,30 @@
+{
+  "singleColdMs": 762,
+  "singleWarmMs": 523,
+  "bestOf3WarmMs": 999,
+  "singleWarm2Ms": 470,
+  "bestOf3Warm2Ms": 868,
+  "played": {
+    "day3": 25,
+    "day5": 25,
+    "day8": 25,
+    "day10": 25,
+    "day12": 25
+  },
+  "summary": {
+    "coldSinglePerMatchMs": 30,
+    "warmSinglePerMatchMs": 19.9,
+    "warmBestOf3PerMatchMs": 37.3
+  },
+  "checks": {
+    "farmShown": true,
+    "day3Played": true,
+    "day5Played": true,
+    "day8Played": true,
+    "day10Played": true,
+    "day12Played": true,
+    "simulated": true,
+    "singleFasterWarm": true
+  },
+  "failed": []
+}

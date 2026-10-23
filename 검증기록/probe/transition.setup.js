@@ -79,7 +79,7 @@
   // ② 목장 → 배틀
   farmEl.querySelector('.home-menu-item[data-menu="battle"] .home-menu-button').click();
   (await until(() => farmEl.querySelector('.home-menu-panel:not([hidden]) .home-menu-row[data-item="프리배틀"]'))).click();
-  (await until(() => document.querySelector('.sky-choice[data-tier="beginner"]'))).click();
+  (await until(() => document.querySelector('.sky-choice[data-tier="beginner-1"]'))).click();
   (await until(() => document.querySelector('.sky-mon-card'))).click();
   const startBtn = await until(() => document.querySelector('[data-action="start"]:not(:disabled)'));
   await watch(

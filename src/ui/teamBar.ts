@@ -239,7 +239,8 @@ export class TeamBar {
     drag.ghost.style.top = `${(event.clientY - frame.top) / scale}px`;
     // 필드 위에 올라왔으면, 지금 놓아서 교체되는지를 테두리 색으로 알린다.
     const over = this.overField(event);
-    const ok = this.game.canSwitch(drag.side) || this.game.isChoosing(drag.side);
+    // 직접 조작은 기술 시전 중에도 교체할 수 있다 (2026-10-22 사용자 지시).
+    const ok = this.game.canSwitch(drag.side, true) || this.game.isChoosing(drag.side);
     this.field.classList.toggle('drop-ok', over && ok);
     this.field.classList.toggle('drop-no', over && !ok);
   }
@@ -251,7 +252,7 @@ export class TeamBar {
     const game = this.game;
     this.cancelDrag();
     if (!drop || !dragged || !game || !this.overField(event)) return;
-    if (!game.requestSwitch(drag.side, drag.index)) this.refuse(drag.side);
+    if (!game.requestSwitch(drag.side, drag.index, true)) this.refuse(drag.side);
   }
 
   /** 교체가 거절됐음을 쿨타임 칸을 흔들어 알린다. */

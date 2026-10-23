@@ -1,0 +1,11 @@
+{
+  "checks": {
+    "farmShown": true,
+    "opened": true,
+    "title": true,
+    "nav": true,
+    "levels": true,
+    "buy": true
+  },
+  "failed": []
+}

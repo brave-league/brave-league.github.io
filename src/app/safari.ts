@@ -23,16 +23,13 @@ export interface SafariMap {
   types: string[];
 }
 
-/** 한 번 들어가면 나오는 야생 수 (기본) */
-export const SAFARI_MON_COUNT = 10;
+/** 한 번 들어가면 나오는 야생 수 (기본 5 — 2026-10-23 사용자 지시) */
+export const SAFARI_MON_COUNT = 5;
 /** 이로치로 나올 확률 (사용자 지정 2026-10-20: 1/512) */
 export const SAFARI_SHINY_RATE = 1 / 512;
-/** 맵별 야생 수 (사용자 지정 2026-10-20: 야생의 들판만 5마리) */
-const SAFARI_MON_COUNT_BY_MAP: Record<string, number> = { map_01: 5 };
-
-/** 이 맵에 들어가면 나오는 야생 수 */
-export function safariMonCount(map: SafariMap): number {
-  return SAFARI_MON_COUNT_BY_MAP[map.id] ?? SAFARI_MON_COUNT;
+/** 모든 맵 기본 5마리 + 서식지 업그레이드 보너스 */
+export function safariMonCount(_map: SafariMap, bonus = 0): number {
+  return SAFARI_MON_COUNT + Math.max(0, bonus);
 }
 /** 야생 최소 레벨 */
 export const SAFARI_MIN_LEVEL = 5;

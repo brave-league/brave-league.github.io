@@ -8,10 +8,17 @@ import { createWildOwned, healParty, normalizeOwned, ownedStats, withUpdatedAt }
 import { evolutionTarget, withNotice } from './evolution';
 import { levelCapOf, rankOf } from './ranks';
 
-export type FreeBattleTierId = 'beginner' | 'intermediate' | 'advanced';
+export type FreeBattleTierGroup = 'beginner' | 'intermediate' | 'advanced';
+export type FreeBattleTierId = `${FreeBattleTierGroup}-${1 | 2 | 3}`;
 
 export interface FreeBattleTier {
   id: FreeBattleTierId;
+  /** 화면에서 묶는 큰 난이도 */
+  group: FreeBattleTierGroup;
+  /** 큰 난이도의 한국어 이름 */
+  groupKo: string;
+  /** 그 안의 단계 (1~3) */
+  stage: number;
   ko: string;
   minLevel: number;
   maxLevel: number;
@@ -19,28 +26,17 @@ export interface FreeBattleTier {
   desc: string;
 }
 
+/** 초급·중급·고급 각 3단계 (2026-10-22 사용자 지시). 경계 레벨은 양쪽 단계에 모두 들어간다. */
 export const FREE_BATTLE_TIERS: FreeBattleTier[] = [
-  {
-    id: 'beginner',
-    ko: '초급 배틀',
-    minLevel: 1,
-    maxLevel: 5,
-    desc: '초급 배틀 (LV.1~5 야생의 랜덤한 포켓몬과 대결합니다.)',
-  },
-  {
-    id: 'intermediate',
-    ko: '중급 배틀',
-    minLevel: 10,
-    maxLevel: 20,
-    desc: '중급 배틀 (LV.10~20의 야생의 랜덤한 포켓몬과 대결합니다.)',
-  },
-  {
-    id: 'advanced',
-    ko: '고급 배틀',
-    minLevel: 20,
-    maxLevel: 30,
-    desc: '고급 배틀 (LV.20~30의 야생의 랜덤한 포켓몬과 대결합니다.)',
-  },
+  { id: 'beginner-1', group: 'beginner', groupKo: '초급 배틀', stage: 1, ko: '초급 1단계', minLevel: 1, maxLevel: 5, desc: 'LV.1~5 야생과 대결합니다.' },
+  { id: 'beginner-2', group: 'beginner', groupKo: '초급 배틀', stage: 2, ko: '초급 2단계', minLevel: 5, maxLevel: 10, desc: 'LV.5~10 야생과 대결합니다.' },
+  { id: 'beginner-3', group: 'beginner', groupKo: '초급 배틀', stage: 3, ko: '초급 3단계', minLevel: 10, maxLevel: 15, desc: 'LV.10~15 야생과 대결합니다.' },
+  { id: 'intermediate-1', group: 'intermediate', groupKo: '중급 배틀', stage: 1, ko: '중급 1단계', minLevel: 15, maxLevel: 20, desc: 'LV.15~20 야생과 대결합니다.' },
+  { id: 'intermediate-2', group: 'intermediate', groupKo: '중급 배틀', stage: 2, ko: '중급 2단계', minLevel: 20, maxLevel: 25, desc: 'LV.20~25 야생과 대결합니다.' },
+  { id: 'intermediate-3', group: 'intermediate', groupKo: '중급 배틀', stage: 3, ko: '중급 3단계', minLevel: 25, maxLevel: 30, desc: 'LV.25~30 야생과 대결합니다.' },
+  { id: 'advanced-1', group: 'advanced', groupKo: '고급 배틀', stage: 1, ko: '고급 1단계', minLevel: 25, maxLevel: 30, desc: 'LV.25~30 야생과 대결합니다.' },
+  { id: 'advanced-2', group: 'advanced', groupKo: '고급 배틀', stage: 2, ko: '고급 2단계', minLevel: 30, maxLevel: 35, desc: 'LV.30~35 야생과 대결합니다.' },
+  { id: 'advanced-3', group: 'advanced', groupKo: '고급 배틀', stage: 3, ko: '고급 3단계', minLevel: 35, maxLevel: 40, desc: 'LV.35~40 야생과 대결합니다.' },
 ];
 
 /** 야생 한 마리: 목록 항목과 그 레벨로 만든 개체 */
@@ -138,8 +134,10 @@ export function applyBattleResult(
   selectedIds: string[],
   wilds: WildOpponent[],
   won: boolean,
+  /** 배틀 업그레이드 '효율적인 싸움' 배율 (2026-10-23) */
+  expMultiplier = 1,
 ): AppliedBattleResult {
-  const totalGain = won ? battleExpReward(wilds) : 0;
+  const totalGain = won ? Math.round(battleExpReward(wilds) * Math.max(1, expMultiplier)) : 0;
   // 등급별 성장 레벨 제한 (주니어 20 … 챔피언 100). 제한 레벨의 시작 경험치를 넘게는 쌓이지 않는다(버려진다).
   const capRank = rankOf(career.player.rank);
   const levelCap = levelCapOf(capRank);

@@ -3,7 +3,10 @@
 // - 버튼 그림 button.png(360×72) 과 펼친 메뉴 expanded.png(360×348, 5칸·첫 칸 선택 상태)를 쓴다.
 //   하위 항목이 N개면 위쪽 N칸 + 아래 테두리만 미리 잘라 둔 expanded_<N>.png(scripts/brave-ui.mjs)를 쓴다.
 //   버튼과 펼친 판 모두 미리 잘라 둔 조각(skyArt.ts)을 겹쳐 깔아, 양 끝 장식은 두고 가로를 글자 길이에 맞춘다.
-// - '배틀 > 프리배틀'은 프리배틀 로비(난이도부터), '배틀 > 타이틀 매치'는 타이틀 매치 화면(src/ui/titleMatchScreen.ts), '외출 > 사파리존'은 사파리 맵 목록, '외출 > 아르바이트'는 아르바이트, '훈련 > 트레이닝'은 훈련 창을 연다 (onSelect, 플레이어 목장). 나머지 준비중 칸은 무반응.
+// - '배틀 > 프리배틀'은 프리배틀 로비(난이도부터), '배틀 > 타이틀 매치'는 타이틀 매치 화면(src/ui/titleMatchScreen.ts),
+//   '운영 > 일정'은 21일 달력(src/ui/scheduleScreen.ts), '운영 > 순위표'는 5개 리그 순위표(src/ui/standingsScreen.ts),
+//   친선전은 경기일 농장 버튼으로만 연다(src/ui/friendlyScreen.ts),
+//   '외출 > 사파리존'은 사파리 맵 목록, '외출 > 아르바이트'는 아르바이트, '훈련 > 트레이닝'은 훈련 창을 연다 (onSelect, 플레이어 목장). 나머지 준비중 칸은 무반응.
 // - 다른 버튼을 누르거나, 메뉴 밖을 누르거나, Esc 를 누르면 접힌다.
 import { el } from './dom';
 import { useSkyArt, useSkyPanelArt } from './skyArt';
@@ -12,16 +15,18 @@ interface MenuEntry {
   id: string;
   label: string;
   items: string[];
+  /** 하위 메뉴 없이 버튼을 누르면 바로 연다 (배틀 팝업, 2026-10-23) */
+  direct?: boolean;
 }
 
 // 2026-10-20: 운영 자리에 훈련(▸ 트레이닝), 일정은 없애고 운영은 그 다음 자리, 외출 세 번째에 아르바이트, 네 번째에 카지노 (사용자 지시)
 const ENTRIES: MenuEntry[] = [
   { id: 'pokemon', label: '포켓몬', items: ['박스'] },
   { id: 'training', label: '훈련', items: ['트레이닝'] },
-  { id: 'manage', label: '운영', items: ['준비중'] },
+  { id: 'manage', label: '운영', items: ['일정', '순위표', '뉴스', '포켓몬센터'] },
   { id: 'shop', label: '상점', items: ['준비중'] },
   // 2026-10-21: 상점과 외출 사이에 배틀 (외출 > 배틀을 옮김, 사용자 지시)
-  { id: 'battle', label: '배틀', items: ['프리배틀', '타이틀 매치'] },
+  { id: 'battle', label: '배틀', items: [], direct: true },
   { id: 'outing', label: '외출', items: ['사파리존', '아르바이트', '카지노'] },
 ];
 
@@ -30,19 +35,25 @@ const ROW_CUT = [33, 89, 149, 208, 268, 323];
 /** 펼친 메뉴 그림 칸 수 */
 const MAX_ROWS = 5;
 /** 지금 기능이 연결된 하위 항목. 나머지(준비중)는 눌러도 메뉴를 그대로 둔다. */
-const ACTIONABLE = new Set(['박스', '트레이닝', '프리배틀', '타이틀 매치', '사파리존', '아르바이트', '카지노']);
+const ACTIONABLE = new Set(['박스', '트레이닝', '일정', '순위표', '뉴스', '포켓몬센터', '프리배틀', '타이틀 매치', '사파리존', '아르바이트', '카지노']);
 /** 아직 준비 중인 칸 (화살표 커서, 무반응) */
 const SOON = new Set(['준비중']);
 
 export class HomeMenu {
   readonly root = el('nav', 'home-menu');
   private open: string | null = null;
+  private blocked = new Set<string>();
   private readonly items = new Map<string, { item: HTMLElement; button: HTMLButtonElement; panel: HTMLElement }>();
 
   /**
    * @param onSelect 하위 항목을 골랐을 때 (menuId, label). '준비중'은 부르지 않는다.
+   * @param onBlocked 경기일 낮/황혼에 잠긴 탭을 눌렀을 때 (menuId).
    */
-  constructor(container: HTMLElement, private readonly onSelect?: (menuId: string, label: string) => void) {
+  constructor(
+    container: HTMLElement,
+    private readonly onSelect?: (menuId: string, label: string) => void,
+    private readonly onBlocked?: (menuId: string) => void,
+  ) {
     this.root.setAttribute('aria-label', '홈 메뉴');
     // 버튼 그림 9조각 주소 (skyArt.ts — 조각을 겹쳐 깔아 소수 배율에서도 틈이 없다)
     useSkyArt(this.root);
@@ -79,13 +90,41 @@ export class HomeMenu {
     }
   }
 
+  /** 경기일 낮/황혼: 훈련·배틀·외출 탭을 회색으로 잠근다. 열려 있던 탭은 접는다. */
+  setBlocked(ids: readonly string[]): void {
+    this.blocked = new Set(ids);
+    for (const [key, parts] of this.items) {
+      const blocked = this.blocked.has(key);
+      parts.item.classList.toggle('is-blocked', blocked);
+      parts.button.setAttribute('aria-disabled', String(blocked));
+    }
+    if (this.open && this.blocked.has(this.open)) this.setOpen(null);
+  }
+
   private buildEntry(entry: MenuEntry): HTMLElement {
     const item = el('div', 'home-menu-item');
     item.dataset.menu = entry.id;
     const button = el('button', 'home-menu-button', entry.label);
     button.type = 'button';
     button.setAttribute('aria-expanded', 'false');
-    button.addEventListener('click', () => this.setOpen(this.open === entry.id ? null : entry.id));
+    button.addEventListener('click', () => {
+      if (this.blocked.has(entry.id)) {
+        this.onBlocked?.(entry.id);
+        return;
+      }
+      if (entry.direct) {
+        this.setOpen(null);
+        this.onSelect?.(entry.id, entry.label);
+        return;
+      }
+      this.setOpen(this.open === entry.id ? null : entry.id);
+    });
+
+    if (entry.direct) {
+      item.append(button);
+      this.items.set(entry.id, { item, button, panel: el('div', '') });
+      return item;
+    }
 
     // 하위 메뉴: 위쪽 N칸 + 아래 테두리를 잘라 둔 그림 한 장. 높이(원본 px)는 CSS 변수로 넘긴다.
     const rows = Math.min(entry.items.length, MAX_ROWS);

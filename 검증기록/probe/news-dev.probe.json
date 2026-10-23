@@ -1,0 +1,52 @@
+{
+  "preview": {
+    "src": "http://127.0.0.1:5174/assets/ui/news/champion.png?t=1792676754406",
+    "complete": true,
+    "width": 250,
+    "hidden": false
+  },
+  "served": {
+    "status": 200,
+    "type": "image/png",
+    "size": 70347
+  },
+  "weatherStatus": "저장됨: ui/news/weather/heatwave.png",
+  "devTab": "뉴스",
+  "checks": {
+    "loginDevMenu": true,
+    "battleOption": true,
+    "battleSimulator": true,
+    "devTools": true,
+    "newsTab": true,
+    "newsPanel": true,
+    "imageSlots": true,
+    "imageUpload": true,
+    "imagePreview": true,
+    "imageServed": true,
+    "imageRemoved": true,
+    "imageGone": true,
+    "weatherSlot": true,
+    "weatherUpload": true,
+    "weatherServed": true,
+    "weatherRemoved": true,
+    "formFields": true,
+    "previewOpened": true,
+    "previewKicker": true,
+    "previewTitle": true,
+    "previewLines": true,
+    "previewKind": true,
+    "previewTypes": true,
+    "previewPager": true,
+    "previewNoNext": true,
+    "previewClosed": true,
+    "weekOpened": true,
+    "weekCount": true,
+    "weekChampion": true,
+    "weekKinds": true,
+    "weekEconomy": true,
+    "weekEconomyRows": true,
+    "weekEconomyNoFigure": true,
+    "popupOverDev": true
+  },
+  "failed": []
+}

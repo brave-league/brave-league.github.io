@@ -599,3 +599,44 @@
   align-items: center;
   gap: 8px;
 }
+.sky-tier-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+.sky-tier-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.sky-tier-group-title {
+  margin: 0;
+  padding-left: 2px;
+  color: #10308a;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 700;
+}
+.sky-tier-stages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.sky-tier-stage {
+  padding: 8px 10px 9px;
+  gap: 2px;
+  border-radius: 11px;
+}
+.sky-tier-stage .sky-choice-title {
+  font-size: 16px;
+}
+.sky-tier-stage .sky-choice-desc {
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+/* 배틀 업그레이드 전 잠긴 난이도 (2026-10-23) */
+.sky-tier-group.is-locked .sky-tier-stages { opacity: .48; filter: grayscale(.85); }
+.sky-tier-group.is-locked .sky-tier-stage { cursor: not-allowed; }
+.sky-tier-lock-note { margin: 4px 0 0; color: #8a5a2b; font-family: var(--font-text); font-size: 13px; }

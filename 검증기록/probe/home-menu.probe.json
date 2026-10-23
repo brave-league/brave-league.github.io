@@ -22,12 +22,14 @@
   ],
   "panelWidth": 163,
   "noopElements": [
-    12423,
-    12423
+    12431,
+    12431
   ],
-  "battleRows": [
-    "프리배틀",
-    "타이틀 매치"
+  "manageRows": [
+    "일정",
+    "순위표",
+    "뉴스",
+    "포켓몬센터"
   ],
   "outingRows": [
     "사파리존",
@@ -51,9 +53,8 @@
     "boxTrainingNoop": true,
     "trainingRows": true,
     "othersShowSoon": true,
-    "battleMenu": true,
+    "battleDirect": true,
     "battleBetween": true,
-    "titleMatchNoop": true,
     "outingBattle": true,
     "outingNoop": true,
     "toggleCloses": true,

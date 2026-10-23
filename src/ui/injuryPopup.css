@@ -1,0 +1,96 @@
+
+.injury-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  background: rgba(24, 21, 34, 0.52);
+  font-family: var(--font-ui);
+  color: #2b2b38;
+  user-select: none;
+}
+.injury-panel {
+  box-sizing: border-box;
+  width: 520px;
+  padding: 18px 22px 16px;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 72% 20%, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0) 58%),
+    linear-gradient(160deg, #f4f2f8 0%, #e6e3ef 55%, #dcd8e8 100%);
+  box-shadow: 0 22px 60px rgba(16, 13, 26, 0.42), inset 0 0 0 2px rgba(255, 255, 255, 0.75);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.injury-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.injury-face {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.injury-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.injury-kicker {
+  margin: 0;
+  color: #b23a3a;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+}
+.injury-name {
+  margin: 0;
+  font-size: 22px;
+}
+.injury-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+.injury-row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: inset 0 0 0 1px rgba(120, 110, 160, 0.16);
+  font-family: var(--font-text);
+  font-size: 15px;
+}
+.injury-row img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.injury-label {
+  color: #8e2a22;
+  font-family: var(--font-ui);
+}
+.injury-effect {
+  color: #3c3a4a;
+}
+.injury-empty,
+.injury-note {
+  margin: 0;
+  color: #6a6484;
+  font-family: var(--font-text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.injury-foot {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 4px;
+}

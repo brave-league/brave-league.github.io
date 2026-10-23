@@ -1,0 +1,48 @@
+{
+  "leagueIds": [
+    "junior",
+    "super",
+    "hyper",
+    "master",
+    "brave"
+  ],
+  "options": [
+    "기본 (현재 맵)",
+    "가을 낙엽숲",
+    "기본",
+    "꽃밭",
+    "노을 언덕",
+    "눈꽃 광장",
+    "대나무숲",
+    "도장",
+    "마을",
+    "브레이브 리그",
+    "빌딩 옥상",
+    "사막",
+    "상트안느호",
+    "슈퍼 리그",
+    "습지",
+    "쓰레기장",
+    "야시장",
+    "야외 체육관",
+    "얼음동굴",
+    "연구소",
+    "용의 둥지",
+    "주니어 리그",
+    "풀숲",
+    "하이퍼 리그",
+    "해변",
+    "화산지대"
+  ],
+  "checks": {
+    "tab": true,
+    "fiveSelects": true,
+    "hasDefault": true,
+    "hasMaps": true,
+    "pickable": true,
+    "dirty": true,
+    "saved": true,
+    "restored": true
+  },
+  "failed": []
+}

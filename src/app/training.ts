@@ -26,9 +26,27 @@ export const TRAINING_GRADES: Record<TrainingGrade, { label: string; points: num
 };
 
 /** 결과를 뽑는다: rng() < 0.2 대성공, < 0.8 성공, 나머지 실패 */
-export function rollTraining(rng: () => number = Math.random): TrainingRoll {
+export const WEATHER_SUCCESS_PENALTY = 0.15;
+export const WEATHER_BONUS_MULTIPLIER = 2;
+
+/**
+ * 결과를 굴린다: rng() < 0.2 대성공, < 0.8 성공, 나머지 실패.
+ * successPenalty 는 성공(GOOD) 확률에서 빼고, successBonus(안전 교육)는 더한다. 대성공 확률은 유지한다.
+ */
+export function rollTraining(
+  rng: () => number = Math.random,
+  successPenalty = 0,
+  successBonus = 0,
+): TrainingRoll {
   const r = rng();
-  const grade: TrainingGrade = r < TRAINING_GRADES.great.chance ? 'great' : r < TRAINING_GRADES.great.chance + TRAINING_GRADES.good.chance ? 'good' : 'fail';
+  const goodChance = Math.max(
+    0,
+    Math.min(
+      1 - TRAINING_GRADES.great.chance,
+      TRAINING_GRADES.good.chance - Math.max(0, successPenalty) + Math.max(0, successBonus),
+    ),
+  );
+  const grade: TrainingGrade = r < TRAINING_GRADES.great.chance ? 'great' : r < TRAINING_GRADES.great.chance + goodChance ? 'good' : 'fail';
   return { grade, points: TRAINING_GRADES[grade].points };
 }
 

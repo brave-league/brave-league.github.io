@@ -1,5 +1,5 @@
-// DEV 홈 UI 왼쪽 아래 스카이 메뉴 검증 (포켓몬 / 훈련 / 운영 / 상점 / 배틀 / 외출, 누르면 위로 펼쳐짐 — 2026-10-20 훈련 추가·일정 삭제, 2026-10-21 배틀 추가).
-// 포켓몬: 박스, 훈련: 트레이닝, 배틀: 프리배틀·타이틀 매치, 외출: 사파리존·아르바이트·카지노 (개발 홈에선 무반응), 나머지: 준비중.
+// DEV 홈 UI 왼쪽 아래 스카이 메뉴 검증 (포켓몬 / 훈련 / 운영 / 상점 / 배틀 / 외출, 누르면 위로 펼쳐짐 — 2026-10-23 배틀은 팝업 직결).
+// 포켓몬: 박스, 훈련: 트레이닝, 운영: 일정·순위표·뉴스, 상점: 준비중, 배틀: 하위 메뉴 없이 바로 팝업, 외출: 사파리존·아르바이트·카지노.
 // 캡처를 배틀 메뉴 펼침으로 하려면 맨 앞에 window.__menuOpen = 'battle'; 를 붙인다. 다른 버튼·메뉴 밖·Esc 로 접힘. 끝 상태는 포켓몬 메뉴 펼침(캡처용).
 // 실행: $env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/home-menu.png 1280 760 검증기록/probe/home-menu.setup.js 600
 (async () => {
@@ -77,26 +77,27 @@
   checks.trainingRows = JSON.stringify(openIds()) === JSON.stringify(['training']) &&
     JSON.stringify([...panel('training').querySelectorAll('.home-menu-row')].map((r) => r.textContent)) === JSON.stringify(['트레이닝']);
 
-  // 5) 다른 버튼 → 바뀐다. 운영·상점은 준비중, 외출은 배틀·사파리존(2026-10-20).
+  // 5) 다른 버튼 → 바뀐다. 운영: 일정·순위표·뉴스(2026-10-22), 상점: 준비중.
   let soonOk = true;
-  for (const id of ['manage', 'shop']) {
-    button(id).click();
-    await wait(30);
-    const labels = [...panel(id).querySelectorAll('.home-menu-row')].map((r) => r.textContent);
-    if (JSON.stringify(openIds()) !== JSON.stringify([id]) || JSON.stringify(labels) !== JSON.stringify(['준비중'])) soonOk = false;
-  }
+  button('manage').click();
+  await wait(30);
+  const manageRows = [...panel('manage').querySelectorAll('.home-menu-row')];
+  result.manageRows = manageRows.map((r) => r.textContent);
+  if (JSON.stringify(openIds()) !== JSON.stringify(['manage']) ||
+    JSON.stringify(result.manageRows) !== JSON.stringify(['일정', '순위표', '뉴스', '포켓몬센터']) ||
+    manageRows[0].classList.contains('is-soon') ||
+    manageRows[1].classList.contains('is-soon') ||
+    manageRows[2].classList.contains('is-soon')) soonOk = false;
+  button('shop').click();
+  await wait(30);
+  const shopLabels = [...panel('shop').querySelectorAll('.home-menu-row')].map((r) => r.textContent);
+  if (JSON.stringify(openIds()) !== JSON.stringify(['shop']) || JSON.stringify(shopLabels) !== JSON.stringify(['준비중'])) soonOk = false;
   checks.othersShowSoon = soonOk;
-  // 배틀(2026-10-21): 상점과 외출 사이, 세로로 프리배틀·타이틀 매치 (타이틀 매치도 이제 기능이 있다, 개발 홈에선 콜백이 없어 무반응)
+  // 배틀: 2026-10-23부터 하위 메뉴 없이 누르면 팝업(플레이어 목장). 개발 홈은 콜백이 없어 아무 창도 열리지 않는다.
   button('battle').click();
   await wait(30);
-  const battleRows = [...panel('battle').querySelectorAll('.home-menu-row')];
-  result.battleRows = battleRows.map((r) => r.textContent);
-  checks.battleMenu = JSON.stringify(openIds()) === JSON.stringify(['battle']) && JSON.stringify(result.battleRows) === JSON.stringify(['프리배틀', '타이틀 매치']) &&
-    !battleRows[1].classList.contains('is-soon') && !battleRows[0].classList.contains('is-soon') && local(battleRows[0]).bottom <= local(battleRows[1]).top + 1;
+  checks.battleDirect = !panel('battle') && openIds().length === 0 && !document.querySelector('.battle-hub-overlay');
   checks.battleBetween = local(button('shop')).right <= local(button('battle')).left + 1 && local(button('battle')).right <= local(button('outing')).left + 1;
-  battleRows[1].click();
-  await wait(50);
-  checks.titleMatchNoop = JSON.stringify(openIds()) === JSON.stringify(['battle']) && !document.querySelector('.sky-scene');
   button('outing').click();
   await wait(30);
   result.outingRows = [...panel('outing').querySelectorAll('.home-menu-row')].map((r) => r.textContent);

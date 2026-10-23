@@ -1,0 +1,9 @@
+{
+  "checks": {
+    "matchButton": true,
+    "theme": true,
+    "sidebar": true,
+    "label": true
+  },
+  "failed": []
+}

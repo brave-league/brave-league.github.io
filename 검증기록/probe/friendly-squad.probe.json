@@ -1,0 +1,21 @@
+{
+  "squad": {
+    "cards": 6,
+    "picked": 3,
+    "confirm": "스쿼드 확정 (3 / 6)"
+  },
+  "checks": {
+    "farmShown": true,
+    "hasMatchButton": true,
+    "screenOpened": true,
+    "squadMode": true,
+    "squadCards": true,
+    "confirmDisabledFirst": true,
+    "squadPicked": true,
+    "squadOrders": true,
+    "confirmAtThree": true,
+    "confirmEnabled": true,
+    "count": true
+  },
+  "failed": []
+}

@@ -8,6 +8,7 @@ import { DATA } from '../game/data';
 import { expProfileOf } from '../game/exp';
 import type { CareerSaveV1, OwnedPokemon, PokemonNoticeKind } from '../shared/types';
 import { normalizeOwned, ownedStats, withUpdatedAt } from './career';
+import { injuriesOf } from './fatigue';
 
 /** id 문자열을 0 이상의 정수로 (개체마다 같은 값: 개미숲 같은 '무작위' 갈래를 개체별로 고정한다) */
 function idHash(id: string): number {
@@ -54,6 +55,7 @@ export function activeNotices(
   const kinds: PokemonNoticeKind[] = [];
   if (entry && evolutionTarget(entry, mon, byKey)) kinds.push('evolve');
   if ((mon.pendingMoves ?? []).length > 0) kinds.push('learn');
+  if (injuriesOf(mon).length > 0) kinds.push('injury');
   return kinds;
 }
 

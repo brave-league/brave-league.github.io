@@ -1,0 +1,292 @@
+/* 2026-10-23: 본문/설명 글씨 2배 + 최소 12px (사용자 지시).
+   - var(--font-text) 설명·본문과 표/라벨의 핵심 글씨는 최소 24px.
+   - 그 밖의 아주 작은 글씨는 최소 12px (버튼·제목은 기존 크기 유지).
+   - 패널은 커지고 넘치면 스크롤한다. */
+:where(.sky-move-type,
+  .box-soon,
+  .friendly-foe .friendly-name .friendly-lv,
+  .friendly-slot .friendly-order,
+  .friendly-trainer-name,
+  .friendly-ghost,
+  .friendly-squad-card .friendly-lv,
+  .friendly-squad-card .friendly-sub,
+  .friendly-squad-card .friendly-order,
+  .mi-v-badge,
+  .mi-ev-toggle,
+  .mi-hex-ev-none,
+  .mi-hex-judge,
+  .mi-ability-label,
+  .mi-move-name,
+  .mi-move-pp,
+  .news-archive-sub,
+  .parttime-pay-mult,
+  .schedule-today .schedule-today-arrow,
+  .schedule-today-arrow,
+  .standings-tab-count,
+  .standings-me-badge,
+  .training-weather-kicker,
+  .training-squad-order,
+  .training-result-tag,
+  .stage-pick-order,
+  .training-alloc-who,
+  .training-team-name b,
+  .training-team-order) {
+  font-size: 12px !important;
+}
+:where(.arena-ability,
+  .arena-item,
+  .arena-tug-note,
+  .arena-info-tip p,
+  .sky-scene-sub,
+  .sky-scene-note,
+  .sky-scene-error,
+  .sky-choice-desc,
+  .sky-mon-hp,
+  .sky-result-new,
+  .sky-result-numbers,
+  .sky-move-numbers,
+  .sky-move-desc,
+  .sky-move-pick-pp,
+  .friendly-league,
+  .friendly-rule, .friendly-lock,
+  .friendly-lv,
+  .friendly-sub,
+  .friendly-foe-head,
+  .friendly-foe-lock,
+  .friendly-status,
+  .friendly-empty,
+  .friendly-meta,
+  .friendly-top-date,
+  .friendly-progress span,
+  .friendly-reward,
+  .friendly-error,
+  .friendly-squad-head p,
+  .friendly-squad-count,
+  .mi-ability-desc,
+  .news-archive-preview,
+  .news-archive-empty,
+  .news-line,
+  .news-economy-row,
+  .news-empty,
+  .parttime-pref,
+  .parttime-bonus,
+  .parttime-line,
+  .safari-desc,
+  .schedule-kicker,
+  .schedule-meta-sub,
+  .schedule-today,
+  .schedule-legend,
+  .schedule-week-en,
+  .schedule-weekday,
+  .schedule-event,
+  .standings-kicker,
+  .standings-round span,
+  .standings-me,
+  .standings-empty,
+  .standings-note,
+  .standings-thead,
+  .standings-wdl,
+  .standings-chg,
+  .standings-form i,
+  .title-desc,
+  .title-info-desc,
+  .training-alloc-lost,
+  .training-weather,
+  .training-upgrade-kicker,
+  .training-upgrade-lead,
+  .training-upgrade-cat small,
+  .training-upgrade-desc,
+  .training-upgrade-level,
+  .training-upgrade-next,
+  .training-squad-mon,
+  .training-result-row,
+  .training-team-name,
+  .standings-name,
+  .schedule-week-ko,
+  .schedule-day-number,
+  .parttime-pay,
+  .news-kind,
+  .news-weather-label,
+  .news-economy-title,
+  .news-economy-job,
+  .news-page,
+  .news-foot-page,
+  .news-kicker,
+  .news-type-chip,
+  .news-figure-empty,
+  .news-figure-mark) {
+  font-size: 24px !important;
+  line-height: 1.45 !important;
+}
+
+/* ---- 패널 확대 + 스크롤 ---- */
+.sky-scene { width: min(1040px, 96vw) !important; max-height: 94vh !important; overflow-y: auto !important; display: flex !important; flex-direction: column !important; }
+.sky-scene-body { min-height: 0; }
+.sky-scene-foot { position: sticky; bottom: 0; z-index: 6; background: linear-gradient(180deg, rgba(240, 249, 255, 0), rgba(232, 244, 255, 0.98) 38%); }
+.sky-scene.is-training { width: 940px !important; }
+.news-panel { width: 1040px !important; height: 650px !important; }
+.news-archive-panel { width: 1120px !important; height: 650px !important; }
+.standings-panel { width: 1200px !important; height: 700px !important; }
+.schedule-panel { width: 1240px !important; height: 680px !important; overflow: auto !important; }
+.parttime-panel, .box-panel { max-height: 94vh !important; overflow-y: auto !important; }
+
+/* ---- 24px 글씨를 담을 수 있게 행/카드 높이 ---- */
+.news-economy-row, .standings-row, .training-upgrade-level, .training-alloc-row,
+.training-done-row, .training-result-row, .parttime-card, .sky-mon-card {
+  height: auto !important;
+  min-height: 48px;
+}
+.standings-row { min-height: 44px !important; }
+.standings-thead { height: 36px !important; line-height: 1.2 !important; }
+.standings-row {
+  grid-template-columns: 60px minmax(0, 1fr) 150px 80px 80px 160px !important;
+  padding: 4px 8px !important;
+}
+.training-upgrade-level { grid-template-columns: 60px minmax(0, 1fr) 112px !important; padding: 8px 10px !important; }
+.training-upgrade-cat { height: 150px !important; }
+.training-upgrade-cat small { font-size: 24px !important; line-height: 1.3 !important; }
+.training-upgrade-money { font-size: 24px !important; }
+.schedule-week { grid-template-columns: 92px minmax(0, 1fr) !important; }
+.schedule-week-ko { font-size: 24px !important; }
+.schedule-week-en { font-size: 24px !important; }
+.schedule-day-number { font-size: 24px !important; }
+
+/* 두 줄로 나눠야 하는 설명 */
+.training-upgrade-cat small { display: block; }
+.training-upgrade-next { display: flex; flex-direction: column; gap: 2px; }
+.training-upgrade-next span { display: block; }
+.news-line, .sky-scene-note, .sky-choice-desc, .training-upgrade-desc, .training-upgrade-level, .parttime-line {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+.standings-thead,
+.standings-row {
+  grid-template-columns: 60px minmax(0, 1fr) 120px 72px 72px 150px !important;
+}
+.standings-row {
+  min-height: 44px !important;
+}
+.standings-thead,
+.standings-name,
+.standings-wdl,
+.standings-pts,
+.standings-chg {
+  font-size: 18px !important;
+  line-height: 1.3 !important;
+}
+.standings-thead {
+  height: 30px !important;
+}
+.standings-tabs {
+  top: 142px !important;
+  height: 48px !important;
+}
+.standings-tab {
+  height: 48px !important;
+  font-size: 20px !important;
+}
+.standings-tab-count {
+  font-size: 16px !important;
+}
+.standings-body {
+  top: 202px !important;
+}
+.standings-me {
+  flex: 0 0 40px !important;
+}
+
+.standings-head {
+  overflow: visible !important;
+}
+.standings-title-wrap {
+  padding-left: 92px;
+}
+.standings-title {
+  line-height: 1.35 !important;
+}
+.standings-kicker {
+  line-height: 1.45 !important;
+}
+.standings-round {
+  overflow: visible !important;
+  padding-bottom: 6px;
+}
+.standings-round span {
+  line-height: 1.6 !important;
+  padding-bottom: 4px;
+}
+.standings-exit {
+  height: 60px !important;
+  padding: 0 28px !important;
+  font-size: 24px !important;
+}
+.standings-row {
+  min-height: 42px !important;
+}
+.standings-row {
+  min-height: 38px !important;
+}
+.standings-row {
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 2px 8px !important;
+  margin-bottom: 2px !important;
+}
+.schedule-title-wrap {
+  padding-left: 92px;
+}
+.schedule-legend {
+  top: auto !important;
+  bottom: 8px !important;
+  left: 22px !important;
+  right: 22px !important;
+  justify-content: flex-end !important;
+  flex-wrap: wrap;
+}
+.schedule-board {
+  top: 150px !important;
+  bottom: 54px !important;
+}
+.schedule-event-line {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  word-break: keep-all;
+  line-height: 1.3;
+}
+.schedule-exit {
+  height: 60px !important;
+  font-size: 24px !important;
+  padding: 0 28px !important;
+}
+.schedule-week {
+  grid-template-columns: 112px minmax(0, 1fr) !important;
+}
+.schedule-week-en {
+  white-space: nowrap !important;
+}
+.news-weather-row { gap: 8px; }
+.news-type-chip {
+  gap: 5px;
+  padding: 4px 10px 4px 6px;
+  min-height: 28px;
+}
+
+.sky-mon-card.is-blocked {
+  opacity: 0.55;
+  cursor: default;
+  filter: grayscale(0.85);
+}
+.sky-mon-block {
+  color: #8e2a22;
+  font-family: var(--font-ui);
+  font-size: 11px;
+}
+.friendly-card.is-blocked {
+  opacity: 0.55;
+  cursor: default;
+  filter: grayscale(0.85);
+}
+.schedule-event-line {
+  font-size: 20px !important;
+}

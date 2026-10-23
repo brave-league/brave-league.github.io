@@ -1,0 +1,35 @@
+{
+  "labels": [
+    "친선전 짧은 치마",
+    "친선전 반바지 꼬마",
+    "친선전 도련님"
+  ],
+  "state": {
+    "days": 21,
+    "labels": [
+      "친선전 짧은 치마",
+      "친선전 반바지 꼬마",
+      "친선전 도련님"
+    ]
+  },
+  "checks": {
+    "farmShown": true,
+    "hasScheduleMenu": true,
+    "screenOpened": true,
+    "days": true,
+    "weeks": true,
+    "rows": true,
+    "weekdays": true,
+    "weekends": true,
+    "events": true,
+    "today": true,
+    "todayDay": true,
+    "todayEvent": true,
+    "friendlyLabels": true,
+    "header": true,
+    "seasonLarge": true,
+    "eventLines": true,
+    "todayText": true
+  },
+  "failed": []
+}

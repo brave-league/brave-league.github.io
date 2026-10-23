@@ -1,0 +1,12 @@
+{
+  "buyText": "최대",
+  "money": 60000,
+  "battle": {
+    "intermediate": true,
+    "advanced": false,
+    "exp": 0,
+    "stamina": 0
+  },
+  "panel": true,
+  "text": "봄\n1년차 · 1주\n3일(수)\n낮\n주니어 트레이너\n50,000 G\n포켓몬\n훈련\n운영\n상점\n배틀\n외출\n세이브 초기화 후 타이틀로\n1\n\n배틀\n\n배틀 업그레이드\n\n소지금 60,000G\n\n돌아가기\n닫기\n시설 업그레이드\n중급 배틀 해금\n현재 LV.1\n최대 LV.1\n고급 배틀 해금\n현재 LV.0\n최대 LV.1\n효율적인 싸움\n현재 LV.0\n최대 LV.3\n체력 배분\n현재 LV.0\n최대 LV.3\n중급 배틀 해금\n\n중급 프리배틀을 열어 줍니다.\n\nLV.0\n잠김\n기본\nLV.1\n중급 배틀 해금\n10,000G\n최대 레벨입니다.\n최대\n소지금 60,000G"
+}

@@ -38,8 +38,8 @@
   farm.querySelector('.home-menu-item[data-menu="battle"] .home-menu-button').click();
   await until(() => farm.querySelector('.home-menu-panel:not([hidden]) .home-menu-row[data-item="프리배틀"]'));
   farm.querySelector('.home-menu-panel:not([hidden]) .home-menu-row[data-item="프리배틀"]').click();
-  await until(() => document.querySelectorAll('.sky-choice[data-tier]').length === 3);
-  document.querySelector('.sky-choice[data-tier="intermediate"]').click();
+  await until(() => document.querySelectorAll('.sky-choice[data-tier]').length === 9);
+  document.querySelector('.sky-choice[data-tier="intermediate-1"]').click();
   await until(() => document.querySelectorAll('.sky-mon-card').length === 2);
   [...document.querySelectorAll('.sky-mon-card')][0].click();
   await wait(50);

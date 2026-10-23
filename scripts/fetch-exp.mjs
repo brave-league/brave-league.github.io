@@ -4,6 +4,8 @@
 // - pokemon_species.csv: 진화 전·성장률·전설/환상 여부·포획률(capture_rate → catchRate)
 // - pokemon_evolution.csv: 레벨업 진화의 최소 레벨, 레벨업 진화 대상(evo: 성별·능력치 조건 포함)
 // - final: 그 종에서 진화하는 종이 하나도 없으면 true (진화 방법 무관, pokemon_species.csv 의 진화 전 기준)
+// - prevo·evoReq: 진화 전 도감번호와, 그 종으로 진화하는 데 필요한 레벨 (2026-10-22, 리그 로스터 자동 채우기 scripts/fill-league-rosters.mjs).
+//   레벨업은 그 레벨, 친밀도 15, 도구 사용·지니고 레벨업·기술 배우고 레벨업 등 25, 통신 30 (자료/ui/리그json/build_league.py 의 약속값과 같다).
 // 사용법: node scripts/fetch-exp.mjs   (npm run fetch-exp, 인터넷 필요)
 //
 // 결과는 src/game/exp.ts 가 읽고, copy-assets.mjs 가 public/assets/data/pokemon_exp.json 으로 굽는다.
@@ -109,6 +111,29 @@ for (const row of evolution) {
   evoTargets.set(from, list);
 }
 
+// 4-1-1) 진화 요구 레벨 (진화한 종 → 가장 이른 값). 레벨이 없는 진화는 약속값으로 친다.
+const evoReqById = new Map();
+for (const row of evolution) {
+  const evolved = Number(row.evolved_species_id);
+  if (!evolved) continue;
+  const trigger = Number(row.evolution_trigger_id);
+  const level = Number(row.minimum_level);
+  let req;
+  if (trigger === 1) req = level > 0 ? level : Number(row.minimum_happiness) > 0 ? 15 : 25;
+  else if (trigger === 2) req = 30;
+  else req = 25;
+  // 레벨이 적힌 레벨업 진화가 하나라도 있으면 그 레벨을 쓴다 (야도란: 가라르 도구 진화 25 보다 레벨 37)
+  const byLevel = trigger === 1 && level > 0;
+  const previous = evoReqById.get(evolved);
+  if (
+    previous === undefined ||
+    (byLevel && !previous.byLevel) ||
+    (byLevel === previous.byLevel && req < previous.req)
+  ) {
+    evoReqById.set(evolved, { req, byLevel });
+  }
+}
+
 // 4-2) 아이템(사용)·통신으로 진화하는 종: 그 종으로 진화하는 기록 중 하나라도 evolution_trigger_id 가 2(통신)·3(아이템 사용)이면 참.
 //   그 종에서 다시 진화한 종도 이어받는다. 프리배틀 야생에서 뺀다 (레벨대에 비해 너무 강함, 사용자 결정 2026-10-20).
 const tradeOrItemDirect = new Set();
@@ -176,6 +201,7 @@ for (const [id, data] of speciesById) {
     tradeOrItemEvo: tradeOrItemEvo(id),
     // 더 진화하지 않는 종(어떤 방법으로든 진화 대상이 없음) — 지하 투기장은 이 종만 (2026-10-21)
     final: children === 0,
+    ...(data.evolvesFrom ? { prevo: String(data.evolvesFrom).padStart(4, '0'), evoReq: evoReqById.get(id)?.req ?? 25 } : {}),
     evo: (evoTargets.get(id) ?? []).map(([to, level, gender, stats]) => [String(to).padStart(4, '0'), level, gender, stats]),
     // 전설·환상·울트라비스트와 그 진화 전은 야생에 나오지 않는다.
     wild: !EXCLUDED_FROM_WILD.has(id) && !data.legendary && !data.mythical,

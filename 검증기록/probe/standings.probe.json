@@ -1,0 +1,28 @@
+{
+  "state": {
+    "rows": 8,
+    "tabs": 5
+  },
+  "checks": {
+    "farmShown": true,
+    "hasStandingsMenu": true,
+    "screenOpened": true,
+    "tabs": true,
+    "activeJunior": true,
+    "rows": true,
+    "meRow": true,
+    "meRank": true,
+    "mePoints": true,
+    "meChange": true,
+    "meForm": true,
+    "strip": true,
+    "round": true,
+    "cols": true,
+    "hasHyper": true,
+    "hyperRows": true,
+    "hyperEmpty": true,
+    "emptyNote": true,
+    "backJunior": true
+  },
+  "failed": []
+}

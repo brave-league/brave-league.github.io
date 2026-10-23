@@ -51,6 +51,12 @@ export function createCareer(options: CreateCareerOptions): CareerSaveV1 {
       standings: {},
     },
     flags: {},
+    news: { items: [], lastWeekKey: '', lastSeenKey: '', champion: '레드' },
+    training: { gear: 0, safety: 0, space: 0 },
+    center: { facility: 0, nurse: 0 },
+    partTimeUpgrades: { career: 0, skill: 0, knowhow: 0 },
+    safariUpgrades: { balls: 0, ballTier: 0, habitat: 0, friendly: 0 },
+    battleUpgrades: { intermediate: false, advanced: false, exp: 0, stamina: 0 },
   };
 }
 

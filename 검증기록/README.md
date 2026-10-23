@@ -79,6 +79,22 @@ $env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/a
 $env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/aspect-big.png 1920 1080 검증기록/probe/aspect-frame.setup.js 800
 npx electron scripts/shot-main.cjs 검증기록/probe/aspect-battle.png 1500 650 검증기록/probe/aspect-frame.setup.js 800
 
+# 리그 6→3 출전 화면(E안) · 친선전 스쿼드 6마리 · 승리 결과 · 운영 > 일정(봄/여름) — 2026-10-21
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/friendly-screen.png 1280 720 검증기록/probe/friendly-screen.setup.js 1200
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/friendly-squad.png 1280 720 검증기록/probe/friendly-squad.setup.js 800
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/friendly-result.png 1280 720 검증기록/probe/friendly-result.setup.js 600
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/friendly-trainer-image.png 1280 720 검증기록/probe/friendly-trainer-image.setup.js 1000
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/schedule-spring.png 1280 720 검증기록/probe/schedule-spring.setup.js 900
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/schedule-summer.png 1280 720 검증기록/probe/schedule-summer.setup.js 900
+# (친선전·일정 probe 는 같은 게스트 IndexedDB 를 쓰므로 동시에 돌리지 말고 하나씩 돌린다.)
+
+# 경기일(2026-10-22): 농장 가로 sidebar 경기 버튼 · 초기화 왼쪽 위 · 훈련/배틀/외출 회색 잠금 · 안내 팝업 · 결과 뒤 저녁 해제
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/match-day.png 1280 720 검증기록/probe/match-day.setup.js 1200
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/match-button-blue.png 1280 720 검증기록/probe/match-button-blue.setup.js 800
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/match-button-coral.png 1280 720 검증기록/probe/match-button-coral.setup.js 800
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/match-after.png 1280 720 검증기록/probe/match-after.setup.js 900
+$env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/standings.png 1280 720 검증기록/probe/standings.setup.js 1000
+
 # 소유 포켓몬 개체 데이터 — 첫 파트너 규칙(Lv.5·6V·첫 특성·레벨업 기술)·첫 시작(봄 0일·낮·500G·주니어)·개발 랜덤·능력치
 $env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/owned-data.png 1280 760 검증기록/probe/owned-data.setup.js 600
 # 목장 [정보] — 클릭/끌기 구분·머리 위 버튼·오른쪽 아래 정보창(E)·닫기 (플레이어 목장은 맨 앞에 window.__infoTarget = 'player';)
@@ -228,6 +244,102 @@ node scripts/resize-map-bg.mjs
 
 `shot-main.cjs` 는 자기 안에서 vite 개발 서버를 띄운다. `vite.config.ts` 가 `strictPort: true` 라서
 **다른 개발 서버가 5173 을 잡고 있으면 캡처가 실패한다** — 그때는 먼저 서버를 끄고 돌린다.
+
+## 리그 CPU 시뮬레이션·날짜 전환 (2026-10-22)
+
+- `probe/league-sim.setup.js` — 여름 2일 밤 세이브로 시작해 3일 CPU 경기를 프로덕션 경로(`__pbl.league.simulateDay`)로 돌린다. 픽스처 5리그·7라운드·경기일, 내 경기 제외(0-0-0), CPU 승점/폼/변동, 5탭 반영까지 **43검사**. 차가운 첫 시뮬과 데워진 다음 경기일 시간도 기록한다(타입 라인업 병렬 프리페치 + 헤드리스 스프라이트, 기본 단판 첫날 0.76초·워밍 0.50초 / 3판 2선 옵션 1.26·0.95초).
+  - `npx electron scripts/shot-main.cjs 검증기록/probe/league-sim.png 1280 720 검증기록/probe/league-sim.setup.js 1200`
+- `probe/day-transition.setup.js` — 날짜 전환의 검은 화면·페이드 인 0.56초·중앙 두 줄(`여름` / `5일`)·흰색·날짜 글자 크기·입력 차단 상태를 **16검사**. 전환 작업이 4초 걸리는 동안 캡처한다.
+  - `npx electron scripts/shot-main.cjs 검증기록/probe/day-transition.png 1280 720 검증기록/probe/day-transition.setup.js 1200`
+- 캡처: `league-sim.png`(주니어 리그 CPU 순위표·내 행·안내문), `day-transition.png`(검은 화면 + 여름/5일).
+
+## 주간 뉴스·날씨·경제·CPU 타입 라인업 (2026-10-22)
+
+- `probe/cpu-lineup.setup.js` — 상대 6마리 타입으로 3마리 선택·선봉 순서·불꽃 제외, 타입 정보가 없을 때 레벨 폴백, 챔피언(플레이어/트레이너/경기 전) 결정 **13검사**.
+  - `npx electron scripts/shot-main.cjs 검증기록/probe/cpu-lineup.png 1280 720 검증기록/probe/cpu-lineup.setup.js 300`
+- `probe/news-weekly.setup.js` — 봄 1일 게스트 시작 → 자동 팝업 4건(챔피언 레드·리그·날씨·경제), 1/4 페이저, 날씨 타입 칩, 경제 7행 1상승/1하락, 닫기 후 `lastSeenKey` 저장, 다시 뜨지 않음, 운영 > 뉴스 `1년 1주차 뉴스` 묶음·다시 보기 **38검사**.
+  - `npx electron scripts/shot-main.cjs 검증기록/probe/news-weekly.png 1280 720 검증기록/probe/news-weekly.setup.js 1500`
+- `probe/news-view.setup.js` — 손으로 만든 날씨·경제 뉴스로 타입 칩 4개, 경제 표 7행, 표가 스크롤 없이 다 보이는지 **8검사**. 캡처는 경제 뉴스.
+  - `npx electron scripts/shot-main.cjs 검증기록/probe/news-economy.png 1280 720 검증기록/probe/news-view.setup.js 500`
+- `probe/news-dev.setup.js` — 로그인 DEV 메뉴 → 배틀 시뮬레이터 → 개발자 모드(F2) → **뉴스 탭** → 유형/제목/본문 입력 → 팝업 미리보기, [주간 4건 예시], 그림 슬롯 12개(날씨 9 + 챔피언·리그·경제), 실제 PNG 드롭 업로드→미리보기→지우기(챔피언·날씨) **34검사**.
+  - `npx electron scripts/shot-main.cjs 검증기록/probe/news-dev.png 1280 720 검증기록/probe/news-dev.setup.js 800`
+- `probe/economy-parttime.setup.js` — ×1.5/÷1.5 카드와 금액, 성공 300G→450G, 저장 1,450G **12검사**.
+  - `npx electron scripts/shot-main.cjs 검증기록/probe/economy-parttime.png 1280 720 검증기록/probe/economy-parttime.setup.js 800`
+- 기존 `training` **69검사**(날씨 배너·보너스/패널티 9 포함), `parttime` **41검사**(이번 주 경제 1.0 고정), `home-menu` **24검사**(운영 > 뉴스)도 갱신.
+- `probe/cpu-single.setup.js` — 여름 5개 리그 25경기/일을 단판과 3판 2선으로 번갈아 돌려 시간을 잰다. **8검사**(경기일별 25경기 처리·멱등·단판이 더 빠름). 2026-10-22 헤드리스 적용 후 측정: 단판 콜드 0.76초, 웜 0.52·0.47초(평균 0.50초), 3판 2선 웜 1.00·0.87초(평균 0.93초), 콜드 1.26초. 경기당 웜 단판 약 20ms·3판 약 37ms. CPU 시뮬은 `loadHeadlessSpriteSet`으로 `AnimData.xml` 메타만 읽고 PNG·그림자 픽셀 측정을 생략한다(화면 배틀은 기존 `loadSpriteSet`). `simulateCpuDay`의 6번째 인자 `format`(기본 `single`, 비교용 `best-of-3`).
+  - `npx electron scripts/shot-main.cjs 검증기록/probe/cpu-single.png 1280 720 검증기록/probe/cpu-single.setup.js 1200`
+- 캡처: `news-weekly.png`(챔피언 뉴스 팝업), `news-economy.png`(경제 7직업 표), `news-dev.png`(개발자 모드 뉴스 탭·주간 4건 팝업), `economy-parttime.png`, `cpu-lineup.png`, `cpu-single.png`, `free-tiers.png`, `switch-midmove.png`.
+- 날씨 그림 자리: `public/assets/ui/news/weather/<id>.png` — `heatwave`, `storm`, `thunderstorm`, `coldwave`, `yellowdust`, `fog`, `smog`, `clear`, `aurora`. 넣기 전에는 점선 빈 칸.
+
+## 기술 중 교체 · 프리배틀 9단계 (2026-10-22)
+
+- `probe/switch-midmove.setup.js` — 프리배틀 2마리로 시작해 공격 중 `drop-ok` 표시와 드래그 교체 성공, AI 는 `allowMidMove=false`로 거절 **11검사**.
+  - `npx electron scripts/shot-main.cjs 검증기록/probe/switch-midmove.png 1280 760 검증기록/probe/switch-midmove.setup.js 600`
+- `probe/free-tiers.setup.js` — 초급·중급·고급 3묶음 × 1~3단계 9칸, 레벨 범위, 스크롤 없음 **7검사**.
+  - `npx electron scripts/shot-main.cjs 검증기록/probe/free-tiers.png 1280 760 검증기록/probe/free-tiers.setup.js 500`
+- `probe/free-battle.setup.js` — 9단계 UI/그룹, 중급 1단계(Lv.15~20) 표본 2,160마리, 전투·보상·시간 **42검사**.
+- 뉴스 그림 슬롯 테스트는 `news-dev` 34검사에 포함: 12슬롯, PNG 변환 업로드, `/assets/ui/news/*` 즉시 서빙·삭제 404.
+
+## 훈련장 업그레이드 (2026-10-23)
+
+- `probe/training-upgrade.setup.js` — 훈련 팝업 [업그레이드] → B 레이아웃(왼쪽 128px·가운데 정렬), 기구/안전/시설 구매(30,000G→15,000G), 시설 확장 2마리 선택·각자 +35 결과·투자→완료, 세이브의 `training`·EV 확인 **39검사**.
+  - `npx electron scripts/shot-main.cjs 검증기록/probe/training-upgrade.png 1280 760 검증기록/probe/training-upgrade.setup.js 800`
+- `probe/training-upgrade-view.setup.js` — 실제 훈련 화면에서 업그레이드 B 레이아웃만 열어 둔 캡처 **6검사**.
+  - `npx electron scripts/shot-main.cjs 검증기록/probe/training-upgrade-screen.png 1280 760 검증기록/probe/training-upgrade-view.setup.js 500`
+- `probe/training-upgrade-button.setup.js` — 훈련 고르기 풋터의 [업그레이드]가 다른 스카이 버튼과 같은 높이(59px)로 보이는지 **4검사**. 캡처 `training-upgrade-button.png`.
+- 동시 훈련 2/3마리 레이아웃: `검증기록/킷/multi-training-layout.html`, `scripts/multi-training-layout-shot.cjs` → 후보 `multi-training-2.png`·`multi-training-3.png`. 실제 게임은 **2마리 300×330·3마리 206×330 세로 박스 가로 나열**로 적용했고, `multi-training-2-view.setup.js`·`multi-training-3-view.setup.js` **각 9검사** + 캡처 `multi-training-2-actual.png`·`multi-training-3-actual.png`로 확인한다.
+- 레이아웃 후보: `검증기록/킷/training-upgrade-layout.html` (A 카드 3장 / B 분할 / C 표), `scripts/upgrade-layout-shot.cjs` 로 `upgrade-layout-a/b/c.png` 캡처. 사용자는 **B**(왼쪽 버튼 0.7배·가운데 정렬)를 선택.
+- 기존 `training` 69검사도 통과(단일 훈련 경로 유지).
+
+## 글씨 2배 · UI 재배치 (2026-10-23)
+
+- `training-upgrade-screen.png` — 업그레이드 LV 설명 24px, 왼쪽 현재/최대 두 줄, 다음 효과 두 줄, 버튼 패널 안.
+- `news-weekly.png` — 뉴스 본문 24px, 패널 1040×650, 목록 1120×650 (`news-weekly` 38검사).
+- `standings.png` — 표 18px·8행, 탭 20px, 나가기 60px, WDL 알파벳 제거, 라운드/승점 줄 가림 없음 (`standings` 19검사).
+- `schedule-spring.png` — 메타/범례 분리, WEEK 1~3 한 줄, 경기 이름 두 줄 (`schedule-spring` 17검사).
+- `free-tiers.png` — 9단계 설명 24px, 패널 안 (`free-tiers` 7검사).
+- `multi-training-2-actual.png`·`multi-training-3-actual.png` — 2/3마리 세로 박스 가로 나열, 이름 24>레벨 18 (`multi-training-*-view` 각 9검사).
+- `parttime` 43검사(패널 940·우대 시급 20%·기술 성공률), `training` 69검사(패널 940), `training-upgrade` 39검사, `training-upgrade-button` 4검사, `typecheck`·`build` 통과.
+
+## 리그별 맵 설정 (2026-10-23)
+
+- `probe/league-maps.setup.js` — 개발자 모드 리그 설정의 리그별 맵 셀렉트 5개, 기본(현재 맵) 옵션, `maps.json` 목록, 변경 시 dirty, 저장 후 `leagues.json.maps.junior` 반영, 원래 값 복원 **8검사**.
+  - `npx electron scripts/shot-main.cjs 검증기록/probe/league-maps.png 1280 760 검증기록/probe/league-maps.setup.js 400`
+- 캡처: `league-maps.png` (주니어/슈퍼/하이퍼/마스터/브레이브 맵 셀렉트).
+
+## 피로도·부상 (2026-10-23)
+
+- `probe/fatigue.setup.js` — 단계 확률(3/5/8/15/행동불가), 부상 랭크/허리 HP 배율, 행동 전 판정·종류별 1회, 홈 반창고 말풍선·오른쪽 알림·부상 팝업(2건), 박스 피로도 바/부상 배지, 피로도 100 훈련 카드 잠금, 정보창 게이지 2줄·부상 배지·가운데 정렬 **22검사**.
+  - `npx electron scripts/shot-main.cjs 검증기록/probe/fatigue-info.png 1280 760 검증기록/probe/fatigue.setup.js 500`
+- 캡처: `fatigue-info.png` (경험치/피로도 게이지, 다리·허리 부상 배지).
+
+## 포켓몬센터 · 업그레이드 · 배틀 팝업 (2026-10-23)
+
+- `center-service.png` — 운영 > 포켓몬센터 회복/입원 카드, 회복 후 피로도 0, 입원 시 부상 치료·3턴, **턴(낮) 그대로**. 회복/입원 모두 무료.
+- `center-upgrade.png` — 센터 [업그레이드] B 패널, 시설 LV.1 구매(60,000→55,000G).
+- `parttime-upgrade.png` — 아르바이트 [업그레이드], 경력 LV.1 구매(60,000→55,000G), 시급 +20% 표기.
+- `safari-upgrade.png` — 사파리 로비 [업그레이드] 다이얼로그, 볼 증량 LV.3·볼 등급 하이퍼볼·서식지 LV.3·친화력 LV.3 구매(60,000→55,000G), 기본 3볼·5마리.
+- `battle-hub.png` — 홈 배틀 직결 팝업, 프리배틀/타이틀매치 세로 카드 2장, [업그레이드]·[닫기].
+- `battle-upgrade.png` — 배틀 업그레이드 4종(중급/고급 해금, 효율적인 싸움, 체력 배분) B 패널.
+- `battle-lobby-lock.png` — 중급 해금 후 로비: 중급 활성, 고급 흑백 잠김 + `고급 배틀 · 잠김 (20,000G 해금)`.
+- `safari-lobby-now.png` — 2배 글씨에서도 5×2 10장이 스크롤 없이 들어가는 카드(썸네일 3:1·설명 18px).
+- `dev-center-images.png` — 개발자 모드 새 탭 `포켓몬센터`/`배틀`, 그림 슬롯 4개와 드래그/클릭 업로드(테스트 PNG 업로드 200 → `/assets/ui/center/heal.png` 200 → 삭제 200).
+- 검증: `parttime` 43(우대 시급 20%·기술 +15% 확률), `safari` 60(5마리·3볼·5×2 무스크롤), `safari-catch` 49(슈퍼볼 1종·3개), `economy-parttime` 12(×1.8 시급), `home-menu` 23(배틀 직결), `fatigue` 22·`holiday` 14. `typecheck`·`build` 통과.
+- 명령(하나씩; 게스트 IndexedDB 공유):
+  ```powershell
+  $env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/parttime.png 1280 720 검증기록/probe/parttime.setup.js 500
+  $env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/safari.png 1280 720 검증기록/probe/safari.setup.js 500
+  $env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/safari-catch.png 1280 720 검증기록/probe/safari-catch.setup.js 500
+  $env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/economy-parttime.png 1280 720 검증기록/probe/economy-parttime.setup.js 300
+  $env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/home-menu.png 1280 720 검증기록/probe/home-menu.setup.js 300
+  ```
+
+## 친선전 토요일 · 리그 화목토 · 일요일 휴일 (2026-10-23)
+
+- `probe/holiday.setup.js` — 일요일(7일) HUD 요일 빨강, 외출 버튼 흑백/잠금, 훈련·배틀은 열림, 달력 일요일 3칸(7·14·21)·토요일 아님·범례, 외출 클릭 시 "휴일에는 외출을 할 수 없습니다!" 팝업, 턴 없음 **14검사**.
+  - `npx electron scripts/shot-main.cjs 검증기록/probe/holiday.png 1280 720 검증기록/probe/holiday.setup.js 700`
+- `schedule-spring` 17검사(토요일 6·13·20 친선전, 일요일만 빨강), `schedule-summer` 17검사(화·목·토 7라운드 + 토 결승·일 시상), `match-day` 19검사(토요일 경기 버튼), `game-time` 24검사(일요일만 빨강), `league-sim` 43검사(새 경기일).
+- 캡처: `holiday.png`(일요일 외출 잠금 팝업), `schedule-spring.png`(토요일 친선전), `schedule-summer.png`(화목토 리그).
 
 ## 로그인 화면 (Google OAuth, 2026-10-18)
 

@@ -1,0 +1,45 @@
+{
+  "lobby": true,
+  "locked": [
+    "고급 배틀 · 잠김 (20,000G 해금)\n1단계\nLV.25~30 야생과 대결합니다.\n2단계\nLV.30~35 야생과 대결합니다.\n3단계\nLV.3"
+  ],
+  "tiers": [
+    {
+      "t": "beginner-1",
+      "dis": false
+    },
+    {
+      "t": "beginner-2",
+      "dis": false
+    },
+    {
+      "t": "beginner-3",
+      "dis": false
+    },
+    {
+      "t": "intermediate-1",
+      "dis": false
+    },
+    {
+      "t": "intermediate-2",
+      "dis": false
+    },
+    {
+      "t": "intermediate-3",
+      "dis": false
+    },
+    {
+      "t": "advanced-1",
+      "dis": true
+    },
+    {
+      "t": "advanced-2",
+      "dis": true
+    },
+    {
+      "t": "advanced-3",
+      "dis": true
+    }
+  ],
+  "text": "봄\n1년차 · 1주\n3일(수)\n낮\n주니어 트레이너\n60,000 G\n포켓몬\n훈련\n운영\n상점\n배틀\n외출\n세이브 초기화 후 타이틀로\n1\n\n배틀\n\n이 행동은 턴을 소모합니다\n프리배틀\n\n난이도를 고르세요.\n\n초급 배틀\n1단계\nLV.1~5 야생과 대결합니다.\n2단계\nLV.5~10 야생과 대결합니다.\n3단계\nLV.10~15 야생과 대결합니다.\n중급 배틀\n1단계\nLV.15~20 야생과 대결합니다.\n2단계\nLV.20~25 야생과 대결합니다.\n3단계\nLV.25~30 야생과 대결합니다.\n고급 배틀 · 잠김 (20,000G 해금)\n1단계\nLV.25~30 야생과 대결합니다.\n2단계\nLV.30~35 야생과 대결합니다.\n3단계\nLV.35~40 야생과 대결합니다.\n뒤로"
+}

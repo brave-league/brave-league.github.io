@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>순위표 레이아웃 후보</title>
+<style>
+  @font-face { font-family: 'Galmuri11B'; src: url('../../public/assets/hud/fonts/Galmuri11-Bold.woff2') format('woff2'); }
+  @font-face { font-family: 'Galmuri9'; src: url('../../public/assets/hud/fonts/Galmuri9.woff2') format('woff2'); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; background: #07090f; color: #2b2b38; font-family: 'Galmuri11B', 'Malgun Gothic', sans-serif; -webkit-font-smoothing: none; }
+  #stage { position: relative; width: 1280px; height: 720px; overflow: hidden; background: url('../../public/assets/map/기본.png') center / cover no-repeat; }
+  #stage::before { content: ''; position: absolute; inset: 0; z-index: 0; background: rgba(22, 18, 34, 0.46); backdrop-filter: blur(2px); }
+  .variant { position: absolute; inset: 0; z-index: 1; }
+  .variant[hidden] { display: none; }
+
+  .panel {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 896px;
+    height: 504px;
+    transform: translate(-50%, -50%);
+    overflow: hidden;
+    border-radius: 18px;
+    background:
+      radial-gradient(circle at 72% 26%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 55%),
+      linear-gradient(160deg, #f7f5fb 0%, #e9e6f3 52%, #ded9ea 100%);
+    box-shadow: 0 20px 60px rgba(30, 22, 60, 0.42), inset 0 0 0 2px rgba(255, 255, 255, 0.72);
+    color: #2b2b38;
+  }
+  .deco { position: absolute; left: -110px; top: -70px; width: 240px; height: 170px; background: #9be03a; rotate: -32deg; pointer-events: none; }
+
+  .s-head { position: absolute; top: 10px; left: 22px; right: 22px; z-index: 2; display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 12px; }
+  .title-wrap { justify-self: start; }
+  .kicker { margin: 0 0 1px; font-family: 'Galmuri9', sans-serif; font-size: 8px; letter-spacing: 0.28em; color: #6c6884; }
+  .title { margin: 0; font-size: 22px; line-height: 1; letter-spacing: 0.06em; }
+  .round { justify-self: center; text-align: center; padding-top: 6px; }
+  .round b { display: block; font-size: 20px; line-height: 1.1; }
+  .round span { display: block; margin-top: 2px; font-family: 'Galmuri9', sans-serif; font-size: 9px; color: #7a7690; }
+  .exit { justify-self: end; height: 30px; padding: 0 14px; border: 2px solid #c9c4dc; border-radius: 999px; background: #fff; color: #3a3550; font-family: 'Galmuri11B', sans-serif; font-size: 12px; box-shadow: 0 2px 0 rgba(60, 50, 90, 0.12); }
+
+  .tabs { position: absolute; top: 66px; left: 22px; right: 22px; z-index: 2; height: 34px; display: flex; gap: 5px; }
+  .tab { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0 7px; border: 1px solid #d8d4e6; border-radius: 9px; background: rgba(255, 255, 255, 0.72); color: #6c6884; font-family: 'Galmuri11B', sans-serif; font-size: 12px; }
+  .tab .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--league-color); flex: 0 0 auto; }
+  .tab .count { font-family: 'Galmuri9', sans-serif; font-size: 8px; opacity: 0.7; }
+  .tab.is-active { border-color: var(--league-color); background: var(--league-color); color: #fff; box-shadow: 0 2px 0 rgba(60, 50, 90, 0.14); }
+  .tab.is-active .dot { background: #fff; }
+  .tab.is-active .count { opacity: 0.85; }
+
+  .s-body { position: absolute; top: 108px; left: 18px; right: 18px; bottom: 12px; z-index: 1; display: flex; flex-direction: column; gap: 5px; min-height: 0; }
+  .me-strip { flex: 0 0 28px; display: flex; align-items: center; gap: 8px; padding: 0 10px; border: 1px solid #bcd6f4; border-radius: 8px; background: linear-gradient(90deg, rgba(76, 143, 232, 0.14), rgba(255, 255, 255, 0.6)); font-family: 'Galmuri9', sans-serif; font-size: 10px; color: #3c5f8f; }
+  .me-strip b { font-family: 'Galmuri11B', sans-serif; font-size: 14px; color: #1b3f77; }
+  .me-strip .me-badge { padding: 2px 6px; border-radius: 4px; background: #4c8fe8; color: #fff; font-family: 'Galmuri11B', sans-serif; font-size: 9px; }
+  .me-strip .me-form { margin-left: auto; display: flex; gap: 2px; }
+  .scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-right: 2px; }
+  .scroll::-webkit-scrollbar { width: 6px; }
+  .scroll::-webkit-scrollbar-thumb { background: #c9c4dc; border-radius: 3px; }
+
+  .chg { font-family: 'Galmuri9', sans-serif; font-size: 10px; white-space: nowrap; }
+  .chg.up { color: #2e8b3f; }
+  .chg.down { color: #c22b2b; }
+  .chg.same { color: #9a96aa; }
+  .form { display: inline-flex; gap: 3px; }
+  .form i { width: 13px; height: 13px; display: grid; place-items: center; border-radius: 50%; font-style: normal; font-family: 'Galmuri9', sans-serif; font-size: 7px; line-height: 1; }
+  .form i.w { background: #dff7df; color: #2e7b39; border: 1px solid #9ed79f; }
+  .form i.d { background: #f0eef6; color: #77728c; border: 1px solid #cfcadd; }
+  .form i.l { background: #ffe5e5; color: #c22b2b; border: 1px solid #f0bcbc; }
+  .rank { font-size: 18px; line-height: 1; }
+  .rank.gold { color: #b8860b; }
+  .rank.silver { color: #7e8794; }
+  .rank.bronze { color: #a9642b; }
+  .face { width: 28px; height: 28px; display: grid; place-items: center; overflow: hidden; border-radius: 7px; border: 2px solid var(--team-color); background: linear-gradient(180deg, #586bd0, #2d3470); color: #fff; font-size: 12px; flex: 0 0 auto; }
+  .me-row { background: rgba(76, 143, 232, 0.11) !important; box-shadow: inset 3px 0 0 #4c8fe8; }
+  .me-badge { padding: 1px 5px; border-radius: 4px; background: #4c8fe8; color: #fff; font-family: 'Galmuri11B', sans-serif; font-size: 8px; vertical-align: 1px; }
+
+  /* A안: 클래식 표 */
+  .table { width: 100%; font-size: 12px; }
+  .table .thead, .table .row { display: grid; grid-template-columns: 42px minmax(0, 1fr) 88px 58px 62px 124px; align-items: center; gap: 6px; padding: 0 8px; }
+  .thead { height: 20px; font-family: 'Galmuri9', sans-serif; font-size: 8px; color: #8a86a0; }
+  .thead span:nth-child(n+3) { text-align: center; }
+  .row { height: 38px; border: 1px solid #e2dfec; border-radius: 8px; background: rgba(255, 255, 255, 0.84); box-shadow: 0 1px 0 rgba(60, 50, 90, 0.05); margin-bottom: 3px; }
+  .row .who { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .row .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+  .row .wdl { text-align: center; font-family: 'Galmuri9', sans-serif; font-size: 10px; color: #6c6884; }
+  .row .pts { text-align: center; font-size: 15px; }
+  .row .chg-cell { text-align: center; }
+  .row .form-cell { display: flex; justify-content: center; }
+
+  /* B안: 카드 리스트 */
+  .cards { display: flex; flex-direction: column; gap: 4px; }
+  .card { display: grid; grid-template-columns: 38px 32px minmax(0, 1fr) 72px 60px 116px; align-items: center; gap: 7px; min-height: 38px; padding: 3px 9px; border: 1px solid #e2dfec; border-radius: 9px; background: rgba(255, 255, 255, 0.85); box-shadow: 0 1px 0 rgba(60, 50, 90, 0.05); }
+  .card .rank { text-align: center; font-size: 20px; }
+  .card .who { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .card .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+  .card .wdl { font-family: 'Galmuri9', sans-serif; font-size: 8px; color: #7a7690; }
+  .card .pts { text-align: right; font-size: 19px; color: #1f3f77; }
+  .card .pts small { font-family: 'Galmuri9', sans-serif; font-size: 8px; color: #7a7690; }
+  .card .chg { text-align: center; }
+  .card .form { justify-content: center; }
+
+  /* C안: 포디움 + 표 */
+  .podium { display: grid; grid-template-columns: 1fr 1.18fr 1fr; align-items: end; gap: 8px; padding: 0 10px; }
+  .podium-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 7px 6px 8px; border: 1px solid #d8d4e6; border-radius: 11px 11px 4px 4px; background: rgba(255, 255, 255, 0.9); box-shadow: 0 2px 0 rgba(60, 50, 90, 0.08); }
+  .podium-card.first { min-height: 146px; background: linear-gradient(180deg, #fff9df, #fff); border-color: #e3c86a; }
+  .podium-card.second { min-height: 128px; }
+  .podium-card.third { min-height: 120px; }
+  .podium-card .rank { font-size: 22px; }
+  .podium-card .face { width: 44px; height: 44px; font-size: 17px; }
+  .podium-card .name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+  .podium-card .pts { font-size: 24px; line-height: 1; color: #1f3f77; }
+  .podium-card .pts small { font-family: 'Galmuri9', sans-serif; font-size: 8px; color: #7a7690; }
+  .podium-card .sub { display: flex; align-items: center; gap: 6px; font-family: 'Galmuri9', sans-serif; font-size: 8px; color: #7a7690; }
+  .rest { margin-top: 5px; }
+  .rest .row { height: 30px; }
+  .rest .thead { height: 18px; }
+
+  .cand { position: absolute; right: 12px; bottom: 4px; z-index: 5; font-family: 'Galmuri9', sans-serif; font-size: 9px; color: rgba(80, 70, 110, 0.55); letter-spacing: 0.06em; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- A안: 클래식 표 -->
+  <section class="variant" data-variant="a">
+    <div class="panel">
+      <div class="deco"></div>
+      <header class="s-head">
+        <div class="title-wrap"><p class="kicker">STANDINGS</p><h1 class="title">순위표</h1></div>
+        <div class="round"><b>주니어 리그</b><span>7라운드 종료 · 승점 3/1/0</span></div>
+        <button class="exit">나가기</button>
+      </header>
+      <nav class="tabs">
+        <button class="tab is-active" style="--league-color:#2e9e4f"><span class="dot"></span>주니어<span class="count">8</span></button>
+        <button class="tab" style="--league-color:#2f7fd8"><span class="dot"></span>슈퍼<span class="count">8</span></button>
+        <button class="tab" style="--league-color:#e06b1c"><span class="dot"></span>하이퍼<span class="count">12</span></button>
+        <button class="tab" style="--league-color:#8a4fd6"><span class="dot"></span>마스터<span class="count">12</span></button>
+        <button class="tab" style="--league-color:#d4af37"><span class="dot"></span>브레이브<span class="count">12</span></button>
+      </nav>
+      <div class="s-body">
+        <div class="me-strip"><span class="me-badge">나</span><b>게스트 · 2위</b><span>· 승점 16</span><span class="chg down">▼1</span><span class="me-form form"><i class="w">W</i><i class="d">D</i><i class="w">W</i><i class="l">L</i><i class="w">W</i></span></div>
+        <div class="scroll">
+          <div class="table">
+            <div class="thead"><span>순위</span><span>트레이너</span><span>승-무-패</span><span>승점</span><span>변동</span><span>최근 5</span></div>
+            <div class="row"><span class="rank gold">1</span><span class="who"><span class="face" style="--team-color:#c2477f">피</span><span class="name">피크닉걸</span></span><span class="wdl">6-0-1</span><span class="pts">18</span><span class="chg-cell"><span class="chg up">▲1</span></span><span class="form-cell"><span class="form"><i class="w">W</i><i class="w">W</i><i class="w">W</i><i class="l">L</i><i class="w">W</i></span></span></div>
+            <div class="row me-row"><span class="rank silver">2</span><span class="who"><span class="face" style="--team-color:#4c8fe8">게</span><span class="name">게스트</span><span class="me-badge">나</span></span><span class="wdl">5-1-1</span><span class="pts">16</span><span class="chg-cell"><span class="chg down">▼1</span></span><span class="form-cell"><span class="form"><i class="w">W</i><i class="d">D</i><i class="w">W</i><i class="l">L</i><i class="w">W</i></span></span></div>
+            <div class="row"><span class="rank bronze">3</span><span class="who"><span class="face" style="--team-color:#8a4fd6">학</span><span class="name">학원끝난아이</span></span><span class="wdl">5-0-2</span><span class="pts">15</span><span class="chg-cell"><span class="chg up">▲1</span></span><span class="form-cell"><span class="form"><i class="w">W</i><i class="l">L</i><i class="w">W</i><i class="w">W</i><i class="w">W</i></span></span></div>
+            <div class="row"><span class="rank">4</span><span class="who"><span class="face" style="--team-color:#2bb3b3">도</span><span class="name">도련님</span></span><span class="wdl">4-1-2</span><span class="pts">13</span><span class="chg-cell"><span class="chg down">▼1</span></span><span class="form-cell"><span class="form"><i class="l">L</i><i class="w">W</i><i class="d">D</i><i class="w">W</i><i class="w">W</i></span></span></div>
+            <div class="row"><span class="rank">5</span><span class="who"><span class="face" style="--team-color:#5b8c2a">곤</span><span class="name">곤충채집소년</span></span><span class="wdl">3-1-3</span><span class="pts">10</span><span class="chg-cell"><span class="chg up">▲2</span></span><span class="form-cell"><span class="form"><i class="l">L</i><i class="w">W</i><i class="l">L</i><i class="w">W</i><i class="d">D</i></span></span></div>
+            <div class="row"><span class="rank">6</span><span class="who"><span class="face" style="--team-color:#d83a3a">반</span><span class="name">반바지 꼬마</span></span><span class="wdl">3-0-4</span><span class="pts">9</span><span class="chg-cell"><span class="chg down">▼1</span></span><span class="form-cell"><span class="form"><i class="l">L</i><i class="l">L</i><i class="w">W</i><i class="w">W</i><i class="l">L</i></span></span></div>
+            <div class="row"><span class="rank">7</span><span class="who"><span class="face" style="--team-color:#e0a51c">짧</span><span class="name">짧은 치마</span></span><span class="wdl">2-1-4</span><span class="pts">7</span><span class="chg-cell"><span class="chg down">▼1</span></span><span class="form-cell"><span class="form"><i class="l">L</i><i class="d">D</i><i class="l">L</i><i class="w">W</i><i class="l">L</i></span></span></div>
+            <div class="row"><span class="rank">8</span><span class="who"><span class="face" style="--team-color:#7a5c3e">캠</span><span class="name">캠프보이</span></span><span class="wdl">1-0-6</span><span class="pts">3</span><span class="chg-cell"><span class="chg same">–</span></span><span class="form-cell"><span class="form"><i class="l">L</i><i class="l">L</i><i class="l">L</i><i class="d">D</i><i class="l">L</i></span></span></div>
+          </div>
+        </div>
+      </div>
+      <span class="cand">A안 · 클래식 표</span>
+    </div>
+  </section>
+
+  <!-- B안: 팀 카드 -->
+  <section class="variant" data-variant="b" hidden>
+    <div class="panel">
+      <div class="deco"></div>
+      <header class="s-head">
+        <div class="title-wrap"><p class="kicker">STANDINGS</p><h1 class="title">순위표</h1></div>
+        <div class="round"><b>주니어 리그</b><span>7라운드 종료 · 승점 3/1/0</span></div>
+        <button class="exit">나가기</button>
+      </header>
+      <nav class="tabs">
+        <button class="tab is-active" style="--league-color:#2e9e4f"><span class="dot"></span>주니어<span class="count">8</span></button>
+        <button class="tab" style="--league-color:#2f7fd8"><span class="dot"></span>슈퍼<span class="count">8</span></button>
+        <button class="tab" style="--league-color:#e06b1c"><span class="dot"></span>하이퍼<span class="count">12</span></button>
+        <button class="tab" style="--league-color:#8a4fd6"><span class="dot"></span>마스터<span class="count">12</span></button>
+        <button class="tab" style="--league-color:#d4af37"><span class="dot"></span>브레이브<span class="count">12</span></button>
+      </nav>
+      <div class="s-body">
+        <div class="me-strip"><span class="me-badge">나</span><b>게스트 · 2위</b><span>· 승점 16</span><span class="chg down">▼1</span><span class="me-form form"><i class="w">W</i><i class="d">D</i><i class="w">W</i><i class="l">L</i><i class="w">W</i></span></div>
+        <div class="scroll">
+          <div class="cards">
+            <div class="card"><span class="rank gold">1</span><span class="face" style="--team-color:#c2477f">피</span><span class="who"><span class="name">피크닉걸</span><span class="wdl">6-0-1</span></span><span class="pts">18<small> pts</small></span><span class="chg up">▲1</span><span class="form"><i class="w">W</i><i class="w">W</i><i class="w">W</i><i class="l">L</i><i class="w">W</i></span></div>
+            <div class="card me-row"><span class="rank silver">2</span><span class="face" style="--team-color:#4c8fe8">게</span><span class="who"><span class="name">게스트 <span class="me-badge">나</span></span><span class="wdl">5-1-1</span></span><span class="pts">16<small> pts</small></span><span class="chg down">▼1</span><span class="form"><i class="w">W</i><i class="d">D</i><i class="w">W</i><i class="l">L</i><i class="w">W</i></span></div>
+            <div class="card"><span class="rank bronze">3</span><span class="face" style="--team-color:#8a4fd6">학</span><span class="who"><span class="name">학원끝난아이</span><span class="wdl">5-0-2</span></span><span class="pts">15<small> pts</small></span><span class="chg up">▲1</span><span class="form"><i class="w">W</i><i class="l">L</i><i class="w">W</i><i class="w">W</i><i class="w">W</i></span></div>
+            <div class="card"><span class="rank">4</span><span class="face" style="--team-color:#2bb3b3">도</span><span class="who"><span class="name">도련님</span><span class="wdl">4-1-2</span></span><span class="pts">13<small> pts</small></span><span class="chg down">▼1</span><span class="form"><i class="l">L</i><i class="w">W</i><i class="d">D</i><i class="w">W</i><i class="w">W</i></span></div>
+            <div class="card"><span class="rank">5</span><span class="face" style="--team-color:#5b8c2a">곤</span><span class="who"><span class="name">곤충채집소년</span><span class="wdl">3-1-3</span></span><span class="pts">10<small> pts</small></span><span class="chg up">▲2</span><span class="form"><i class="l">L</i><i class="w">W</i><i class="l">L</i><i class="w">W</i><i class="d">D</i></span></div>
+            <div class="card"><span class="rank">6</span><span class="face" style="--team-color:#d83a3a">반</span><span class="who"><span class="name">반바지 꼬마</span><span class="wdl">3-0-4</span></span><span class="pts">9<small> pts</small></span><span class="chg down">▼1</span><span class="form"><i class="l">L</i><i class="l">L</i><i class="w">W</i><i class="w">W</i><i class="l">L</i></span></div>
+            <div class="card"><span class="rank">7</span><span class="face" style="--team-color:#e0a51c">짧</span><span class="who"><span class="name">짧은 치마</span><span class="wdl">2-1-4</span></span><span class="pts">7<small> pts</small></span><span class="chg down">▼1</span><span class="form"><i class="l">L</i><i class="d">D</i><i class="l">L</i><i class="w">W</i><i class="l">L</i></span></div>
+            <div class="card"><span class="rank">8</span><span class="face" style="--team-color:#7a5c3e">캠</span><span class="who"><span class="name">캠프보이</span><span class="wdl">1-0-6</span></span><span class="pts">3<small> pts</small></span><span class="chg same">–</span><span class="form"><i class="l">L</i><i class="l">L</i><i class="l">L</i><i class="d">D</i><i class="l">L</i></span></div>
+          </div>
+        </div>
+      </div>
+      <span class="cand">B안 · 팀 카드</span>
+    </div>
+  </section>
+
+  <!-- C안: 포디움 + 표 -->
+  <section class="variant" data-variant="c" hidden>
+    <div class="panel">
+      <div class="deco"></div>
+      <header class="s-head">
+        <div class="title-wrap"><p class="kicker">STANDINGS</p><h1 class="title">순위표</h1></div>
+        <div class="round"><b>주니어 리그</b><span>7라운드 종료 · 승점 3/1/0</span></div>
+        <button class="exit">나가기</button>
+      </header>
+      <nav class="tabs">
+        <button class="tab is-active" style="--league-color:#2e9e4f"><span class="dot"></span>주니어<span class="count">8</span></button>
+        <button class="tab" style="--league-color:#2f7fd8"><span class="dot"></span>슈퍼<span class="count">8</span></button>
+        <button class="tab" style="--league-color:#e06b1c"><span class="dot"></span>하이퍼<span class="count">12</span></button>
+        <button class="tab" style="--league-color:#8a4fd6"><span class="dot"></span>마스터<span class="count">12</span></button>
+        <button class="tab" style="--league-color:#d4af37"><span class="dot"></span>브레이브<span class="count">12</span></button>
+      </nav>
+      <div class="s-body">
+        <div class="me-strip"><span class="me-badge">나</span><b>게스트 · 2위</b><span>· 승점 16</span><span class="chg down">▼1</span><span class="me-form form"><i class="w">W</i><i class="d">D</i><i class="w">W</i><i class="l">L</i><i class="w">W</i></span></div>
+        <div class="scroll">
+          <div class="podium">
+            <div class="podium-card second me-row"><span class="rank silver">2위</span><span class="face" style="--team-color:#4c8fe8">게</span><span class="name">게스트 <span class="me-badge">나</span></span><span class="pts">16<small> pts</small></span><span class="sub"><span class="chg down">▼1</span><span class="form"><i class="w">W</i><i class="d">D</i><i class="w">W</i><i class="l">L</i><i class="w">W</i></span></span></div>
+            <div class="podium-card first"><span class="rank gold">1위</span><span class="face" style="--team-color:#c2477f">피</span><span class="name">피크닉걸</span><span class="pts">18<small> pts</small></span><span class="sub"><span class="chg up">▲1</span><span class="form"><i class="w">W</i><i class="w">W</i><i class="w">W</i><i class="l">L</i><i class="w">W</i></span></span></div>
+            <div class="podium-card third"><span class="rank bronze">3위</span><span class="face" style="--team-color:#8a4fd6">학</span><span class="name">학원끝난아이</span><span class="pts">15<small> pts</small></span><span class="sub"><span class="chg up">▲1</span><span class="form"><i class="w">W</i><i class="l">L</i><i class="w">W</i><i class="w">W</i><i class="w">W</i></span></span></div>
+          </div>
+          <div class="rest">
+            <div class="table">
+              <div class="thead"><span>순위</span><span>트레이너</span><span>승-무-패</span><span>승점</span><span>변동</span><span>최근 5</span></div>
+              <div class="row"><span class="rank">4</span><span class="who"><span class="face" style="--team-color:#2bb3b3">도</span><span class="name">도련님</span></span><span class="wdl">4-1-2</span><span class="pts">13</span><span class="chg-cell"><span class="chg down">▼1</span></span><span class="form-cell"><span class="form"><i class="l">L</i><i class="w">W</i><i class="d">D</i><i class="w">W</i><i class="w">W</i></span></span></div>
+              <div class="row"><span class="rank">5</span><span class="who"><span class="face" style="--team-color:#5b8c2a">곤</span><span class="name">곤충채집소년</span></span><span class="wdl">3-1-3</span><span class="pts">10</span><span class="chg-cell"><span class="chg up">▲2</span></span><span class="form-cell"><span class="form"><i class="l">L</i><i class="w">W</i><i class="l">L</i><i class="w">W</i><i class="d">D</i></span></span></div>
+              <div class="row"><span class="rank">6</span><span class="who"><span class="face" style="--team-color:#d83a3a">반</span><span class="name">반바지 꼬마</span></span><span class="wdl">3-0-4</span><span class="pts">9</span><span class="chg-cell"><span class="chg down">▼1</span></span><span class="form-cell"><span class="form"><i class="l">L</i><i class="l">L</i><i class="w">W</i><i class="w">W</i><i class="l">L</i></span></span></div>
+              <div class="row"><span class="rank">7</span><span class="who"><span class="face" style="--team-color:#e0a51c">짧</span><span class="name">짧은 치마</span></span><span class="wdl">2-1-4</span><span class="pts">7</span><span class="chg-cell"><span class="chg down">▼1</span></span><span class="form-cell"><span class="form"><i class="l">L</i><i class="d">D</i><i class="l">L</i><i class="w">W</i><i class="l">L</i></span></span></div>
+              <div class="row"><span class="rank">8</span><span class="who"><span class="face" style="--team-color:#7a5c3e">캠</span><span class="name">캠프보이</span></span><span class="wdl">1-0-6</span><span class="pts">3</span><span class="chg-cell"><span class="chg same">–</span></span><span class="form-cell"><span class="form"><i class="l">L</i><i class="l">L</i><i class="l">L</i><i class="d">D</i><i class="l">L</i></span></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <span class="cand">C안 · 포디움 + 표</span>
+    </div>
+  </section>
+</div>
+<script>
+  const params = new URLSearchParams(location.search);
+  const variant = params.get('v') || 'a';
+  document.querySelectorAll('.variant').forEach((section) => {
+    section.hidden = section.dataset.variant !== variant;
+  });
+</script>
+</body>
+</html>

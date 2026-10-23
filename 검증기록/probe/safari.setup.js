@@ -66,10 +66,9 @@
   }
   result.sampled = sampled;
   result.bad = bad.slice(0, 10);
-  // 야생의 들판 5마리 · 나머지 9곳 10마리 (2026-10-20) × 등급 6(마스터 추가, 2026-10-21) → 570마리
-  checks.rulesHold = bad.length === 0 && sampled === 570;
-  checks.fieldFive = safari.safariMonCount(maps.find((map) => map.id === 'map_01')) === 5 &&
-    maps.filter((map) => map.id !== 'map_01').every((map) => safari.safariMonCount(map) === 10);
+  // 2026-10-23: 모든 맵 기본 5마리 × 등급 6 → 300마리 (업그레이드 +1/+2/+3은 safari-upgrade probe)
+  checks.rulesHold = bad.length === 0 && sampled === 300;
+  checks.fieldFive = maps.every((map) => safari.safariMonCount(map) === 5);
   // 전기·비행 맵에 걸쳐 있는 다른 타입도 나온다 (예: 비행/노말)
   const thunder = maps.find((map) => map.id === 'map_08');
   const thunderPool = safari.safariPool(roster, thunder, 20);
@@ -104,17 +103,20 @@
   const store = new LocalCareerStore(guestDbName());
   await store.delete(0).catch(() => {});
   const career = createStarterCareer('게스트', byKey.get('0004'));
-  career.player = { ...career.player, money: 3000 };
+  // 2026-10-23: 기본 5마리·몬스터볼 3개. 일요일(0일)은 외출이 잠기므로 수요일로 둔다.
+  career.player = { ...career.player, money: 3000, day: 3 };
   await store.save(career);
-  document.querySelector('[data-action="guest"]').click();
+  const guestBtn = document.querySelector('[data-action="guest"]');
+  if (!guestBtn) return { error: 'guest button missing', text: document.body.innerText.slice(0, 500) };
+  guestBtn?.click();
   const farmEl = await until(() => document.querySelector('#dev-home-screen.is-player:not([hidden])'));
   checks.farmShown = Boolean(farmEl);
   if (!farmEl) return done();
   await wait(300);
-  farmEl.querySelector('.home-menu-item[data-menu="outing"] .home-menu-button').click();
+  farmEl.querySelector('.home-menu-item[data-menu="outing"] .home-menu-button')?.click();
   const row = await until(() => farmEl.querySelector('.home-menu-panel:not([hidden]) .home-menu-row[data-item="사파리존"]'));
   checks.menuItem = Boolean(row);
-  row.click();
+  row?.click();
   const lobby = await until(() => document.querySelector('.sky-scene.is-safari'));
   checks.lobbyOpen = Boolean(lobby);
   if (!lobby) return done();
@@ -142,7 +144,7 @@
   checks.descText = card('map_01').querySelector('.safari-desc').textContent === '모든 타입이 등장합니다. 약한 포켓몬들만 출현합니다.' &&
     card('map_08').querySelector('.safari-desc').textContent === '전기·비행 타입이 등장합니다.';
   checks.countText = card('map_01').querySelector('.safari-count')?.textContent === '등장 포켓몬 수 5마리' &&
-    card('map_02').querySelector('.safari-count')?.textContent === '등장 포켓몬 수 10마리' &&
+    card('map_02').querySelector('.safari-count')?.textContent === '등장 포켓몬 수 5마리' &&
     cards().every((el) => el.querySelector('.safari-count'));
   // 잠긴 맵 미리보기도 원래 색 (어둡게 하지 않는다)
   checks.thumbOriginalColor = thumbs.every((img) => getComputedStyle(img).filter === 'none');
@@ -155,11 +157,11 @@
   }
 
   // ── 3) 해금 ──
-  card('map_02').querySelector('[data-action="unlock"]').click();
+  card('map_02').querySelector('[data-action="unlock"]')?.click();
   const yes = await until(() => document.querySelector('.sky-dialog [data-answer="yes"]'));
   result.confirm = document.querySelector('.sky-dialog-message')?.textContent;
   checks.confirmText = result.confirm === '숲을 1,500G에 해금할까요?';
-  yes.click();
+  yes?.click();
   await until(() => card('map_02')?.querySelector('[data-action="enter"]'));
   const saved1 = await store.load(0);
   checks.unlockSaved = saved1.player.money === 1500 && saved1.flags['safari:map_02'] === true;
@@ -167,7 +169,7 @@
   checks.lakeNowNeed = card('map_03').querySelector('.safari-need')?.textContent === '2,000G 필요';
 
   // ── 4) 입장 ──
-  card('map_02').querySelector('[data-action="enter"]').click();
+  card('map_02').querySelector('[data-action="enter"]')?.click();
   const sfEl = await until(() => document.querySelector('#safari-screen:not([hidden])'));
   checks.safariShown = Boolean(sfEl);
   if (!sfEl) return done();
@@ -178,8 +180,8 @@
   await until(() => sfEl.querySelector('.dev-home-bg')?.dataset.map === 'map_02', 6000);
   checks.mapImage = sfEl.querySelector('.dev-home-bg').dataset.map === 'map_02';
   const sf = window.__pbl.safari;
-  await until(() => sfEl.querySelectorAll('.dev-home-mon').length === 10);
-  checks.tenMons = sfEl.querySelectorAll('.dev-home-mon').length === 10;
+  await until(() => sfEl.querySelectorAll('.dev-home-mon').length === 5);
+  checks.fiveMons = sfEl.querySelectorAll('.dev-home-mon').length === 5;
   result.mons = sf.mons.map((mon) => `${byKey.get(mon.key).ko} Lv.${mon.owned.level}`);
   checks.monsMatchMap = sf.mons.every((mon) => {
     const entry = byKey.get(mon.key);
@@ -303,22 +305,22 @@
   }
 
   // ── 6) 퇴장 ──
-  exitBtn.click();
+  exitBtn?.click();
   await until(() => !farmEl.hidden);
   checks.backToFarm = !farmEl.hidden && sfEl.hidden;
   checks.hudAfter = farmEl.querySelector('.pobre-hud-period')?.textContent === '황혼';
   const savedExit = await store.load(0);
   checks.turnOnExit = savedExit.player.period === '황혼' && savedExit.player.day === career.player.day;
-  // 다시 들어가면 새 야생 10마리 (같은 화면을 다시 쓴다)
-  farmEl.querySelector('.home-menu-item[data-menu="outing"] .home-menu-button').click();
-  (await until(() => farmEl.querySelector('.home-menu-panel:not([hidden]) .home-menu-row[data-item="사파리존"]'))).click();
-  (await until(() => card('map_01')?.querySelector('[data-action="enter"]'))).click();
+  // 다시 들어가면 새 야생 5마리 (같은 화면을 다시 쓴다)
+  farmEl.querySelector('.home-menu-item[data-menu="outing"] .home-menu-button')?.click();
+  (await until(() => farmEl.querySelector('.home-menu-panel:not([hidden]) .home-menu-row[data-item="사파리존"]')))?.click();
+  (await until(() => card('map_01')?.querySelector('[data-action="enter"]')))?.click();
   await until(() => !document.querySelector('#safari-screen').hidden);
   await until(() => sfEl.querySelector('.dev-home-bg')?.dataset.map === 'map_01', 6000);
   checks.reenterSameScreen = document.querySelectorAll('#safari-screen').length === 1 && sfEl.querySelectorAll('.dev-home-mon').length === 5;
   checks.reenterZoomReset = Math.abs(sf.camera.zoom - 1280 / 1920) < 1e-6;
   checks.duskLightSecond = sfEl.dataset.period === 'dusk';
-  sfEl.querySelector('[data-safari-exit]').click();
+  sfEl.querySelector('[data-safari-exit]')?.click();
   await until(() => !farmEl.hidden);
   await wait(200);
   const saved3 = await store.load(0);

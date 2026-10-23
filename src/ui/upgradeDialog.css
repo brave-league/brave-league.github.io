@@ -1,0 +1,34 @@
+
+.upgrade-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1250;
+  display: grid;
+  place-items: center;
+  background: rgba(24, 21, 34, 0.52);
+  font-family: var(--font-ui);
+  color: #2b2b38;
+  user-select: none;
+}
+.upgrade-dialog-panel {
+  box-sizing: border-box;
+  width: 940px;
+  max-width: 96vw;
+  height: 680px;
+  max-height: 94vh;
+  padding: 16px 22px 16px;
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 72% 18%, rgba(255,255,255,.96), rgba(255,255,255,0) 58%),
+    linear-gradient(160deg, #f4f2f8 0%, #e6e3ef 55%, #dcd8e8 100%);
+  box-shadow: 0 22px 60px rgba(16,13,26,.42), inset 0 0 0 2px rgba(255,255,255,.75);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.upgrade-dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 2px solid rgba(120,110,160,.16); }
+.upgrade-dialog-kicker { margin: 0; color: #7a7690; font-size: 12px; letter-spacing: .08em; }
+.upgrade-dialog-title { margin: 2px 0; font-size: 30px; }
+.upgrade-dialog-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding-top: 10px; }
+.upgrade-dialog-notice { margin: 0; color: #b23a3a; font-family: var(--font-text); font-size: 13px; }
+.upgrade-dialog-panel .upgrade-panel-root { flex: 1 1 auto; }

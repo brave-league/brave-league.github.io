@@ -8,13 +8,13 @@
 import { DATA } from '../game/data';
 import {
   isSafariUnlocked,
-  safariMonCount,
   safariThumb,
   SAFARI_MAP_RULES,
   sortSafariMaps,
   type SafariMap,
 } from '../app/safari';
 import type { CareerSaveV1 } from '../shared/types';
+import { safariSpawnCount } from '../app/safariUpgrades';
 import { turnCostIcon } from './battleLobby';
 import { el } from './dom';
 import { confirmSky, skyButton, useSkyArt } from './skyDialog';
@@ -29,6 +29,8 @@ export interface SafariLobbyOptions {
   onUnlock: (map: SafariMap) => Promise<CareerSaveV1>;
   /** 입장: 사파리 화면을 연다 (턴은 퇴장할 때 쓴다). 성공하면 창이 닫힌다. */
   onEnter: (map: SafariMap) => Promise<void>;
+  /** 업그레이드 팝업을 연다 */
+  onUpgrade?: () => void;
   /** 뒤로·Esc 로 닫았을 때 (목장 입력 재개) */
   onClose: () => void;
 }
@@ -106,6 +108,11 @@ export class SafariLobby {
     this.close();
   };
 
+  setCareer(career: CareerSaveV1): void {
+    this.career = career;
+    this.render();
+  }
+
   private render(): void {
     const scroll = this.panel.querySelector('.safari-list')?.scrollTop ?? 0;
     const head = el('header', 'sky-scene-head');
@@ -129,6 +136,13 @@ export class SafariLobby {
     back.dataset.action = 'back';
     back.disabled = this.busy;
     back.addEventListener('click', () => this.close());
+    if (this.options.onUpgrade) {
+      const upgrade = skyButton('업그레이드');
+      upgrade.dataset.action = 'upgrade';
+      upgrade.disabled = this.busy;
+      upgrade.addEventListener('click', () => this.options.onUpgrade?.());
+      foot.append(upgrade);
+    }
     foot.append(back);
     this.panel.replaceChildren(head, body, foot);
     list.scrollTop = scroll;
@@ -148,7 +162,7 @@ export class SafariLobby {
     text.append(
       el('strong', 'safari-name', map.name),
       el('span', 'safari-desc', safariTypeText(map)),
-      el('span', 'safari-count', `등장 포켓몬 수 ${safariMonCount(map)}마리`),
+      el('span', 'safari-count', `등장 포켓몬 수 ${safariSpawnCount(this.career)}마리`),
     );
     const action = el('div', 'safari-action');
     if (unlocked) {

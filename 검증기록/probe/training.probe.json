@@ -1,8 +1,13 @@
 {
   "rollSample": {
-    "great": 4068,
-    "good": 11919,
-    "fail": 4013
+    "great": 3984,
+    "good": 12001,
+    "fail": 4015
+  },
+  "penaltySample": {
+    "great": 4023,
+    "good": 8982,
+    "fail": 6995
   },
   "menu": [
     "포켓몬",
@@ -14,11 +19,11 @@
   ],
   "hudBefore": "낮",
   "scene": {
-    "x": 260,
+    "x": 170,
     "y": 60,
-    "w": 760,
+    "w": 940,
     "h": 640,
-    "right": 1020
+    "right": 1110
   },
   "cards": [
     "파이리Lv.5노력치 0 / 510",
@@ -26,7 +31,7 @@
   ],
   "ready": {
     "phase": "ready",
-    "monId": "1b989086-07d4-4678-8d5d-750942fbcbbd",
+    "monId": "6aaf367e-01ab-4217-b8b3-a836b31974e0",
     "anim": "Idle",
     "row": 2,
     "x": 165,
@@ -43,15 +48,30 @@
       "spe": 0
     },
     "left": 0,
-    "loaded": true
+    "loaded": true,
+    "selectedIds": [
+      "6aaf367e-01ab-4217-b8b3-a836b31974e0"
+    ],
+    "squad": [
+      "6aaf367e-01ab-4217-b8b3-a836b31974e0"
+    ],
+    "index": 0,
+    "capacity": 1,
+    "rolls": [],
+    "money": 500,
+    "upgrades": {
+      "gear": 0,
+      "safety": 0,
+      "space": 0
+    }
   },
   "paintedReady": {
     "minX": 138,
     "maxX": 184
   },
   "plate": "파이리 Lv.5",
-  "midGauge": 0.4542000000004967,
-  "trainMs": 3037,
+  "midGauge": 0.4510666666664183,
+  "trainMs": 3031,
   "afterTrain": {
     "hits": 4,
     "roll": {
@@ -76,7 +96,7 @@
     [
       "atk",
       "노력치 0 → 20",
-      "능력치 9 → 10"
+      "능력치 11 → 12"
     ],
     [
       "spe",
@@ -96,6 +116,11 @@
     "finishRule": true,
     "applyHpUp": true,
     "applyNoTurn": true,
+    "weatherBonus": true,
+    "weatherPenalty": true,
+    "weatherNeutral": true,
+    "penaltyBoundary": true,
+    "penaltyRatio": true,
     "farmShown": true,
     "menuOrder": true,
     "pokemonOnlyBox": true,
@@ -107,6 +132,10 @@
     "pickByCard": true,
     "pickBack": true,
     "pickNoScrollbar": true,
+    "weatherBanner": true,
+    "weatherBannerRows": true,
+    "weatherBannerUpDown": true,
+    "weatherIcons": true,
     "backToPick": true,
     "stageSize": true,
     "framed": true,
