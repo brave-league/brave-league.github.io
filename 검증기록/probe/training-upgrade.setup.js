@@ -67,7 +67,9 @@
   checks.upgradeMoney = scene.querySelector('.training-upgrade-money')?.textContent?.includes('30,000G') ?? false;
   checks.upgradeNav = navButtons.length === 3 && navButtons[0].classList.contains('is-active');
   checks.upgradeNavCentered = navButtons.every((button) => getComputedStyle(button).textAlign === 'center');
-  checks.upgradeNavHeight = Math.round(size(navButtons[0]).h) === 150;
+  // 2026-10-23: 3개가 413px 안에 다 들어가게 132px로 나눠 가진다 (예전 150px는 셋째 카드가 잘렸다)
+  const navHeights = navButtons.map((b) => Math.round(size(b).h));
+  checks.upgradeNavHeight = navHeights.every((h) => h >= 120 && h <= 132) && new Set(navHeights).size === 1;
   checks.upgradeNavLabel = navButtons.map((button) => button.querySelector('strong')?.textContent).join(',') === '기구 추가,안전 교육,시설 확장';
   checks.upgradeLevels = upgrade.querySelectorAll('.training-upgrade-level').length === 5;
   checks.upgradeCurrent = upgrade.querySelector('.training-upgrade-level.is-current b')?.textContent === 'LV.0';

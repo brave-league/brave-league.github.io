@@ -393,18 +393,28 @@
 .training-upgrade {
   flex: 1 1 auto;
   min-height: 0;
+  height: 100%;
   width: 100%;
   display: grid;
   grid-template-columns: 196px minmax(0, 1fr);
+  /* 내용이 길어도 한 줄을 판 높이에 가둔다 (구매·닫기 버튼 겹침, 2026-10-23) */
+  grid-template-rows: minmax(0, 1fr);
   gap: 12px;
+  overflow: hidden;
 }
 .training-upgrade-nav {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
 }
 .training-upgrade-cat {
-  height: 128px;
+  flex: 1 1 0;
+  height: auto !important;
+  min-height: 0;
+  max-height: 132px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -436,12 +446,16 @@
   color: #bcdcff;
 }
 .training-upgrade-detail {
+  box-sizing: border-box;
+  height: 100%;
   min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   padding: 10px 13px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.76);
+  background: #f7fbff;
   box-shadow: inset 0 0 0 1px rgba(16, 48, 138, 0.14);
 }
 .training-upgrade-cat-title {
@@ -462,18 +476,19 @@
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  margin-top: 8px;
+  gap: 2px;
+  margin-top: 6px;
   scrollbar-width: thin;
 }
 .training-upgrade-level {
+  min-height: 40px !important;
   display: grid;
   grid-template-columns: 48px minmax(0, 1fr) 82px;
   gap: 8px;
   align-items: center;
-  padding: 7px 9px;
+  padding: 3px 8px;
   border-radius: 9px;
-  background: rgba(255, 255, 255, 0.72);
+  background: #fff;
   box-shadow: inset 0 0 0 1px rgba(16, 48, 138, 0.12);
   color: #3f567f;
   font-family: var(--font-text);
@@ -504,10 +519,14 @@
   opacity: 0.62;
 }
 .training-upgrade-foot {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   gap: 9px;
+  margin-top: 2px;
   padding-top: 8px;
+  border-top: 1px solid rgba(16, 48, 138, 0.1);
+  background: #f7fbff;
 }
 .training-upgrade-next {
   flex: 1 1 auto;
@@ -870,4 +889,15 @@
   top: 52px;
   z-index: 3;
   max-width: calc(100% - 16px);
+}
+
+/* 업그레이드 LV 목록은 5줄이 스크롤 없이 들어가게 20px (2026-10-23) */
+.sky-scene.is-training .training-upgrade-level {
+  min-height: 32px !important;
+  font-size: 20px !important;
+  line-height: 1.25 !important;
+}
+.sky-scene.is-training .training-upgrade-level b,
+.sky-scene.is-training .training-upgrade-level em {
+  font-size: 20px !important;
 }

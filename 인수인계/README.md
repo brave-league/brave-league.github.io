@@ -77,7 +77,8 @@
 - **2/3마리 훈련 화면**: 한 칸일 때는 기존 600×343 장면 그대로. 2마리는 **300×330 세로 박스 2개**, 3마리는 **206×330 세로 박스 3개**를 가로로 나열하고, 각 박스에 포켓몬·샌드백·이름표·순번을 넣는다. 훈련 중에는 각자 바운스/샌드백 흔들림.
 - 저장: `career.training { gear, safety, space }` (기존 세이브는 0). 구매 즉시 `onSave` 로 저장해 훈련을 취소해도 업그레이드는 남는다.
 - 코드: `src/app/trainingUpgrades.ts`, `src/ui/trainingScreen.ts`·`.css`, `src/app/training.ts`(안전 보너스 인자), `src/app/career.ts`·`src/shared/types.ts`.
-- 검증: `training-upgrade` **39검사**(B 레이아웃·128px·구매 3종·2마리 각자 결과·투자·저장), `training-upgrade-view` 6검사, 기존 `training` 69검사, `typecheck`·`build`. 캡처 `training-upgrade.png`, `training-upgrade-screen.png`, `training-upgrade-button.png`, 후보 `upgrade-layout-a/b/c.png`, 동시 훈련 `multi-training-2.png`·`multi-training-3.png`(후보) 및 `multi-training-2-actual.png`·`multi-training-3-actual.png`(실제).
+- **2026-10-23 수정**: 2배 글씨에서 왼쪽 시설 카드 3장이 150px씩이라 셋째 카드가 잘리고, 오른쪽 LV 목록이 판을 넘어 **[구매]와 [닫기]가 겹치던 문제**를 고쳤다. 카드는 판 높이를 3등분(최대 132px), LV 목록은 20px·32px 줄로 5줄이 스크롤 없이 들어가며, 상세 배경을 불투명하게 해 밑 화면이 비치지 않는다.
+- 검증: `training-upgrade` **39검사**(B 레이아웃·132px·구매 3종·2마리 각자 결과·투자·저장), `training-upgrade-view` 6검사, 기존 `training` 69검사, `typecheck`·`build`. 캡처 `training-upgrade.png`, `training-upgrade-screen.png`, `training-upgrade-button.png`, 후보 `upgrade-layout-a/b/c.png`, 동시 훈련 `multi-training-2.png`·`multi-training-3.png`(후보) 및 `multi-training-2-actual.png`·`multi-training-3-actual.png`(실제).
 
 ### 2026-10-22 추가: 기술 중 교체 · 프리배틀 9단계 · 뉴스 그림
 - **기술 시전 중 교체**: `Game.canSwitch(side, allowMidMove = false)`·`requestSwitch(side, index, allowMidMove = false)`. 사람의 **드래그·1~6 단축키**는 true, AI 는 false 로 기술 중 교체를 계속 막는다. 교체하면 `switchOut → leaveField` 가 시전 중 기술과 날아가던 투사체를 취소한다. `switch-midmove` 11검사(공격 중 drop-ok·교체 성공, AI는 거절).
