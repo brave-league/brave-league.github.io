@@ -41,7 +41,7 @@
 - **빨강**: 달력과 오른쪽 위 HUD의 빨간 요일은 **일요일만**. 토요일은 일반 색. 달력 범례 "빨강 = 일요일".
 - **일요일 외출 잠금**: `isHoliday`면 외출 버튼만 흑백(`is-blocked`)으로 잠그고, 누르면 **"휴일에는 외출을 할 수 없습니다!"** 팝업. 훈련·배틀은 일요일에 열려 있다. 턴은 소모하지 않는다.
 - **일정 글씨**: 경기 이름이 칸을 넘지 않게 20px로 살짝 줄이고 두 줄 유지.
-- 검증: `holiday` 14검사(일요일 HUD 빨강·외출 흑백·팝업 문구·달력 일요일 3칸·토요일 비빨강·턴 없음), `schedule-spring` 17·`schedule-summer` 17·`match-day` 19·`friendly-screen` 24·`friendly-result` 18·`game-time` 24·`league-sim` 43. 캡처 `holiday.png`, `schedule-spring.png`, `schedule-summer.png`.
+- 검증: `holiday` 14검사(일요일 HUD 빨강·외출 흑백·팝업 문구·달력 일요일 3칸·토요일 비빨강·턴 없음), `schedule-spring` 17·`schedule-summer` 17·`match-day` 19·`friendly-screen` 25·`friendly-result` 18·`game-time` 24·`league-sim` 43. 캡처 `holiday.png`, `schedule-spring.png`, `schedule-summer.png`.
 
 ### 2026-10-23: 피로도 · 부상 시스템
 - **피로도**: 0~100. 배틀(3판2선도 1회) +20, 아르바이트 +20, 훈련 선택 N마리 각각 +10. 100이면 그 포켓몬만 배틀·훈련·아르바이트 선택이 잠긴다(다른 포켓몬은 가능). **2026-10-23부터 운영 > 포켓몬센터에서 무료·턴 없이 회복/입원**할 수 있다(아래).
@@ -111,7 +111,7 @@
 - **브레이브~챔피언**: 본게임 로스터 그대로, 양쪽 Lv.50 상한만. 퇴화·기술 삭제 없음.
 - 화면은 **E안**: 왼쪽 내 6카드(400px, 초상화 72) · 오른쪽 상대 6카드(같은 400px·같은 높이·초상화 72) · 출전 버튼은 하단 가운데. 배경은 `ui/brave/motion` 움직이는 배경(`createBraveMotion`, ballOpacity 0.08).
 - **위 트레이너 (2026-10-22 사용자 지시)**: 양쪽 위에 **트레이너 초상화 + 밑에 이름**. 왼쪽은 플레이어(로그인 프로필 `avatarUrl`, 없으면 이름 첫 글자 placeholder), 오른쪽은 리그 설정 `trainer.image`(없으면 이름 첫 글자). **VS 는 두 초상화 가운데(상단 중앙)**, 안내문 "싸울 포켓몬을 3마리..."는 **가운데 아래(예전 상대 초상화 자리)** 로 이동. 위쪽 보라/빨강 게이지바와 `상대 Lv.−10`·`상대 선택 미공개` 표시는 삭제.
-- **시리즈 기록(2026-10-23)**: 팀 선택 화면(가운데 VS 아래)에 `3판 2선 · 0승 0패`와 경기별 `승/패/무` 칸 3개를 보여 준다. 1차전이 끝나면 결과 창 대신 팀 선택 화면으로 돌아와 `1승 0패`를 갱신하고, 2승/2패에서 끝나면 그때 1,000G·피로도(시리즈 참가 전원 1회)·저녁 진행을 적용한다. 아이템 이름은 2배 글씨에서 **12px(절반)**.
+- **시리즈 기록(2026-10-23)**: 팀 선택 화면(가운데 VS 아래)에 `3판 2선 · 0승 0패`와 경기별 `승/패/무` 칸 3개를 보여 준다. 1차전이 끝나면 결과 창 대신 팀 선택 화면으로 돌아와 `1승 0패`를 갱신하고, 2승/2패에서 끝나면 그때 1,000G·피로도(시리즈 참가 전원 1회)·저녁 진행을 적용한다. 아이템 이름은 2배 글씨에서 **12px(절반)**, 레벨은 이름 크기의 **0.7em**.
 - **포켓몬 초상화**: 폼·이로치·암컷 초상화가 없으면 기본 모습 초상화로 재시도하고 그래도 없으면 깨진 아이콘을 숨긴다(`portraitUrl` + `friendlyScreen.portrait`). 트레이너 그림은 편집기 저장 시 `pbl:league-settings-saved` 로 리그 데이터 캐시를 비우고 `?v=` 캐시 방지. 캡처 `friendly-screen.png`, `friendly-trainer-image.png`.
 - 코드: `src/app/friendly.ts`, `src/ui/friendlyScreen.ts`·`.css`, `src/main.ts`(`openFriendly`/`startFriendly`/`finishFriendly`), `src/ui/battleResultScreen.ts`(`friendly` 결과 모드), `src/app/leagueFill.ts`(`minLevel`·`devolve`·`sameSlotAbility` export).
 
@@ -142,7 +142,7 @@
 - 코드: `src/app/standings.ts`, `src/ui/standingsScreen.ts`·`.css`, `src/main.ts`(`openStandings`/`leaveStandings`), `src/ui/homeMenu.ts`(운영 > 순위표), `src/shared/types.ts`(`TeamRecord` 선택 필드).
 
 ### 검증 (모두 통과)
-- `friendly-screen` **24검사** · `friendly-squad` 11검사 · `friendly-result` **18검사** — 레벨 −10 상대(Lv.7~10), 3마리 선택/1·2·3 순서, 위 트레이너 2명/VS 상단/안내 아래/상단 게이지·규칙 없음, **3판 2선 기록칸(0승 0패·3칸)**, 아이템 이름 12px, 1차전 뒤 `1승 0패` 화면 복귀, 2차전 승리 뒤 1,000G·`friendlyDone:1:1`·저녁(밤), 3마리 스쿼드 확정.
+- `friendly-screen` **25검사** · `friendly-squad` 11검사 · `friendly-result` **18검사** — 레벨 −10 상대(Lv.7~10), 3마리 선택/1·2·3 순서, 위 트레이너 2명/VS 상단/안내 아래/상단 게이지·규칙 없음, **3판 2선 기록칸(0승 0패·3칸)**, 아이템 이름 12px, 1차전 뒤 `1승 0패` 화면 복귀, 2차전 승리 뒤 1,000G·`friendlyDone:1:1`·저녁(밤), 3마리 스쿼드 확정.
 - `friendly-trainer-image` 11검사 — 리그 설정 트레이너 초상화가 위(오른쪽)에 뜨고(로드 width>0), 플레이어 초상화 자리, 이름 2명, VS 상단, 브레이브 양쪽 Lv.50.
 - `match-day` 19검사 — 경기 버튼(오른쪽 아래·가로 sidebar·스카이 말판 없이 30px 글자), 초기화 버튼 왼쪽 위, 훈련/배틀/외출 3탭 잠금, 안내 팝업, 친선전 화면 왕복.
 - `match-after` 11검사 — 결과 [확인] 뒤 경기 버튼 숨김·3탭 잠금 해제·밤·1,500G·완료 플래그.

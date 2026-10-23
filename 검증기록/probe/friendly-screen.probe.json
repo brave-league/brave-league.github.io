@@ -13,7 +13,7 @@
     "selected": 3,
     "trainers": [
       "게스트",
-      "반바지 꼬마"
+      "짧은 치마"
     ],
     "start": "출전 (3 / 3)"
   },
@@ -41,7 +41,8 @@
     "seriesStrip": true,
     "seriesScore": true,
     "seriesCells": true,
-    "itemTextSize": true
+    "itemTextSize": true,
+    "levelScale": true
   },
   "failed": []
 }

@@ -353,9 +353,9 @@ node scripts/resize-map-bg.mjs
 
 ## 친선전 3판 2선 · VS 기록 UI (2026-10-23)
 
-- `friendly-series.png`: 팀 선택(6→3) 화면 가운데 VS 아래에 `3판 2선`·`0승 0패`·경기별 칸 3개(승/패/무) 표시. 아이템 이름은 12px.
+- `friendly-series.png`: 팀 선택(6→3) 화면 가운데 VS 아래에 `3판 2선`·`0승 0패`·경기별 칸 3개(승/패/무) 표시. 아이템 이름은 12px, 레벨은 이름의 0.7em.
 - 1차전이 끝나면 결과 창을 띄우지 않고 팀 선택 화면으로 돌아와 `1승 0패`와 승리 칸을 갱신한다. 2승/2패에서 시리즈가 끝나고 그때 1,000G·피로도(참가 전원 1회)·저녁 진행.
-- `friendly-screen` **24검사**(기록칸·0승 0패·3칸·아이템 12px 포함), `friendly-result` **18검사**(1차전 뒤 복귀·1승 0패·2차전 승리·`friendlySeries:1:1`=WW·1,000G·밤).
+- `friendly-screen` **25검사**(기록칸·0승 0패·3칸·아이템 12px·레벨 0.7em 포함), `friendly-result` **18검사**(1차전 뒤 복귀·1승 0패·2차전 승리·`friendlySeries:1:1`=WW·1,000G·밤).
 - 리그 형식 상수는 `LEAGUE_MATCH_FORMAT='best-of-3'`·`LEAGUE_FINAL_FORMAT='best-of-5'`, CPU `SeriesFormat`에 `best-of-5` 추가(내 경기 진행 UI는 아직).
 
 ## 친선전 토요일 · 리그 화목토 · 일요일 휴일 (2026-10-23)

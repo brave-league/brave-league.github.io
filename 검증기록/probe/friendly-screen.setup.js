@@ -103,6 +103,9 @@
   checks.seriesCells = screen.querySelectorAll('.friendly-series-cell').length === 3;
   const itemName = screen.querySelector('.friendly-item-name');
   checks.itemTextSize = Boolean(itemName) && getComputedStyle(itemName).fontSize === '12px';
+  const nameEl = screen.querySelector('.friendly-card .friendly-name');
+  const lvEl = screen.querySelector('.friendly-card .friendly-lv');
+  checks.levelScale = Boolean(nameEl && lvEl) && Math.abs(parseFloat(getComputedStyle(lvEl).fontSize) / parseFloat(getComputedStyle(nameEl).fontSize) - 0.7) < 0.03;
 
   result.screen = {
     cards: cards.length,

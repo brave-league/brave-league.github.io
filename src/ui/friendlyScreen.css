@@ -607,3 +607,12 @@
 
 /* 아이템 이름은 2배 글씨에서 너무 커서 절반(12px)으로 (2026-10-23) */
 .friendly-sub .friendly-item-name { font-size: 12px !important; line-height: 1.2 !important; }
+
+/* 레벨은 포켓몬 이름 크기에 맞춰 0.7em으로 (2026-10-23) */
+.friendly-card .friendly-lv,
+.friendly-foe .friendly-lv,
+.friendly-squad-card .friendly-lv {
+  font-size: 0.7em !important;
+  line-height: 1.2 !important;
+  margin-left: 5px;
+}
