@@ -1,0 +1,147 @@
+// 홈 왼쪽 위 톱니바퀴 → 설정 팝업 (2026-10-23).
+// 배경음·효과음·울음소리 슬라이더는 sound.ts 의 전역 볼륨에 연결한다. 울음소리는 아직 재생원이 없다.
+// [타이틀로]는 세이브를 지우지 않고, [세이브 초기화]만 예/아니오 두 번 확인 후 지운다.
+import { ASSET_BASE } from '../assets/roster';
+import { clampVolume, loadMasterAudio, saveMasterAudio, sound, type MasterAudio } from '../app/sound';
+import { el } from './dom';
+import { confirmSky, skyButton, useSkyArt } from './skyDialog';
+import './settingsPopup.css';
+
+export interface SettingsPopupOptions {
+  /** 로그인 화면용: 사운드 슬라이더만 보여 준다 */
+  soundOnly?: boolean;
+  onTitle?: () => void | Promise<void>;
+  onReset?: () => void | Promise<void>;
+}
+
+export class SettingsPopup {
+  readonly root: HTMLElement;
+  private busy = false;
+  private audio = loadMasterAudio();
+
+  constructor(private readonly options: SettingsPopupOptions) {
+    this.root = el('div', 'settings-overlay');
+    useSkyArt(this.root);
+    this.root.setAttribute('role', 'dialog');
+    this.root.setAttribute('aria-modal', 'true');
+    this.root.setAttribute('aria-label', '설정');
+    this.root.addEventListener('pointerdown', (event) => event.stopPropagation());
+    this.root.addEventListener('click', (event) => {
+      if (event.target === this.root) this.close();
+    });
+    this.render();
+  }
+
+  show(): void {
+    document.body.append(this.root);
+    window.addEventListener('keydown', this.onKey, true);
+    this.root.querySelector<HTMLButtonElement>('[data-action="settings-close"]')?.focus({ preventScroll: true });
+  }
+
+  close(): void {
+    if (!this.root.isConnected) return;
+    window.removeEventListener('keydown', this.onKey, true);
+    this.root.remove();
+  }
+
+  private onKey = (event: KeyboardEvent): void => {
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    event.stopPropagation();
+    this.close();
+  };
+
+  private render(): void {
+    const soundOnly = this.options.soundOnly === true;
+    const panel = el('section', `settings-panel${soundOnly ? ' is-sound-only' : ''}`);
+    const head = el('header', 'settings-head');
+    const title = el('div', 'settings-title-wrap');
+    const gear = document.createElement('img');
+    gear.className = 'settings-gear';
+    gear.src = `${ASSET_BASE}ui/home/gear.png`;
+    gear.alt = '';
+    gear.draggable = false;
+    title.append(gear, el('h2', 'settings-title', soundOnly ? '사운드 설정' : '설정'));
+    const close = skyButton('닫기', 'settings-close-button');
+    close.dataset.action = 'settings-close';
+    close.addEventListener('click', () => this.close());
+    head.append(title, close);
+
+    const body = el('div', 'settings-body');
+    body.append(
+      this.slider('bgm', '배경음'),
+      this.slider('sfx', '효과음'),
+      this.slider('cry', '울음소리'),
+      el('p', 'settings-note', '음원이 없으면 조용히 넘어갑니다. 개발자 설정에서 올릴 수 있습니다.'),
+    );
+
+    const actions = el('div', 'settings-actions');
+    const titleButton = skyButton('타이틀로', 'is-title');
+    titleButton.dataset.action = 'settings-title';
+    titleButton.addEventListener('click', () => {
+      if (this.busy) return;
+      this.close();
+      void this.options.onTitle?.();
+    });
+    actions.append(titleButton);
+
+    const reset = el('button', 'settings-reset', '세이브 초기화');
+    reset.type = 'button';
+    reset.dataset.action = 'settings-reset';
+    reset.addEventListener('click', () => void this.confirmReset());
+
+    panel.append(head, body);
+    if (!soundOnly) panel.append(actions, reset);
+    this.root.replaceChildren(panel);
+  }
+
+  private slider(key: keyof MasterAudio, label: string): HTMLElement {
+    const row = el('label', 'settings-slider-row');
+    const value = this.audio[key];
+    const text = el('span', 'settings-slider-label', label);
+    const input = document.createElement('input');
+    input.type = 'range';
+    input.min = '1';
+    input.max = '100';
+    input.step = '1';
+    input.value = String(value);
+    input.className = 'settings-range';
+    input.dataset.setting = key;
+    input.setAttribute('aria-label', label);
+    const out = el('output', 'settings-value', String(value));
+    out.setAttribute('for', `settings-${key}`);
+    out.dataset.value = key;
+    input.id = `settings-${key}`;
+    input.addEventListener('input', () => {
+      const next = clampVolume(input.value);
+      out.textContent = String(next);
+      this.audio = { ...this.audio, [key]: next };
+      sound.setMaster(key, next);
+      saveMasterAudio(this.audio);
+    });
+    row.append(text, input, out);
+    return row;
+  }
+
+  private async confirmReset(): Promise<void> {
+    if (this.busy) return;
+    this.busy = true;
+    try {
+      const first = await confirmSky(
+        '세이브를 초기화하면 다시 되돌릴 수 없습니다. 정말로 하시겠습니까?',
+        document.body,
+        { yes: '예', no: '아니오' },
+      );
+      if (!first) return;
+      const second = await confirmSky('세이브 초기화에 동의하십니까?', document.body, {
+        yes: '예',
+        no: '아니오',
+      });
+      if (!second) return;
+      this.close();
+      await this.options.onReset?.();
+    } finally {
+      this.busy = false;
+    }
+  }
+}

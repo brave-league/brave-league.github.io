@@ -21,8 +21,8 @@
     67
   ],
   "listFit": [
-    473,
-    473
+    1074,
+    484
   ],
   "order": [
     "야생의 들판 0",
@@ -37,25 +37,25 @@
     "화산 지대 5000"
   ],
   "descs": [
-    "모든 타입이 등장합니다. 약한 포켓몬들만 출현합니다.",
-    "풀·벌레 타입이 등장합니다.",
-    "물·노말 타입이 등장합니다."
+    "모든 타입이 등장합니다.약한 포켓몬들만 출현합니다.",
+    "풀벌레타입이 등장합니다.",
+    "물노말타입이 등장합니다."
   ],
   "confirm": "숲을 1,500G에 해금할까요?",
   "mons": [
-    "아라리 Lv.6",
-    "달콤아 Lv.7",
-    "레디바 Lv.7",
-    "두루지벌레 Lv.6",
-    "단지래플 Lv.10"
+    "자마슈 Lv.10",
+    "메이클 Lv.7",
+    "짜랑랑 Lv.9",
+    "두르보 Lv.5",
+    "타랜툴라 Lv.6"
   ],
   "zoomOut": 0.46,
   "zoomMin": 0.46,
   "pan": {
     "from": 2160,
-    "to": 1224.3308238577547
+    "to": 1218.3604865428115
   },
-  "shinySheet": "sprite-shiny/0928/0000/0001/Walk-Anim.png",
+  "shinySheet": "sprite-shiny/1012/0000/0001/Walk-Anim.png",
   "checks": {
     "tenMaps": true,
     "fieldIsFree": true,
@@ -78,12 +78,13 @@
     "menuItem": true,
     "lobbyOpen": true,
     "tenCards": true,
-    "grid5x2": true,
-    "noScroll": true,
+    "grid3col": true,
+    "scrollable": true,
     "sortedByPrice": true,
     "hourglass": true,
     "thumbsSmall": true,
     "descText": true,
+    "typePills": true,
     "countText": true,
     "thumbOriginalColor": true,
     "fieldEnter": true,

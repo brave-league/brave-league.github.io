@@ -1,0 +1,14 @@
+{
+  "checks": {
+    "shown": true,
+    "confirmTitle": true,
+    "confirmImage": true,
+    "back": true,
+    "starter": true,
+    "reveal": true,
+    "farm": true,
+    "portrait": true
+  },
+  "failed": [],
+  "portrait": "male"
+}

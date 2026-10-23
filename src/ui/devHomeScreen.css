@@ -260,8 +260,7 @@ body.dev-home-open .select {
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 4px 14px 12px;
-  scrollbar-width: thin;
-  scrollbar-color: #5f8f3d #101a0b;
+
 }
 
 .home-build.is-removing .home-build-body,
@@ -606,8 +605,7 @@ body.dev-home-open .select {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
   padding: 0 12px 10px;
-  scrollbar-width: thin;
-  scrollbar-color: #5f8f3d #101a0b;
+
 }
 
 .dev-home-pick {
@@ -1185,7 +1183,7 @@ body.dev-home-open .select {
   color: #10308a;
   font-family: var(--font-ui);
   text-align: left;
-  scrollbar-width: thin;
+
 }
 .home-alerts-list[hidden] {
   display: none;

@@ -3,6 +3,7 @@
 import type { CareerSaveV1, OwnedPokemon } from '../shared/types';
 import type { RosterEntry } from '../assets/roster';
 import { ASSET_BASE, portraitUrl } from '../assets/roster';
+import { sound } from '../app/sound';
 import {
   CENTER_CATEGORIES,
   buyCenterUpgrade,
@@ -260,11 +261,13 @@ export class CenterScreen {
         const advanced = await this.options.onHealTurn(next);
         if (!advanced) return;
         this.career = advanced;
+        void sound.playSfx('center-heal');
         this.notice = `${mon.nickname || '포켓몬'}의 피로도를 회복했습니다. (1턴)`;
         return;
       }
       await this.options.onSave(next);
       this.career = next;
+      void sound.playSfx(kind === 'heal' ? 'success' : 'success');
       this.notice = kind === 'heal' ? `${mon.nickname || '포켓몬'}의 피로도를 회복했습니다.` : `${mon.nickname || '포켓몬'}을 입원시켰습니다.`;
     } catch (error) {
       this.notice = `저장하지 못했습니다: ${(error as Error).message}`;

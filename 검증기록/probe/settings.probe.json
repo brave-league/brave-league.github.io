@@ -1,0 +1,15 @@
+{
+  "checks": {
+    "opened": true,
+    "ranges": true,
+    "labels": true,
+    "values": true,
+    "firstMsg": true,
+    "firstLabels": true,
+    "cancelKeeps": true,
+    "secondMsg": true,
+    "cancelSecond": true
+  },
+  "failed": [],
+  "gear": true
+}

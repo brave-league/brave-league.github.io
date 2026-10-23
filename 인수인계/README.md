@@ -71,6 +71,34 @@
 - **개발자 모드 그림 탭**: `포켓몬센터`(`center:heal`·`center:hospital` → `ui/center/*.png`), `배틀`(`battle:free`·`battle:title` → `ui/battle/*.png`). 드래그/클릭 → PNG 변환 → `POST /__dev/ui-image`가 `자료/ui`와 `public/assets/ui`에 같이 쓰고, 삭제도 지원. 화면은 `ASSET_BASE`를 쓴다.
 - 검증: `parttime` 43검사(우대 시급·기술 성공률·확률), `safari` 64검사(5마리·3볼·5×2 무스크롤), `safari-catch` 50검사(슈퍼볼 1종·3개), `economy-parttime` 12검사(×1.8 시급), `home-menu` 23검사(배틀 직결), `battle-hub-ui` 11검사(카드 2·이름 가운데·정사각 그림·모래시계·업그레이드), `center-ui` 18검사(2단계·회복/입원·회복 1턴·입원 무턴·회복 아이콘/입원 아이콘 없음)·`center-turn` 5검사(밤→다음 날·팝업 닫힘), `fatigue` 22·`holiday` 14, `typecheck`·`build`. 캡처 `battle-cards.png`, `battle-upgrade.png`, `battle-lobby-lock.png`, `center-cards.png`, `center-heal-detail.png`, `center-upgrade.png`, `parttime-upgrade.png`, `safari-upgrade.png`, `safari-lobby-now.png`, `dev-center-images.png`.
 
+### 2026-10-23: 첫 시작 캐릭터 선택 (남주/여주)
+- 세이브가 없을 때 로그인 뒤 **스타팅 선택 전**에 `src/ui/characterSelectScreen.ts`가 뜬다. 로그인 배경 위에 **"당신은 어느 쪽?"**을 가운데 큰 글씨로 띄우고, `자료/캐릭터`의 남주/여주 전신도트를 왼쪽·오른쪽에 그림 버튼으로 둔다(별도 버튼 없음). 사용자가 고른 **A 대칭형**.
+- 그림을 누르면 그 캐릭터만 가운데에 크게 보이고 **"이쪽을 선택하시겠습니까?"** + `예`/`아니오`. `아니오`는 선택 화면으로, `예`는 스타팅 선택으로.
+- 고른 값은 `CareerPlayer.portrait('male'|'female')`에 저장. 친선전·순위표의 플레이어 트레이너 그림은 `ui/character/<portrait>-portrait.png`(남주/여주 초상화)를 쓰고, 옛 세이브만 로그인 프로필 그림으로 돌아간다.
+- 에셋: `public/assets/ui/character/{male,female}-full.png`·`{male,female}-portrait.png`.
+- 검증: `character-select` **8검사**(표시·제목·그림 2·확인 문구·아니오 복귀·예→스타팅·reveal·목장·portrait), 캡처 `character-select.png`·`character-confirm.png`·후보 `character-layout-a/b/c.png`, `typecheck`·`build`.
+
+### 2026-10-23: 사운드 시스템 · 개발자 배경음/효과음 · 로그인 사운드 설정
+- `src/app/sound.ts`: 카테고리별 BGM/SFX, `public/assets/audio/manifest.json`, 여러 파일이면 **랜덤 재생**. 전역 볼륨(`pbl-audio-settings`) × 카테고리 볼륨(`pbl-audio-mix`). 울음소리 카테고리는 전역 `cry` 볼륨 사용.
+- 개발자 설정에 **배경음/효과음 탭**: 카테고리 카드마다 드래그/클릭 업로드(여러 개), 파일 목록·미리듣기·삭제, 개별 볼륨 슬라이더. 업로드는 `POST /__dev/audio`가 `public/assets/audio/<kind>/<category>/`와 manifest를 갱신.
+- 카테고리: BGM 로그인·홈·센터·사파리·훈련·아르바이트·지하투기장·**프리배틀 중·타이틀매치 탭·타이틀매치 배틀 중·리그 포켓몬 선택·리그 배틀 중·결승전 포켓몬 선택·결승전 배틀 중**·승리 / SFX 클릭·회복·레벨업·성공·대성공·실패·패배·구매·포획·볼·도망·이로치·부상·턴·울음소리.
+- 로그인 왼쪽 위 톱니 → **사운드 설정만**(배경음/효과음/울음소리 1~100). 홈 설정 팝업은 같은 슬라이더 + 타이틀/세이브 초기화.
+- 재생 연결: 로그인·홈·센터·사파리·훈련·아르바이트·투기장·타이틀·배틀 BGM, 회복/레벨업/성공/대성공/실패/패배/포획/도망/부상/턴/클릭 SFX. 음원이 없으면 조용히 넘어간다.
+- 검증: `sound-dev` 6검사(탭·15 BGM 카드·볼륨·드롭존), `login-settings` 5검사(사운드만·타이틀/초기화 없음), 업로드 200·manifest 1파일 확인 후 테스트 파일 삭제. 캡처 `dev-bgm-panel.png`·`dev-sfx-panel.png`·`login-sound-settings.png`, `typecheck`·`build`.
+
+### 2026-10-23: 홈 설정 팝업 (톱니바퀴)
+- 홈 왼쪽 위 모서리에 `gear.png`(→ `public/assets/ui/home/gear.png`) 버튼. 기존 '세이브 초기화 후 타이틀로' 버튼은 없애고 설정 안으로 옮겼다.
+- 설정 팝업: **배경음·효과음·울음소리** 1~100 슬라이더 + 옆 숫자. 사운드는 아직 미연결(UI만), 값은 localStorage에만 보관. 아래 `타이틀로`(세이브 유지, 로그인/타이틀로), 맨 아래 `세이브 초기화`.
+- 세이브 초기화는 **두 번 확인**: '세이브를 초기화하면 다시 되돌릴 수 없습니다. 정말로 하시겠습니까?' → '세이브 초기화에 동의하십니까?' 둘 다 `예`여야 삭제·타이틀. `아니오`면 설정 유지.
+- 검증: `settings` 9검사(톱니·슬라이더 3·1~100·문구·예/아니오·두 번째 확인·취소 유지), 캡처 `settings-popup.png`·`settings-confirm.png`, `typecheck`·`build`.
+
+### 2026-10-23: 박스 게이지·스크롤바 통일·타입 알약·A/C 레이아웃
+- 박스 아이콘 아래 피로도 게이지(`.box-fatigue`)를 없앴다. 정보창에서만 피로도를 본다.
+- 게임 내 스크롤바는 **스타팅 화면의 네이티브 기본 모양**으로 통일한다(2026-10-23부터). CSS `scrollbar-width`·`scrollbar-color`·`::-webkit-scrollbar` 커스텀을 지웠고, 앞으로도 스크롤바를 꾸미지 않는다. 의도적으로 숨긴 스테이지/타이틀 목록만 예외.
+- **아르바이트 A안**: 4×2 컴팩트 카드. `우대` 라벨 아래에 타입 알약, 가격 아래에 `×n 상승/÷n 하락`. 타입은 **타입색 둥근 테두리 + 타입 아이콘 + 이름**(전기·강철·불꽃 등). 모든 7장이 스크롤 없이 들어간다.
+- **사파리존 C안**: 3열 큰 그림 + **글씨 1.5배**(이름 24px·타입 알약 15px·설명 15px·수 15px), 10장은 스크롤. 사파리 타입도 타입색 테두리+아이콘 알약으로 바꿨다.
+- 검증: `parttime` **47검사**(타입이 우대 아래·배율이 가격 아래·스크롤 없음 포함), `safari` **65검사**(3열·스크롤·타입 알약). 캡처 `parttime-layout-a-final.png`, `safari-layout-c-final.png`, `safari-layout-a/b/c.png`, `box-no-gauge.png`.
+
 ### 2026-10-23: 1일 시작 · 순위표 문구 · 박스 나가기 · 외출 잠금 버그
 - 새 세이브는 **봄 1일(월) 낮**부터 시작한다. 옛 0일 세이브는 불러올 때 1일로 옮겨 HUD에 '0일'이 남지 않는다. 0일이 일요일이라 첫날부터 외출이 잠기던 버그도 사라진다.
 - 순위표의 `아직 이 리그 경기가 없습니다…`·`내 경기는 직접 치면 반영됩니다` 안내문을 뺐다.

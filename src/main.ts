@@ -66,6 +66,7 @@ import { EvolvePanel } from './ui/evolvePanel';
 import { evolutionTarget, evolveOwned, snoozeNotice } from './app/evolution';
 import { applyActionFatigue, injuryHpScale, injuryStages } from './app/fatigue';
 import { battleExpMultiplier, battleFatigueCost, battleGroupUnlocked } from './app/battleUpgrades';
+import { sound } from './app/sound';
 import { partTimeFatigueCost } from './app/partTimeUpgrades';
 import type { PokemonNoticeKind } from './shared/types';
 import { advanceTime, periodOf, seasonNameOf, yearOf } from './app/gameTime';
@@ -243,6 +244,7 @@ async function main(): Promise<void> {
     rosterByKey = new Map(roster.map((entry) => [entry.key, entry]));
     activeCareer = nextCareer;
     activeStore = store;
+    void sound.playBgm('home');
     battleSpeed = normalizeBattleSpeed(nextCareer.player.battleSpeed);
     let created = false;
     if (!farm) {
@@ -251,7 +253,9 @@ async function main(): Promise<void> {
         mode: 'player',
         partners: partyMons(nextCareer, rosterByKey),
         hudState: hudStateOf(nextCareer),
-        // 테스트용: 확인 없이 세이브를 지우고 타이틀(로그인 화면)로 돌아간다.
+        // 설정 > [타이틀로]: 세이브는 그대로 두고 로그인(타이틀) 화면으로 돌아간다.
+        onTitle: () => window.location.reload(),
+        // 설정 > [세이브 초기화]: 더블 확인 뒤 세이브를 지우고 로그인 화면으로.
         onReset: async () => {
           try {
             await store.delete(0);
@@ -389,6 +393,7 @@ async function main(): Promise<void> {
     }
     const season = seasonNameOf(after.player.season);
     const day = after.player.day;
+    void sound.playSfx('turn');
     await runDayTransition(season, day, async () => {
       let next = after;
       try {
@@ -417,6 +422,13 @@ async function main(): Promise<void> {
       // 목장이 이미 보이는 흐름(훈련·아르바이트)에서도 월요일 뉴스가 뜨게 한다.
       scheduleWeeklyNews();
     });
+  }
+
+  /** 세이브의 캐릭터(남주/여주) 초상화. 옛 세이브는 로그인 프로필 그림으로 돌아간다. */
+  function trainerImage(career: CareerSaveV1): string | null {
+    const portrait = career.player.portrait;
+    if (portrait) return `${ASSET_BASE}ui/character/${portrait}-portrait.png`;
+    return profile?.avatarUrl ?? null;
   }
 
   /** 세이브 → 목장 위 HUD 값 (계절·년차·날·때·등급·돈). 계절 이름·년차는 계절 차례(player.season)에서 나온다. */
@@ -471,6 +483,7 @@ async function main(): Promise<void> {
    * [나가기]는 턴을 쓰지 않는다. 막 뒤에서 목장을 숨기고 화면을 연다.
    */
   async function openTitleMatch(): Promise<void> {
+    void sound.playBgm('title-tab');
     const current = activeCareer;
     const home = farm;
     const store = activeStore;
@@ -484,6 +497,7 @@ async function main(): Promise<void> {
         titleScreen = null;
         home.show();
         home.setPaused(false);
+        void sound.playBgm('home');
       });
     };
     const screen = new TitleMatchScreen({
@@ -505,6 +519,7 @@ async function main(): Promise<void> {
 
   /** 타이틀 매치 시작: 내 팀은 규정대로(레벨 고정·Lv.50 보정·도구/메가 금지) 경기용 사본, 상대는 매치 팀 (AI) */
   async function startTitleMatch(match: import('./app/titleMatchData').TitleMatch, ids: string[]): Promise<void> {
+    void sound.playBgm('title-battle');
     const current = activeCareer;
     const store = activeStore;
     if (!current || !store) throw new Error('세이브를 찾지 못했습니다.');
@@ -598,6 +613,7 @@ async function main(): Promise<void> {
       console.error('타이틀 매치 결과를 저장하지 못했습니다', error);
       saveError = error instanceof Error ? error.message : '타이틀 매치 결과를 저장하지 못했습니다.';
     }
+    void sound.playSfx(result.rows.some((row) => row.afterLevel > row.beforeLevel) ? 'level-up' : won ? 'success' : 'defeat');
     const screen = new BattleResultScreen({
       win: won,
       draw: winner === null,
@@ -614,6 +630,7 @@ async function main(): Promise<void> {
           saved = true;
         }
         const after = activeCareer;
+        void sound.playBgm('home');
         await advanceDayTransition(before, after, store, () => {
           careerBattle = false;
           game = null;
@@ -689,7 +706,7 @@ async function main(): Promise<void> {
       career,
       playerTrainer: {
         name: career.player.name || profile?.displayName || '나',
-        image: profile?.avatarUrl ?? null,
+        image: trainerImage(career),
       },
       party,
       squad,
@@ -711,6 +728,7 @@ async function main(): Promise<void> {
     friendlyScreen = screen;
     screen.show();
     farm?.hide();
+    void sound.playBgm('league-select');
   }
 
   async function leaveFriendly(): Promise<void> {
@@ -727,6 +745,7 @@ async function main(): Promise<void> {
 
   /** 친선전 배틀 시작: 내 3마리는 경기용 사본(브레이브는 Lv.50 상한), 상대는 변환된 3마리. */
   async function startFriendly(plan: import('./app/friendly').FriendlyWeekPlan, ids: string[]): Promise<void> {
+    void sound.playBgm('league-battle');
     const current = activeCareer;
     const store = activeStore;
     if (!current || !store) throw new Error('세이브를 찾지 못했습니다.');
@@ -837,6 +856,7 @@ async function main(): Promise<void> {
       console.error('친선전 결과를 저장하지 못했습니다', error);
       saveError = error instanceof Error ? error.message : '친선전 결과를 저장하지 못했습니다.';
     }
+    void sound.playSfx(won ? 'success' : 'defeat');
     const screen = new BattleResultScreen({
       win: won,
       draw: seriesScore.winner === null,
@@ -853,6 +873,7 @@ async function main(): Promise<void> {
           saved = true;
         }
         const after = activeCareer;
+        void sound.playBgm('home');
         await advanceDayTransition(before, after, store, () => {
           careerBattle = false;
           game = null;
@@ -967,7 +988,7 @@ async function main(): Promise<void> {
         settings,
         playerTrainer: {
           name: current.player.name || profile?.displayName || '나',
-          image: profile?.avatarUrl ?? null,
+          image: trainerImage(current),
         },
         onExit: () => leaveStandings(),
       });
@@ -1136,6 +1157,7 @@ async function main(): Promise<void> {
   }
 
   async function openBattleLobby(): Promise<void> {
+    void sound.playBgm('free-battle');
     const current = activeCareer;
     const home = farm;
     if (!current || !home || battleLobby || resultScreen || moveLearn || evolvePanel || safariLobby || inSafari || careerBattle) return;
@@ -1151,6 +1173,7 @@ async function main(): Promise<void> {
       onClose: () => {
         battleLobby = null;
         if (!careerBattle && !resultScreen) home.setPaused(false);
+        void sound.playBgm('home');
       },
     });
     battleLobby = lobby;
@@ -1160,6 +1183,7 @@ async function main(): Promise<void> {
 
   /** 로비에서 고른 파티로 프리배틀을 시작한다. 야생도 같은 수만큼 나온다. */
   async function startFreeBattle(tier: FreeBattleTier, ids: string[]): Promise<void> {
+    void sound.playBgm('free-battle');
     const current = activeCareer;
     const home = farm;
     const store = activeStore;
@@ -1245,6 +1269,7 @@ async function main(): Promise<void> {
       console.error('배틀 결과를 저장하지 못했습니다', error);
       saveError = error instanceof Error ? error.message : '배틀 결과를 저장하지 못했습니다.';
     }
+    void sound.playSfx(result.rows.some((row) => row.afterLevel > row.beforeLevel) ? 'level-up' : won ? 'success' : 'defeat');
     const screen = new BattleResultScreen({
       win: won,
       draw,
@@ -1262,6 +1287,7 @@ async function main(): Promise<void> {
         }
         // 날짜가 바뀌었으면 전환 연출 + CPU 리그 시뮬, 아니면 기존 로딩 막 뒤에서 목장 복귀
         const after = activeCareer;
+        void sound.playBgm('home');
         await advanceDayTransition(snapshot, after, store, () => {
           careerBattle = false;
           game = null;
@@ -1370,6 +1396,7 @@ async function main(): Promise<void> {
   }
 
   async function openSafariLobby(): Promise<void> {
+    void sound.playBgm('safari');
     const current = activeCareer;
     const home = farm;
     const store = activeStore;
@@ -1405,6 +1432,7 @@ async function main(): Promise<void> {
       onClose: () => {
         safariLobby = null;
         if (!inSafari) home.setPaused(false);
+        void sound.playBgm('home');
       },
     });
     safariLobby = lobby;
@@ -1529,6 +1557,7 @@ async function main(): Promise<void> {
    * [완료]에서 노력치를 저장하고, 결과 창을 [닫기]로 닫을 때 턴을 한 번 넘긴다. 시작 전에 그만두면 턴은 그대로.
    */
   async function openTraining(): Promise<void> {
+    void sound.playBgm('training');
     const home = farm;
     const store = activeStore;
     if (!activeCareer || !home || !store || trainingScreen || partTimeScreen || boxScreen || battleLobby || resultScreen || moveLearn || evolvePanel || safariLobby || inSafari || careerBattle) {
@@ -1547,6 +1576,7 @@ async function main(): Promise<void> {
       },
       onClose: (outcome) => {
         trainingScreen = null;
+        void sound.playBgm('home');
         if (outcome && activeCareer) {
           const before = activeCareer;
           const next = advanceTime(activeCareer);
@@ -1601,6 +1631,7 @@ async function main(): Promise<void> {
   }
 
   async function openCenter(): Promise<void> {
+    void sound.playBgm('center');
     const current = activeCareer;
     const home = farm;
     const store = activeStore;
@@ -1635,6 +1666,7 @@ async function main(): Promise<void> {
    * 결과 창을 [닫기]로 닫을 때 번 돈을 넣고 턴을 한 번 넘긴다. 시작 전에 그만두면 아무 일도 없다.
    */
   async function openPartTime(): Promise<void> {
+    void sound.playBgm('parttime');
     const home = farm;
     const store = activeStore;
     if (!activeCareer || !home || !store || partTimeScreen || trainingScreen || boxScreen || battleLobby || resultScreen || moveLearn || evolvePanel || safariLobby || inSafari || careerBattle) {
@@ -1654,6 +1686,7 @@ async function main(): Promise<void> {
       },
       onClose: (outcome) => {
         partTimeScreen = null;
+        void sound.playBgm('home');
         if (outcome && activeCareer) {
           const before = activeCareer;
           let next = applyPartTime(activeCareer, outcome.roll.money);
@@ -1722,6 +1755,7 @@ async function main(): Promise<void> {
 
   /** 지하 투기장: 레드·블루를 뽑아 막 뒤에서 예측 화면을 연다. [나가기]는 횟수를 쓰지 않는다. */
   async function openArena(): Promise<void> {
+    void sound.playBgm('arena');
     const home = farm;
     const store = activeStore;
     if (!activeCareer || !home || !store) return;
@@ -1735,6 +1769,7 @@ async function main(): Promise<void> {
         arenaScreen = null;
         home.show();
         home.setPaused(false);
+        void sound.playBgm('home');
       });
     };
     const screen = new Screen({
@@ -1840,6 +1875,7 @@ async function main(): Promise<void> {
     const entry = current ? rosterByKey.get(current.speciesKey) : undefined;
     if (!current || !entry) return;
     const mon = normalizeOwned(current, entry);
+    void sound.playSfx('injury');
     void import('./ui/injuryPopup')
       .then(({ InjuryPopup }) => {
         if (injuryPopup) return;
@@ -1927,17 +1963,24 @@ async function main(): Promise<void> {
         await switchScreen(() => openFarm(roster, save!, store));
         return;
       }
-      const starters = await loadStarters();
-      const screen = new StarterScreen({
-        starters,
-        roster,
-        onDone: async (partner) => {
-          const next = createStarterCareer(profile?.displayName || '게스트', partner);
-          await store.save(next);
-          // ① 파트너 받기 → 목장: 로딩 막 뒤에서 목장을 열고 파트너 화면을 닫는다
-          await switchScreen(async () => {
-            await openFarm(roster, next, store);
-            screen.close();
+      // 2026-10-23: 스타팅 전에 남주/여주를 고른다. 고른 캐릭터가 프로필 초상화가 된다.
+      const { CharacterSelectScreen } = await import('./ui/characterSelectScreen');
+      const characterScreen = new CharacterSelectScreen({
+        onDone: async (character) => {
+          characterScreen.close();
+          const starters = await loadStarters();
+          const screen = new StarterScreen({
+            starters,
+            roster,
+            onDone: async (partner) => {
+              const next = createStarterCareer(profile?.displayName || '게스트', partner, new Date(), character);
+              await store.save(next);
+              // ① 파트너 받기 → 목장: 로딩 막 뒤에서 목장을 열고 파티너 화면을 닫는다
+              await switchScreen(async () => {
+                await openFarm(roster, next, store);
+                screen.close();
+              });
+            },
           });
         },
       });
@@ -2338,6 +2381,16 @@ async function main(): Promise<void> {
       },
     });
   }
+
+  // 버튼 클릭 효과음 (2026-10-23): 음원이 없으면 조용히 넘어간다.
+  document.addEventListener(
+    'pointerdown',
+    (event) => {
+      const target = event.target;
+      if (target instanceof Element && target.closest('button')) void sound.playSfx('click');
+    },
+    true,
+  );
 
   // Tab 키로 버튼이 선택/포커스되는 것을 막는다. 글자 입력칸에서는 정상 동작 (2026-10-23 사용자 지시).
   window.addEventListener(

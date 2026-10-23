@@ -65,7 +65,7 @@
   flex-direction: column;
   gap: 7px;
   padding: 2px 4px 2px 0;
-  scrollbar-width: thin;
+
 }
 .center-row {
   display: grid;

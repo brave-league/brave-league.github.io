@@ -123,15 +123,12 @@
   const cards = () => [...document.querySelectorAll('.sky-scene.is-safari .safari-card')];
   const card = (id) => document.querySelector(`.safari-card[data-map="${id}"]`);
   checks.tenCards = cards().length === 10;
-  // 5×2 격자: 첫 줄 5장이 같은 높이, 여섯째는 다음 줄 첫 칸 — 10장이 판 안에 다 보인다
+  // 확정 C안(2026-10-23): 3열 큰 그림, 10장은 스크롤한다
   const tops = cards().map((el) => Math.round(el.getBoundingClientRect().top));
-  const lobbyRect = lobby.getBoundingClientRect();
-  checks.grid5x2 = new Set(tops.slice(0, 5)).size === 1 && new Set(tops.slice(5)).size === 1 && tops[5] > tops[0] &&
-    cards().every((el) => el.getBoundingClientRect().bottom <= lobbyRect.bottom);
-  // 목록이 스크롤 없이 10장을 다 보여 준다
+  checks.grid3col = new Set(tops.slice(0, 3)).size === 1 && tops[3] > tops[0];
   const listEl = lobby.querySelector('.safari-list');
   result.listFit = [listEl.scrollHeight, listEl.clientHeight];
-  checks.noScroll = listEl.scrollHeight <= listEl.clientHeight + 1;
+  checks.scrollable = listEl.scrollHeight > listEl.clientHeight + 1;
   const priceOf = (id) => maps.find((map) => map.id === id).price;
   const order = cards().map((el) => el.dataset.map);
   result.order = order.map((id) => `${maps.find((map) => map.id === id).name} ${priceOf(id)}`);
@@ -141,8 +138,10 @@
   await until(() => thumbs.every((img) => img.complete), 5000);
   checks.thumbsSmall = thumbs.every((img) => img.src.includes('/safari/thumb/') && img.naturalWidth === 320);
   result.descs = cards().slice(0, 3).map((el) => el.querySelector('.safari-desc').textContent);
-  checks.descText = card('map_01').querySelector('.safari-desc').textContent === '모든 타입이 등장합니다. 약한 포켓몬들만 출현합니다.' &&
-    card('map_08').querySelector('.safari-desc').textContent === '전기·비행 타입이 등장합니다.';
+  checks.descText = card('map_01').querySelector('.safari-desc')?.textContent?.includes('모든 타입') &&
+    card('map_01').querySelector('.safari-desc')?.textContent?.includes('약한 포켓몬들만 출현합니다.') &&
+    card('map_08').querySelectorAll('.safari-type-pill').length === 2;
+  checks.typePills = cards().every((el) => el.querySelector('.safari-type-pill'));
   checks.countText = card('map_01').querySelector('.safari-count')?.textContent === '등장 포켓몬 수 5마리' &&
     card('map_02').querySelector('.safari-count')?.textContent === '등장 포켓몬 수 5마리' &&
     cards().every((el) => el.querySelector('.safari-count'));

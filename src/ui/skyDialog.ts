@@ -18,7 +18,11 @@ export function skyButton(label: string, className = ''): HTMLButtonElement {
  * @param message 판에 적을 글 (\n 으로 줄을 나눈다)
  * @param parent 덮을 화면 (기본 body)
  */
-export function confirmSky(message: string, parent: HTMLElement = document.body): Promise<boolean> {
+export function confirmSky(
+  message: string,
+  parent: HTMLElement = document.body,
+  labels: { yes?: string; no?: string } = {},
+): Promise<boolean> {
   return new Promise((resolve) => {
     const backdrop = el('div', 'sky-dialog-backdrop');
     useSkyArt(backdrop);
@@ -26,8 +30,8 @@ export function confirmSky(message: string, parent: HTMLElement = document.body)
     dialog.setAttribute('role', 'alertdialog');
     dialog.setAttribute('aria-modal', 'true');
     const text = el('p', 'sky-dialog-message', message);
-    const yes = skyButton('YES', 'is-yes');
-    const no = skyButton('NO', 'is-no');
+    const yes = skyButton(labels.yes ?? 'YES', 'is-yes');
+    const no = skyButton(labels.no ?? 'NO', 'is-no');
     yes.dataset.answer = 'yes';
     no.dataset.answer = 'no';
     const actions = el('div', 'sky-dialog-actions');

@@ -8,6 +8,8 @@ import {
 } from '../app/auth';
 import { createBraveMotion, type BraveMotion } from './braveMotion';
 import { canFullscreen, isStandalone, toggleFullscreen } from './fullscreen';
+import { sound } from '../app/sound';
+import { SettingsPopup } from './settingsPopup';
 import './loginScreen.css';
 
 /** 개발 서버에서만 보이는 DEV 메뉴. 로그인/세이브 흐름과 무관하게 화면만 고른다. */
@@ -128,12 +130,32 @@ export class LoginScreen {
       document.addEventListener('fullscreenchange', label);
       this.root.append(fullscreen);
     }
+    // 왼쪽 위 사운드 설정 톱니 (2026-10-23): 로그인에서는 사운드만 조절한다.
+    const settings = document.createElement('button');
+    settings.type = 'button';
+    settings.className = 'login-settings';
+    settings.dataset.action = 'settings';
+    settings.setAttribute('aria-label', '사운드 설정');
+    const gear = document.createElement('img');
+    gear.src = `${ASSET_BASE}ui/home/gear.png`;
+    gear.alt = '';
+    gear.draggable = false;
+    settings.append(gear);
+    settings.addEventListener('click', () => {
+      const popup = new SettingsPopup({ soundOnly: true });
+      popup.show();
+    });
+    this.root.append(settings);
+
     // DEV 메뉴는 개발 서버에서만 만든다. 빌드본에는 버튼도, 콜백도 넘어오지 않는다.
     const devOptions = import.meta.env.DEV ? options.dev : undefined;
     if (devOptions) this.buildDevMenu(devOptions);
     document.body.append(this.root);
     document.body.classList.add('login-open');
     void this.startMotion();
+    // 로그인 BGM: 자동재생이 막히면 첫 클릭에서 시작한다.
+    void sound.playBgm('login');
+    this.root.addEventListener('pointerdown', () => void sound.playBgm('login'), { once: true });
 
     const status = this.root.querySelector<HTMLElement>('.login-status');
     const lead = this.root.querySelector<HTMLElement>('.login-lead');

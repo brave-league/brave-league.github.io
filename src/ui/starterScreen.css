@@ -1,3 +1,4 @@
+/* 스크롤바는 게임 전체에서 이 화면의 네이티브 기본 모양을 쓴다 (2026-10-23). */
 /*
  * 첫 시작 '어떤 파트너를 고를까?' 화면 (ui/starterScreen.ts). 로그인 화면(z 1000) 위를 덮는다.
  * 배경은 로그인과 같은 08_monochrome, 글꼴은 도트(--font-ui, 긴 글 --font-text). 초상화(40px)는 정수 배로 키워 또렷하게.
@@ -43,13 +44,6 @@
   overscroll-behavior: contain;
   scrollbar-gutter: stable both-edges;
   padding: 4px 0 40px;
-}
-.starter-list::-webkit-scrollbar {
-  width: 10px;
-}
-.starter-list::-webkit-scrollbar-thumb {
-  border-radius: 5px;
-  background: rgba(255, 255, 255, 0.35);
 }
 .starter-grid {
   display: grid;

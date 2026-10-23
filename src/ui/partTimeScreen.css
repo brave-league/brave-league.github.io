@@ -44,20 +44,47 @@
   font-size: 17px;
 }
 .parttime-pref {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 2px;
   color: #3a4d7a;
   font-family: var(--font-text);
-  font-size: 12px;
-  line-height: 1.35;
+  font-size: 13px !important;
+  line-height: 1.2;
   word-break: keep-all;
 }
+.parttime-pref-label { flex: 0 0 auto; font-size: 13px; color: #52658c; }
+.parttime-types { display: flex; flex-wrap: wrap; gap: 3px; }
+.parttime-type-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px 1px 4px;
+  border: 1.5px solid var(--type-color, #8a86a0);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.82);
+  color: #22304d;
+  font-family: var(--font-ui);
+  font-size: 13px !important;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.parttime-type-pill img { width: 16px; height: 16px; object-fit: contain; image-rendering: pixelated; }
 .parttime-bonus {
+  align-self: flex-start;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #e9f8ee;
   color: #1a7f37;
   font-family: var(--font-text);
-  font-size: 12px;
+  font-size: 12px !important;
+  line-height: 1.2;
 }
 .parttime-pay {
   color: #8a5a00;
-  font-size: 13px;
+  font-size: 14px !important;
 }
 
 .parttime-plate-pref {
@@ -119,13 +146,13 @@
   }
 }
 .parttime-pay-mult {
-  display: inline-block;
-  margin-left: 6px;
+  display: block;
+  align-self: flex-start;
+  margin: 1px 0 0;
   padding: 1px 5px;
   border-radius: 999px;
-  font-size: 10px;
+  font-size: 11px !important;
   font-weight: 700;
-  vertical-align: 1px;
 }
 .parttime-pay-mult.is-up {
   background: #ffe3e0;
@@ -135,3 +162,16 @@
   background: #dfeaff;
   color: #1d4fae;
 }
+
+/* ---- 확정 A안 (2026-10-23 사용자 선택): 4×2 컴팩트, 우대 아래 타입, 가격 아래 배율 ---- */
+.parttime-jobs { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.parttime-card { padding: 4px 6px 5px; gap: 2px; }
+.parttime-thumb { aspect-ratio: 2.8 / 1; margin-bottom: 1px; }
+.parttime-name { font-size: 15px !important; }
+.parttime-pref-label { font-size: 10px; }
+.parttime-types { gap: 2px; }
+.parttime-type-pill { font-size: 10px !important; padding: 0 4px; gap: 2px; border-width: 1px; }
+.parttime-type-pill img { width: 12px; height: 12px; }
+.parttime-bonus { display: none !important; }
+.parttime-pay { font-size: 12px !important; white-space: nowrap; }
+.parttime-pay-mult { font-size: 9px !important; margin-top: 1px; }

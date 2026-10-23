@@ -10,6 +10,7 @@
 // - 도망: VFX 0172(0172/000, 14프레임)를 1초 재생 + '도망쳤다!' → 맵에서 사라짐. 안 도망치면 다시 걷는다.
 // - 팝업은 배틀 기술명과 같은 BattleFX.announce. 규칙(포획률·경계도·도망)은 src/app/safariCatch.ts.
 import type { RosterEntry } from '../assets/roster';
+import { sound } from '../app/sound';
 import { ASSET_BASE } from '../assets/roster';
 import {
   SAFARI_BALLS,
@@ -278,6 +279,7 @@ export class SafariCatchUi {
   private async throwBallAt(ball: SafariBall, id: string): Promise<void> {
     if (this.ballsLeft <= 0) return;
     this.ballsLeft -= 1;
+    void sound.playSfx('ball-throw');
     this.updateBallCount();
     const target = this.host.mon(id)!;
     // 1) 미니게임

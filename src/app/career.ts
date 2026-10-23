@@ -274,12 +274,25 @@ export function normalizeOwned(mon: OwnedPokemon, entry?: RosterEntry): OwnedPok
 }
 
 /** 첫 시작 세이브: 봄 0일 · 낮 · 500G · 주니어 트레이너, 고른 파트너 한 마리. '파트너를 골랐다'고 적는다. */
-export function createStarterCareer(playerName: string, partner: RosterEntry, now: Date = new Date()): CareerSaveV1 {
+export function createStarterCareer(
+  playerName: string,
+  partner: RosterEntry,
+  now: Date = new Date(),
+  portrait?: 'male' | 'female',
+): CareerSaveV1 {
   const career = createCareer({ playerName, now });
   const mon = createStarterOwned(partner, now);
   return {
     ...career,
-    player: { ...career.player, season: 1, day: 1, period: '낮', rank: '주니어', money: 500 },
+    player: {
+      ...career.player,
+      season: 1,
+      day: 1,
+      period: '낮',
+      rank: '주니어',
+      money: 500,
+      ...(portrait ? { portrait } : {}),
+    },
     owned: [mon],
     party: [mon.id],
     flags: { ...career.flags, starterChosen: true },

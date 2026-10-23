@@ -8,6 +8,7 @@
 // 화면은 1280×720 한 장 기준 px.
 import type { RosterEntry } from '../assets/roster';
 import { ASSET_BASE } from '../assets/roster';
+import { sound } from '../app/sound';
 import { partyMons } from '../app/career';
 import {
   isPreferred,
@@ -258,24 +259,39 @@ export class PartTimeScreen {
       const wage = currentEntry ? partTimeWageMultiplier(this.career, currentEntry, job) : 1;
       const multiplier = economy * wage;
       const pay = el('span', 'parttime-pay', `하루 0 ~ ${Math.round(800 * multiplier).toLocaleString('ko-KR')}G`);
+      let payMult: HTMLElement | null = null;
       if (multiplier !== 1) {
         const specialDown = isEconomyDown(this.career, job.id);
         const label = specialDown ? `÷${(1 / multiplier).toFixed(1)}` : multiplierLabel(multiplier);
-        pay.append(
-          el(
-            'span',
-            `parttime-pay-mult ${multiplier > 1 ? 'is-up' : 'is-down'}`,
-            `${label} ${multiplier > 1 ? '상승' : '하락'}`,
-          ),
+        payMult = el(
+          'span',
+          `parttime-pay-mult ${multiplier > 1 ? 'is-up' : 'is-down'}`,
+          `${label} ${multiplier > 1 ? '상승' : '하락'}`,
         );
       }
+      const pref = el('div', 'parttime-pref');
+      pref.append(el('span', 'parttime-pref-label', '우대'));
+      const types = el('span', 'parttime-types');
+      for (const type of job.preferred) {
+        const info = DATA.types[type];
+        const pill = el('span', 'parttime-type-pill');
+        pill.style.setProperty('--type-color', info?.color ?? '#8a86a0');
+        const icon = document.createElement('img');
+        icon.src = `${ASSET_BASE}ui/brave/types/${type.toLowerCase()}.png`;
+        icon.alt = '';
+        icon.draggable = false;
+        pill.append(icon, el('span', '', info?.ko ?? type));
+        types.append(pill);
+      }
+      pref.append(types);
       card.append(
         thumb,
         el('strong', 'parttime-name', job.name),
-        el('span', 'parttime-pref', `우대 타입 ${job.preferred.map(typeKo).join('·')}`),
-        el('span', 'parttime-bonus', '(시급 +20%)'),
+        pref,
+        el('span', 'parttime-bonus', '시급 +20%'),
         pay,
       );
+      if (payMult) card.append(payMult);
       card.addEventListener('click', () => this.chooseJob(job));
       grid.append(card);
     }
@@ -473,6 +489,7 @@ export class PartTimeScreen {
     this.phase = 'result';
     this.render();
     const grade = PART_TIME_GRADES[roll.grade];
+    void sound.playSfx(roll.grade === 'great' ? 'great-success' : roll.grade === 'good' ? 'success' : 'failure');
     this.view.announce(grade.label, grade.color, { size: 50 });
     this.view.announce(`+${roll.money.toLocaleString('ko-KR')}G`, roll.money > 0 ? '#1a7f37' : '#8fa7c9', { size: 30, y: 343 * 0.36 + 64 });
   }

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "categories": {
+    "bgm:login": {
+      "files": [
+        "01. Title Screen.mp3"
+      ]
+    },
+    "bgm:arena": {
+      "files": [
+        "49. Goldenrod Game Corner.mp3"
+      ]
+    },
+    "bgm:home": {
+      "files": [
+        "1-09. Iki Town _Day_.mp3"
+      ]
+    }
+  }
+}

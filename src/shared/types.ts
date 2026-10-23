@@ -152,6 +152,8 @@ export interface CareerPlayer {
   rank?: string;
   /** 배틀 배속 (1 · 1.5 · 2 · 2.5). 옛 세이브에 없으면 1 */
   battleSpeed?: number;
+  /** 첫 시작에서 고른 캐릭터 (프로필 초상화). 옛 세이브에는 없음 */
+  portrait?: 'male' | 'female';
   /** 카지노를 마지막으로 한 날 ("계절-날", src/app/casino.ts). 오늘과 같으면 하루 1회를 이미 썼다 */
   casinoDay?: string;
 }

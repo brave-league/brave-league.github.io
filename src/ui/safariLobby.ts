@@ -6,6 +6,7 @@
 // - 판 그림은 로비와 같은 스카이 9조각(.sky-scene). 배치는 가로 5×2 격자 (세로 목록과 비교해 사용자가 골랐다).
 // - 뒤로·Esc 로 닫는다.
 import { DATA } from '../game/data';
+import { ASSET_BASE } from '../assets/roster';
 import {
   isSafariUnlocked,
   safariThumb,
@@ -148,6 +149,32 @@ export class SafariLobby {
     list.scrollTop = scroll;
   }
 
+  /** 타입은 아이콘 + 타입색 둥근 테두리 (2026-10-23, 아르바이트와 같은 UI). */
+  private typeDescription(map: SafariMap): HTMLElement {
+    const desc = el('span', 'safari-desc');
+    const types = el('span', 'safari-types');
+    if (map.types.includes('all')) {
+      types.append(el('span', 'safari-type-pill is-all', '모든 타입'));
+    } else {
+      for (const type of map.types) {
+        const info = DATA.types[type];
+        const pill = el('span', 'safari-type-pill');
+        pill.style.setProperty('--type-color', info?.color ?? '#8a86a0');
+        const icon = document.createElement('img');
+        icon.src = `${ASSET_BASE}ui/brave/types/${type.toLowerCase()}.png`;
+        icon.alt = '';
+        icon.draggable = false;
+        pill.append(icon, el('span', '', info?.ko ?? type));
+        types.append(pill);
+      }
+    }
+    desc.append(types);
+    const note = SAFARI_MAP_RULES[map.id]?.note;
+    desc.append(el('span', 'safari-desc-text', map.types.includes('all') ? '이 등장합니다.' : '타입이 등장합니다.'));
+    if (note) desc.append(el('span', 'safari-rule', note));
+    return desc;
+  }
+
   private card(map: SafariMap): HTMLElement {
     const unlocked = isSafariUnlocked(this.career, map);
     const card = el('article', `safari-card${unlocked ? '' : ' is-locked'}`);
@@ -161,7 +188,7 @@ export class SafariLobby {
     const text = el('div', 'safari-text');
     text.append(
       el('strong', 'safari-name', map.name),
-      el('span', 'safari-desc', safariTypeText(map)),
+      this.typeDescription(map),
       el('span', 'safari-count', `등장 포켓몬 수 ${safariSpawnCount(this.career)}마리`),
     );
     const action = el('div', 'safari-action');

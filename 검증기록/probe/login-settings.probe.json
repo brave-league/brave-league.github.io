@@ -1,0 +1,10 @@
+{
+  "checks": {
+    "title": true,
+    "ranges": true,
+    "noTitleButton": true,
+    "noReset": true,
+    "gear": true
+  },
+  "failed": []
+}

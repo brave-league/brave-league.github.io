@@ -13,7 +13,7 @@ import type { CareerSaveV1, OwnedPokemon } from '../shared/types';
 import { appScale, el } from './dom';
 import { MonInfoPanel } from './monInfoPanel';
 import { skyButton, useSkyArt } from './skyDialog';
-import { fatigueBand, injuriesOf, injuryDef } from '../app/fatigue';
+import { injuriesOf, injuryDef } from '../app/fatigue';
 import './boxScreen.css';
 
 export interface BoxScreenOptions {
@@ -245,14 +245,6 @@ export class BoxScreen {
       });
       cell.append(img);
       if (found.mon.shiny) cell.append(el('span', 'box-shiny', '★'));
-      const band = fatigueBand(found.mon.fatigue ?? 0);
-      const fatigueBar = el('div', 'box-fatigue');
-      fatigueBar.title = `피로도 ${found.mon.fatigue ?? 0} / 100`;
-      const fatigueFill = el('i', `is-${band.key}`);
-      fatigueFill.style.width = `${Math.max(0, Math.min(100, found.mon.fatigue ?? 0))}%`;
-      fatigueFill.style.background = band.color;
-      fatigueBar.append(fatigueFill);
-      cell.append(fatigueBar);
       const injuries = injuriesOf(found.mon);
       if (injuries.length > 0) {
         const badge = el('span', 'box-injury');

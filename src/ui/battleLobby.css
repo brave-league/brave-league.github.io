@@ -31,8 +31,7 @@
   font-family: var(--font-ui);
   text-align: left;
   animation: sky-scene-in 180ms ease-out;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(16, 48, 138, 0.4) transparent;
+
 }
 .sky-scene.is-learn {
   width: 700px;

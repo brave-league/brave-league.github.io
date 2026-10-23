@@ -28,6 +28,7 @@ import { useSkyArt } from './skyDialog';
 import { FARM_LAYOUT, HOME_DEFAULT_ZOOM, HomeCamera, SAFARI_LAYOUT, type HomeView, type MapLayout, type Point } from './homeCamera';
 import { HomeBuildPanel, type BuildMode, type BuildSelection } from './homeBuildPanel';
 import { HomeMenu } from './homeMenu';
+import { SettingsPopup } from './settingsPopup';
 import {
   canPlace,
   cellForCenter,
@@ -214,7 +215,9 @@ export interface DevHomeOptions {
   partners?: OwnedPokemon[];
   /** player: 위 HUD 에 보일 값 (세이브의 계절·날·때·등급·돈) */
   hudState?: Partial<PobreHudState>;
-  /** player: '세이브 초기화 후 타이틀로'를 눌렀을 때 */
+  /** player: 설정 > [타이틀로] (세이브는 유지) */
+  onTitle?: () => void | Promise<void>;
+  /** player: 설정 > [세이브 초기화] 두 번 동의 후 */
   onReset?: () => void | Promise<void>;
   /** 홈 스카이 메뉴의 하위 항목을 골랐을 때 ('외출' → '배틀' 등) */
   onMenuSelect?: (menuId: string, label: string) => void;
@@ -611,20 +614,23 @@ export class DevHomeScreen {
         onCaught: (owned) => options.onCaught?.(owned) ?? Promise.resolve('ranch'),
       }, options.safariConfig);
     } else if (this.player) {
-      // 휴지통 자리(오른쪽 아래): 테스트용 '세이브 초기화 후 타이틀로' (확인 없이 바로)
-      const reset = document.createElement('button');
-      reset.type = 'button';
-      reset.className = 'sky-button home-reset';
-      reset.dataset.homeReset = '';
-      reset.textContent = '세이브 초기화 후 타이틀로';
-      useSkyArt(reset);
-      reset.addEventListener('click', () => {
-        reset.disabled = true;
-        void Promise.resolve(options.onReset?.()).finally(() => {
-          reset.disabled = false;
-        });
+      // 왼쪽 위 톱니바퀴 → 설정 팝업 (2026-10-23)
+      const settings = document.createElement('button');
+      settings.type = 'button';
+      settings.className = 'home-settings';
+      settings.dataset.homeSettings = '';
+      settings.setAttribute('aria-label', '설정');
+      const gear = document.createElement('img');
+      gear.src = `${ASSET_BASE}ui/home/gear.png`;
+      gear.alt = '';
+      gear.draggable = false;
+      settings.append(gear);
+      settings.addEventListener('click', () => {
+        if (document.querySelector('.settings-overlay')) return;
+        const popup = new SettingsPopup({ onTitle: options.onTitle, onReset: options.onReset });
+        popup.show();
       });
-      this.root.append(reset);
+      this.root.append(settings);
       this.buildMatchButton();
       this.alerts = new HomeAlerts(this.root, (kind, owned) => this.openNotice(kind, owned));
     }

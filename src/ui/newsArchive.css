@@ -54,7 +54,7 @@
   flex-direction: column;
   gap: 8px;
   padding: 12px 2px 2px;
-  scrollbar-width: thin;
+
 }
 .news-archive-row {
   display: grid;

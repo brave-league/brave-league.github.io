@@ -32,6 +32,8 @@ const NEWS_IMAGE_SRC = path.resolve(__dirname, '..', '자료', 'news');
 const NEWS_IMAGE_OUT = path.resolve(__dirname, 'public/assets/ui/news');
 const UI_IMAGE_SRC = path.resolve(__dirname, '..', '자료', 'ui');
 const UI_IMAGE_OUT = path.resolve(__dirname, 'public/assets/ui');
+const AUDIO_OUT = path.resolve(__dirname, 'public/assets/audio');
+const AUDIO_MANIFEST = path.join(AUDIO_OUT, 'manifest.json');
 const NEWS_WEATHER_IDS = ['heatwave', 'storm', 'thunderstorm', 'coldwave', 'yellowdust', 'fog', 'smog', 'clear', 'aurora'] as const;
 const NEWS_KINDS = ['champion', 'league', 'economy'] as const;
 /**
@@ -479,6 +481,131 @@ function newsImagesPlugin(): Plugin {
 }
 
 /**
+ * 개발자 모드 '배경음'·'효과음' 업로드 (2026-10-23, 개발 서버에서만).
+ * POST /__dev/audio { kind: 'bgm'|'sfx', category, name, data:<base64> } -> public/assets/audio/<kind>/<category>/<name>
+ * POST /__dev/audio { kind, category, name, remove:true } -> 파일 삭제
+ * manifest.json 의 files 배열을 갱신한다. 여러 파일이면 게임이 랜덤 재생.
+ */
+function audioDevPlugin(): Plugin {
+  const readManifest = (): { version: 1; categories: Record<string, { files: string[]; volume?: number }> } => {
+    try {
+      const parsed: unknown = JSON.parse(fs.readFileSync(AUDIO_MANIFEST, 'utf8'));
+      if (!isObject(parsed)) return { version: 1, categories: {} };
+      const categories: Record<string, { files: string[]; volume?: number }> = {};
+      const source = isObject(parsed.categories) ? parsed.categories : {};
+      for (const [key, value] of Object.entries(source)) {
+        if (!isObject(value)) continue;
+        const files = Array.isArray(value.files)
+          ? value.files.filter((file): file is string => typeof file === 'string')
+          : [];
+        categories[key] = { files };
+        if (typeof value.volume === 'number') categories[key].volume = value.volume;
+      }
+      return { version: 1, categories };
+    } catch {
+      return { version: 1, categories: {} };
+    }
+  };
+  const writeManifest = (manifest: { version: 1; categories: Record<string, { files: string[]; volume?: number }> }): void => {
+    fs.mkdirSync(AUDIO_OUT, { recursive: true });
+    fs.writeFileSync(AUDIO_MANIFEST, JSON.stringify(manifest, null, 2), 'utf8');
+  };
+  const readBody = (req: import('node:http').IncomingMessage, limit: number): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const chunks: Buffer[] = [];
+      let size = 0;
+      req.on('data', (chunk: Buffer) => {
+        chunks.push(chunk);
+        size += chunk.length;
+        if (size > limit) reject(new Error('파일이 너무 큽니다'));
+      });
+      req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+      req.on('error', reject);
+    });
+  return {
+    name: 'pbl-audio-dev',
+    apply: 'serve',
+    configureServer(server) {
+      // 새로 올린 음원/manifest 는 Vite public 캐시에 없으므로 디스크에서 바로 읽는다.
+      server.middlewares.use((req, res, next) => {
+        const raw = (req.url ?? '').split('?')[0];
+        if (!raw.startsWith('/assets/audio/')) return next();
+        if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+        let rel = '';
+        try {
+          rel = decodeURIComponent(raw.slice('/assets/audio/'.length));
+        } catch {
+          res.statusCode = 400;
+          return res.end('bad path');
+        }
+        const out = path.resolve(AUDIO_OUT);
+        const file = path.resolve(out, rel);
+        if (!file.startsWith(out + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
+          res.statusCode = 404;
+          return res.end('not found');
+        }
+        const ext = path.extname(file).toLowerCase();
+        const types: Record<string, string> = {
+          '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.m4a': 'audio/mp4',
+          '.flac': 'audio/flac', '.aac': 'audio/aac', '.opus': 'audio/ogg', '.json': 'application/json',
+        };
+        res.setHeader('Content-Type', types[ext] ?? 'application/octet-stream');
+        res.setHeader('Cache-Control', 'no-store');
+        if (req.method === 'HEAD') {
+          res.statusCode = 200;
+          return res.end();
+        }
+        fs.createReadStream(file).pipe(res);
+      });
+      server.middlewares.use('/__dev/audio', (req, res) => {
+        const reply = (status: number, body: Json): void => {
+          res.statusCode = status;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify(body));
+        };
+        if (req.method !== 'POST') return reply(405, { error: 'POST only' });
+        readBody(req, 35_000_000)
+          .then((raw) => {
+            const body: unknown = JSON.parse(raw);
+            if (!isObject(body)) return reply(400, { error: '본문이 없습니다' });
+            const kind = body.kind === 'bgm' || body.kind === 'sfx' ? body.kind : null;
+            const category = String(body.category ?? '');
+            if (!kind) return reply(400, { error: 'kind는 bgm 또는 sfx' });
+            if (!/^[a-z0-9-]+$/.test(category)) return reply(400, { error: 'category가 잘못됐습니다' });
+            const original = path.basename(String(body.name ?? ''));
+            const name = original.replace(/[^\p{L}\p{N}._ -]/gu, '_').trim().slice(0, 120);
+            const ext = path.extname(name).toLowerCase();
+            if (!['.mp3', '.ogg', '.wav', '.m4a', '.flac', '.aac', '.opus'].includes(ext)) {
+              return reply(400, { error: '지원하지 않는 음원 형식입니다' });
+            }
+            const dir = path.join(AUDIO_OUT, kind, category);
+            const file = path.join(dir, name);
+            const manifest = readManifest();
+            const key = `${kind}:${category}`;
+            const entry = manifest.categories[key] ?? { files: [] };
+            if (body.remove === true) {
+              if (fs.existsSync(file)) fs.rmSync(file);
+              entry.files = entry.files.filter((item) => item !== name);
+              manifest.categories[key] = entry;
+              writeManifest(manifest);
+              return reply(200, { ok: true, manifest });
+            }
+            const data = Buffer.from(String(body.data ?? ''), 'base64');
+            if (data.length === 0) return reply(400, { error: '음원 내용이 비었습니다' });
+            fs.mkdirSync(dir, { recursive: true });
+            fs.writeFileSync(file, data);
+            if (!entry.files.includes(name)) entry.files.push(name);
+            manifest.categories[key] = entry;
+            writeManifest(manifest);
+            reply(200, { ok: true, manifest, path: `audio/${kind}/${category}/${name}` });
+          })
+          .catch((error) => reply(400, { error: String(error) }));
+      });
+    },
+  };
+}
+
+/**
  * 개발자 모드 '포켓몬센터'·'배틀' 그림 업로드 (2026-10-23, 개발 서버에서만).
  * POST /__dev/ui-image { slot: 'center:heal' | 'center:hospital' | 'battle:free' | 'battle:title', data: <base64 png> }
  *   -> 자료/ui/<경로> (원본)와 public/assets/ui/<경로> 에 같이 쓴다.
@@ -673,7 +800,7 @@ export default defineConfig({
   define: { __BUILD_ID__: JSON.stringify(Date.now().toString(36)) },
   // 상대 경로로 빌드해서 일렉트론(app://)과 웹 호스팅 하위 경로 모두에서 동작하게 한다.
   base: './',
-  plugins: [moveSettingsPlugin(), mapSettingsPlugin(), durationSettingsPlugin(), leagueSettingsPlugin(), newsImagesPlugin(), uiImagesPlugin()],
+  plugins: [moveSettingsPlugin(), mapSettingsPlugin(), durationSettingsPlugin(), leagueSettingsPlugin(), newsImagesPlugin(), uiImagesPlugin(), audioDevPlugin()],
   server: {
     host: '127.0.0.1',
     port: 5173,
@@ -688,6 +815,7 @@ export default defineConfig({
         '**/scripts/title-matches.json',
         '**/public/assets/ui/center/**',
         '**/public/assets/ui/battle/**',
+        '**/public/assets/audio/**',
       ],
     },
   },

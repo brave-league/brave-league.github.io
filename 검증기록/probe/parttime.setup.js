@@ -143,7 +143,17 @@
   const tops = [...new Set(jobCards.map((c) => Math.round(size(c).y)))];
   checks.grid43 = jobCards.length === 7 && tops.length === 2 && jobCards.filter((c) => Math.round(size(c).y) === tops[0]).length === 4;
   checks.previews = jobCards.every((c) => c.querySelector('img').naturalWidth === 250) && jobCards[0].querySelector('img').src.endsWith('ui/parttime/power.png');
-  checks.prefText = jobCards[0].querySelector('.parttime-pref').textContent === '우대 타입 전기·강철·불꽃' && jobCards[0].querySelector('.parttime-bonus').textContent === '(시급 +20%)';
+  const pref = jobCards[0].querySelector('.parttime-pref');
+  const pills = [...pref.querySelectorAll('.parttime-type-pill')];
+  const prefLabel = pref.querySelector('.parttime-pref-label');
+  const typesBox = pref.querySelector('.parttime-types');
+  const payEl = jobCards[0].querySelector('.parttime-pay');
+  const multEl = jobCards[0].querySelector('.parttime-pay-mult');
+  checks.prefText = prefLabel?.textContent === '우대' && pills.map((pill) => pill.textContent).join() === '전기,강철,불꽃';
+  checks.typeBelowLabel = Boolean(prefLabel && typesBox) && typesBox.getBoundingClientRect().top >= prefLabel.getBoundingClientRect().bottom - 1;
+  checks.multBelowPay = Boolean(multEl && payEl) && multEl.getBoundingClientRect().top >= payEl.getBoundingClientRect().bottom - 1;
+  checks.bonusHidden = getComputedStyle(jobCards[0].querySelector('.parttime-bonus')).display === 'none';
+  checks.noScroll = document.querySelector('.sky-scene.is-training').scrollHeight <= document.querySelector('.sky-scene.is-training').clientHeight + 1;
   if (opts.stop === 'jobs') return done();
 
   // 발전소 → 포켓몬 목록 (피카츄 우대)
