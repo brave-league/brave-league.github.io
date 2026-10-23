@@ -189,6 +189,9 @@
   const plate = () => scene.querySelector('.training-nameplate');
   result.plate = plate()?.textContent;
   checks.nameplate = result.plate === '파이리 Lv.5' && size(plate()).x - stageBox.x < 200;
+  // 2026-10-23: 준비/훈련 화면은 판 684px로 키워 본문 스크롤이 없어야 한다.
+  const readyBody = scene.querySelector('.sky-scene-body');
+  checks.readyNoScroll = readyBody.scrollHeight <= readyBody.clientHeight + 1 && scene.scrollHeight <= scene.clientHeight + 1;
   await wait(60);
   if (opts.stop === 'ready') return done();
 

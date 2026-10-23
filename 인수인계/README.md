@@ -79,8 +79,9 @@
 - 저장: `career.training { gear, safety, space }` (기존 세이브는 0). 구매 즉시 `onSave` 로 저장해 훈련을 취소해도 업그레이드는 남는다.
 - 코드: `src/app/trainingUpgrades.ts`, `src/ui/trainingScreen.ts`·`.css`, `src/app/training.ts`(안전 보너스 인자), `src/app/career.ts`·`src/shared/types.ts`.
 - **2026-10-23 수정**: 2배 글씨에서 왼쪽 시설 카드 3장이 150px씩이라 셋째 카드가 잘리고, 오른쪽 LV 목록이 판을 넘어 **[구매]와 [닫기]가 겹치던 문제**를 고쳤다. 카드는 판 높이를 3등분(최대 132px), LV 목록은 20px·32px 줄로 5줄이 스크롤 없이 들어가며, 상세 배경을 불투명하게 해 밑 화면이 비치지 않는다.
+- **훈련 창 스크롤 제거(2026-10-23)**: 준비·훈련 화면에서 장면(343px)+날씨+풋터가 640px를 넘어 생기던 내부 스크롤바를 없앴다. 훈련 판을 **684px**로 키우고 본문 간격을 4px로 줄여 1280×720에서 장면이 잘리지 않는다. `training` **74검사**(`readyNoScroll` 포함) 통과, 캡처 `training-ready-noscroll.png`.
 - **화면 배율 UI 수정(2026-10-23)**: body는 1280×720을 `--app-scale`로 확대·축소하므로 `94vh`는 실제 창 높이(예: 920)가 되어 판이 720 밖으로 커졌다. 모든 스카이/센터/배틀/업그레이드 판 상한을 **684px(720-36)**로, 순위표·일정은 660px로 낮췄다. 훈련 투자 화면은 **6줄이 판 안에 한 번에 보이고**(48px·border-box), 넘칠 때만 목록이 스크롤되며 초기화/완료는 판 바닥 static, 날씨는 한 줄, 업그레이드 왼쪽 카드는 남는 높이에 맞춰 줄어들게 했다.
-- 검증: `training-upgrade` **39검사**(B 레이아웃·132px·구매 3종·2마리 각자 결과·투자·저장), `training-upgrade-view` 6검사, 기존 `training` **73검사**(투자 4: 목록 스크롤·풋터 아래·버튼 분리·판 안), `typecheck`·`build`. 캡처 `training-upgrade.png`, `training-upgrade-screen.png`, `training-upgrade-button.png`, 후보 `upgrade-layout-a/b/c.png`, 동시 훈련 `multi-training-2.png`·`multi-training-3.png`(후보) 및 `multi-training-2-actual.png`·`multi-training-3-actual.png`(실제).
+- 검증: `training-upgrade` **39검사**(B 레이아웃·132px·구매 3종·2마리 각자 결과·투자·저장), `training-upgrade-view` 6검사, 기존 `training` **74검사**(투자 4: 목록 스크롤·풋터 아래·버튼 분리·판 안), `typecheck`·`build`. 캡처 `training-upgrade.png`, `training-upgrade-screen.png`, `training-upgrade-button.png`, 후보 `upgrade-layout-a/b/c.png`, 동시 훈련 `multi-training-2.png`·`multi-training-3.png`(후보) 및 `multi-training-2-actual.png`·`multi-training-3-actual.png`(실제).
 
 ### 2026-10-22 추가: 기술 중 교체 · 프리배틀 9단계 · 뉴스 그림
 - **기술 시전 중 교체**: `Game.canSwitch(side, allowMidMove = false)`·`requestSwitch(side, index, allowMidMove = false)`. 사람의 **드래그·1~6 단축키**는 true, AI 는 false 로 기술 중 교체를 계속 막는다. 교체하면 `switchOut → leaveField` 가 시전 중 기술과 날아가던 투사체를 취소한다. `switch-midmove` 11검사(공격 중 drop-ok·교체 성공, AI는 거절).
@@ -155,7 +156,7 @@
 - `news-dev` 34검사 — 로그인 DEV → 배틀 시뮬레이터 → 개발자 모드(F2) → 뉴스 탭, 폼 미리보기, 주간 4건 예시, 그림 슬롯 12개·실제 드롭 업로드/미리보기/지우기(챔피언·날씨).
 - `economy-parttime` 12검사 — ×1.5/÷1.5 카드·금액, 성공 300G→450G, 저장 1,450G.
 - `free-tiers` 7검사 — 9단계 그리드·묶음·레벨 범위·스크롤 없음. · `switch-midmove` 11검사 — 기술 중 드래그 교체·AI 거절.
-- `training` 73검사(날씨 9 포함) · `parttime` 43검사 · `home-menu` 23검사(배틀 직결·운영 일정/순위표/뉴스/센터) · `battle-result` · `battle-speed` 11검사 · `title-match` 31검사 · `typecheck` · `build`.
+- `training` 74검사(날씨 9 포함) · `parttime` 43검사 · `home-menu` 23검사(배틀 직결·운영 일정/순위표/뉴스/센터) · `battle-result` · `battle-speed` 11검사 · `title-match` 31검사 · `typecheck` · `build`.
 - 캡처: `검증기록/probe/friendly-screen.png`, `friendly-squad.png`, `friendly-result.png`, `friendly-trainer-image.png`, `match-day.png`, `match-button-blue.png`, `match-button-coral.png`, `match-after.png`, `schedule-spring.png`, `schedule-summer.png`, `standings.png`, `league-sim.png`, `day-transition.png`, `news-weekly.png`, `news-economy.png`, `news-dev.png`, `economy-parttime.png`, `cpu-lineup.png`, `free-tiers.png`, `switch-midmove.png`, `standings-layout-a/b/c.png`(순위표 초기 후보), `league-layout-*.png`(친선전 초기 후보).
 
 ### 남은 것

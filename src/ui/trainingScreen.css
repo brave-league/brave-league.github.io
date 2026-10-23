@@ -14,7 +14,8 @@
   flex-direction: column;
   /* 화면이 낮으면 640px를 강요해 위아래가 잘리지 않게 92vh 안으로 줄인다 (2026-10-23) */
   min-height: 0;
-  height: min(640px, 684px);
+  /* 준비 화면의 장면(343px)+날씨+풋터가 640px를 넘어 스크롤되던 것을 684px로 키웠다 (2026-10-23) */
+  height: 684px;
   max-height: 684px;
   overflow: hidden;
   padding-bottom: 24px;
@@ -64,7 +65,7 @@
 }
 .training-body {
   align-items: center;
-  gap: 8px;
+  gap: 4px;
 }
 
 .training-sandbag {

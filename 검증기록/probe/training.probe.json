@@ -1,13 +1,13 @@
 {
   "rollSample": {
-    "great": 3971,
-    "good": 12002,
-    "fail": 4027
+    "great": 4088,
+    "good": 11924,
+    "fail": 3988
   },
   "penaltySample": {
-    "great": 4014,
-    "good": 8962,
-    "fail": 7024
+    "great": 4023,
+    "good": 8864,
+    "fail": 7113
   },
   "menu": [
     "포켓몬",
@@ -20,9 +20,9 @@
   "hudBefore": "낮",
   "scene": {
     "x": 170,
-    "y": 40,
+    "y": 18,
     "w": 940,
-    "h": 640,
+    "h": 684,
     "right": 1110
   },
   "cards": [
@@ -31,7 +31,7 @@
   ],
   "ready": {
     "phase": "ready",
-    "monId": "43d5ed32-bb4f-4da1-a980-688e713e685d",
+    "monId": "577e1d82-326f-4e27-9b07-27d1939d937c",
     "anim": "Idle",
     "row": 2,
     "x": 165,
@@ -50,10 +50,10 @@
     "left": 0,
     "loaded": true,
     "selectedIds": [
-      "43d5ed32-bb4f-4da1-a980-688e713e685d"
+      "577e1d82-326f-4e27-9b07-27d1939d937c"
     ],
     "squad": [
-      "43d5ed32-bb4f-4da1-a980-688e713e685d"
+      "577e1d82-326f-4e27-9b07-27d1939d937c"
     ],
     "index": 0,
     "capacity": 1,
@@ -70,8 +70,8 @@
     "maxX": 184
   },
   "plate": "파이리 Lv.5",
-  "midGauge": 0.4554333333330851,
-  "trainMs": 3028,
+  "midGauge": 0.46019999999975153,
+  "trainMs": 3060,
   "afterTrain": {
     "hits": 4,
     "roll": {
@@ -96,12 +96,12 @@
     [
       "atk",
       "노력치 0 → 20",
-      "능력치 11 → 12"
+      "능력치 9 → 10"
     ],
     [
       "spe",
       "노력치 0 → 5",
-      "능력치 13 → 13"
+      "능력치 14 → 14"
     ]
   ],
   "hudAfter": "황혼",
@@ -144,6 +144,7 @@
     "facesSandbag": true,
     "monOnLeft": true,
     "nameplate": true,
+    "readyNoScroll": true,
     "trainingPhase": true,
     "noButtonsWhileTraining": true,
     "escIgnoredWhileTraining": true,

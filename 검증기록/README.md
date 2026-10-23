@@ -289,7 +289,7 @@ node scripts/resize-map-bg.mjs
 - `probe/training-upgrade-button.setup.js` — 훈련 고르기 풋터의 [업그레이드]가 다른 스카이 버튼과 같은 높이(59px)로 보이는지 **4검사**. 캡처 `training-upgrade-button.png`.
 - 동시 훈련 2/3마리 레이아웃: `검증기록/킷/multi-training-layout.html`, `scripts/multi-training-layout-shot.cjs` → 후보 `multi-training-2.png`·`multi-training-3.png`. 실제 게임은 **2마리 300×330·3마리 206×330 세로 박스 가로 나열**로 적용했고, `multi-training-2-view.setup.js`·`multi-training-3-view.setup.js` **각 9검사** + 캡처 `multi-training-2-actual.png`·`multi-training-3-actual.png`로 확인한다.
 - 레이아웃 후보: `검증기록/킷/training-upgrade-layout.html` (A 카드 3장 / B 분할 / C 표), `scripts/upgrade-layout-shot.cjs` 로 `upgrade-layout-a/b/c.png` 캡처. 사용자는 **B**(왼쪽 버튼 0.7배·가운데 정렬)를 선택.
-- 기존 `training` 73검사도 통과(단일 훈련 경로 유지).
+- 기존 `training` 74검사도 통과(단일 훈련 경로 유지).
 
 ## 글씨 2배 · UI 재배치 (2026-10-23)
 
@@ -299,7 +299,7 @@ node scripts/resize-map-bg.mjs
 - `schedule-spring.png` — 메타/범례 분리, WEEK 1~3 한 줄, 경기 이름 두 줄 (`schedule-spring` 17검사).
 - `free-tiers.png` — 9단계 설명 24px, 패널 안 (`free-tiers` 7검사).
 - `multi-training-2-actual.png`·`multi-training-3-actual.png` — 2/3마리 세로 박스 가로 나열, 이름 24>레벨 18 (`multi-training-*-view` 각 9검사).
-- `parttime` 43검사(패널 940·우대 시급 20%·기술 성공률), `training` 73검사(패널 940), `training-upgrade` 39검사, `training-upgrade-button` 4검사, `typecheck`·`build` 통과.
+- `parttime` 43검사(패널 940·우대 시급 20%·기술 성공률), `training` 74검사(패널 940), `training-upgrade` 39검사, `training-upgrade-button` 4검사, `typecheck`·`build` 통과.
 
 ## 리그별 맵 설정 (2026-10-23)
 
@@ -325,9 +325,10 @@ node scripts/resize-map-bg.mjs
 
 - 원인: `index.html`이 1280×720 body를 `--app-scale`로 확대·축소한다. 그래서 `94vh`/`92vh`는 창 실제 높이(예: 1908×920에서 865px)가 되어, 디자인 720px 밖으로 판이 커지고 풋터가 목록 위로 올라왔다.
 - 수정: 스카이·센터·배틀·업그레이드 판 `max-height: 684px`(720-36), 순위표·일정 660px. 훈련 투자 화면은 판을 684px로 고정하고 6줄을 48px·border-box로 압축해 한 번에 보여 준다(넘칠 때만 `.training-alloc-list` 스크롤). `.sky-scene-foot`는 static으로 목록 아래에 둔다. 날씨 배너는 한 줄, 공용 업그레이드 왼쪽 카드는 높이에 맞춰 줄어든다.
+- `training-ready-noscroll.png`(1280×720): 준비·훈련 화면의 장면이 잘리지 않고 오른쪽 스크롤바가 없다.
 - `training-allocate.png`(1280×720), `training-allocate-wide.png`(1908×920): 초기화/완료가 목록과 겹치지 않고 판 안에 있다.
 - `parttime-upgrade-wide.png`, `safari-upgrade-wide.png`, `standings-wide.png`, `schedule-wide.png`: 큰 창에서도 판·버튼이 화면 안에 들어온다.
-- `training` **73검사** 통과(추가: `allocListFits` · `allocFooterBelow` · `allocButtonsSeparate` · `allocPanelFits`), `training-upgrade` 39검사, `standings`·`schedule` 검사, `typecheck`·`build`.
+- `training` **74검사** 통과(추가: `allocListFits` · `allocFooterBelow` · `allocButtonsSeparate` · `allocPanelFits`), `training-upgrade` 39검사, `standings`·`schedule` 검사, `typecheck`·`build`.
 
 ## 포켓몬센터 · 업그레이드 · 배틀 팝업 (2026-10-23)
 
