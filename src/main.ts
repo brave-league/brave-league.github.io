@@ -1966,14 +1966,15 @@ async function main(): Promise<void> {
       // 2026-10-23: 스타팅 전에 남주/여주를 고른다. 고른 캐릭터가 프로필 초상화가 된다.
       const { CharacterSelectScreen } = await import('./ui/characterSelectScreen');
       const characterScreen = new CharacterSelectScreen({
-        onDone: async (character) => {
+        defaultName: profile?.displayName ?? '',
+        onDone: async (character, playerName) => {
           characterScreen.close();
           const starters = await loadStarters();
           const screen = new StarterScreen({
             starters,
             roster,
             onDone: async (partner) => {
-              const next = createStarterCareer(profile?.displayName || '게스트', partner, new Date(), character);
+              const next = createStarterCareer(playerName || '게스트', partner, new Date(), character);
               await store.save(next);
               // ① 파트너 받기 → 목장: 로딩 막 뒤에서 목장을 열고 파티너 화면을 닫는다
               await switchScreen(async () => {

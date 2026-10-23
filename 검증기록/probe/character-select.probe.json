@@ -4,11 +4,17 @@
     "confirmTitle": true,
     "confirmImage": true,
     "back": true,
+    "nameTitle": true,
+    "nameInput": true,
+    "nameConfirm": true,
+    "nameBack": true,
     "starter": true,
     "reveal": true,
     "farm": true,
-    "portrait": true
+    "portrait": true,
+    "playerName": true
   },
   "failed": [],
-  "portrait": "male"
+  "portrait": "male",
+  "name": "테스터"
 }

@@ -317,8 +317,9 @@ node scripts/resize-map-bg.mjs
 
 - `character-select.png`: A 대칭형. 로그인 배경, 가운데 "당신은 어느 쪽?", 남주/여주 전신도트 그림 버튼.
 - `character-confirm.png`: 한 캐릭터만 가운데, "이쪽을 선택하시겠습니까?", 예/아니오.
+- `character-name.png`: `당신의 이름은?` 입력창(최대 12자). `character-name-confirm.png`: `이 이름이 맞습니까?` + 예/아니오.
 - `character-layout-a/b/c.png`: 선택 전 비교 후보(A 대칭·B 밀착·C 카드).
-- `character-select` 8검사(예→스타팅, 아니오→복귀, `player.portrait` 저장), `typecheck`·`build`.
+- `character-select` 13검사(예→이름 입력→확인, 아니오→복귀, `player.portrait`·`player.name` 저장), `typecheck`·`build`.
 
 ## 사운드 · 개발자 배경음/효과음 (2026-10-23)
 

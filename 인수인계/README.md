@@ -73,10 +73,11 @@
 
 ### 2026-10-23: 첫 시작 캐릭터 선택 (남주/여주)
 - 세이브가 없을 때 로그인 뒤 **스타팅 선택 전**에 `src/ui/characterSelectScreen.ts`가 뜬다. 로그인 배경 위에 **"당신은 어느 쪽?"**을 가운데 큰 글씨로 띄우고, `자료/캐릭터`의 남주/여주 전신도트를 왼쪽·오른쪽에 그림 버튼으로 둔다(별도 버튼 없음). 사용자가 고른 **A 대칭형**.
-- 그림을 누르면 그 캐릭터만 가운데에 크게 보이고 **"이쪽을 선택하시겠습니까?"** + `예`/`아니오`. `아니오`는 선택 화면으로, `예`는 스타팅 선택으로.
+- 그림을 누르면 그 캐릭터만 가운데에 크게 보이고 **"이쪽을 선택하시겠습니까?"** + `예`/`아니오`. `아니오`는 선택 화면으로, `예`는 **"당신의 이름은?"** 이름 입력(최대 12자)으로.
+- 이름 입력 후 `확인` → **"이 이름이 맞습니까?"** + `예`/`아니오`. `아니오`는 이름 입력으로 돌아가고, `예`면 스타팅 선택으로. 입력한 이름이 세이브의 `player.name`이 된다(로그인 이름은 기본값).
 - 고른 값은 `CareerPlayer.portrait('male'|'female')`에 저장. 친선전·순위표의 플레이어 트레이너 그림은 `ui/character/<portrait>-portrait.png`(남주/여주 초상화)를 쓰고, 옛 세이브만 로그인 프로필 그림으로 돌아간다.
 - 에셋: `public/assets/ui/character/{male,female}-full.png`·`{male,female}-portrait.png`.
-- 검증: `character-select` **8검사**(표시·제목·그림 2·확인 문구·아니오 복귀·예→스타팅·reveal·목장·portrait), 캡처 `character-select.png`·`character-confirm.png`·후보 `character-layout-a/b/c.png`, `typecheck`·`build`.
+- 검증: `character-select` **13검사**(표시·제목·그림 2·확인 문구·아니오 복귀·이름 입력/확인/복귀·예→스타팅·reveal·목장·portrait·player.name), 캡처 `character-select.png`·`character-confirm.png`·`character-name.png`·`character-name-confirm.png`·후보 `character-layout-a/b/c.png`, `typecheck`·`build`.
 
 ### 2026-10-23: 사운드 시스템 · 개발자 배경음/효과음 · 로그인 사운드 설정
 - `src/app/sound.ts`: 카테고리별 BGM/SFX, `public/assets/audio/manifest.json`, 여러 파일이면 **랜덤 재생**. 전역 볼륨(`pbl-audio-settings`) × 카테고리 볼륨(`pbl-audio-mix`). 울음소리 카테고리는 전역 `cry` 볼륨 사용.

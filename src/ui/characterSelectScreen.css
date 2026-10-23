@@ -133,3 +133,59 @@
   .character-choices { gap: 16px; }
   .character-answer { min-width: 130px; height: 52px; font-size: 21px; }
 }
+
+/* 이름 입력·확인 (2026-10-23) */
+.character-name-box {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+}
+.character-name-input {
+  box-sizing: border-box;
+  width: min(520px, 80vw);
+  height: 76px;
+  padding: 0 24px;
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  border-radius: 18px;
+  background: rgba(8, 14, 28, 0.72);
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: 36px;
+  font-weight: 700;
+  text-align: center;
+  outline: none;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+}
+.character-name-input::placeholder { color: rgba(255, 255, 255, 0.45); font-weight: 500; }
+.character-name-input:focus { border-color: #8fd0ff; box-shadow: 0 0 0 4px rgba(143, 208, 255, 0.25), 0 10px 26px rgba(0, 0, 0, 0.35); }
+.character-name-next {
+  min-width: 190px;
+  height: 60px;
+  border: 3px solid #dceeff;
+  border-radius: 999px;
+  background: #2f7fd8;
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: 24px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.character-name-next:disabled { opacity: 0.42; cursor: default; }
+.character-name-display {
+  flex: 1 1 auto;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: clamp(44px, 6vw, 82px);
+  font-weight: 900;
+  text-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  -webkit-text-stroke: 5px rgba(20, 20, 34, 0.85);
+  paint-order: stroke fill;
+}
