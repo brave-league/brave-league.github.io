@@ -41,6 +41,7 @@ export class LoginScreen {
   private readonly lead: HTMLElement;
   private readonly googleButton: HTMLButtonElement;
   private readonly guestButton: HTMLButtonElement;
+  private readonly logoutButton: HTMLButtonElement;
   private readonly continueButton: HTMLButtonElement;
   private readonly switchButton: HTMLButtonElement;
   private readonly auth: AuthService;
@@ -98,6 +99,9 @@ export class LoginScreen {
           </button>
           <button class="login-button login-button-guest" type="button" data-action="guest">
             게스트로 플레이
+          </button>
+          <button class="login-button login-button-guest" type="button" data-action="logout" hidden>
+            로그아웃
           </button>
           <button class="login-link" type="button" data-action="switch" hidden>
             다른 계정으로 로그인
@@ -161,15 +165,17 @@ export class LoginScreen {
     const lead = this.root.querySelector<HTMLElement>('.login-lead');
     const google = this.root.querySelector<HTMLButtonElement>('[data-action="google"]');
     const guest = this.root.querySelector<HTMLButtonElement>('[data-action="guest"]');
+    const logout = this.root.querySelector<HTMLButtonElement>('[data-action="logout"]');
     const continueButton = this.root.querySelector<HTMLButtonElement>('[data-action="continue"]');
     const switchButton = this.root.querySelector<HTMLButtonElement>('[data-action="switch"]');
-    if (!status || !lead || !google || !guest || !continueButton || !switchButton) {
+    if (!status || !lead || !google || !guest || !logout || !continueButton || !switchButton) {
       throw new Error('로그인 화면 DOM 을 만들지 못했습니다');
     }
     this.status = status;
     this.lead = lead;
     this.googleButton = google;
     this.guestButton = guest;
+    this.logoutButton = logout;
     this.continueButton = continueButton;
     this.switchButton = switchButton;
 
@@ -187,6 +193,7 @@ export class LoginScreen {
     });
     google.addEventListener('click', () => void this.startGoogle());
     guest.addEventListener('click', () => this.playAsGuest());
+    logout.addEventListener('click', () => void this.switchAccount());
     continueButton.addEventListener('click', () => this.continueGame());
     switchButton.addEventListener('click', () => void this.switchAccount());
 
@@ -281,8 +288,10 @@ export class LoginScreen {
     this.profile = profile;
     this.setLead(`${profile.displayName}님, 다시 오셨네요.`, 'Google 계정으로 로그인되어 있습니다.');
     this.googleButton.hidden = true;
+    this.guestButton.hidden = true;
+    this.logoutButton.hidden = false;
     this.continueButton.hidden = false;
-    this.switchButton.hidden = false;
+    this.switchButton.hidden = true;
     this.continueButton.focus();
   }
 
@@ -290,6 +299,8 @@ export class LoginScreen {
     this.profile = null;
     this.setLead('Google 계정으로 시작합니다.', '별도 비밀번호는 없습니다.');
     this.googleButton.hidden = false;
+    this.guestButton.hidden = false;
+    this.logoutButton.hidden = true;
     this.continueButton.hidden = true;
     this.switchButton.hidden = true;
     this.googleButton.focus();
@@ -352,6 +363,7 @@ export class LoginScreen {
     for (const button of [
       this.googleButton,
       this.guestButton,
+      this.logoutButton,
       this.continueButton,
       this.switchButton,
     ]) {

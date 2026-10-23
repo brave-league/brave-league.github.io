@@ -234,6 +234,7 @@ export class BoxScreen {
       cell.dataset.id = id;
       const img = document.createElement('img');
       img.className = 'box-icon';
+      img.decoding = 'async';
       img.src = boxIconUrl(this.icons, found.entry, found.mon);
       img.alt = '';
       img.draggable = false;

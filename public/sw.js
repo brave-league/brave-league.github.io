@@ -13,6 +13,15 @@ const PRECACHE = [
   ...[1, 2, 3, 4, 5].flatMap((n) => ['l', 'm', 'r'].map((p) => `assets/ui/home/sky/expanded_${n}-${p}.png`)),
   'assets/ui/brave/login.png',
   'assets/ui/title-logo.png',
+  'assets/ui/home/gear.png',
+  'assets/ui/icons/timer-icon.png',
+  'assets/ui/center/heal.png',
+  'assets/ui/center/hospital.png',
+  'assets/ui/battle/free.png',
+  'assets/ui/battle/title.png',
+  ...['power', 'construction', 'delivery', 'center', 'pharmacy', 'haunt', 'polar'].map(
+    (job) => `assets/ui/parttime/${job}.png`,
+  ),
 ].map((path) => new URL(path, SCOPE).href);
 
 self.addEventListener('install', (event) => {

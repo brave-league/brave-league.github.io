@@ -83,7 +83,7 @@ export class SoundDevPanel {
     const mix = el('label', 'sound-dev-mix');
     const input = document.createElement('input');
     input.type = 'range';
-    input.min = '1';
+    input.min = '0';
     input.max = '100';
     input.step = '1';
     input.value = String(volume);

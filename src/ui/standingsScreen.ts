@@ -196,7 +196,7 @@ export class StandingsScreen {
     };
     if (team.image) {
       const img = document.createElement('img');
-      img.src = team.player ? team.image : `${ASSET_BASE}${team.image}?v=${Date.now()}`;
+      img.src = team.player ? team.image : `${ASSET_BASE}${team.image}`;
       img.alt = team.name;
       img.draggable = false;
       img.addEventListener('error', fallback);

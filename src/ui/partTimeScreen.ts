@@ -255,6 +255,7 @@ export class PartTimeScreen {
       thumb.src = `${ASSET_BASE}ui/parttime/${job.id}.png`;
       thumb.alt = '';
       thumb.draggable = false;
+      thumb.decoding = 'async';
       const economy = partTimeMultiplier(this.career, job.id);
       const wage = currentEntry ? partTimeWageMultiplier(this.career, currentEntry, job) : 1;
       const multiplier = economy * wage;

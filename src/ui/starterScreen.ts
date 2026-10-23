@@ -81,6 +81,7 @@ export class StarterScreen {
     portrait.src = portraitUrl(entry);
     portrait.alt = '';
     portrait.draggable = false;
+    portrait.decoding = 'async';
     card.append(portrait, el('span', 'starter-name', entry.ko));
     card.addEventListener('click', () => void this.chooseStarter(entry));
     return card;
@@ -116,6 +117,7 @@ export class StarterScreen {
     portrait.src = portraitUrl(entry);
     portrait.alt = entry.ko;
     portrait.draggable = false;
+    portrait.decoding = 'async';
     stage.append(halo, portrait);
     const message = el('p', 'starter-reveal-message', `${josa(entry.ko, '을', '를')} 받았다!`);
     const go = skyButton('목장으로', 'starter-go');

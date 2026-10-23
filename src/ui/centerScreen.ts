@@ -162,6 +162,7 @@ export class CenterScreen {
     img.src = `${ASSET_BASE}ui/center/${kind}.png`;
     img.alt = '';
     img.draggable = false;
+    img.decoding = 'async';
     const empty = el('span', 'art-choice-empty', kind === 'heal' ? '회복 이미지' : '입원 이미지');
     img.addEventListener('load', () => {
       img.hidden = false;

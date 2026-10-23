@@ -197,8 +197,8 @@ export class FriendlyScreen {
     };
     if (trainer.image) {
       const img = document.createElement('img');
-      // 상대는 편집기에서 같은 파일명으로 바꿔도 바로 보이게 캐시를 피한다. 플레이어는 프로필 URL 그대로.
-      img.src = side === 'opponent' ? `${ASSET_BASE}${trainer.image}?v=${Date.now()}` : trainer.image;
+      // 안정적인 그림 주소는 캐시를 그대로 쓴다 (매번 ?v=Date.now() 를 붙이면 모바일에서 다시 받아 늦게 뜬다).
+      img.src = side === 'opponent' ? `${ASSET_BASE}${trainer.image}` : trainer.image;
       img.alt = name;
       img.draggable = false;
       img.addEventListener('error', fallback);

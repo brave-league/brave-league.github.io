@@ -315,11 +315,11 @@ node scripts/resize-map-bg.mjs
 
 ## 첫 시작 캐릭터 선택 (2026-10-23)
 
-- `character-select.png`: A 대칭형. 로그인 배경, 가운데 "당신은 어느 쪽?", 남주/여주 전신도트 그림 버튼.
+- `character-select.png`: A 대칭형(전신도트 확대). 로그인 배경, 가운데 "당신은 어느 쪽?", 남주/여주 전신도트 그림 버튼.
 - `character-confirm.png`: 한 캐릭터만 가운데, "이쪽을 선택하시겠습니까?", 예/아니오.
-- `character-name.png`: `당신의 이름은?` 입력창(최대 12자). `character-name-confirm.png`: `이 이름이 맞습니까?` + 예/아니오.
+- `character-name.png`: `당신의 이름은?` 입력창(최대 12자). `character-name-confirm.png`: `이 이름이 맞습니까?` + 예/아니오. `character-curtain.png`: 예를 누른 뒤 스타팅을 부르는 동안 로딩 막이 로그인 화면을 가림.
 - `character-layout-a/b/c.png`: 선택 전 비교 후보(A 대칭·B 밀착·C 카드).
-- `character-select` 13검사(예→이름 입력→확인, 아니오→복귀, `player.portrait`·`player.name` 저장), `typecheck`·`build`.
+- `character-select` 15검사(예→이름 입력→확인, 아니오→복귀, `player.portrait`·`player.name` 저장), `typecheck`·`build`.
 
 ## 사운드 · 개발자 배경음/효과음 (2026-10-23)
 
@@ -331,14 +331,14 @@ node scripts/resize-map-bg.mjs
 
 ## 홈 설정 팝업 (2026-10-23)
 
-- `settings-popup.png`: 왼쪽 위 톱니, 배경음/효과음/울음소리 1~100 슬라이더와 숫자, `타이틀로`, `세이브 초기화`.
+- `settings-popup.png`: 왼쪽 위 톱니, 배경음/효과음/울음소리 0~100 슬라이더와 숫자, `타이틀로`, `세이브 초기화`.
 - `settings-confirm.png`: 첫 확인 문구와 `예`/`아니오`, 설정 뒤로 어두워짐. 두 번째 확인 문구까지 검사.
 - `settings` **9검사**, `typecheck`·`build`.
 
 ## 박스 게이지·스크롤바·타입 알약·레이아웃 (2026-10-23)
 
 - `box-no-gauge.png`: 박스 아이콘 아래 피로도 게이지 제거.
-- `parttime-layout-a-final.png`: A안 4×2, `우대` 아래 타입 알약, 가격 아래 배율, 7장 무스크롤.
+- `parttime-layout-a-final.png`: A안 4×2, `우대` 아래 타입 알약, 가격 아래 배율, 7장 무스크롤. 2026-10-23 글씨·카드 확대.
 - `safari-layout-c-final.png`: C안 3열 큰 그림, 글씨 1.5배, 타입 알약, 10장 스크롤.
 - `safari-layout-a/b.png`: 비교 후보(A 5×2 컴팩트, B 2열 목록).
 - 스크롤바는 스타팅 화면의 네이티브 기본 모양으로 통일(커스텀 제거, 숨긴 목록 예외).

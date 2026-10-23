@@ -3,7 +3,7 @@ import { preloadItemIcons } from './assets/itemIcon';
 import { preloadMegaFx } from './assets/megaFx';
 import { preloadSwapFx } from './assets/releaseFx';
 import { preloadRings } from './assets/ring';
-import { ASSET_BASE, loadMegaForms, loadRoster, type RosterEntry } from './assets/roster';
+import { ASSET_BASE, loadMegaForms, loadRoster, portraitUrl, type RosterEntry } from './assets/roster';
 import { loadHeadlessSpriteSet, loadSpriteSet } from './assets/spriteSet';
 import { preloadVfx } from './assets/vfx';
 import { createAuthService } from './app/auth';
@@ -236,14 +236,73 @@ async function main(): Promise<void> {
    * 플레이어 목장(홈 화면 플레이어 모드)을 연다: 개발용 UI 없이 세이브 파티의 포켓몬(개체 정보 그대로)만 세우고,
    * 위 HUD 에 세이브의 계절·날·때·등급·돈을 띄운다.
    */
+  /** 홈에 세울 파티의 스프라이트/초상화를 미리 받아 둔다 (텍스트 먼저·그림 나중 현상 방지). */
+  async function preloadPartyForHome(career: CareerSaveV1, byKey: Map<string, RosterEntry>): Promise<void> {
+    const tasks = partyMons(career, byKey).map((mon) => {
+      const entry = byKey.get(mon.speciesKey);
+      if (!entry) return Promise.resolve();
+      const shiny = Boolean(mon.shiny);
+      const female = mon.gender === 'female';
+      return Promise.all([
+        preloadImages([portraitUrl(entry, shiny, female)]),
+        loadSpriteSet(entry, shiny, female).then(() => undefined).catch(() => undefined),
+      ]).then(() => undefined);
+    });
+    const timeout = new Promise<void>((resolve) => window.setTimeout(resolve, 10000));
+    await Promise.race([Promise.all(tasks).then(() => undefined), timeout]);
+  }
+
+  /** 홈이 뜬 뒤 한가할 때 탭에서 쓸 그림·화면 코드를 미리 받아 둔다 (탭 첫 클릭 팝인 방지). */
+  function warmHomeAssets(career: CareerSaveV1, byKey: Map<string, RosterEntry>): void {
+    window.setTimeout(() => {
+      const urls = [
+        `${ASSET_BASE}ui/center/heal.png`,
+        `${ASSET_BASE}ui/center/hospital.png`,
+        `${ASSET_BASE}ui/battle/free.png`,
+        `${ASSET_BASE}ui/battle/title.png`,
+        `${ASSET_BASE}ui/home/gear.png`,
+        `${ASSET_BASE}ui/icons/timer-icon.png`,
+        `${ASSET_BASE}ui/character/male-portrait.png`,
+        `${ASSET_BASE}ui/character/female-portrait.png`,
+      ];
+      for (const mon of career.owned.slice(0, 60)) {
+        const entry = byKey.get(mon.speciesKey);
+        if (entry) urls.push(portraitUrl(entry, mon.shiny, mon.gender === 'female'));
+      }
+      void preloadImages(urls);
+      // 탭 화면 코드와 그 화면의 대표 그림을 백그라운드에서 받아 둔다.
+      void import('./app/partTime').then(({ PART_TIME_JOBS }) =>
+        preloadImages(PART_TIME_JOBS.map((job) => `${ASSET_BASE}ui/parttime/${job.id}.png`)),
+      );
+      void import('./app/safari').then(async (safari) => {
+        const maps = await safari.loadSafariMaps();
+        await preloadImages(maps.map((map) => safari.safariThumb(map)));
+      }).catch(() => undefined);
+      void import('./game/data').then(({ DATA }) => {
+        void preloadImages(Object.keys(DATA.types).map((type) => `${ASSET_BASE}ui/brave/types/${type.toLowerCase()}.png`));
+      });
+      void import('./ui/boxScreen');
+      void import('./ui/centerScreen');
+      void import('./ui/battleHub');
+      void import('./ui/safariLobby');
+      void import('./ui/partTimeScreen');
+      void import('./ui/trainingScreen');
+      void import('./ui/scheduleScreen');
+      void import('./ui/standingsScreen');
+      void import('./ui/newsArchive');
+    }, 1200);
+  }
+
   async function openFarm(roster: RosterEntry[], nextCareer: CareerSaveV1, store: CareerStore): Promise<void> {
-    // 로딩 막 뒤에서 이 세이브 계절의 지도·스카이 UI 를 다 받을 때까지 기다린다 (최대 8초, 처음 들어갈 때 그림이 늦게 뜨지 않게)
+    // 로딩 막 뒤에서 이 세이브 계절의 지도·스카이 UI 를 다 받을 때까지 기다린다 (최대 12초, 처음 들어갈 때 그림이 늦게 뜨지 않게)
     const season = seasonNameOf(nextCareer.player.season);
     rememberSeason(season);
-    await preloadWithin([seasonMapUrl(season), ...skyArtUrls()], 8000);
     rosterByKey = new Map(roster.map((entry) => [entry.key, entry]));
     activeCareer = nextCareer;
     activeStore = store;
+    // 지도·스카이와 파티 스프라이트를 동시에 받아 첫 목장이 늦어지지 않게 한다.
+    const partyPreload = farm ? Promise.resolve() : preloadPartyForHome(nextCareer, rosterByKey);
+    await Promise.all([preloadWithin([seasonMapUrl(season), ...skyArtUrls()], 12000), partyPreload]);
     void sound.playBgm('home');
     battleSpeed = normalizeBattleSpeed(nextCareer.player.battleSpeed);
     let created = false;
@@ -308,6 +367,7 @@ async function main(): Promise<void> {
       farm.setHudState(hudStateOf(nextCareer));
     }
     farm.show();
+    if (created) warmHomeAssets(nextCareer, rosterByKey);
   }
 
   // 로딩 막 모션은 배경에서 장식을 떼어 내는 계산이 처음 한 번 있어 첫 전환이 늦지 않게 부팅 뒤 한가할 때 미리 만든다.
@@ -1968,20 +2028,29 @@ async function main(): Promise<void> {
       const characterScreen = new CharacterSelectScreen({
         defaultName: profile?.displayName ?? '',
         onDone: async (character, playerName) => {
-          characterScreen.close();
-          const starters = await loadStarters();
-          const screen = new StarterScreen({
-            starters,
-            roster,
-            onDone: async (partner) => {
-              const next = createStarterCareer(playerName || '게스트', partner, new Date(), character);
-              await store.save(next);
-              // ① 파트너 받기 → 목장: 로딩 막 뒤에서 목장을 열고 파티너 화면을 닫는다
-              await switchScreen(async () => {
-                await openFarm(roster, next, store);
-                screen.close();
-              });
-            },
+          // 이름 확인 뒤 스타팅 화면을 부르는 동안 로그인 화면이 비치지 않게 로딩 막을 먼저 덮는다.
+          await switchScreen(async () => {
+            characterScreen.close();
+            const starters = await loadStarters();
+            const byKey = new Map(roster.map((entry) => [entry.key, entry]));
+            const starterEntries = starters.starters
+              .flat()
+              .map((key) => byKey.get(key))
+              .filter((entry): entry is RosterEntry => Boolean(entry));
+            await preloadWithin(starterEntries.map((entry) => portraitUrl(entry)), 8000);
+            const screen = new StarterScreen({
+              starters,
+              roster,
+              onDone: async (partner) => {
+                const next = createStarterCareer(playerName || '게스트', partner, new Date(), character);
+                await store.save(next);
+                // ① 파트너 받기 → 목장: 로딩 막 뒤에서 목장을 열고 파트너 화면을 닫는다
+                await switchScreen(async () => {
+                  await openFarm(roster, next, store);
+                  screen.close();
+                });
+              },
+            });
           });
         },
       });

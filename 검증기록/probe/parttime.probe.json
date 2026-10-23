@@ -1,21 +1,21 @@
 {
   "base": {
-    "great": 3934,
-    "good": 12038,
-    "fail": 2000,
-    "disaster": 2028
+    "great": 3931,
+    "good": 12017,
+    "fail": 2039,
+    "disaster": 2013
   },
   "pref": {
-    "great": 4068,
-    "good": 11974,
-    "fail": 1956,
-    "disaster": 2002
+    "great": 3926,
+    "good": 12144,
+    "fail": 1947,
+    "disaster": 1983
   },
   "skill": {
-    "great": 4029,
-    "good": 14954,
-    "fail": 486,
-    "disaster": 531
+    "great": 3956,
+    "good": 15013,
+    "fail": 495,
+    "disaster": 536
   },
   "badSeen": {
     "great": [
@@ -53,19 +53,19 @@
     "심령스팟우대고스트악에스퍼시급 +20%하루 0 ~ 800G",
     "극지 탐험우대얼음드래곤시급 +20%하루 0 ~ 800G"
   ],
-  "workMs": 5025,
+  "workMs": 5016,
   "lineTimes": [
-    534,
-    1534,
-    2518,
-    3533,
-    4518
+    529,
+    1529,
+    2520,
+    3520,
+    4519
   ],
   "stage": {
     "mode": "pace",
     "anim": "Walk",
     "row": 2,
-    "x": 387.64399999999944,
+    "x": 387.6439999999996,
     "hits": 0,
     "turns": 2,
     "rowsSeen": [

@@ -1185,6 +1185,7 @@ export class DevHomeScreen {
     img.className = 'dev-home-mon-sheet';
     img.alt = '';
     img.draggable = false;
+    img.decoding = 'async';
     img.src = anim.image.src;
     return img;
   }

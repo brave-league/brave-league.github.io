@@ -129,6 +129,7 @@ export class BattleHub {
     img.src = `${ASSET_BASE}ui/battle/${kind}.png`;
     img.alt = '';
     img.draggable = false;
+    img.decoding = 'async';
     const empty = el('span', 'art-choice-empty', kind === 'free' ? '프리배틀 이미지' : '타이틀매치 이미지');
     img.addEventListener('load', () => {
       img.hidden = false;

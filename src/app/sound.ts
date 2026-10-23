@@ -62,7 +62,7 @@ const DEFAULT_MASTER: MasterAudio = { bgm: 50, sfx: 50, cry: 50 };
 
 export function clampVolume(value: unknown): number {
   const n = Math.round(Number(value));
-  return Number.isFinite(n) ? Math.min(100, Math.max(1, n)) : 50;
+  return Number.isFinite(n) ? Math.min(100, Math.max(0, n)) : 50;
 }
 
 export function loadMasterAudio(): MasterAudio {

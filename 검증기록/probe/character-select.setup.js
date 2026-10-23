@@ -46,6 +46,8 @@
   document.querySelector('.character-name-next')?.click();
   await wait(100);
   document.querySelector('.character-answer.is-yes')?.click();
+  await wait(140);
+  checks.curtain = window.__pbl.curtain.state().visible;
 
   const starter = await until(() => document.querySelector('.starter-screen'));
   checks.starter = Boolean(starter);
@@ -58,6 +60,8 @@
   go?.click();
   const farm = await until(() => document.querySelector('#dev-home-screen.is-player:not([hidden])'), 25000);
   checks.farm = Boolean(farm);
+  const homeSprite = await until(() => document.querySelector('.dev-home-mon-sheet'), 3000);
+  checks.homeSprite = Boolean(homeSprite);
   checks.portrait = window.__pbl.career?.player?.portrait === 'male';
   checks.playerName = window.__pbl.career?.player?.name === '테스터';
   return { checks, failed: Object.entries(checks).filter(([, ok]) => !ok).map(([key]) => key), portrait: window.__pbl.career?.player?.portrait, name: window.__pbl.career?.player?.name };

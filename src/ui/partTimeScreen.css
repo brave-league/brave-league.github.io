@@ -175,3 +175,16 @@
 .parttime-bonus { display: none !important; }
 .parttime-pay { font-size: 12px !important; white-space: nowrap; }
 .parttime-pay-mult { font-size: 9px !important; margin-top: 1px; }
+
+/* A안을 유지하면서 카드·글씨를 한 단계 크게 (2026-10-23 사용자 요청) */
+.parttime-jobs { gap: 8px !important; }
+.parttime-card { padding: 7px 8px 8px !important; gap: 3px !important; }
+.parttime-thumb { aspect-ratio: 2.35 / 1 !important; margin-bottom: 3px !important; }
+.parttime-name { font-size: 19px !important; }
+.parttime-pref-label { font-size: 12px !important; }
+.parttime-types { gap: 3px; }
+.parttime-type-pill { font-size: 13px !important; padding: 1px 6px 1px 4px; gap: 3px; }
+.parttime-type-pill img { width: 16px !important; height: 16px !important; }
+.parttime-bonus { display: none !important; }
+.parttime-pay { font-size: 15px !important; }
+.parttime-pay-mult { font-size: 12px !important; margin-top: 2px !important; }
