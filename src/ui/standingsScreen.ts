@@ -131,13 +131,11 @@ export class StandingsScreen {
     const me = teams.find((team) => team.player) ?? null;
     body.append(this.buildStrip(me));
     if (!hasAnyResult(teams)) {
-      body.append(el('p', 'standings-empty', '아직 이 리그 경기가 없습니다 — 날짜가 넘어가면 CPU 경기가 자동으로 반영됩니다.'));
-    }
+      }
     const scroll = el('div', 'standings-scroll');
     scroll.append(this.buildTable(teams));
     body.append(scroll);
-    if (me) body.append(el('p', 'standings-note', '내 경기는 직접 치면 반영됩니다.'));
-    return body;
+      return body;
   }
 
   private buildStrip(me: StandingsTeam | null): HTMLElement {

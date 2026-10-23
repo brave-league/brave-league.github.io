@@ -1,0 +1,14 @@
+{
+  "day": 1,
+  "dayText": "1일",
+  "blocked": false,
+  "menuOpen": true,
+  "safari": true,
+  "checks": {
+    "startDay1": true,
+    "notBlocked": true,
+    "menuOpen": true,
+    "safari": true
+  },
+  "failed": []
+}

@@ -279,7 +279,7 @@ export function createStarterCareer(playerName: string, partner: RosterEntry, no
   const mon = createStarterOwned(partner, now);
   return {
     ...career,
-    player: { ...career.player, season: 1, day: 0, period: '낮', rank: '주니어', money: 500 },
+    player: { ...career.player, season: 1, day: 1, period: '낮', rank: '주니어', money: 500 },
     owned: [mon],
     party: [mon.id],
     flags: { ...career.flags, starterChosen: true },

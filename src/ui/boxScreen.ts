@@ -89,7 +89,7 @@ export class BoxScreen {
     this.root.addEventListener('pointerdown', (event) => event.stopPropagation());
     this.root.addEventListener('wheel', (event) => event.stopPropagation());
 
-    const close = skyButton('닫기');
+    const close = skyButton('나가기');
     close.classList.add('box-close');
     close.dataset.action = 'close';
     close.addEventListener('click', () => this.close());

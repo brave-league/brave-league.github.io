@@ -2,7 +2,7 @@
   "player": {
     "name": "게스트",
     "money": 500,
-    "day": 0,
+    "day": 1,
     "season": 1,
     "reputation": 0,
     "battleSpeed": 1,
@@ -27,7 +27,7 @@
       "spd": 0,
       "spe": 0
     },
-    "nature": "quiet",
+    "nature": "gentle",
     "ability": "overgrow",
     "moves": [
       "tackle",
@@ -48,8 +48,8 @@
     "vinewhip"
   ],
   "hud": [
-    "봄1년차 · 1주차",
-    "0일(일)",
+    "봄1년차 · 1주",
+    "1일(월)",
     "낮",
     "주니어 트레이너",
     "500 G"

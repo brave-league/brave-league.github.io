@@ -313,6 +313,13 @@ node scripts/resize-map-bg.mjs
   - `npx electron scripts/shot-main.cjs 검증기록/probe/fatigue-info.png 1280 760 검증기록/probe/fatigue.setup.js 500`
 - 캡처: `fatigue-info.png` (경험치/피로도 게이지, 다리·허리 부상 배지).
 
+## 1일 시작 · 외출 잠금 · 박스 나가기 (2026-10-23)
+
+- `day1-outing.png`: 새 세이브 HUD `1일(월)`, 외출 메뉴 열림, 사파리 로비 입장. 0일(일요일) 잠금 버그 재현 없음.
+- `box-close.png`: 박스 '나가기'가 흰 알약(999px)·42px로 헤더와 겹치지 않음.
+- `standings.png`: 빈 리그/내 경기 안내문 제거.
+- `owned-data` 19검사(봄 1일 HUD), `standings` 19검사(`emptyNoteRemoved`), `typecheck`·`build`.
+
 ## 카드형 배틀·회복 팝업 (2026-10-23)
 
 - 참고 그림처럼 아이보리 판 위에 흰 카드 2장, 카드 안에 **정사각 그림 + 가운데 정렬 이름**을 둔다. 공용 `src/ui/choiceCards.css`.

@@ -1917,6 +1917,11 @@ async function main(): Promise<void> {
       } catch (error) {
         console.warn('세이브를 읽지 못했습니다', error);
       }
+      // 2026-10-23: 0일(튜토리얼 일요일) 세이브는 1일로 옮긴다 — 첫날부터 외출이 막히던 문제.
+      if (save && save.player.day === 0) {
+        save = { ...save, player: { ...save.player, day: 1 } };
+        await store.save(save).catch(() => undefined);
+      }
       if (save && hasChosenStarter(save)) {
         // ① 로그인 → 목장: 로딩 막 뒤에서 (로그인과 같은 배경이라 이음매 없이 넘어간다)
         await switchScreen(() => openFarm(roster, save!, store));

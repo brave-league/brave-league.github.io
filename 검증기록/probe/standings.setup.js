@@ -82,7 +82,7 @@
   await wait(250);
   checks.hyperRows = screen.querySelectorAll('.standings-row').length === 12;
   checks.hyperEmpty = Boolean(screen.querySelector('.standings-me-empty'));
-  checks.emptyNote = Boolean(screen.querySelector('.standings-empty'));
+  checks.emptyNoteRemoved = !screen.querySelector('.standings-empty') && !screen.querySelector('.standings-note');
   const juniorTab = [...screen.querySelectorAll('.standings-tab')].find((tab) => tab.textContent?.includes('주니어'));
   juniorTab?.click();
   await wait(250);

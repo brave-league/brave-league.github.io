@@ -1,6 +1,6 @@
 // 소유 포켓몬 개체 데이터 검증 (src/app/career.ts):
 //  - 첫 파트너: Lv.5 · 개체값 6V · 첫 번째 특성 · 성격 목록 안 · 성별이 성비에 맞음 · 기술 = Lv.5 까지 레벨업 기술의 마지막 4개
-//  - 첫 시작 세이브: 봄(season 1) 0일 · 낮 · 500G · 주니어 → 목장 HUD 글자도 그대로
+//  - 첫 시작 세이브: 봄(season 1) 1일 · 낮 · 500G · 주니어 → 목장 HUD 글자도 그대로
 //  - 개발 홈 랜덤: Lv.50 · 개체값 0~31 · 기술 4개는 배울 수 있는 기술 안 · 특성은 그 포켓몬의 특성 중 하나
 //  - ownedStats 가 원작 공식(개체값·성격)과 맞는지
 // 게스트 세이브를 지우고 게스트로 플레이 → 이상해씨를 고른다 → 목장. 끝 상태는 목장 (캡처).
@@ -58,11 +58,11 @@
   checks.starterPp = mon?.pp.every((pp, i) => pp === DATA.moves[mon.moves[i]].pp);
   checks.starterFullHp = mon?.hp === ownedStats(entry, mon).hp;
   checks.careerStart =
-    save?.player.season === 1 && save.player.day === 0 && save.player.period === '낮' && save.player.rank === '주니어' && save.player.money === 500;
+    save?.player.season === 1 && save.player.day === 1 && save.player.period === '낮' && save.player.rank === '주니어' && save.player.money === 500;
   // 3) 목장 HUD 글자
   const hudText = (name) => document.querySelector(`.pobre-hud-${name}`)?.textContent ?? '';
   result.hud = ['season', 'day', 'period', 'rank', 'money'].map(hudText);
-  checks.hudValues = hudText('season').includes('봄') && /0/.test(hudText('day')) && hudText('period').includes('낮') && hudText('rank').includes('주니어') && hudText('money').includes('500');
+  checks.hudValues = hudText('season').includes('봄') && /1/.test(hudText('day')) && hudText('period').includes('낮') && hudText('rank').includes('주니어') && hudText('money').includes('500');
 
   // 4) 개발 랜덤 (여러 번)
   const pikachu = roster.find((e) => e.dataId === 'pikachu');

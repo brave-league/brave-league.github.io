@@ -21,7 +21,7 @@
     "hasHyper": true,
     "hyperRows": true,
     "hyperEmpty": true,
-    "emptyNote": true,
+    "emptyNoteRemoved": true,
     "backJunior": true
   },
   "failed": []
