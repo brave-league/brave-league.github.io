@@ -59,15 +59,16 @@
 - 검증: `league-maps` 8검사 — 셀렉트 5개·기본 옵션·맵 목록·변경 dirty·저장/복원·파일 반영. 캡처 `league-maps.png`.
 
 ### 2026-10-23: 포켓몬센터 · 아르바이트/사파리/배틀 업그레이드 · 배틀 팝업
-- **포켓몬센터** (`src/app/center.ts`, `src/ui/centerScreen.ts`·`.css`): 운영 ▸ 포켓몬센터. 회복/입원 두 카드를 가로로 두고, **둘 다 무료·턴 소모 없음**(`advanceTime` 호출 없음).
+- **포켓몬센터** (`src/app/center.ts`, `src/ui/centerScreen.ts`·`.css`): 운영 ▸ 포켓몬센터. **회복/입원 카드(큰 정사각 그림 + 가운데 이름 + 설명) 중 하나를 누른 뒤, 다음 화면에서 포켓몬을 고른다.** 둘 다 무료·턴 소모 없음(`advanceTime` 호출 없음).
+  - 카드 설명: 회복 `포켓몬의 피로도를 회복합니다.` / 입원 `포켓몬의 부상을 치료합니다.` 이전 화면으로 [돌아가기].
   - **회복**: 피로도 `80 + 시설 LV×5` 회복(80/85/90/95). 시설 LV.1~3 5,000/10,000/15,000G.
   - **입원**: 부상을 모두 치료하고 3턴 입원(간호순 LV.4는 2턴). 간호순 LV.1~4 5,000/10,000/20,000/30,000G, 즉시 퇴원 10/20/30/35%. 입원 중에는 `canParticipate`가 막고, 화면에는 `입원 N턴`으로 이유를 보여 준다. `advanceTime`이 플레이어 행동마다 `tickHospital`을 호출하며 **매 턴 즉시 퇴원 판정** 후 1턴 감소.
 - **아르바이트 업그레이드** (`src/app/partTimeUpgrades.ts`, `src/ui/partTimeScreen.ts`): 경력 시급 +10/20/30%(5/10/15k), 기술 성공률 +5/10/15%p(5/10/15k), 노하우 피로도 -5/-10/-15(10/20/30k). **우대 타입은 성공률이 아니라 시급 +20%**로 바뀌었고, 시급은 `기본 × (1 + 우대 0.2 + 경력 0.1/0.2/0.3) × 경제 배율` 합산이다. 성공률은 `기술` 보너스만 더한다.
 - **사파리 업그레이드** (`src/app/safariUpgrades.ts`, `src/ui/upgradeDialog.ts`): 기본 **몬스터볼 3개·모든 맵 5마리**. 볼 증량 +1/+2/+3(5/10/15k), 볼 등급 슈퍼볼 15k·하이퍼볼 30k(현재는 그 등급 볼 하나를 쓴다), 서식지 +1/+2/+3(5/10/15k), 친화력 도주 -5/-10/-15%p(5/10/15k). 로비 풋터 [업그레이드] → 공용 `UpgradeDialog`.
   - 카드가 2배 글씨로 넘쳐 5×2가 스크롤되던 것을 **썸네일 3:1·설명 18px·이름 21px**로 줄여 10장이 스크롤 없이 들어간다.
-- **배틀 팝업** (`src/ui/battleHub.ts`·`.css`): 홈 **배틀**을 누르면 하위 메뉴 대신 바로 팝업. **프리배틀·타이틀매치 카드를 가로로 나란히(세로로 긴 카드)** 두고, [업그레이드] 탭에서 중급 해금 10,000G·고급 해금 20,000G·효율적인 싸움 EXP +10/20/30%(10/20/30k)·체력 배분 피로도 -5/-10/-15(10/20/30k)를 산다. 로비의 잠긴 중급/고급은 흑백·비활성 + 제목에 해금 가격, 배틀 EXP는 `applyBattleResult(..., mult)`, 피로도는 `battleFatigueCost`로 적용한다.
+- **배틀 팝업** (`src/ui/battleHub.ts`·`.css`): 홈 **배틀**을 누르면 하위 메뉴 대신 바로 팝업. **프리배틀·타이틀매치 카드(큰 정사각 그림 + 가운데 이름, 설명 없음)** 를 가로로 나란히 두고, [업그레이드] 탭에서 중급 해금 10,000G·고급 해금 20,000G·효율적인 싸움 EXP +10/20/30%(10/20/30k)·체력 배분 피로도 -5/-10/-15(10/20/30k)를 산다. 두 팝업 모두 공용 `choiceCards.css`(아이보리 판·흰 카드·둥근 그림·가운데 정렬)를 쓴다. 로비의 잠긴 중급/고급은 흑백·비활성 + 제목에 해금 가격, 배틀 EXP는 `applyBattleResult(..., mult)`, 피로도는 `battleFatigueCost`로 적용한다.
 - **개발자 모드 그림 탭**: `포켓몬센터`(`center:heal`·`center:hospital` → `ui/center/*.png`), `배틀`(`battle:free`·`battle:title` → `ui/battle/*.png`). 드래그/클릭 → PNG 변환 → `POST /__dev/ui-image`가 `자료/ui`와 `public/assets/ui`에 같이 쓰고, 삭제도 지원. 화면은 `ASSET_BASE`를 쓴다.
-- 검증: `parttime` 43검사(우대 시급·기술 성공률·확률), `safari` 64검사(5마리·3볼·5×2 무스크롤), `safari-catch` 50검사(슈퍼볼 1종·3개), `economy-parttime` 12검사(×1.8 시급), `home-menu` 23검사(배틀 직결), `fatigue` 22·`holiday` 14, `typecheck`·`build`. 캡처 `battle-hub.png`, `battle-upgrade.png`, `battle-lobby-lock.png`, `center-service.png`, `center-upgrade.png`, `parttime-upgrade.png`, `safari-upgrade.png`, `safari-lobby-now.png`, `dev-center-images.png`.
+- 검증: `parttime` 43검사(우대 시급·기술 성공률·확률), `safari` 64검사(5마리·3볼·5×2 무스크롤), `safari-catch` 50검사(슈퍼볼 1종·3개), `economy-parttime` 12검사(×1.8 시급), `home-menu` 23검사(배틀 직결), `battle-hub-ui` 10검사(카드 2·이름 가운데·정사각 그림·업그레이드), `center-ui` 16검사(2단계·회복/입원·턴 없음), `fatigue` 22·`holiday` 14, `typecheck`·`build`. 캡처 `battle-cards.png`, `battle-upgrade.png`, `battle-lobby-lock.png`, `center-cards.png`, `center-heal-detail.png`, `center-upgrade.png`, `parttime-upgrade.png`, `safari-upgrade.png`, `safari-lobby-now.png`, `dev-center-images.png`.
 
 ### 2026-10-23: 훈련장 업그레이드
 - 훈련 팝업 풋터의 **[업그레이드]**(일반 스카이 버튼과 같은 높이 59px) → 레이아웃 **B**(왼쪽 시설 3개 세로 목록 + 오른쪽 LV 목록). 사용자 요청대로 왼쪽 버튼 높이를 **128px(후보의 약 0.7배)** 로 줄이고 글자를 가운데 정렬했다.

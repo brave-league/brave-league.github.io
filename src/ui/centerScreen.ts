@@ -1,5 +1,5 @@
 // 운영 > 포켓몬센터 (2026-10-23, 자료/계획/포켓몬센터.txt).
-// 회복·입원 카드 두 개를 가로로 나열(세로로 긴 카드). 이용은 무료·턴 없음.
+// 회복/입원 카드를 고른 뒤 포켓몬을 고른다 (2026-10-23). 이용은 무료·턴 없음.
 import type { CareerSaveV1, OwnedPokemon } from '../shared/types';
 import type { RosterEntry } from '../assets/roster';
 import { ASSET_BASE, portraitUrl } from '../assets/roster';
@@ -18,6 +18,7 @@ import { partyMons } from '../app/career';
 import { el } from './dom';
 import { skyButton, useSkyArt } from './skyDialog';
 import { UpgradePanel } from './upgradePanel';
+import './choiceCards.css';
 import './centerScreen.css';
 
 export interface CenterScreenOptions {
@@ -30,7 +31,7 @@ export interface CenterScreenOptions {
 export class CenterScreen {
   readonly root: HTMLElement;
   private career: CareerSaveV1;
-  private phase: 'services' | 'upgrade' = 'services';
+  private phase: 'services' | 'heal' | 'hospital' | 'upgrade' = 'services';
   private notice = '';
   private busy = false;
 
@@ -69,26 +70,34 @@ export class CenterScreen {
   };
 
   private render(): void {
-    const panel = el('section', 'center-panel');
+    const panel = el('section', 'center-panel art-card-panel');
     const head = el('header', 'center-head');
     const titles = el('div', 'center-titles');
-    titles.append(
-      el('p', 'center-kicker', '운영 · 포켓몬센터'),
-      el('h2', 'center-title', this.phase === 'upgrade' ? '포켓몬센터 업그레이드' : '포켓몬센터'),
-      el(
-        'p',
-        'center-sub',
-        this.phase === 'upgrade'
-          ? `소지금 ${this.career.player.money.toLocaleString('ko-KR')}G`
-          : `회복 ${centerHealAmount(this.career)} · 입원 ${hospitalTurnsFor(this.career)}턴`,
-      ),
-    );
+    const service = this.phase === 'heal' || this.phase === 'hospital' ? this.phase : null;
+    const title =
+      this.phase === 'upgrade'
+        ? '포켓몬센터 업그레이드'
+        : service === 'heal'
+          ? '회복'
+          : service === 'hospital'
+            ? '입원'
+            : '포켓몬센터';
+    const sub =
+      this.phase === 'upgrade'
+        ? `소지금 ${this.career.player.money.toLocaleString('ko-KR')}G`
+        : service === 'heal'
+          ? `피로도를 ${centerHealAmount(this.career)} 회복합니다. (무료 · 턴 없음)`
+          : service === 'hospital'
+            ? `부상을 치료하고 ${hospitalTurnsFor(this.career)}턴 입원합니다. (무료 · 턴 없음)`
+            : `회복 ${centerHealAmount(this.career)} · 입원 ${hospitalTurnsFor(this.career)}턴`;
+    titles.append(el('p', 'center-kicker', '운영 · 포켓몬센터'), el('h2', 'center-title', title), el('p', 'center-sub', sub));
     const actions = el('div', 'center-head-actions');
     if (this.phase === 'services') {
       const up = skyButton('업그레이드');
       up.dataset.action = 'center-upgrade';
       up.addEventListener('click', () => {
         this.phase = 'upgrade';
+        this.notice = '';
         this.render();
       });
       actions.append(up);
@@ -97,6 +106,7 @@ export class CenterScreen {
       back.dataset.action = 'center-back';
       back.addEventListener('click', () => {
         this.phase = 'services';
+        this.notice = '';
         this.render();
       });
       actions.append(back);
@@ -107,10 +117,12 @@ export class CenterScreen {
     actions.append(close);
     head.append(titles, actions);
 
-    const body = el('div', 'center-body');
+    const body = el('div', `center-body is-${this.phase}`);
     if (this.phase === 'services') {
-      body.append(this.card('heal'), this.card('hospital'));
-    } else {
+      const row = el('div', 'art-choice-row');
+      row.append(this.choiceCard('heal'), this.choiceCard('hospital'));
+      body.append(row);
+    } else if (this.phase === 'upgrade') {
       body.append(
         new UpgradePanel({
           categories: CENTER_CATEGORIES,
@@ -123,20 +135,28 @@ export class CenterScreen {
           onBuy: (id) => void this.buy(id),
         }).root,
       );
+    } else {
+      body.append(this.renderService(this.phase));
     }
     if (this.notice) body.append(el('p', 'center-notice', this.notice));
     panel.append(head, body);
     this.root.replaceChildren(panel);
   }
 
-  private card(kind: 'heal' | 'hospital'): HTMLElement {
-    const card = el('section', `center-card is-${kind}`);
-    const figure = el('div', 'center-figure');
+  /** 참고 그림처럼 그림이 크게 보이는 선택 카드. 누르면 그 서비스의 포켓몬 고르기로 간다. */
+  private choiceCard(kind: 'heal' | 'hospital'): HTMLElement {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'art-choice-card';
+    card.dataset.action = `center-${kind}`;
+    const label = kind === 'heal' ? '회복' : '입원';
+    card.setAttribute('aria-label', `${label}할 포켓몬 고르기`);
+    const figure = el('div', 'art-choice-figure');
     const img = document.createElement('img');
     img.src = `${ASSET_BASE}ui/center/${kind}.png`;
     img.alt = '';
     img.draggable = false;
-    const empty = el('span', 'center-figure-empty', kind === 'heal' ? '회복 이미지' : '입원 이미지');
+    const empty = el('span', 'art-choice-empty', kind === 'heal' ? '회복 이미지' : '입원 이미지');
     img.addEventListener('load', () => {
       img.hidden = false;
       empty.hidden = true;
@@ -148,13 +168,30 @@ export class CenterScreen {
     figure.append(img, empty);
     card.append(
       figure,
-      el('h3', 'center-card-title', kind === 'heal' ? '회복' : '입원'),
+      el('strong', 'art-choice-label', label),
       el(
         'p',
-        'center-card-desc',
-        kind === 'heal'
-          ? `포켓몬의 피로도를 ${centerHealAmount(this.career)} 회복합니다. (무료 · 턴 없음)`
-          : `포켓몬의 부상을 치료합니다. 입원한 포켓몬은 ${hospitalTurnsFor(this.career)}턴 동안 행동할 수 없습니다. (무료 · 턴 없음)`,
+        'art-choice-sub',
+        kind === 'heal' ? '포켓몬의 피로도를 회복합니다.' : '포켓몬의 부상을 치료합니다.',
+      ),
+    );
+    card.addEventListener('click', () => {
+      this.phase = kind;
+      this.notice = '';
+      this.render();
+    });
+    return card;
+  }
+
+  /** 회복/입원을 고른 다음 단계: 목장 포켓몬 중 대상 하나를 고른다. */
+  private renderService(kind: 'heal' | 'hospital'): HTMLElement {
+    const wrap = el('section', 'center-service-card');
+    wrap.append(
+      el('h3', 'center-service-title', kind === 'heal' ? '회복할 포켓몬을 고르세요' : '입원할 포켓몬을 고르세요'),
+      el(
+        'p',
+        'center-service-hint',
+        kind === 'heal' ? '피로도가 0인 포켓몬은 회복할 필요가 없습니다.' : '부상이 있거나 입원 중인 포켓몬을 치료할 수 있습니다.',
       ),
     );
     const list = el('div', 'center-list');
@@ -164,8 +201,9 @@ export class CenterScreen {
       if (!entry) continue;
       list.append(this.row(kind, mon, entry));
     }
-    card.append(list);
-    return card;
+    if (!list.childElementCount) list.append(el('p', 'center-service-empty', '목장에 포켓몬이 없습니다.'));
+    wrap.append(list);
+    return wrap;
   }
 
   private row(kind: 'heal' | 'hospital', mon: OwnedPokemon, entry: RosterEntry): HTMLElement {

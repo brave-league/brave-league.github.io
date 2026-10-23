@@ -1,0 +1,21 @@
+{
+  "checks": {
+    "servicesCards": true,
+    "cardLabels": true,
+    "labelCentered": true,
+    "squareFigure": true,
+    "servicesNoRows": true,
+    "cardSubs": true,
+    "healDetail": true,
+    "healFatigue": true,
+    "healNoTurn": true,
+    "healNotice": true,
+    "backToCards": true,
+    "hospitalDetail": true,
+    "hurtEnabled": true,
+    "hospitalTurns": true,
+    "injuriesCleared": true,
+    "hospitalNoTurn": true
+  },
+  "failed": []
+}

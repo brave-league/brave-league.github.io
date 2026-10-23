@@ -1,0 +1,15 @@
+{
+  "checks": {
+    "cards": true,
+    "labels": true,
+    "labelCentered": true,
+    "squareFigure": true,
+    "noDescriptions": true,
+    "panelFits": true,
+    "upgradeButton": true,
+    "upgradeOpens": true,
+    "backToCards": true,
+    "closed": true
+  },
+  "failed": []
+}

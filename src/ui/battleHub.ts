@@ -6,6 +6,7 @@ import { BATTLE_UPGRADE_CATEGORIES, battleLevel, buyBattleUpgrade, type BattleUp
 import { el } from './dom';
 import { skyButton, useSkyArt } from './skyDialog';
 import { UpgradePanel } from './upgradePanel';
+import './choiceCards.css';
 import './battleHub.css';
 
 export interface BattleHubOptions {
@@ -57,7 +58,7 @@ export class BattleHub {
   };
 
   private render(): void {
-    const panel = el('section', 'battle-hub-panel');
+    const panel = el('section', 'battle-hub-panel art-card-panel');
     const head = el('header', 'battle-hub-head');
     const titles = el('div', '');
     titles.append(
@@ -89,7 +90,10 @@ export class BattleHub {
     actions.append(close);
     head.append(titles, actions);
 
-    const body = el('div', 'battle-hub-body');
+    const body = el(
+      'div',
+      this.phase === 'cards' ? 'battle-hub-body art-choice-row' : 'battle-hub-body is-upgrade',
+    );
     if (this.phase === 'cards') {
       body.append(this.card('free'), this.card('title'));
     } else {
@@ -114,15 +118,18 @@ export class BattleHub {
   }
 
   private card(kind: 'free' | 'title'): HTMLElement {
-    const card = el('button', `battle-hub-card is-${kind}`);
+    const card = document.createElement('button');
     card.type = 'button';
+    card.className = 'art-choice-card';
     card.dataset.action = kind;
-    const figure = el('div', 'battle-hub-figure');
+    const label = kind === 'free' ? '프리배틀' : '타이틀매치';
+    card.setAttribute('aria-label', kind === 'free' ? '프리배틀 시작' : '타이틀매치 시작');
+    const figure = el('div', 'art-choice-figure');
     const img = document.createElement('img');
     img.src = `${ASSET_BASE}ui/battle/${kind}.png`;
     img.alt = '';
     img.draggable = false;
-    const empty = el('span', 'battle-hub-figure-empty', kind === 'free' ? '프리배틀 이미지' : '타이틀매치 이미지');
+    const empty = el('span', 'art-choice-empty', kind === 'free' ? '프리배틀 이미지' : '타이틀매치 이미지');
     img.addEventListener('load', () => {
       img.hidden = false;
       empty.hidden = true;
@@ -132,15 +139,7 @@ export class BattleHub {
       empty.hidden = false;
     });
     figure.append(img, empty);
-    card.append(
-      figure,
-      el('strong', 'battle-hub-card-title', kind === 'free' ? '프리배틀' : '타이틀매치'),
-      el(
-        'span',
-        'battle-hub-card-desc',
-        kind === 'free' ? '야생 포켓몬과 3v3로 싸웁니다.' : '계절 타이틀 매치에 도전합니다.',
-      ),
-    );
+    card.append(figure, el('strong', 'art-choice-label', label));
     card.addEventListener('click', () => {
       if (this.busy) return;
       window.removeEventListener('keydown', this.onKey, true);
