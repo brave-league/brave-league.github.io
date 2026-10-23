@@ -28,17 +28,17 @@
   box-sizing: border-box;
   width: min(1240px, 100%);
   height: 100%;
-  padding: 3vh 3vw 26px;
+  padding: 22px 38px 26px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1vh;
+  gap: 7px;
 }
 .character-title {
   margin: 0;
   color: #fff;
   font-family: var(--font-ui);
-  font-size: clamp(38px, 4.8vw, 64px);
+  font-size: 61px;
   font-weight: 900;
   letter-spacing: -0.02em;
   text-align: center;
@@ -53,7 +53,7 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: clamp(30px, 6vw, 90px);
+  gap: 77px;
   margin-bottom: -4px;
 }
 .character-choice {
@@ -71,9 +71,9 @@
 }
 .character-choice img {
   display: block;
-  height: min(56vh, 448px);
+  height: 403px;
   width: auto;
-  max-width: 42vw;
+  max-width: 538px;
   object-fit: contain;
   image-rendering: pixelated;
   pointer-events: none;
@@ -102,9 +102,9 @@
 }
 .character-confirm-figure img {
   display: block;
-  height: min(58vh, 500px);
+  height: 418px;
   width: auto;
-  max-width: 82vw;
+  max-width: 1050px;
   object-fit: contain;
   image-rendering: pixelated;
   filter: drop-shadow(0 22px 28px rgba(0, 0, 0, 0.5));
@@ -128,12 +128,6 @@
 .character-answer.is-no { background: rgba(18, 24, 44, 0.78); }
 .character-answer:hover { filter: brightness(1.12); transform: translateY(-1px); }
 .character-answer:disabled { opacity: 0.55; cursor: default; }
-@media (max-width: 760px) {
-  .character-stage { padding: 4vh 10px 22px; }
-  .character-choice img { height: min(56vh, 420px); max-width: 46vw; }
-  .character-choices { gap: 16px; }
-  .character-answer { min-width: 130px; height: 52px; font-size: 21px; }
-}
 
 /* 이름 입력·확인 (2026-10-23) */
 .character-name-box {
@@ -147,7 +141,7 @@
 }
 .character-name-input {
   box-sizing: border-box;
-  width: min(520px, 80vw);
+  width: 520px;
   height: 76px;
   padding: 0 24px;
   border: 3px solid rgba(255, 255, 255, 0.85);
@@ -184,7 +178,7 @@
   justify-content: center;
   color: #fff;
   font-family: var(--font-ui);
-  font-size: clamp(44px, 6vw, 82px);
+  font-size: 77px;
   font-weight: 900;
   text-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
   -webkit-text-stroke: 5px rgba(20, 20, 34, 0.85);

@@ -31,7 +31,7 @@
 .settings-panel {
   box-sizing: border-box;
   width: 600px;
-  max-width: calc(100vw - 40px);
+  max-width: 1240px;
   padding: 20px 24px 22px;
   border: 2px solid rgba(255, 255, 255, 0.9);
   border-radius: 28px;

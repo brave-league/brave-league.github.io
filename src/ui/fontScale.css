@@ -121,7 +121,7 @@
 
 /* ---- 패널 확대 + 스크롤 ---- */
 /* body는 1280×720을 --app-scale로 확대하므로 vh는 실제 창 높이가 된다. 판은 720-36=684px 안에 가둔다. */
-.sky-scene { width: min(1040px, 96vw) !important; max-height: 684px !important; overflow-y: auto !important; display: flex !important; flex-direction: column !important; }
+.sky-scene { width: 1040px !important; max-height: 684px !important; overflow-y: auto !important; display: flex !important; flex-direction: column !important; }
 .sky-scene-body { min-height: 0; }
 .sky-scene-foot { position: sticky; bottom: 0; z-index: 6; background: linear-gradient(180deg, rgba(240, 249, 255, 0), rgba(232, 244, 255, 0.98) 38%); }
 .sky-scene.is-training { width: 940px !important; }
