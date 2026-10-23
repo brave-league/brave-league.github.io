@@ -23,7 +23,7 @@ export type BuildCpuTeam = (
 export type SpeciesTypes = (species: string) => readonly string[];
 
 /** CPU 리그 경기 형식. 기본은 단판(2026-10-22 사용자 결정), 3판 2선도 고를 수 있다. */
-export type SeriesFormat = 'best-of-3' | 'single';
+export type SeriesFormat = 'best-of-5' | 'best-of-3' | 'single';
 
 /** 한 경기의 승자: home/away/draw */
 type MatchWinner = 'home' | 'away' | 'draw';
@@ -155,8 +155,8 @@ async function playSeries(
     console.warn(`CPU 리그 경기(${home.id} vs ${away.id})를 건너뜁니다.`, error);
     return 'draw';
   }
-  const maxGames = format === 'single' ? 1 : 3;
-  const winsNeeded = format === 'single' ? 1 : 2;
+  const maxGames = format === 'single' ? 1 : format === 'best-of-5' ? 5 : 3;
+  const winsNeeded = format === 'single' ? 1 : format === 'best-of-5' ? 3 : 2;
   let homeWins = 0;
   let awayWins = 0;
   for (let gameNo = 0; gameNo < maxGames; gameNo += 1) {

@@ -40,6 +40,78 @@ export interface FriendlyWeekPlan {
   members: LeagueMember[];
 }
 
+/** 친선전 3판 2선 — 한 경기 결과와 그 경기 출전 3마리(피로도는 시리즈 끝에 한 번). */
+export type FriendlyGameResult = 'W' | 'L' | 'D';
+export interface FriendlySeries {
+  results: FriendlyGameResult[];
+  teams: string[][];
+}
+export interface FriendlySeriesScore {
+  wins: number;
+  losses: number;
+  draws: number;
+  total: number;
+  done: boolean;
+  winner: 'player' | 'foe' | null;
+}
+const friendlySeriesKey = (season: number, week: number): string => `friendlySeries:${season}:${week}`;
+
+export function friendlySeries(career: CareerSaveV1, season: number, week: number): FriendlySeries {
+  const raw = career.flags[friendlySeriesKey(season, week)];
+  if (typeof raw !== 'string' || !raw) return { results: [], teams: [] };
+  try {
+    const parsed = JSON.parse(raw) as Partial<FriendlySeries>;
+    const results = Array.isArray(parsed.results)
+      ? parsed.results.filter((value): value is FriendlyGameResult => value === 'W' || value === 'L' || value === 'D').slice(0, 3)
+      : [];
+    const teams = Array.isArray(parsed.teams)
+      ? parsed.teams
+          .map((team) => (Array.isArray(team) ? team.filter((id): id is string => typeof id === 'string') : []))
+          .slice(0, 3)
+      : [];
+    return { results, teams };
+  } catch {
+    return { results: [], teams: [] };
+  }
+}
+
+export function friendlySeriesScore(results: FriendlyGameResult[]): FriendlySeriesScore {
+  const wins = results.filter((result) => result === 'W').length;
+  const losses = results.filter((result) => result === 'L').length;
+  const draws = results.filter((result) => result === 'D').length;
+  const done = wins >= 2 || losses >= 2 || results.length >= 3;
+  return {
+    wins,
+    losses,
+    draws,
+    total: 3,
+    done,
+    winner: done ? (wins >= 2 ? 'player' : losses >= 2 ? 'foe' : null) : null,
+  };
+}
+
+/** 한 경기 결과를 시리즈에 남긴다. 시리즈는 3경기(2승 선취)까지. */
+export function recordFriendlyGame(
+  career: CareerSaveV1,
+  season: number,
+  week: number,
+  result: FriendlyGameResult,
+  teamIds: string[],
+): { career: CareerSaveV1; series: FriendlySeries } {
+  const before = friendlySeries(career, season, week);
+  const series: FriendlySeries = {
+    results: [...before.results, result].slice(0, 3),
+    teams: [...before.teams, teamIds].slice(0, 3),
+  };
+  return {
+    career: withUpdatedAt({
+      ...career,
+      flags: { ...career.flags, [friendlySeriesKey(season, week)]: JSON.stringify(series) },
+    }),
+    series,
+  };
+}
+
 const friendlySquadKey = (season: number): string => `friendlySquad:${season}`;
 
 /** 플레이어 등급 → 리그. 챔피언은 브레이브 로스터를 쓴다. */

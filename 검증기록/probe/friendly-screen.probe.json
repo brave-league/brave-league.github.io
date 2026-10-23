@@ -13,7 +13,7 @@
     "selected": 3,
     "trainers": [
       "게스트",
-      "곤충채집소년"
+      "반바지 꼬마"
     ],
     "start": "출전 (3 / 3)"
   },
@@ -37,7 +37,11 @@
     "noRule": true,
     "foeNamesOnly": true,
     "foeDropped": true,
-    "status": true
+    "status": true,
+    "seriesStrip": true,
+    "seriesScore": true,
+    "seriesCells": true,
+    "itemTextSize": true
   },
   "failed": []
 }

@@ -1,4 +1,4 @@
-// 친선전 승리 결과 창 + 1,000G·완료 플래그 검증.
+// 친선전 3판 2선 검증: 1차전 승리 → 팀 선택 화면(1승 0패) → 2차전 승리 → 결과·1,000G·완료.
 // 실행: $env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/friendly-result.png 1280 720 검증기록/probe/friendly-result.setup.js 600
 (async () => {
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -67,6 +67,24 @@
   game.winnerSide = 0;
   game.overTicks = 9999;
 
+  const back = await until(() => document.querySelector('.friendly-screen .friendly-series-score'), 10000);
+  checks.seriesBack = Boolean(back);
+  result.mid = back?.textContent;
+  checks.midScore = back?.textContent === '1승 0패';
+  checks.midCell = document.querySelector('.friendly-series-cell.is-win')?.textContent === '승';
+  if (!back) return done();
+  const screen2 = document.querySelector('.friendly-screen');
+  for (const index of [1, 3, 5]) {
+    screen2.querySelectorAll('.friendly-card')[index]?.click();
+    await wait(60);
+  }
+  screen2.querySelector('.friendly-start')?.click();
+  const game2 = await until(() => window.__pbl.game, 20000);
+  checks.battle2 = Boolean(game2);
+  if (!game2) return done();
+  game2.over = true;
+  game2.winnerSide = 0;
+  game2.overTicks = 9999;
   const panel = await until(() => document.querySelector('.sky-scene.is-result'), 10000);
   checks.resultOpened = Boolean(panel);
   if (!panel) return done();
@@ -79,9 +97,11 @@
   checks.sub = text.includes('친선전:');
 
   const saved = await store.load(0);
-  result.saved = { money: saved?.player.money, flag: saved?.flags['friendlyDone:1:1'] };
+  result.saved = { money: saved?.player.money, flag: saved?.flags['friendlyDone:1:1'], day: saved?.player.day, period: saved?.player.period };
   checks.money = saved?.player.money === 1500;
   checks.flag = saved?.flags['friendlyDone:1:1'] === true;
-  checks.turn = saved?.player.day === 5 && saved?.player.period === '밤';
+  result.series = saved?.flags['friendlySeries:1:1'];
+  checks.series = JSON.parse(saved?.flags['friendlySeries:1:1'] ?? '{}').results?.join('') === 'WW';
+  checks.turn = saved?.player.day === 6 && saved?.player.period === '밤';
   return done();
 })();

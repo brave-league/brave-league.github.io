@@ -1,14 +1,22 @@
 {
-  "text": "친선전 결과승리!승리 보상 1,000 G반바지 꼬마와의 친선전: 꼬렛 Lv.10 · 구구 Lv.10 · 깨비참 Lv.10확인",
+  "mid": "1승 0패",
+  "text": "친선전 결과승리!승리 보상 1,000 G학원끝난아이와의 친선전: 뚜벅쵸 Lv.10 · 발챙이 Lv.10 · 네이티 Lv.10확인",
   "saved": {
     "money": 1500,
-    "flag": true
+    "flag": true,
+    "day": 6,
+    "period": "밤"
   },
+  "series": "{\"results\":[\"W\",\"W\"],\"teams\":[[\"c716bbf7-34ee-46e5-b3f2-401d5270504d\",\"3f5114b6-9b8e-4f05-a607-208d39e60f0e\",\"42427602-6768-41a0-9750-a1eefc7bb088\"],[\"edd81dc8-c6da-4290-ba94-6d5554e0171f\",\"b9964598-5d22-457a-b385-2326481ce4bc\",\"2e4c6a0e-0a41-4c30-96f6-42137187dede\"]]}",
   "checks": {
     "farmShown": true,
     "hasMatchButton": true,
     "screenOpened": true,
     "battleStarted": true,
+    "seriesBack": true,
+    "midScore": true,
+    "midCell": true,
+    "battle2": true,
     "resultOpened": true,
     "kicker": true,
     "win": true,
@@ -17,6 +25,7 @@
     "sub": true,
     "money": true,
     "flag": true,
+    "series": true,
     "turn": true
   },
   "failed": []

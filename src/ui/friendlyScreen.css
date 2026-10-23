@@ -573,3 +573,37 @@
   font-size: 12px;
   color: #ffd84a;
 }
+
+/* 3판 2선 현재 승·패 (2026-10-23) */
+.friendly-series {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px 6px;
+  border: 1px solid rgba(255, 216, 74, 0.28);
+  background: rgba(4, 8, 18, 0.55);
+}
+.friendly-series-head { display: flex; align-items: baseline; gap: 10px; font-family: var(--font-text); font-size: 11px; }
+.friendly-series-format { color: #9fb4d4; }
+.friendly-series-score { color: #ffd84a; font-family: var(--font-ui); font-size: 14px; }
+.friendly-series-cells { display: flex; gap: 4px; }
+.friendly-series-cell {
+  width: 30px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(143, 156, 255, 0.3);
+  background: rgba(255, 255, 255, 0.04);
+  color: #8fa3c4;
+  font-family: var(--font-ui);
+  font-size: 12px;
+}
+.friendly-series-cell.is-win { border-color: #4fd27a; background: rgba(79, 210, 122, 0.18); color: #7dffa8; }
+.friendly-series-cell.is-loss { border-color: #ef6b7d; background: rgba(239, 107, 125, 0.18); color: #ff9aa8; }
+.friendly-series-cell.is-draw { border-color: #d7c16a; background: rgba(215, 193, 106, 0.16); color: #f0dc8a; }
+
+.friendly-series-notice { margin: 0; color: #ffd84a; font-family: var(--font-text); font-size: 12px; text-shadow: 0 2px 4px #000; }
+
+/* 아이템 이름은 2배 글씨에서 너무 커서 절반(12px)으로 (2026-10-23) */
+.friendly-sub .friendly-item-name { font-size: 12px !important; line-height: 1.2 !important; }

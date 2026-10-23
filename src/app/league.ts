@@ -41,6 +41,9 @@ export const CPU_TRAINER_COUNT = LEAGUE_IDS.reduce((sum, id) => sum + LEAGUE_SIZ
 export const START_COUNTS: Record<LeagueId, number> = { junior: 7, super: 8, hyper: 12, master: 12, brave: 12 };
 /** 한 시즌 정규 라운드 수 (모든 리그 같다: 8명은 풀리그, 12명은 스위스) */
 export const LEAGUE_ROUNDS = 7;
+/** 내 경기 형식: 정규는 3판 2선, 결승은 5판 3선 (2026-10-23 사용자 결정) */
+export const LEAGUE_MATCH_FORMAT = 'best-of-3';
+export const LEAGUE_FINAL_FORMAT = 'best-of-5';
 /**
  * 리그별 기준 레벨 = 그 등급의 성장 레벨 제한 (주니어 20 · 슈퍼 30 · 하이퍼 40 · 마스터 50 · 브레이브 65, src/app/ranks.ts).
  * 빈 로스터를 다른 리그 로스터로 채울 때 이 차이만큼 레벨을 옮긴다 (예: 주니어 Lv.20 로스터 → 슈퍼에서 Lv.30).

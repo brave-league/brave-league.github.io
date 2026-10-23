@@ -13,6 +13,7 @@ import {
   FRIENDLY_TEAM_SIZE,
   FRIENDLY_WIN_GOLD,
   friendlyStatusText,
+  type FriendlyGameResult,
   type FriendlyStatus,
   type FriendlyWeekPlan,
 } from '../app/friendly';
@@ -39,6 +40,12 @@ export interface FriendlyScreenOptions {
   squad: OwnedPokemon[];
   plan: FriendlyWeekPlan;
   status: FriendlyStatus;
+  /** 이번 주 친선전 3판 2선 경기 결과 (없으면 0-0부터) */
+  series: FriendlyGameResult[];
+  /** 기록칸 수: 친선전 3판 2선, 리그 결승 5판 3선 */
+  seriesFormat?: 'best-of-3' | 'best-of-5';
+  /** 경기 사이에 보여 줄 안내 (예: 1차전 승리 · 1승 0패) */
+  notice?: string;
   byKey: Map<string, RosterEntry>;
   /** 6마리 스쿼드 저장. 실패하면 던진다. */
   onSquadChange: (ids: string[]) => Promise<void>;
@@ -164,7 +171,7 @@ export class FriendlyScreen {
 
     const center = el('div', 'friendly-top-center');
     const tabs = el('div', 'friendly-tabs');
-    tabs.append(el('span', 'friendly-tab is-active', '친선전'), el('span', 'friendly-tab', '3 vs 3 단판'));
+    tabs.append(el('span', 'friendly-tab is-active', '친선전'), el('span', 'friendly-tab', '3 vs 3 · 3판 2선'));
     const vs = this.buildVs();
     vs.classList.add('is-top');
     const date = el('p', 'friendly-top-date', `${status.seasonName} ${plan.week}주차 토요일 · ${LEAGUE_KO[plan.league]} 리그`);
@@ -220,7 +227,8 @@ export class FriendlyScreen {
     );
     const status = el('p', `friendly-status is-${this.options.status.kind}`, friendlyStatusText(this.options.status));
     // 안내문은 예전 상대 초상화가 있던 가운데 아래로, VS 는 위 트레이너 초상화 사이로 (2026-10-22).
-    center.append(status, this.buildSlots(), this.buildMeta(), instruction);
+    center.append(status, this.buildSeries(), this.buildSlots(), this.buildMeta(), instruction);
+    if (this.options.notice) center.append(el('p', 'friendly-series-notice', this.options.notice));
 
     const right = el('div', 'friendly-right');
     for (const member of this.options.plan.members) right.append(this.foeCard(member));
@@ -347,9 +355,35 @@ export class FriendlyScreen {
     return vs;
   }
 
+  /** VS 옆/팀 선택 위에 시리즈 현재 승·패와 경기별 결과칸 (2026-10-23). */
+  private buildSeries(): HTMLElement {
+    const total = this.options.seriesFormat === 'best-of-5' ? 5 : 3;
+    const wins = this.options.series.filter((result) => result === 'W').length;
+    const losses = this.options.series.filter((result) => result === 'L').length;
+    const wrap = el('div', 'friendly-series');
+    const head = el('div', 'friendly-series-head');
+    head.append(
+      el('span', 'friendly-series-format', total === 5 ? '5판 3선' : '3판 2선'),
+      el('span', 'friendly-series-score', `${wins}승 ${losses}패`),
+    );
+    const cells = el('div', 'friendly-series-cells');
+    for (let index = 0; index < total; index += 1) {
+      const result = this.options.series[index];
+      const cell = el(
+        'span',
+        `friendly-series-cell${result === 'W' ? ' is-win' : result === 'L' ? ' is-loss' : result === 'D' ? ' is-draw' : ''}`,
+        result === 'W' ? '승' : result === 'L' ? '패' : result === 'D' ? '무' : '–',
+      );
+      cell.dataset.game = String(index + 1);
+      cells.append(cell);
+    }
+    wrap.append(head, cells);
+    return wrap;
+  }
+
   private buildMeta(): HTMLElement {
     const meta = el('div', 'friendly-meta');
-    meta.append(document.createTextNode('3 vs 3 · 단판'), el('br', ''), el('b', '', '승리 1,000 G'));
+    meta.append(document.createTextNode('3 vs 3 · 3판 2선'), el('br', ''), el('b', '', '승리 1,000 G'));
     return meta;
   }
 

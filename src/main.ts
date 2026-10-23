@@ -660,47 +660,57 @@ async function main(): Promise<void> {
     }
     home.setPaused(true);
     try {
-      await switchScreen(async () => {
-        const [settings, friendly, screenModule] = await Promise.all([
-          leagueSettings(),
-          import('./app/friendly'),
-          import('./ui/friendlyScreen'),
-        ]);
-        const career = activeCareer ?? current;
-        const status = friendly.friendlyStatus(career);
-        const plans = friendly.friendlySchedule(career, settings, rosterByKey);
-        const plan = plans.find((item) => item.week === status.week) ?? plans[0];
-        if (!plan) throw new Error('친선전 상대 로스터를 찾지 못했습니다.');
-        const party = partyMons(career, rosterByKey);
-        const squad = friendly.friendlySquad(career, party);
-        const screen = new screenModule.FriendlyScreen({
-          career,
-          playerTrainer: {
-            name: career.player.name || profile?.displayName || '나',
-            image: profile?.avatarUrl ?? null,
-          },
-          party,
-          squad,
-          plan,
-          status,
-          byKey: rosterByKey,
-          onSquadChange: async (ids) => {
-            if (!activeCareer) throw new Error('세이브를 찾지 못했습니다.');
-            const next = friendly.setFriendlySquad(activeCareer, ids);
-            activeCareer = next;
-            await store.save(next);
-          },
-          onStart: (ids) => startFriendly(plan, ids),
-          onExit: () => void leaveFriendly(),
-        });
-        friendlyScreen = screen;
-        screen.show();
-        home.hide();
-      });
+      await switchScreen(() => showFriendlyScreen());
     } catch (error) {
       home.setPaused(false);
       console.error('친선전 화면을 열지 못했습니다', error);
     }
+  }
+
+  /** 친선전 화면을 (다시) 그린다. 3판 2선 중간이면 지금 승·패를 그대로 보여 준다. */
+  async function showFriendlyScreen(notice = ''): Promise<void> {
+    const current = activeCareer;
+    const store = activeStore;
+    if (!current || !store) throw new Error('세이브를 찾지 못했습니다.');
+    const [settings, friendly, screenModule] = await Promise.all([
+      leagueSettings(),
+      import('./app/friendly'),
+      import('./ui/friendlyScreen'),
+    ]);
+    const career = activeCareer ?? current;
+    const status = friendly.friendlyStatus(career);
+    const plans = friendly.friendlySchedule(career, settings, rosterByKey);
+    const plan = plans.find((item) => item.week === status.week) ?? plans[0];
+    if (!plan) throw new Error('친선전 상대 로스터를 찾지 못했습니다.');
+    const party = partyMons(career, rosterByKey);
+    const squad = friendly.friendlySquad(career, party);
+    const series = friendly.friendlySeries(career, career.player.season, status.week);
+    const screen = new screenModule.FriendlyScreen({
+      career,
+      playerTrainer: {
+        name: career.player.name || profile?.displayName || '나',
+        image: profile?.avatarUrl ?? null,
+      },
+      party,
+      squad,
+      plan,
+      status,
+      series: series.results,
+      notice,
+      byKey: rosterByKey,
+      onSquadChange: async (ids) => {
+        if (!activeCareer) throw new Error('세이브를 찾지 못했습니다.');
+        const next = friendly.setFriendlySquad(activeCareer, ids);
+        activeCareer = next;
+        await store.save(next);
+      },
+      onStart: (ids) => startFriendly(plan, ids),
+      onExit: () => void leaveFriendly(),
+    });
+    friendlyScreen?.close();
+    friendlyScreen = screen;
+    screen.show();
+    farm?.hide();
   }
 
   async function leaveFriendly(): Promise<void> {
@@ -782,10 +792,38 @@ async function main(): Promise<void> {
     const before = activeCareer;
     const friendly = await import('./app/friendly');
     const winner = game?.winnerSide ?? null;
-    const won = winner === 0;
-    const outcome = friendly.friendlyOutcome(activeCareer, won, activeCareer.player.season, plan.week);
+    const gameResult = winner === 0 ? 'W' : winner === 1 ? 'L' : 'D';
+    const recorded = friendly.recordFriendlyGame(
+      activeCareer,
+      activeCareer.player.season,
+      plan.week,
+      gameResult,
+      ids,
+    );
+    const seriesScore = friendly.friendlySeriesScore(recorded.series.results);
+    // 3판 2선이 아직 안 끝났으면 시간·피로도·보상 없이 팀 선택 화면으로 돌아간다.
+    if (!seriesScore.done) {
+      activeCareer = recorded.career;
+      try {
+        await battleSpeedSave;
+        await store.save(recorded.career);
+      } catch (error) {
+        console.error('친선전 시리즈 중간 결과를 저장하지 못했습니다', error);
+      }
+      careerBattle = false;
+      game = null;
+      fx.reset();
+      resultScreen = null;
+      const label = gameResult === 'W' ? '승리' : gameResult === 'L' ? '패배' : '무승부';
+      const notice = `${recorded.series.results.length}차전 ${label} · ${seriesScore.wins}승 ${seriesScore.losses}패`;
+      await switchScreen(() => showFriendlyScreen(notice));
+      return;
+    }
+    const won = seriesScore.winner === 'player';
+    const outcome = friendly.friendlyOutcome(recorded.career, won, recorded.career.player.season, plan.week);
+    const allIds = [...new Set(recorded.series.teams.flat())];
     let career = healParty(outcome.career, rosterByKey);
-    career = applyActionFatigue(career, ids, battleFatigueCost(activeCareer)).career;
+    career = applyActionFatigue(career, allIds, battleFatigueCost(activeCareer)).career;
     // 친선전을 마치면 그날 저녁까지 — 낮에서 2턴, 황혼에서 1턴 (2026-10-22).
     career = advanceToEvening(career, advanceTime);
     activeCareer = career;
@@ -801,7 +839,7 @@ async function main(): Promise<void> {
     }
     const screen = new BattleResultScreen({
       win: won,
-      draw: winner === null,
+      draw: seriesScore.winner === null,
       wilds: foes,
       rows: [],
       totalGain: 0,
