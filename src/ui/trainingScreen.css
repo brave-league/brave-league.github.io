@@ -2,15 +2,60 @@
  * 목장 [훈련] 팝업 (src/ui/trainingScreen.ts). 판은 배틀 로비와 같은 스카이 판(battleLobby.css .sky-scene, 760px).
  * 장면은 훈련 배경(250×143)을 2.4배로 픽셀 그대로 키운 600×343 판 + 테두리.
  */
+.sky-scene.is-training[data-phase="allocate"],
+.sky-scene.is-training[data-phase="done"] {
+  /* 투자·결과는 목록이 길어 화면이 허락하는 만큼 더 쓴다 (2026-10-23) */
+  height: min(780px, 684px);
+}
+
 .sky-scene.is-training {
   /* 단계마다 판 높이가 바뀌지 않게 (장면 단계 높이에 맞춤), 아래 버튼은 판 바닥에 */
   display: flex;
   flex-direction: column;
-  min-height: 640px;
+  /* 화면이 낮으면 640px를 강요해 위아래가 잘리지 않게 92vh 안으로 줄인다 (2026-10-23) */
+  min-height: 0;
+  height: min(640px, 684px);
+  max-height: 684px;
+  overflow: hidden;
   padding-bottom: 24px;
 }
 .sky-scene.is-training .sky-scene-body {
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+/* 투자 단계는 목록만 스크롤하고 풋터는 판 바닥에 고정한다 */
+.sky-scene.is-training .sky-scene-body.is-allocate {
+  overflow: hidden;
+}
+.sky-scene.is-training .sky-scene-body.is-upgrade {
+  overflow: hidden;
+}
+.sky-scene.is-training .sky-scene-foot {
+  position: static;
+  flex: 0 0 auto;
+  margin-top: 10px;
+  background: transparent;
+}
+.training-allocate {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+.training-alloc-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 14px), transparent 100%);
+}
+.sky-scene.is-training[data-phase="allocate"] .sky-scene-foot,
+.sky-scene.is-training[data-phase="done"] .sky-scene-foot {
+  padding-top: 8px;
+  border-top: 2px solid rgba(16, 48, 138, 0.12);
+  background: #eef7ff;
+  box-shadow: 0 -8px 14px rgba(212, 234, 255, 0.9);
 }
 .training-title {
   display: flex;
@@ -805,12 +850,14 @@
   font-size: 20px !important;
 }
 .training-weather {
-  flex-direction: column !important;
-  align-items: flex-start !important;
-  gap: 4px !important;
-  padding: 8px 12px !important;
+  /* 2배 글씨에서도 한 줄에 들어가 목록 자리를 많이 남긴다 (2026-10-23) */
+  flex-direction: row !important;
+  align-items: center !important;
+  flex-wrap: wrap;
+  gap: 4px 12px !important;
+  padding: 5px 10px !important;
 }
-.training-weather-row { width: 100%; flex-wrap: wrap; }
+.training-weather-row { width: auto; flex-wrap: nowrap; }
 .training-weather-name { font-size: 24px !important; }
 .training-weather-label { font-size: 18px !important; }
 .training-weather-type { font-size: 18px !important; }
@@ -901,3 +948,21 @@
 .sky-scene.is-training .training-upgrade-level em {
   font-size: 20px !important;
 }
+
+/* 투자 6줄이 684px 판 안에 다 들어가게 압축 (2026-10-23) */
+.sky-scene.is-training .training-alloc-row {
+  box-sizing: border-box;
+  height: 48px !important;
+  min-height: 48px !important;
+  padding: 4px 10px !important;
+}
+.sky-scene.is-training .training-alloc-label { font-size: 22px !important; }
+.sky-scene.is-training .training-alloc-value { font-size: 20px !important; }
+.sky-scene.is-training .training-alloc-max { font-size: 16px !important; }
+.sky-scene.is-training .training-step {
+  min-width: 48px !important;
+  height: 32px !important;
+  font-size: 18px !important;
+}
+.sky-scene.is-training .training-alloc-list { gap: 3px; }
+.sky-scene.is-training .training-allocate { gap: 6px; }

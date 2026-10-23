@@ -1,13 +1,13 @@
 {
   "rollSample": {
-    "great": 3984,
-    "good": 12001,
-    "fail": 4015
+    "great": 3971,
+    "good": 12002,
+    "fail": 4027
   },
   "penaltySample": {
-    "great": 4023,
-    "good": 8982,
-    "fail": 6995
+    "great": 4014,
+    "good": 8962,
+    "fail": 7024
   },
   "menu": [
     "포켓몬",
@@ -20,7 +20,7 @@
   "hudBefore": "낮",
   "scene": {
     "x": 170,
-    "y": 60,
+    "y": 40,
     "w": 940,
     "h": 640,
     "right": 1110
@@ -31,7 +31,7 @@
   ],
   "ready": {
     "phase": "ready",
-    "monId": "6aaf367e-01ab-4217-b8b3-a836b31974e0",
+    "monId": "43d5ed32-bb4f-4da1-a980-688e713e685d",
     "anim": "Idle",
     "row": 2,
     "x": 165,
@@ -50,10 +50,10 @@
     "left": 0,
     "loaded": true,
     "selectedIds": [
-      "6aaf367e-01ab-4217-b8b3-a836b31974e0"
+      "43d5ed32-bb4f-4da1-a980-688e713e685d"
     ],
     "squad": [
-      "6aaf367e-01ab-4217-b8b3-a836b31974e0"
+      "43d5ed32-bb4f-4da1-a980-688e713e685d"
     ],
     "index": 0,
     "capacity": 1,
@@ -70,8 +70,8 @@
     "maxX": 184
   },
   "plate": "파이리 Lv.5",
-  "midGauge": 0.4510666666664183,
-  "trainMs": 3031,
+  "midGauge": 0.4554333333330851,
+  "trainMs": 3028,
   "afterTrain": {
     "hits": 4,
     "roll": {
@@ -161,6 +161,10 @@
     "left5": true,
     "escIgnoredWhileAllocating": true,
     "planDone": true,
+    "allocListFits": true,
+    "allocFooterBelow": true,
+    "allocButtonsSeparate": true,
+    "allocPanelFits": true,
     "doneTitle": true,
     "doneRows": true,
     "savedEvs": true,

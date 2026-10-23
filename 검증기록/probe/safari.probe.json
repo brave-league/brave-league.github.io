@@ -43,19 +43,19 @@
   ],
   "confirm": "숲을 1,500G에 해금할까요?",
   "mons": [
-    "꼬시레 Lv.5",
-    "모다피 Lv.7",
-    "네오비트 Lv.10",
-    "모다피 Lv.5",
-    "그푸리 Lv.9"
+    "아라리 Lv.6",
+    "달콤아 Lv.7",
+    "레디바 Lv.7",
+    "두루지벌레 Lv.6",
+    "단지래플 Lv.10"
   ],
   "zoomOut": 0.46,
   "zoomMin": 0.46,
   "pan": {
     "from": 2160,
-    "to": 1221.3925560063735
+    "to": 1224.3308238577547
   },
-  "shinySheet": "sprite-shiny/0548/0000/0001/Walk-Anim.png",
+  "shinySheet": "sprite-shiny/0928/0000/0001/Walk-Anim.png",
   "checks": {
     "tenMaps": true,
     "fieldIsFree": true,

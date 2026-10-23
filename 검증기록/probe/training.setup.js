@@ -257,6 +257,18 @@
   window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', bubbles: true }));
   checks.escIgnoredWhileAllocating = Boolean(window.__pbl.training);
   checks.planDone = JSON.stringify(screen.state().plan) === JSON.stringify({ hp: 5, atk: 20, def: 0, spa: 0, spd: 0, spe: 5 }) && !finishBtn().disabled;
+  // 2026-10-23: 투자 목록은 판 안에서 스크롤하고, 초기화/완료는 목록 아래 판 바닥에 있다.
+  const allocList = scene.querySelector('.training-alloc-list');
+  const allocFoot = scene.querySelector('.sky-scene-foot');
+  const sceneRect = scene.getBoundingClientRect();
+  const listRect = allocList.getBoundingClientRect();
+  const footRect = allocFoot.getBoundingClientRect();
+  const resetRect = scene.querySelector('[data-action="reset"]').getBoundingClientRect();
+  const finishRect = scene.querySelector('[data-action="finish"]').getBoundingClientRect();
+  checks.allocListFits = allocList.scrollHeight <= allocList.clientHeight + 1;
+  checks.allocFooterBelow = footRect.top >= listRect.bottom - 1;
+  checks.allocButtonsSeparate = resetRect.right < finishRect.left;
+  checks.allocPanelFits = sceneRect.top >= 0 && sceneRect.bottom <= window.innerHeight + 1;
   if (opts.stop === 'allocate') return done();
 
   // ── 6) 끝 ──

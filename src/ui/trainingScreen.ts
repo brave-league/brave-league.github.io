@@ -312,6 +312,7 @@ export class TrainingScreen {
         }),
       );
     } else if (this.phase === 'allocate') {
+      body.classList.add('is-allocate');
       body.append(this.renderAllocate());
     } else if (this.phase === 'done') {
       body.append(this.renderDone());
