@@ -1580,6 +1580,26 @@ async function main(): Promise<void> {
   }
 
   /** 운영 > 포켓몬센터: 회복·입원 + 업그레이드 (무료·턴 없음). */
+  /** 센터 회복 1턴: 시간을 넘기고, 날짜가 바뀌면 다른 행동처럼 전환·CPU 리그·뉴스까지 처리한다. */
+  async function advanceCenterHeal(healed: CareerSaveV1): Promise<CareerSaveV1 | null> {
+    const before = activeCareer;
+    const home = farm;
+    const store = activeStore;
+    if (!before || !home || !store) return null;
+    const next = advanceTime(healed);
+    activeCareer = next;
+    home.setHudState(hudStateOf(next));
+    await store.save(next);
+    if (before.player.day === next.player.day && before.player.season === next.player.season) return next;
+    centerScreen?.close();
+    centerScreen = null;
+    await advanceDayTransition(before, next, store, () => {
+      home.show();
+      home.setPaused(false);
+    });
+    return null;
+  }
+
   async function openCenter(): Promise<void> {
     const current = activeCareer;
     const home = farm;
@@ -1596,6 +1616,7 @@ async function main(): Promise<void> {
           home.setHudState(hudStateOf(next));
           await store.save(next);
         },
+        onHealTurn: (next) => advanceCenterHeal(next),
         onClose: () => {
           centerScreen = null;
           home.setPaused(false);
@@ -2312,6 +2333,28 @@ async function main(): Promise<void> {
       },
     });
   }
+
+  // Tab 키로 버튼이 선택/포커스되는 것을 막는다. 글자 입력칸에서는 정상 동작 (2026-10-23 사용자 지시).
+  window.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key !== 'Tab') return;
+      const target = event.target;
+      if (
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLSelectElement ||
+        (target instanceof HTMLElement && target.isContentEditable)
+      ) {
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      const active = document.activeElement;
+      if (active instanceof HTMLElement) active.blur();
+    },
+    true,
+  );
 
   window.addEventListener('keydown', (event) => {
     if (event.code === 'F1') {

@@ -98,6 +98,11 @@
   result.foeLevels = foeLevels;
   checks.foeDropped = foeLevels.length === 6 && foeLevels.every((level) => level >= 1 && level <= 10);
   checks.status = screen.querySelector('.friendly-status')?.classList.contains('is-today');
+  const focusCard = screen.querySelector('.friendly-card');
+  focusCard?.focus();
+  const tabEvent = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+  focusCard?.dispatchEvent(tabEvent);
+  checks.tabBlocked = tabEvent.defaultPrevented && document.activeElement !== focusCard;
   checks.seriesStrip = Boolean(screen.querySelector('.friendly-series'));
   checks.seriesScore = screen.querySelector('.friendly-series-score')?.textContent === '0승 0패';
   checks.seriesCells = screen.querySelectorAll('.friendly-series-cell').length === 3;

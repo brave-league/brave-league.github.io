@@ -112,3 +112,13 @@
   .art-choice-figure { border-radius: 16px; }
   .art-choice-label { font-size: 24px; }
 }
+
+/* 턴을 쓰는 행동 표시 (모래시계) — 이름 앞에 붙는다 (2026-10-23) */
+.turn-hourglass {
+  width: 0.85em;
+  height: 0.85em;
+  margin-right: 0.3em;
+  object-fit: contain;
+  image-rendering: pixelated;
+  vertical-align: -0.08em;
+}

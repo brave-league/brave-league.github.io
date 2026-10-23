@@ -41,10 +41,10 @@
 - **빨강**: 달력과 오른쪽 위 HUD의 빨간 요일은 **일요일만**. 토요일은 일반 색. 달력 범례 "빨강 = 일요일".
 - **일요일 외출 잠금**: `isHoliday`면 외출 버튼만 흑백(`is-blocked`)으로 잠그고, 누르면 **"휴일에는 외출을 할 수 없습니다!"** 팝업. 훈련·배틀은 일요일에 열려 있다. 턴은 소모하지 않는다.
 - **일정 글씨**: 경기 이름이 칸을 넘지 않게 20px로 살짝 줄이고 두 줄 유지.
-- 검증: `holiday` 14검사(일요일 HUD 빨강·외출 흑백·팝업 문구·달력 일요일 3칸·토요일 비빨강·턴 없음), `schedule-spring` 17·`schedule-summer` 17·`match-day` 19·`friendly-screen` 25·`friendly-result` 18·`game-time` 24·`league-sim` 43. 캡처 `holiday.png`, `schedule-spring.png`, `schedule-summer.png`.
+- 검증: `holiday` 14검사(일요일 HUD 빨강·외출 흑백·팝업 문구·달력 일요일 3칸·토요일 비빨강·턴 없음), `schedule-spring` 17·`schedule-summer` 17·`match-day` 19·`friendly-screen` 26·`friendly-result` 18·`game-time` 24·`league-sim` 43. 캡처 `holiday.png`, `schedule-spring.png`, `schedule-summer.png`.
 
 ### 2026-10-23: 피로도 · 부상 시스템
-- **피로도**: 0~100. 배틀(3판2선도 1회) +20, 아르바이트 +20, 훈련 선택 N마리 각각 +10. 100이면 그 포켓몬만 배틀·훈련·아르바이트 선택이 잠긴다(다른 포켓몬은 가능). **2026-10-23부터 운영 > 포켓몬센터에서 무료·턴 없이 회복/입원**할 수 있다(아래).
+- **피로도**: 0~100. 배틀(3판2선도 1회) +20, 아르바이트 +20, 훈련 선택 N마리 각각 +10. 100이면 그 포켓몬만 배틀·훈련·아르바이트 선택이 잠긴다(다른 포켓몬은 가능). **2026-10-23부터 운영 > 포켓몬센터에서 회복(1턴)·입원(턴 없음)**할 수 있다(아래).
 - **단계**: <20 흰색 부상 3%, 20+ 노랑 5%, 50+ 주황 8%, 80+ 빨강 15%, 100 행동불가.
 - **부상 판정**: 행동 완료 후 참여 포켓몬마다, **행동 전** 피로도 단계 확률로 1회. 종류별 1회까지(다리·머리·몸통·등·팔·허리).
 - **부상 효과**: 전투 시작부터 끝까지 다리=스피드, 머리=특공, 몸통=방어, 등=특방, 팔=공격 **-2랭크** / 허리=전투 최대 HP **-20%**. 정보창 기본 능력치는 그대로, 부상 배지만 표시.
@@ -59,7 +59,7 @@
 - 검증: `league-maps` 8검사 — 셀렉트 5개·기본 옵션·맵 목록·변경 dirty·저장/복원·파일 반영. 캡처 `league-maps.png`.
 
 ### 2026-10-23: 포켓몬센터 · 아르바이트/사파리/배틀 업그레이드 · 배틀 팝업
-- **포켓몬센터** (`src/app/center.ts`, `src/ui/centerScreen.ts`·`.css`): 운영 ▸ 포켓몬센터. **회복/입원 카드(큰 정사각 그림 + 가운데 이름 + 설명) 중 하나를 누른 뒤, 다음 화면에서 포켓몬을 고른다.** 둘 다 무료·턴 소모 없음(`advanceTime` 호출 없음).
+- **포켓몬센터** (`src/app/center.ts`, `src/ui/centerScreen.ts`·`.css`): 운영 ▸ 포켓몬센터. **회복/입원 카드(큰 정사각 그림 + 가운데 이름 + 설명) 중 하나를 누른 뒤, 다음 화면에서 포켓몬을 고른다.** 회복은 1턴, 입원은 턴 없이 3턴 뒤 퇴원(`advanceTime`은 회복에만).
   - 카드 설명: 회복 `포켓몬의 피로도를 회복합니다.` / 입원 `포켓몬의 부상을 치료합니다.` 이전 화면으로 [돌아가기].
   - **회복**: 피로도 `80 + 시설 LV×5` 회복(80/85/90/95). 시설 LV.1~3 5,000/10,000/15,000G.
   - **입원**: 부상을 모두 치료하고 3턴 입원(간호순 LV.4는 2턴). 간호순 LV.1~4 5,000/10,000/20,000/30,000G, 즉시 퇴원 10/20/30/35%. 입원 중에는 `canParticipate`가 막고, 화면에는 `입원 N턴`으로 이유를 보여 준다. `advanceTime`이 플레이어 행동마다 `tickHospital`을 호출하며 **매 턴 즉시 퇴원 판정** 후 1턴 감소.
@@ -67,8 +67,9 @@
 - **사파리 업그레이드** (`src/app/safariUpgrades.ts`, `src/ui/upgradeDialog.ts`): 기본 **몬스터볼 3개·모든 맵 5마리**. 볼 증량 +1/+2/+3(5/10/15k), 볼 등급 슈퍼볼 15k·하이퍼볼 30k(현재는 그 등급 볼 하나를 쓴다), 서식지 +1/+2/+3(5/10/15k), 친화력 도주 -5/-10/-15%p(5/10/15k). 로비 풋터 [업그레이드] → 공용 `UpgradeDialog`.
   - 카드가 2배 글씨로 넘쳐 5×2가 스크롤되던 것을 **썸네일 3:1·설명 18px·이름 21px**로 줄여 10장이 스크롤 없이 들어간다.
 - **배틀 팝업** (`src/ui/battleHub.ts`·`.css`): 홈 **배틀**을 누르면 하위 메뉴 대신 바로 팝업. **프리배틀·타이틀매치 카드(큰 정사각 그림 + 가운데 이름, 설명 없음)** 를 가로로 나란히 두고, [업그레이드] 탭에서 중급 해금 10,000G·고급 해금 20,000G·효율적인 싸움 EXP +10/20/30%(10/20/30k)·체력 배분 피로도 -5/-10/-15(10/20/30k)를 산다. 두 팝업 모두 공용 `choiceCards.css`(아이보리 판·흰 카드·둥근 그림·가운데 정렬)를 쓴다. 로비의 잠긴 중급/고급은 흑백·비활성 + 제목에 해금 가격, 배틀 EXP는 `applyBattleResult(..., mult)`, 피로도는 `battleFatigueCost`로 적용한다.
+- **턴 아이콘·Tab 차단(2026-10-23)**: `public/assets/ui/icons/timer-icon.png` 모래시계를 **회복·프리배틀·타이틀매치** 글자 앞에 붙였다(입원 제외). Tab 키는 입력칸이 아니면 `preventDefault`+blur로 버튼 포커스/선택을 막는다.
 - **개발자 모드 그림 탭**: `포켓몬센터`(`center:heal`·`center:hospital` → `ui/center/*.png`), `배틀`(`battle:free`·`battle:title` → `ui/battle/*.png`). 드래그/클릭 → PNG 변환 → `POST /__dev/ui-image`가 `자료/ui`와 `public/assets/ui`에 같이 쓰고, 삭제도 지원. 화면은 `ASSET_BASE`를 쓴다.
-- 검증: `parttime` 43검사(우대 시급·기술 성공률·확률), `safari` 64검사(5마리·3볼·5×2 무스크롤), `safari-catch` 50검사(슈퍼볼 1종·3개), `economy-parttime` 12검사(×1.8 시급), `home-menu` 23검사(배틀 직결), `battle-hub-ui` 10검사(카드 2·이름 가운데·정사각 그림·업그레이드), `center-ui` 16검사(2단계·회복/입원·턴 없음), `fatigue` 22·`holiday` 14, `typecheck`·`build`. 캡처 `battle-cards.png`, `battle-upgrade.png`, `battle-lobby-lock.png`, `center-cards.png`, `center-heal-detail.png`, `center-upgrade.png`, `parttime-upgrade.png`, `safari-upgrade.png`, `safari-lobby-now.png`, `dev-center-images.png`.
+- 검증: `parttime` 43검사(우대 시급·기술 성공률·확률), `safari` 64검사(5마리·3볼·5×2 무스크롤), `safari-catch` 50검사(슈퍼볼 1종·3개), `economy-parttime` 12검사(×1.8 시급), `home-menu` 23검사(배틀 직결), `battle-hub-ui` 11검사(카드 2·이름 가운데·정사각 그림·모래시계·업그레이드), `center-ui` 18검사(2단계·회복/입원·회복 1턴·입원 무턴·회복 아이콘/입원 아이콘 없음)·`center-turn` 5검사(밤→다음 날·팝업 닫힘), `fatigue` 22·`holiday` 14, `typecheck`·`build`. 캡처 `battle-cards.png`, `battle-upgrade.png`, `battle-lobby-lock.png`, `center-cards.png`, `center-heal-detail.png`, `center-upgrade.png`, `parttime-upgrade.png`, `safari-upgrade.png`, `safari-lobby-now.png`, `dev-center-images.png`.
 
 ### 2026-10-23: 훈련장 업그레이드
 - 훈련 팝업 풋터의 **[업그레이드]**(일반 스카이 버튼과 같은 높이 59px) → 레이아웃 **B**(왼쪽 시설 3개 세로 목록 + 오른쪽 LV 목록). 사용자 요청대로 왼쪽 버튼 높이를 **128px(후보의 약 0.7배)** 로 줄이고 글자를 가운데 정렬했다.
@@ -142,7 +143,7 @@
 - 코드: `src/app/standings.ts`, `src/ui/standingsScreen.ts`·`.css`, `src/main.ts`(`openStandings`/`leaveStandings`), `src/ui/homeMenu.ts`(운영 > 순위표), `src/shared/types.ts`(`TeamRecord` 선택 필드).
 
 ### 검증 (모두 통과)
-- `friendly-screen` **25검사** · `friendly-squad` 11검사 · `friendly-result` **18검사** — 레벨 −10 상대(Lv.7~10), 3마리 선택/1·2·3 순서, 위 트레이너 2명/VS 상단/안내 아래/상단 게이지·규칙 없음, **3판 2선 기록칸(0승 0패·3칸)**, 아이템 이름 12px, 1차전 뒤 `1승 0패` 화면 복귀, 2차전 승리 뒤 1,000G·`friendlyDone:1:1`·저녁(밤), 3마리 스쿼드 확정.
+- `friendly-screen` **26검사** · `friendly-squad` 11검사 · `friendly-result` **18검사** — 레벨 −10 상대(Lv.7~10), 3마리 선택/1·2·3 순서, 위 트레이너 2명/VS 상단/안내 아래/상단 게이지·규칙 없음, **3판 2선 기록칸(0승 0패·3칸)**, 아이템 이름 12px, 1차전 뒤 `1승 0패` 화면 복귀, 2차전 승리 뒤 1,000G·`friendlyDone:1:1`·저녁(밤), 3마리 스쿼드 확정.
 - `friendly-trainer-image` 11검사 — 리그 설정 트레이너 초상화가 위(오른쪽)에 뜨고(로드 width>0), 플레이어 초상화 자리, 이름 2명, VS 상단, 브레이브 양쪽 Lv.50.
 - `match-day` 19검사 — 경기 버튼(오른쪽 아래·가로 sidebar·스카이 말판 없이 30px 글자), 초기화 버튼 왼쪽 위, 훈련/배틀/외출 3탭 잠금, 안내 팝업, 친선전 화면 왕복.
 - `match-after` 11검사 — 결과 [확인] 뒤 경기 버튼 숨김·3탭 잠금 해제·밤·1,500G·완료 플래그.

@@ -1,0 +1,12 @@
+{
+  "checks": {
+    "dayChanged": true,
+    "periodReset": true,
+    "fatigueZero": true,
+    "centerClosed": true,
+    "farmShown": true
+  },
+  "failed": [],
+  "day": 4,
+  "period": "낮"
+}

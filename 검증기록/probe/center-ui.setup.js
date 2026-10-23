@@ -61,6 +61,8 @@
     return box.width > 250 && Math.abs(box.width - box.height) < 2;
   });
   checks.servicesNoRows = document.querySelectorAll('.center-row').length === 0;
+  checks.healIcon = Boolean(cards[0].querySelector('.art-choice-label .turn-hourglass'));
+  checks.hospitalNoIcon = !cards[1].querySelector('.art-choice-label .turn-hourglass');
   checks.cardSubs =
     cards.map((card) => card.querySelector('.art-choice-sub')?.textContent).join('|') ===
     '포켓몬의 피로도를 회복합니다.|포켓몬의 부상을 치료합니다.';
@@ -69,14 +71,16 @@
   await wait(100);
   checks.healDetail =
     document.querySelector('.center-title')?.textContent === '회복' &&
+    Boolean(document.querySelector('.center-title .turn-hourglass')) &&
     document.querySelectorAll('.center-row').length === 2 &&
     Boolean(document.querySelector('.center-service-card'));
   const day0 = window.__pbl.career.player.day;
+  const period0 = window.__pbl.career.player.period;
   document.querySelector(`.center-row[data-mon="${career.owned[0].id}"] [data-action="heal"]`).click();
   await wait(500);
   checks.healFatigue = window.__pbl.career.owned[0].fatigue === 0;
-  checks.healNoTurn = window.__pbl.career.player.day === day0;
-  checks.healNotice = document.querySelector('.center-notice')?.textContent?.includes('회복') === true;
+  checks.healTurn = window.__pbl.career.player.day === day0 && window.__pbl.career.player.period === '황혼' && period0 === '낮';
+  checks.healNotice = document.querySelector('.center-notice')?.textContent?.includes('1턴') === true;
 
   document.querySelector('[data-action="center-back"]').click();
   await wait(100);
@@ -92,6 +96,6 @@
   const after = window.__pbl.career.owned.find((mon) => mon.id === career.owned[1].id);
   checks.hospitalTurns = after.hospitalTurns === 3;
   checks.injuriesCleared = after.injuries.length === 0;
-  checks.hospitalNoTurn = window.__pbl.career.player.day === day0;
+  checks.hospitalNoTurn = window.__pbl.career.player.day === day0 && window.__pbl.career.player.period === '황혼';
   return done();
 })();

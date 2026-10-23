@@ -139,7 +139,14 @@ export class BattleHub {
       empty.hidden = false;
     });
     figure.append(img, empty);
-    card.append(figure, el('strong', 'art-choice-label', label));
+    const labelEl = el('strong', 'art-choice-label');
+    const clock = document.createElement('img');
+    clock.className = 'turn-hourglass';
+    clock.src = `${ASSET_BASE}ui/icons/timer-icon.png`;
+    clock.alt = '';
+    clock.draggable = false;
+    labelEl.append(clock, document.createTextNode(label));
+    card.append(figure, labelEl);
     card.addEventListener('click', () => {
       if (this.busy) return;
       window.removeEventListener('keydown', this.onKey, true);

@@ -1,5 +1,5 @@
 // 운영 > 포켓몬센터 (2026-10-23, 자료/계획/포켓몬센터.txt).
-// 회복/입원 카드를 고른 뒤 포켓몬을 고른다 (2026-10-23). 이용은 무료·턴 없음.
+// 회복/입원 카드를 고른 뒤 포켓몬을 고른다 (2026-10-23). 회복은 1턴, 입원은 턴 없이 3턴 뒤 퇴원.
 import type { CareerSaveV1, OwnedPokemon } from '../shared/types';
 import type { RosterEntry } from '../assets/roster';
 import { ASSET_BASE, portraitUrl } from '../assets/roster';
@@ -25,6 +25,8 @@ export interface CenterScreenOptions {
   career: CareerSaveV1;
   byKey: Map<string, RosterEntry>;
   onSave: (career: CareerSaveV1) => Promise<void>;
+  /** 회복 1턴: 날짜 전환까지 main 이 처리한다. null 이면 팝업이 닫힌 것 */
+  onHealTurn?: (career: CareerSaveV1) => Promise<CareerSaveV1 | null>;
   onClose: () => void;
 }
 
@@ -86,11 +88,14 @@ export class CenterScreen {
       this.phase === 'upgrade'
         ? `소지금 ${this.career.player.money.toLocaleString('ko-KR')}G`
         : service === 'heal'
-          ? `피로도를 ${centerHealAmount(this.career)} 회복합니다. (무료 · 턴 없음)`
+          ? `피로도를 ${centerHealAmount(this.career)} 회복합니다. (1턴 소모)`
           : service === 'hospital'
-            ? `부상을 치료하고 ${hospitalTurnsFor(this.career)}턴 입원합니다. (무료 · 턴 없음)`
+            ? `부상을 치료하고 ${hospitalTurnsFor(this.career)}턴 입원합니다. (턴 소모 없음)`
             : `회복 ${centerHealAmount(this.career)} · 입원 ${hospitalTurnsFor(this.career)}턴`;
-    titles.append(el('p', 'center-kicker', '운영 · 포켓몬센터'), el('h2', 'center-title', title), el('p', 'center-sub', sub));
+    const titleEl = el('h2', 'center-title');
+    if (service === 'heal') titleEl.append(this.hourglass());
+    titleEl.append(document.createTextNode(title));
+    titles.append(el('p', 'center-kicker', '운영 · 포켓몬센터'), titleEl, el('p', 'center-sub', sub));
     const actions = el('div', 'center-head-actions');
     if (this.phase === 'services') {
       const up = skyButton('업그레이드');
@@ -166,9 +171,12 @@ export class CenterScreen {
       empty.hidden = false;
     });
     figure.append(img, empty);
+    const labelEl = el('strong', 'art-choice-label');
+    if (kind === 'heal') labelEl.append(this.hourglass());
+    labelEl.append(document.createTextNode(label));
     card.append(
       figure,
-      el('strong', 'art-choice-label', label),
+      labelEl,
       el(
         'p',
         'art-choice-sub',
@@ -181,6 +189,16 @@ export class CenterScreen {
       this.render();
     });
     return card;
+  }
+
+  /** 턴을 쓰는 행동 표시 (모래시계) */
+  private hourglass(): HTMLImageElement {
+    const img = document.createElement('img');
+    img.className = 'turn-hourglass';
+    img.src = `${ASSET_BASE}ui/icons/timer-icon.png`;
+    img.alt = '';
+    img.draggable = false;
+    return img;
   }
 
   /** 회복/입원을 고른 다음 단계: 목장 포켓몬 중 대상 하나를 고른다. */
@@ -238,6 +256,13 @@ export class CenterScreen {
     if (!next) return;
     this.busy = true;
     try {
+      if (kind === 'heal' && this.options.onHealTurn) {
+        const advanced = await this.options.onHealTurn(next);
+        if (!advanced) return;
+        this.career = advanced;
+        this.notice = `${mon.nickname || '포켓몬'}의 피로도를 회복했습니다. (1턴)`;
+        return;
+      }
       await this.options.onSave(next);
       this.career = next;
       this.notice = kind === 'heal' ? `${mon.nickname || '포켓몬'}의 피로도를 회복했습니다.` : `${mon.nickname || '포켓몬'}을 입원시켰습니다.`;

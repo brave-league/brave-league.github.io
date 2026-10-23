@@ -50,6 +50,7 @@
     return box.width > 250 && Math.abs(box.width - box.height) < 2;
   });
   checks.noDescriptions = cards.every((card) => card.children.length === 2);
+  checks.icons = cards.every((card) => Boolean(card.querySelector('.art-choice-label .turn-hourglass')));
   const panelBox = document.querySelector('.battle-hub-panel').getBoundingClientRect();
   checks.panelFits = panelBox.top >= 0 && panelBox.bottom <= window.innerHeight + 1;
   checks.upgradeButton = Boolean(document.querySelector('[data-action="battle-upgrade"]'));

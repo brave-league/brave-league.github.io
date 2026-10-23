@@ -5,6 +5,7 @@
     "labelCentered": true,
     "squareFigure": true,
     "noDescriptions": true,
+    "icons": true,
     "panelFits": true,
     "upgradeButton": true,
     "upgradeOpens": true,
