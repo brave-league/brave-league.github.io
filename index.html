@@ -17,6 +17,37 @@
     <link rel="preload" as="image" href="./assets/ui/brave/login.png" fetchpriority="high" />
     <link rel="preload" as="image" href="./assets/ui/title-logo.png" fetchpriority="high" />
     <script>
+      // PWA(홈 화면 앱)로 켤 때 한 번 새로고침한다 (2026-10-23).
+      // 설치 앱은 이전 index.html/JS 를 캐시에서 그대로 켜서 남색 화면이 남는 경우가 있어,
+      // 세션당 1회만 쿼리를 붙여 network 경로로 다시 받고, 다시 받은 페이지에서 쿼리를 지운다.
+      (function () {
+        try {
+          var installedMode = ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay'].some(function (mode) {
+            return window.matchMedia && window.matchMedia('(display-mode: ' + mode + ')').matches;
+          });
+          var standalone = installedMode || window.navigator.standalone === true;
+          if (!standalone) return;
+          var url = new URL(window.location.href);
+          // Google 로그인 콜백 등 인증 파라미터가 있는 페이지는 건드리지 않는다.
+          if (url.searchParams.has('code') || url.searchParams.has('state') || url.searchParams.has('error')) return;
+          var key = 'pbl-pwa-launch-refresh';
+          if (window.sessionStorage.getItem(key) === '1') {
+            window.sessionStorage.removeItem(key);
+            if (url.searchParams.has('pbl_launch')) {
+              url.searchParams.delete('pbl_launch');
+              window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+            }
+            return;
+          }
+          window.sessionStorage.setItem(key, '1');
+          url.searchParams.set('pbl_launch', String(Date.now()));
+          window.location.replace(url.toString());
+        } catch (error) {
+          // sessionStorage·URL API 를 못 쓰는 환경이면 그냥 앱을 켠다.
+        }
+      })();
+    </script>
+    <script>
       // 1280×720 한 장(body)을 창에 꼭 맞게 확대·축소하는 배율. 첫 그림 전에 정하고 창 크기가 바뀌면 다시 잰다.
       (function () {
         var root = document.documentElement;

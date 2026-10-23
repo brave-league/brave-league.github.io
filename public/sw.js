@@ -2,13 +2,16 @@
 // GitHub Pages 는 모든 파일에 max-age=600(10분)만 줘서, 10분이 지나면 브라우저가 그림을 쓰기 전에 서버에 다시 물어본다.
 // 그 사이 스카이 UI(CSS 배경 조각)가 글자보다 늦게 뜨던 문제를 막으려고, assets/ 아래 파일은 한 번 받으면 여기서 바로 꺼내 쓴다.
 // - 버전: 등록 주소 ?v=<빌드 id>. 새로 배포하면 새 캐시(pbl-assets-<v>)로 갈아타고 옛 캐시는 지운다.
-// - assets/ 가 아닌 요청(index.html, 로그인·Supabase 등)은 건드리지 않는다.
+// - 화면 이동(HTML)은 network-first 로 새 index.html 을 받고, 실패할 때만 마지막 index.html 을 쓴다.
+// - assets/ 가 아닌 요청(로그인·Supabase 등)은 건드리지 않는다.
 const VERSION = new URL(self.location.href).searchParams.get('v') || 'dev';
 const CACHE = `pbl-assets-${VERSION}`;
 const SCOPE = new URL('./', self.location.href);
 
 // 설치할 때 미리 넣어 두는 작은 그림 (스카이 UI 조각·로그인 배경). 큰 계절 지도는 처음 쓸 때 담긴다.
+const INDEX = new URL('index.html', SCOPE).href;
 const PRECACHE = [
+  'index.html',
   ...['tl', 't', 'tr', 'l', 'c', 'r', 'bl', 'b', 'br'].map((p) => `assets/ui/home/sky/button-${p}.png`),
   ...[1, 2, 3, 4, 5].flatMap((n) => ['l', 'm', 'r'].map((p) => `assets/ui/home/sky/expanded_${n}-${p}.png`)),
   'assets/ui/brave/login.png',
@@ -47,7 +50,20 @@ self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin || !url.pathname.startsWith(`${SCOPE.pathname}assets/`)) return;
+  if (url.origin !== self.location.origin) return;
+  // 화면 이동(HTML)은 항상 네트워크에서 새로 받는다. 설치 앱이 옛 index.html 을 계속 켜는 것을 막는다.
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request, { cache: 'no-store' })
+        .then((response) => {
+          if (response.ok) caches.open(CACHE).then((cache) => cache.put(INDEX, response.clone())).catch(() => undefined);
+          return response;
+        })
+        .catch(async () => (await caches.match(INDEX)) || Response.error()),
+    );
+    return;
+  }
+  if (!url.pathname.startsWith(`${SCOPE.pathname}assets/`)) return;
   event.respondWith(
     caches.open(CACHE).then(async (cache) => {
       // 주소 뒤 ?v= 같은 꼬리(편집기 미리보기 등)는 무시하고 찾는다
