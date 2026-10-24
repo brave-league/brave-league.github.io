@@ -15,6 +15,203 @@
       "files": [
         "1-09. Iki Town _Day_.mp3"
       ]
+    },
+    "bgm:free-battle": {
+      "files": [
+        "24. Battle_ _Trainer_.mp3"
+      ]
+    },
+    "bgm:league-battle": {
+      "files": [
+        "60. Battle_ _Gym Leader_.mp3"
+      ]
+    },
+    "bgm:league-select": {
+      "files": [
+        "61. Battle_ _Gym Leader _ Switching Pokémon_.mp3"
+      ]
+    },
+    "bgm:final-select": {
+      "files": [
+        "96. Battle_ _Champion Cup _ Switching Pokémon_.mp3"
+      ]
+    },
+    "bgm:final-battle": {
+      "files": [
+        "95. Battle_ _Champion Cup_.mp3"
+      ]
+    },
+    "bgm:victory": {
+      "files": [
+        "25. Victory_ _Trainer_.mp3"
+      ]
+    },
+    "sfx:center-heal": {
+      "files": [
+        "20. Pokémon Healed.mp3"
+      ]
+    },
+    "sfx:level-up": {
+      "files": [
+        "12. Level Up_.mp3"
+      ]
+    },
+    "sfx:shiny": {
+      "files": [
+        "shiny.mp3"
+      ]
+    },
+    "sfx:flee": {
+      "files": [
+        "evasion.wav"
+      ]
+    },
+    "move:electric": {
+      "files": [
+        "status_paralyzed.mp3",
+        "Thunder Fang.mp3"
+      ]
+    },
+    "move:ice": {
+      "files": [
+        "status_frozen.mp3"
+      ]
+    },
+    "move:fire": {
+      "files": [
+        "status_burned.mp3"
+      ]
+    },
+    "move:poison": {
+      "files": [
+        "status_poisoned.mp3"
+      ]
+    },
+    "sfx:failure": {
+      "files": [
+        "51. Goldenrod Game Corner _Retire_.mp3"
+      ]
+    },
+    "sfx:defeat": {
+      "files": [
+        "51. Goldenrod Game Corner _Retire_.mp3"
+      ]
+    },
+    "sfx:success": {
+      "files": [
+        "12. Level Up_.mp3"
+      ]
+    },
+    "sfx:great-success": {
+      "files": [
+        "12. Level Up_.mp3"
+      ]
+    },
+    "sfx:purchase": {
+      "files": [
+        "bump.mp3"
+      ]
+    },
+    "sfx:ball-shake": {
+      "files": [
+        "pokeball_shaking.mp3"
+      ]
+    },
+    "sfx:ball-stop": {
+      "files": [
+        "pokeball_stop.mp3"
+      ]
+    },
+    "sfx:ball-open": {
+      "files": [
+        "ballout.mp3"
+      ]
+    },
+    "sfx:ball-return": {
+      "files": [
+        "pokeball_sound_effects_mp3cut_2.mp3"
+      ]
+    },
+    "move:normal": {
+      "files": [
+        "Slash.mp3"
+      ]
+    },
+    "move:dark": {
+      "files": [
+        "X Scissor.mp3"
+      ]
+    },
+    "move:bug": {
+      "files": [
+        "Bug Bite.mp3"
+      ]
+    },
+    "move:dragon": {
+      "files": [
+        "Dragon Tail.mp3"
+      ]
+    },
+    "move:ghost": {
+      "files": [
+        "Lick.mp3"
+      ]
+    },
+    "move:fighting": {
+      "files": [
+        "Cross Chop part 2.mp3",
+        "Karate Chop.mp3"
+      ]
+    },
+    "move:psychic": {
+      "files": [
+        "Calm Mind.mp3"
+      ]
+    },
+    "move:fairy": {
+      "files": [
+        "Aqua Ring.mp3"
+      ]
+    },
+    "move:steel": {
+      "files": [
+        "Metal Claw.mp3"
+      ]
+    },
+    "move:ground": {
+      "files": [
+        "Mud Bomb part 2.mp3"
+      ]
+    },
+    "move:rock": {
+      "files": [
+        "Rock Smash.mp3"
+      ]
+    },
+    "move:flying": {
+      "files": [
+        "Aerial Ace.mp3"
+      ]
+    },
+    "move:grass": {
+      "files": [
+        "Slash.mp3"
+      ]
+    },
+    "move:water": {
+      "files": [
+        "water-splashing-alpha.mp3"
+      ]
+    },
+    "bgm:title-battle": {
+      "files": [
+        "24. Battle_ _Trainer_.mp3"
+      ]
+    },
+    "bgm:title-tab": {
+      "files": [
+        "61. Battle_ _Gym Leader _ Switching Pokémon_.mp3"
+      ]
     }
   }
 }

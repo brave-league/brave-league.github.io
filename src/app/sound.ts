@@ -3,7 +3,7 @@
 // 소리 크기는 전역(설정 팝업) × 카테고리별(개발자 설정)로 곱한다. 아직 실제 음원이 없으면 조용히 넘어간다.
 import { ASSET_BASE } from '../assets/roster';
 
-export type SoundKind = 'bgm' | 'sfx';
+export type SoundKind = 'bgm' | 'sfx' | 'move';
 
 export interface SoundCategory {
   id: string;
@@ -42,7 +42,29 @@ export const SOUND_CATEGORIES: SoundCategory[] = [
   { id: 'shiny', kind: 'sfx', ko: '이로치', desc: '이로치를 만났을 때' },
   { id: 'injury', kind: 'sfx', ko: '부상', desc: '부상 발생' },
   { id: 'turn', kind: 'sfx', ko: '턴 진행', desc: '날짜·시간이 넘어갈 때' },
-  { id: 'cry', kind: 'sfx', ko: '포켓몬 울음소리', desc: '포켓몬이 등장·기절할 때 (울음소리 볼륨 사용)' },
+  { id: 'ball-shake', kind: 'sfx', ko: '볼 흔들림', desc: '사파리 볼이 흔들릴 때마다' },
+  { id: 'ball-stop', kind: 'sfx', ko: '볼 멈춤', desc: '사파리 볼이 흔들림을 멈췄을 때' },
+  { id: 'ball-open', kind: 'sfx', ko: '볼에서 나올 때', desc: '배틀에서 포켓몬이 볼에서 나올 때' },
+  { id: 'ball-return', kind: 'sfx', ko: '볼로 들어갈 때', desc: '배틀에서 포켓몬이 볼로 들어갈 때' },
+  { id: 'normal', kind: 'move', ko: '노말', desc: '노말 타입 기술이 발동할 때' },
+  { id: 'fire', kind: 'move', ko: '불꽃', desc: '불꽃 타입 기술이 발동할 때' },
+  { id: 'water', kind: 'move', ko: '물', desc: '물 타입 기술이 발동할 때' },
+  { id: 'electric', kind: 'move', ko: '전기', desc: '전기 타입 기술이 발동할 때' },
+  { id: 'grass', kind: 'move', ko: '풀', desc: '풀 타입 기술이 발동할 때' },
+  { id: 'ice', kind: 'move', ko: '얼음', desc: '얼음 타입 기술이 발동할 때' },
+  { id: 'fighting', kind: 'move', ko: '격투', desc: '격투 타입 기술이 발동할 때' },
+  { id: 'poison', kind: 'move', ko: '독', desc: '독 타입 기술이 발동할 때' },
+  { id: 'ground', kind: 'move', ko: '땅', desc: '땅 타입 기술이 발동할 때' },
+  { id: 'flying', kind: 'move', ko: '비행', desc: '비행 타입 기술이 발동할 때' },
+  { id: 'psychic', kind: 'move', ko: '에스퍼', desc: '에스퍼 타입 기술이 발동할 때' },
+  { id: 'bug', kind: 'move', ko: '벌레', desc: '벌레 타입 기술이 발동할 때' },
+  { id: 'rock', kind: 'move', ko: '바위', desc: '바위 타입 기술이 발동할 때' },
+  { id: 'ghost', kind: 'move', ko: '고스트', desc: '고스트 타입 기술이 발동할 때' },
+  { id: 'dragon', kind: 'move', ko: '드래곤', desc: '드래곤 타입 기술이 발동할 때' },
+  { id: 'dark', kind: 'move', ko: '악', desc: '악 타입 기술이 발동할 때' },
+  { id: 'steel', kind: 'move', ko: '강철', desc: '강철 타입 기술이 발동할 때' },
+  { id: 'fairy', kind: 'move', ko: '페어리', desc: '페어리 타입 기술이 발동할 때' },
+
 ];
 
 export interface AudioManifest {
@@ -184,6 +206,85 @@ export class SoundManager {
     await this.bgm.play().catch(() => undefined);
   }
 
+  /** PokemonCries 자동 매칭 파일. 한 번 받아 캐시하고, 울음소리는 겹치지 않게 순서대로 재생한다. */
+  private cryFiles: Record<string, string> | null = null;
+  private cryTask: Promise<Record<string, string>> | null = null;
+  private cryQueue: string[] = [];
+  private crying = false;
+
+  /** 첫 배틀 전에 울음소리 목록만 미리 받아 둔다. */
+  preloadCries(): void {
+    void this.loadCryFiles();
+  }
+
+  async playCry(dataId: string): Promise<void> {
+    const files = await this.loadCryFiles();
+    let file = files[dataId];
+    // 메가진화 등 dataId 에 붙은 모습은 가장 긴 기본 종 울음소리로 대체한다.
+    if (!file) {
+      const target = dataId.toLowerCase().replace(/[^a-z0-9]/g, '');
+      let best = 0;
+      for (const [key, candidate] of Object.entries(files)) {
+        const normalized = key.toLowerCase().replace(/[^a-z0-9]/g, '');
+        if (normalized.length >= 3 && target.startsWith(normalized) && normalized.length > best) {
+          best = normalized.length;
+          file = candidate;
+        }
+      }
+    }
+    if (!file) return;
+    this.cryQueue.push(file);
+    if (this.cryQueue.length > 6) this.cryQueue.splice(0, this.cryQueue.length - 6);
+    this.drainCries();
+  }
+
+  private loadCryFiles(): Promise<Record<string, string>> {
+    if (this.cryFiles) return Promise.resolve(this.cryFiles);
+    if (this.cryTask) return this.cryTask;
+    this.cryTask = (async () => {
+      try {
+        const response = await fetch(`${ASSET_BASE}audio/cries.json`);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = (await response.json()) as { files?: Record<string, string> };
+        const files: Record<string, string> = {};
+        for (const [id, file] of Object.entries(data.files ?? {})) {
+          if (typeof file === 'string') files[id] = file;
+        }
+        this.cryFiles = files;
+        return files;
+      } catch {
+        this.cryFiles = {};
+        return this.cryFiles;
+      }
+    })();
+    return this.cryTask;
+  }
+
+  private drainCries(): void {
+    if (this.crying) return;
+    const file = this.cryQueue.shift();
+    if (!file) return;
+    this.crying = true;
+    const audio = new Audio(`${ASSET_BASE}audio/cries/${encodeURIComponent(file)}`);
+    audio.volume = Math.max(0, Math.min(1, this.master.cry / 100));
+    const next = (): void => {
+      this.crying = false;
+      this.drainCries();
+    };
+    audio.addEventListener('ended', next, { once: true });
+    audio.addEventListener('error', next, { once: true });
+    void audio.play().catch(next);
+  }
+
+  async playMoveSfx(type: string): Promise<void> {
+    const id = type.toLowerCase();
+    const file = await this.pickFile('move', id);
+    if (!file) return;
+    const audio = new Audio(file);
+    audio.volume = this.volumeFor('move', id);
+    await audio.play().catch(() => undefined);
+  }
+
   async playSfx(id: string): Promise<void> {
     const file = await this.pickFile('sfx', id);
     if (!file) return;
@@ -216,7 +317,7 @@ export class SoundManager {
   }
 
   private volumeFor(kind: SoundKind, id: string): number {
-    const master = kind === 'bgm' ? this.master.bgm : id === 'cry' ? this.master.cry : this.master.sfx;
+    const master = kind === 'bgm' ? this.master.bgm : this.master.sfx;
     return Math.max(0, Math.min(1, (master / 100) * (this.categoryVolume(id) / 100)));
   }
 

@@ -79,6 +79,30 @@
 - 에셋: `public/assets/ui/character/{male,female}-full.png`·`{male,female}-portrait.png`.
 - 검증: `character-select` **15검사**(표시·제목·그림 2·확인 문구·아니오 복귀·이름 입력/확인/복귀·로딩 막·예→스타팅·reveal·목장·portrait·player.name), 캡처 `character-select.png`·`character-confirm.png`·`character-name.png`·`character-name-confirm.png`·후보 `character-layout-a/b/c.png`, `typecheck`·`build`.
 
+### 2026-10-24: 사파리 볼 흔들림/멈춤 · 이로치 출현 효과음
+- 효과음 탭에 `볼 흔들림`(`ball-shake`), `볼 멈춤`(`ball-stop`) 추가. 흔들림마다 `ball-shake`, 흔들림이 끝나면 `ball-stop` 1회.
+- 기존 `이로치`(`shiny`) 카테고리를 사파리 맵 입장 시 **이로치가 출현했을 때 1회** 재생.
+- 효과음 탭 18종. `safari-catch` 50검사, `typecheck`·`build`.
+
+### 2026-10-24: 배틀 효과음 동시재생 · 볼 등장/회수 효과음
+- 배틀 중 기술효과음(`playMoveSfx`)은 큐에 넣지 않고 **매 발동마다 새 Audio 로 동시 재생**한다.
+- 효과음 탭에 `볼에서 나올 때`(`ball-open`), `볼로 들어갈 때`(`ball-return`) 카테고리를 추가했다.
+- `Game`의 교체 연출 `swap`이 **wait 가 끝나 실제로 시작되는 순간** `onBall('release'|'recall')`을 호출한다. 시작 시 양쪽 방출, 교체 시 회수→방출, 기절 후 재등장 시 방출. demo(CPU)는 무음.
+- 효과음 탭 16종, 기술효과음 탭 18종. 검증: `casino` 45검사, `typecheck`·`build`.
+
+### 2026-10-24: 기술효과음 (18타입) 개발자 탭
+- 개발자 설정에 **기술효과음** 탭을 새로 만들었다(기존 효과음 목록과 분리). 18타입 카드마다 드래그/클릭 업로드·여러 파일 랜덤·개별 볼륨·미리듣기/삭제.
+- 업로드는 `POST /__dev/audio` kind `move`, 경로 `public/assets/audio/move/<type>/`. manifest 키 `move:<type>`.
+- 재생 시점은 **시전 시작(act 이전)이 아니라 실제 발동 `act` 이벤트**다. `Game.onMove` → `sound.playMoveSfx(move.type)`. CPU demo에서는 재생하지 않는다.
+- 검증: `기술효과음` 탭 18카드, 업로드 200(move/fire), `typecheck`·`build`.
+
+### 2026-10-24: 포켓몬 울음소리 자동 매칭
+- 개발자 효과음 탭의 `포켓몬 울음소리` 항목은 삭제했다. 울음소리는 설정의 울음소리 볼륨만 쓴다.
+- `npm run cries`(`scripts/pokemon-cries.mjs`)가 `자료/sound/PokemonCries/*.wav`를 `public/assets/audio/cries/`로 복사하고, `roster.json`의 `dataId`와 파일명을 맞춰 `public/assets/audio/cries.json`을 만든다. 지역폼·메가 등은 가장 긴 기본 종 울음소리로 대체한다.
+- 868개 파일 / 859종 매칭. 파일이 없는 224종(토게피·9세대 일부 등)은 조용히 넘어간다.
+- `Game`의 `onEntry` 콜백으로 **배틀 시작 시 양쪽 등장**과 **교체·강제교체·기절 후 재등장** 때만 재생한다. 울음소리는 겹치지 않게 큐로 순서 재생. CPU 헤드리스 시뮬(demo)에서는 재생하지 않는다.
+- 검증: cries.json 200·859종, bulbasaur.wav 200, `typecheck`·`build`.
+
 ### 2026-10-24: 카지노(지하투기장) 카드 밀림 수정
 - 카드의 **특성·도구 설명 영역만** 남는 높이에 맞춰 스크롤한다. 내용이 카드 UI 안에 들어오면 스크롤바가 뜨지 않고 전부 보이며, 넘칠 때만 스크롤된다.
 - 육각형 능력치를 **2개씩 3줄**(HP·공격 / 방어·특공 / 특방·스피드)로 바꿔 세로 공간을 줄였다. 능력치·기술·팀 선택은 카드 아래에 고정.
@@ -87,16 +111,16 @@
 - 검증: `casino` **45검사**(cardsInfo·pickFits·startFits·descScroll 포함), 캡처 `arena-layout.png`, `typecheck`·`build`.
 
 ### 2026-10-23: 사운드 시스템 · 개발자 배경음/효과음 · 로그인 사운드 설정
-- `src/app/sound.ts`: 카테고리별 BGM/SFX, `public/assets/audio/manifest.json`, 여러 파일이면 **랜덤 재생**. 전역 볼륨(`pbl-audio-settings`) × 카테고리 볼륨(`pbl-audio-mix`). 울음소리 카테고리는 전역 `cry` 볼륨 사용.
-- 개발자 설정에 **배경음/효과음 탭**: 카테고리 카드마다 드래그/클릭 업로드(여러 개), 파일 목록·미리듣기·삭제, 개별 볼륨 슬라이더. 업로드는 `POST /__dev/audio`가 `public/assets/audio/<kind>/<category>/`와 manifest를 갱신.
-- 카테고리: BGM 로그인·홈·센터·사파리·훈련·아르바이트·지하투기장·**프리배틀 중·타이틀매치 탭·타이틀매치 배틀 중·리그 포켓몬 선택·리그 배틀 중·결승전 포켓몬 선택·결승전 배틀 중**·승리 / SFX 클릭·회복·레벨업·성공·대성공·실패·패배·구매·포획·볼·도망·이로치·부상·턴·울음소리.
+- `src/app/sound.ts`: 카테고리별 BGM/SFX, `public/assets/audio/manifest.json`, 여러 파일이면 **랜덤 재생**. 전역 볼륨(`pbl-audio-settings`) × 카테고리 볼륨(`pbl-audio-mix`). 울음소리는 별도 PokemonCries 자동 매칭으로 재생한다.
+- 개발자 설정에 **배경음/효과음/기술효과음 탭**: 카테고리 카드마다 드래그/클릭 업로드(여러 개), 파일 목록·미리듣기·삭제, 개별 볼륨 슬라이더. 업로드는 `POST /__dev/audio`가 `public/assets/audio/<kind>/<category>/`와 manifest를 갱신.
+- 카테고리: BGM 로그인·홈·센터·사파리·훈련·아르바이트·지하투기장·**프리배틀 중·타이틀매치 탭·타이틀매치 배틀 중·리그 포켓몬 선택·리그 배틀 중·결승전 포켓몬 선택·결승전 배틀 중**·승리 / SFX 클릭·회복·레벨업·성공·대성공·실패·패배·구매·포획·볼·도망·이로치·부상·턴.
 - 로그인 왼쪽 위 톱니 → **사운드 설정만**(배경음/효과음/울음소리 0~100). 홈 설정 팝업은 같은 슬라이더 + 타이틀/세이브 초기화.
 - 재생 연결: 로그인·홈·센터·사파리·훈련·아르바이트·투기장·타이틀·배틀 BGM, 회복/레벨업/성공/대성공/실패/패배/포획/도망/부상/턴/클릭 SFX. 음원이 없으면 조용히 넘어간다.
 - 검증: `sound-dev` 6검사(탭·15 BGM 카드·볼륨·드롭존), `login-settings` 5검사(사운드만·타이틀/초기화 없음), 업로드 200·manifest 1파일 확인 후 테스트 파일 삭제. 캡처 `dev-bgm-panel.png`·`dev-sfx-panel.png`·`login-sound-settings.png`, `typecheck`·`build`.
 
 ### 2026-10-23: 홈 설정 팝업 (톱니바퀴)
 - 홈 왼쪽 위 모서리에 `gear.png`(→ `public/assets/ui/home/gear.png`) 버튼. 기존 '세이브 초기화 후 타이틀로' 버튼은 없애고 설정 안으로 옮겼다.
-- 설정 팝업: **배경음·효과음·울음소리** 0~100 슬라이더 + 옆 숫자. 사운드는 아직 미연결(UI만), 값은 localStorage에만 보관. 아래 `타이틀로`(세이브 유지, 로그인/타이틀로), 맨 아래 `세이브 초기화`.
+- 설정 팝업: **배경음·효과음·울음소리** 0~100 슬라이더 + 옆 숫자. 값은 사운드 매니저에 연결되고 localStorage에도 보관된다. 아래 `타이틀로`(세이브 유지, 로그인/타이틀로), 맨 아래 `세이브 초기화`.
 - 세이브 초기화는 **두 번 확인**: '세이브를 초기화하면 다시 되돌릴 수 없습니다. 정말로 하시겠습니까?' → '세이브 초기화에 동의하십니까?' 둘 다 `예`여야 삭제·타이틀. `아니오`면 설정 유지.
 - 검증: `settings` 9검사(톱니·슬라이더 3·0~100·문구·예/아니오·두 번째 확인·취소 유지), 캡처 `settings-popup.png`·`settings-confirm.png`, `typecheck`·`build`.
 

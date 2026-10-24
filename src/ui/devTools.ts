@@ -50,7 +50,7 @@ import type { RosterEntry } from '../assets/roster';
 import { typeBadge } from './selectScreen';
 
 /** 개발자 모드의 탭 */
-type DevTab = 'move' | 'map' | 'duration' | 'ailment' | 'theme' | 'league' | 'title' | 'news' | 'center' | 'battle' | 'bgm' | 'sfx';
+type DevTab = 'move' | 'map' | 'duration' | 'ailment' | 'theme' | 'league' | 'title' | 'news' | 'center' | 'battle' | 'bgm' | 'sfx' | 'move-sfx';
 
 const SAVE_URL = '/__dev/move-settings';
 const SAVE_DELAY_MS = 400;
@@ -274,6 +274,7 @@ export class DevTools {
   /** 개발자 설정: 배경음·효과음 파일/개별 볼륨 (2026-10-23) */
   readonly bgmPanel: SoundDevPanel;
   readonly sfxPanel: SoundDevPanel;
+  readonly moveSfxPanel: SoundDevPanel;
   /** 지금 보고 있는 탭 */
   private mode: DevTab = 'move';
   private tabButtons: Array<[DevTab, HTMLButtonElement]> = [];
@@ -325,6 +326,7 @@ export class DevTools {
     });
     this.bgmPanel = new SoundDevPanel('bgm');
     this.sfxPanel = new SoundDevPanel('sfx');
+    this.moveSfxPanel = new SoundDevPanel('move');
     this.battleImages = new UiImageDevPanel({
       title: '배틀 그림',
       hint: '프리배틀·타이틀매치 카드 그림을 끌어다 놓거나 칸을 클릭하세요. PNG로 변환해 public/assets/ui/battle에 저장합니다.',
@@ -352,6 +354,7 @@ export class DevTools {
       this.battleImages.root,
       this.bgmPanel.root,
       this.sfxPanel.root,
+      this.moveSfxPanel.root,
     );
     this.root.hidden = true;
     document.body.append(this.root);
@@ -385,6 +388,7 @@ export class DevTools {
       ['battle', '배틀', '배틀 팝업의 프리배틀·타이틀매치 카드 그림을 올립니다'],
       ['bgm', '배경음', '로그인·홈·배틀 등 배경음 파일을 여러 개 올리고 볼륨을 조절합니다'],
       ['sfx', '효과음', '회복·레벨업·성공/실패 등 효과음 파일을 여러 개 올리고 볼륨을 조절합니다'],
+      ['move-sfx', '기술효과음', '18타입 기술이 실제로 발동할 때 재생할 효과음을 타입별로 올립니다'],
     ];
     for (const [mode, label, hint] of options) {
       const button = el('button', 'segment', label);
@@ -415,6 +419,7 @@ export class DevTools {
     this.battleImages.root.hidden = mode !== 'battle';
     this.bgmPanel.root.hidden = mode !== 'bgm';
     this.sfxPanel.root.hidden = mode !== 'sfx';
+    this.moveSfxPanel.root.hidden = mode !== 'move-sfx';
     if (mode === 'map') this.mapPanel.refresh();
     if (mode === 'duration') this.durationPanel.refresh();
     if (mode === 'ailment') this.ailmentPanel.refresh();
@@ -426,6 +431,7 @@ export class DevTools {
     if (mode === 'battle') this.battleImages.refresh();
     if (mode === 'bgm') void this.bgmPanel.refresh();
     if (mode === 'sfx') void this.sfxPanel.refresh();
+    if (mode === 'move-sfx') void this.moveSfxPanel.refresh();
     // 리그 설정·타이틀 매치는 자동 저장이 아니라 [저장] 버튼으로 쓴다
     this.setStatus(
       mode === 'league'
@@ -436,7 +442,7 @@ export class DevTools {
             ? '뉴스는 [미리보기]·[주간 4건 예시]로 팝업을 확인합니다'
             : mode === 'center' || mode === 'battle'
               ? '그림을 끌어다 놓거나 칸을 클릭해 올립니다'
-              : mode === 'bgm' || mode === 'sfx'
+              : mode === 'bgm' || mode === 'sfx' || mode === 'move-sfx'
                 ? '음원을 끌어다 놓거나 카드를 클릭해 올립니다 (여러 개면 랜덤 재생)'
               : '바꾸면 자동으로 저장됩니다',
     );

@@ -308,9 +308,11 @@ export class SafariCatchUi {
       void ballObj.offsetWidth;
       ballObj.classList.add('is-shaking');
       ballObj.dataset.shakes = String(i + 1);
+      void sound.playSfx('ball-shake');
       await wait(620);
     }
     ballObj.classList.remove('is-shaking');
+    void sound.playSfx('ball-stop');
     this.phase = 'result';
     if (outcome.caught) {
       // 5) 성공: 별 + '포획 성공!' → 맵에서 사라지고 세이브에 추가

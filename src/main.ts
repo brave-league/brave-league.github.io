@@ -270,6 +270,7 @@ async function main(): Promise<void> {
         if (entry) urls.push(portraitUrl(entry, mon.shiny, mon.gender === 'female'));
       }
       void preloadImages(urls);
+      sound.preloadCries();
       // 탭 화면 코드와 그 화면의 대표 그림을 백그라운드에서 받아 둔다.
       void import('./app/partTime').then(({ PART_TIME_JOBS }) =>
         preloadImages(PART_TIME_JOBS.map((job) => `${ASSET_BASE}ui/parttime/${job.id}.png`)),
@@ -1546,6 +1547,7 @@ async function main(): Promise<void> {
       screen.enterSafari({ key: map.id, image: safariMapImage(map) }, mons.map((mon) => mon.owned), periodOf(now.player));
       screen.show();
     });
+    if (mons.some((mon) => mon.owned.shiny)) void sound.playSfx('shiny');
   }
 
   /**
@@ -2280,7 +2282,14 @@ async function main(): Promise<void> {
     preloadItemIcons([...itemsOf(left), ...itemsOf(right)]);
     // 고른 맵의 그림이 아직 오는 중이면, 배틀이 시작되기 전에 마저 받는다 (빈 배경으로 시작하지 않게).
     await ensureMapImage(currentMap());
-    game = new Game(await Promise.all([loadTeam(left), loadTeam(right)]), onFinish);
+    game = new Game(
+      await Promise.all([loadTeam(left), loadTeam(right)]),
+      onFinish,
+      false,
+      (pokemon) => void sound.playCry(pokemon.entry.dataId ?? pokemon.entry.key),
+      (move) => void sound.playMoveSfx(move.type),
+      (kind) => void sound.playSfx(kind === 'release' ? 'ball-open' : 'ball-return'),
+    );
     game.debug = debug;
     // 이 배틀의 연출(fx)을 붙인다. 배틀 안의 사건(피해·랭크·상태이상·기절)이 여기로 흘러 들어간다.
     game.fx = fx;

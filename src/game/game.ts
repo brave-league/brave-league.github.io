@@ -338,6 +338,9 @@ export class Game implements Battle {
     lineup: [SideSetup, SideSetup],
     private readonly onFinish: () => void,
     readonly demo = false,
+    private readonly onEntry?: (pokemon: Pokemon) => void,
+    private readonly onMove?: (move: MoveDef) => void,
+    private readonly onBall?: (kind: 'release' | 'recall') => void,
   ) {
     this.setups = [toTeam(lineup[0]), toTeam(lineup[1])];
     this.reset();
@@ -425,6 +428,7 @@ export class Game implements Battle {
     this.fighters[1].foe = this.fighters[0];
     // 개전: 양쪽 모두 볼에서 나온다 (연출만 하고 판정은 막지 않는다, 기술시연은 걸지 않는다).
     for (const fighter of this.fighters) this.startSwap(fighter, 'release');
+    if (!this.demo) for (const fighter of this.fighters) this.onEntry?.(fighter);
     this.replaceReason = 'faint';
     this.leaving = [null, null];
     this.passing = [false, false];
@@ -800,6 +804,7 @@ export class Game implements Battle {
           break;
         case 'act':
           // 시전 준비가 끝나 기술이 발동하는 순간: 머리 위에 기술명을 글자 + 팝업으로 띄운다.
+          if (!this.demo) this.onMove?.(event.move);
           this.moveNameFx(fighter, event.move);
           // 근거리 기술은 '닿는 시간' 이펙트를 쓰지 않고 시작하자마자 닿는다.
           // (근거리 기술과 변화기는 발동하는 시간에, 시간이동·순간이동·일시무적형은 몸이 사라지는 시간에 닿는다.)
@@ -917,6 +922,10 @@ export class Game implements Battle {
         if (swap.wait > 0) {
           swap.wait--;
           continue;
+        }
+        if (!swap.started) {
+          swap.started = true;
+          this.onBall?.(swap.kind);
         }
         if (++swap.tick >= swapTicks(swap.kind)) member.swap = null;
       }
@@ -1265,7 +1274,7 @@ export class Game implements Battle {
    * 날씨·필드는 나중에 건 쪽의 것으로 남으므로, 느린 쪽이 그것을 가져간다.
    */
   private startSwap(who: Pokemon, kind: 'release' | 'recall', wait = 0): void {
-    who.swap = this.demo ? null : { kind, tick: 0, wait };
+    who.swap = this.demo ? null : { kind, tick: 0, wait, started: false };
   }
 
   /**
@@ -1347,6 +1356,7 @@ export class Game implements Battle {
     const foe = this.fighters[1 - side];
     this.updateSuppression();
     if (this.demo) return;
+    this.onEntry?.(incoming);
     this.applyIllusion(incoming);
     this.float(incoming, `${incoming.shownName} 등장`, COLOR.note, 20);
 

@@ -321,6 +321,13 @@ node scripts/resize-map-bg.mjs
 - `character-layout-a/b/c.png`: 선택 전 비교 후보(A 대칭·B 밀착·C 카드).
 - `character-select` 15검사(예→이름 입력→확인, 아니오→복귀, `player.portrait`·`player.name` 저장), `typecheck`·`build`.
 
+## 포켓몬 울음소리 자동 매칭 (2026-10-24)
+
+- `npm run cries`: PokemonCries wav 복사 + roster dataId 매칭 → `audio/cries.json`(859종).
+- 개발자 효과음의 울음소리 항목 제거, 설정의 울음소리 볼륨만 사용.
+- 배틀 시작·교체 등장(`Game.onEntry`)에서만 큐로 재생, CPU demo는 무음.
+- 파일 없는 224종은 무음. `typecheck`·`build`.
+
 ## 카지노 카드 밀림 수정 (2026-10-24)
 
 - `arena-layout.png`: 능력치 2×3, 설명이 UI 안에 들어오면 스크롤 없이 전부 표시, 팀 선택 버튼 고정.
@@ -328,10 +335,29 @@ node scripts/resize-map-bg.mjs
 - 스크롤바는 10px 라운드 블루 썸으로 전역 통일.
 - `casino` **45검사**(pickFits·startFits·descScroll), `typecheck`·`build`.
 
+## 사파리 볼·이로치 효과음 (2026-10-24)
+
+- `dev-sfx-panel.png`: 효과음 18종(볼 흔들림·볼 멈춤 포함).
+- 흔들림마다 `ball-shake`, 흔들림 종료 `ball-stop`, 이로치 출현 시 `shiny` 1회.
+- `safari-catch` 50검사, `typecheck`·`build`.
+
+## 배틀 효과음 동시재생 · 볼 사운드 (2026-10-24)
+
+- `dev-sfx-panel.png`: 효과음 16종(볼에서 나올 때·볼로 들어갈 때 포함).
+- 기술효과음은 발동마다 동시 재생, 볼 사운드는 교체 연출이 실제 시작될 때(`swap.started`) 재생.
+- `casino` 45검사, `typecheck`·`build`.
+
+## 기술효과음 18타입 (2026-10-24)
+
+- `dev-move-sfx-panel.png`: 개발자 설정 `기술효과음` 탭, 18타입 카드·업로드·개별 볼륨.
+- 업로드 kind `move` / `audio/move/<type>` / manifest `move:<type>`.
+- 재생은 `act`(실제 발동)에서만, 시전 시작에는 재생하지 않음.
+- `typecheck`·`build`.
+
 ## 사운드 · 개발자 배경음/효과음 (2026-10-23)
 
 - `dev-bgm-panel.png`: 개발자 설정 `배경음` 탭, 15개 카테고리·개별 볼륨·드래그/클릭 업로드·미리듣기/정지.
-- `dev-sfx-panel.png`: `효과음` 탭, 15개 카테고리(회복·레벨업·성공/대성공/실패·패배·포획·도망·울음소리 등).
+- `dev-sfx-panel.png`: `효과음` 탭, 16개 카테고리(회복·레벨업·성공/대성공/실패·패배·포획·도망·볼 등장/회수 등).
 - `login-sound-settings.png`: 로그인 왼쪽 위 톱니 → 사운드 설정만, 3개 슬라이더.
 - 업로드 `POST /__dev/audio` 200 → `public/assets/audio/bgm/login/test-tone.wav` + manifest 1파일 확인 후 테스트 파일 삭제.
 - `sound-dev` 6검사(15 BGM), `login-settings` 5검사, `typecheck`·`build`.

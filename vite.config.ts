@@ -568,9 +568,9 @@ function audioDevPlugin(): Plugin {
           .then((raw) => {
             const body: unknown = JSON.parse(raw);
             if (!isObject(body)) return reply(400, { error: '본문이 없습니다' });
-            const kind = body.kind === 'bgm' || body.kind === 'sfx' ? body.kind : null;
+            const kind = body.kind === 'bgm' || body.kind === 'sfx' || body.kind === 'move' ? body.kind : null;
             const category = String(body.category ?? '');
-            if (!kind) return reply(400, { error: 'kind는 bgm 또는 sfx' });
+            if (!kind) return reply(400, { error: 'kind는 bgm, sfx 또는 move' });
             if (!/^[a-z0-9-]+$/.test(category)) return reply(400, { error: 'category가 잘못됐습니다' });
             const original = path.basename(String(body.name ?? ''));
             const name = original.replace(/[^\p{L}\p{N}._ -]/gu, '_').trim().slice(0, 120);

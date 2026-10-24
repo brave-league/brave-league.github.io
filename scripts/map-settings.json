@@ -70,6 +70,16 @@
       },
       "viewFraction": 0.7
     },
+    "마스터 리그": {
+      "ko": "마스터 리그",
+      "field": {
+        "left": 93,
+        "top": 112,
+        "right": 1206,
+        "bottom": 1094
+      },
+      "viewFraction": 0.7
+    },
     "마을": {
       "ko": "마을",
       "field": {

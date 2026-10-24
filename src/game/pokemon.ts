@@ -395,7 +395,7 @@ export class Pokemon {
    * 교체는 **볼로 들어가기(회수) → 볼에서 나오기(방출)** 순서라, 들어오는 쪽은 wait 틱 동안
    * 앞 연출이 끝나기를 기다린다. 기다리는 동안 이 포켓몬은 필드에 없으므로 몸·링·그림자를 그리지 않는다
    */
-  swap: { kind: SwapKind; tick: number; wait: number } | null = null;
+  swap: { kind: SwapKind; tick: number; wait: number; started: boolean } | null = null;
   hurtTimer = 0;
   /** 지금 쓰고 있는 기술 */
   currentMove: MoveDef | null = null;

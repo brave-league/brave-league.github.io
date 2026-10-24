@@ -16,6 +16,7 @@
     "dev": "node scripts/dev.mjs",
     "dev:web": "vite",
     "typecheck": "tsc --noEmit",
+    "cries": "node scripts/pokemon-cries.mjs",
     "build": "tsc --noEmit && vite build",
     "start": "electron ."
   },

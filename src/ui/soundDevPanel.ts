@@ -52,13 +52,19 @@ export class SoundDevPanel {
     const card = el('div', 'sound-dev-card');
     const head = el('div', 'sound-dev-head');
     head.append(
-      el('h3', 'sound-dev-title', this.kind === 'bgm' ? '배경음 (BGM)' : '효과음 (SFX)'),
+      el(
+        'h3',
+        'sound-dev-title',
+        this.kind === 'bgm' ? '배경음 (BGM)' : this.kind === 'move' ? '기술 효과음 (18타입)' : '효과음 (SFX)',
+      ),
       el(
         'p',
         'sound-dev-hint',
         this.kind === 'bgm'
           ? '카테고리마다 여러 곡을 넣으면 랜덤으로 한 곡이 반복 재생됩니다. 볼륨은 곡별이 아니라 카테고리별입니다.'
-          : '카테고리마다 여러 개를 넣으면 그중 하나가 랜덤으로 한 번 재생됩니다.',
+          : this.kind === 'move'
+            ? '타입별로 여러 개를 넣으면 기술이 실제로 발동할 때 그중 하나가 랜덤으로 재생됩니다.'
+            : '카테고리마다 여러 개를 넣으면 그중 하나가 랜덤으로 한 번 재생됩니다.',
       ),
     );
     const grid = el('div', 'sound-dev-grid');
