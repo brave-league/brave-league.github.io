@@ -34,11 +34,12 @@
   bottom: 20px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
   box-sizing: border-box;
   width: 410px;
-  padding: 14px 18px;
+  padding: 10px 14px;
   border: 3px solid var(--c);
+  overflow: hidden;
   border-radius: 18px;
   background: rgba(20, 20, 26, 0.88);
   box-shadow:
@@ -61,6 +62,7 @@
 }
 .arena-card-head {
   display: flex;
+  flex: 0 0 auto;
   justify-content: space-between;
   font-size: 17px;
 }
@@ -71,6 +73,7 @@
 }
 .arena-top {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   gap: 14px;
 }
@@ -102,73 +105,91 @@
   width: 22px;
   height: 22px;
 }
+.arena-desc {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+}
 .arena-ability {
   margin: 0;
   color: #cfc6a8;
   font-family: var(--font-text);
-  font-size: 14px;
-  line-height: 1.4;
+  font-size: 16.8px;
+  line-height: 1.35;
 }
 .arena-ability b {
   margin-right: 6px;
   color: #ffd84a;
   font-family: var(--font-ui);
-  font-size: 16px;
+  font-size: 19.2px;
 }
 /* 지닌 도구 (2026-10-21): 특성 줄과 같은 모양, 앞에 아이콘 */
 .arena-item {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1px;
+  min-height: 26px;
   margin: 0;
   color: #cfc6a8;
   font-family: var(--font-text);
-  font-size: 13px;
-  line-height: 1.35;
+  /* 기술 설명과 같은 크기, 기존의 1.2배 */
+  font-size: 16.8px;
+  line-height: 1.3;
 }
+.arena-item-head { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.arena-item-desc { display: block; min-width: 0; padding-left: 30px; }
 .arena-item .item-icon {
+  flex: 0 0 auto;
   width: 26px;
   height: 26px;
-  margin: -4px 4px -6px 0;
+  margin: 0;
   vertical-align: middle;
   image-rendering: pixelated;
 }
 .arena-item b {
-  margin-right: 6px;
+  flex: 0 0 auto;
+  margin-right: 0;
   color: #8fe3ff;
   font-family: var(--font-ui);
-  font-size: 15px;
+  font-size: 18px;
 }
-.arena-hex {
+.arena-stats {
+  display: grid;
+  flex: 0 0 auto;
+  margin-top: auto;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px 8px;
+  padding: 1px 0;
+}
+.arena-stat {
   display: flex;
-  flex: 1 1 0;
-  justify-content: center;
-  /* 특성·도구 설명이 길면 육각형이 줄어든다 (도구 줄 추가, 2026-10-21) */
-  min-height: 150px;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 2px 7px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.07);
 }
-.arena-hex svg {
-  width: auto;
-  height: 100%;
-  max-height: 206px;
-  overflow: visible;
-}
-.arena-hex-frame {
-  fill: rgba(255, 255, 255, 0.06);
-  stroke: rgba(255, 255, 255, 0.25);
-}
-.arena-hex-grid {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.15);
-}
-.arena-hex-label {
-  fill: #e9dca8;
+.arena-stat-label {
+  color: #e9dca8;
   font-family: var(--font-ui);
   font-size: 12px;
 }
-.arena-hex-value {
-  fill: #fff;
+.arena-stat-value {
+  color: #fff;
   font-family: var(--font-ui);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 900;
 }
+
 .arena-moves {
+  flex: 0 0 auto;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 6px;
@@ -201,7 +222,8 @@
   font-size: 13px;
 }
 .arena-pick {
-  margin-top: auto;
+  flex: 0 0 auto;
+  margin-top: 0;
   padding: 10px;
   border: 2px solid var(--c);
   border-radius: 12px;
@@ -225,6 +247,7 @@
   top: 96px;
   bottom: 20px;
   left: 450px;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -293,11 +316,12 @@
 }
 .arena-bet {
   display: flex;
+  flex: 0 0 auto;
   flex-direction: column;
   align-items: center;
   gap: 14px;
   margin-top: auto;
-  margin-bottom: 70px;
+  margin-bottom: 44px;
 }
 .arena-bet-label {
   color: #cfc6a8;

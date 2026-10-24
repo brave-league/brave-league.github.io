@@ -164,7 +164,7 @@
   checks.cardsInfo = ['red', 'blue'].every((team) => {
     const c = card(team);
     return c.querySelector('.arena-name')?.textContent && c.querySelectorAll('.arena-type').length >= 1 && c.querySelector('.arena-ability b')?.textContent && c.querySelector('.arena-item b')?.textContent && c.querySelector('.arena-item .item-icon') &&
-      c.querySelectorAll('.arena-hex-value').length === 6 && c.querySelectorAll('.arena-move').length >= 1 && c.querySelector('.arena-lv')?.textContent === 'Lv.50';
+      c.querySelectorAll('.arena-stat').length === 6 && c.querySelectorAll('.arena-stat-value').length === 6 && c.querySelectorAll('.arena-move').length >= 1 && c.querySelector('.arena-lv')?.textContent === 'Lv.50';
   });
   const k = document.querySelector('#dev-home-screen').getBoundingClientRect().width / 1280 || 1;
   const box = (n) => { const r = n.getBoundingClientRect(); return { x: r.left / k, y: r.top / k, right: r.right / k, bottom: r.bottom / k }; };
@@ -172,6 +172,10 @@
   checks.itemNote = arena.querySelector('.arena-tug-note')?.textContent === '지닌 도구는 승률계산에 포함되어 있지 않습니다.' && box(arena.querySelector('.arena-tug-note')).y > box(arena.querySelector('.arena-tug')).bottom;
   // 도구 줄이 들어가도 카드 안에 다 들어간다 (팀 선택 버튼이 카드 안)
   checks.cardFits = ['red', 'blue'].every((team) => { const c = card(team); const pickBox = box(c.querySelector('.arena-pick')); return c.scrollHeight <= c.clientHeight + 1 && pickBox.bottom <= box(c).bottom - 3; });
+  checks.pickFits = ['red', 'blue'].every((team) => { const c = card(team); const pickBox = box(c.querySelector('.arena-pick')); return pickBox.y >= box(c).y && pickBox.bottom <= 720; });
+  const startBox = box(arena.querySelector('.arena-start'));
+  checks.startFits = startBox.y >= 0 && startBox.bottom <= 720;
+  checks.descScroll = ['red', 'blue'].every((team) => { const c = card(team); const desc = c.querySelector('.arena-desc'); return Boolean(desc) && getComputedStyle(desc).overflowY === 'auto'; });
   const exitBox = box(arena.querySelector('[data-action="exit"]'));
   checks.exitTopRight = exitBox.right > 1200 && exitBox.y < 80;
   const winText = (team) => arena.querySelector(`.arena-rate.is-${team} .arena-rate-win`).textContent;

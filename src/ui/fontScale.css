@@ -33,11 +33,7 @@
   .training-team-order) {
   font-size: 12px !important;
 }
-:where(.arena-ability,
-  .arena-item,
-  .arena-tug-note,
-  .arena-info-tip p,
-  .sky-scene-sub,
+:where(.sky-scene-sub,
   .sky-scene-note,
   .sky-scene-error,
   .sky-choice-desc,
@@ -291,3 +287,16 @@
 .schedule-event-line {
   font-size: 20px !important;
 }
+
+/* 스크롤바는 스타팅 화면과 같은 얇은 둥근 스타일로 게임 전체 통일 (2026-10-24) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(150, 180, 225, 0.65) transparent;
+}
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb {
+  border-radius: 5px;
+  background: rgba(150, 180, 225, 0.65);
+}
+*::-webkit-scrollbar-thumb:hover { background: rgba(170, 200, 245, 0.82); }

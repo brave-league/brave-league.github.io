@@ -1,5 +1,5 @@
 // 카지노 > 지하 투기장 예측 화면 (2026-10-21, 규칙 src/app/casino.ts). 사용자가 고른 C안을 세로로 키운 배치:
-//  위 '어느 팀이 승리할까?' / 왼쪽 레드·오른쪽 블루 카드(얼굴·이름·타입·특성·지닌 도구·능력치 육각형+숫자·기술 4·팀 선택)
+//  위 '어느 팀이 승리할까?' / 왼쪽 레드·오른쪽 블루 카드(얼굴·이름·타입·특성·지닌 도구·능력치 2×3·기술 4·팀 선택)
 //  가운데: 예상 승률·배당 큰 숫자, 승률 띠, 판돈 [−] n G [+] (정보 팝업: 등급별 한도), [예측 시작] / 화면 오른쪽 위 [나가기]
 //  팀을 안 고르고 [예측 시작] → '먼저 팀을 골라 주세요' 토스트.
 // 화면은 1280×720 한 장 기준 px. 배경 자료/ui/brave_ui_assets/.../02_charcoal_gold.png → assets/ui/casino/arena-bg.png
@@ -26,17 +26,21 @@ import { el } from './dom';
 import { hoverPopup } from './touchInput';
 import './arenaScreen.css';
 
-/** 육각형 차례 (위에서 시계 방향) */
-const HEX: [StatKey, string][] = [
-  ['hp', 'HP'],
-  ['atk', '공격'],
-  ['def', '방어'],
-  ['spe', '스피드'],
-  ['spd', '특방'],
-  ['spa', '특공'],
+/** 능력치 표시 순서: 2개씩 3줄 */
+const STAT_ROWS: [StatKey, string][][] = [
+  [
+    ['hp', 'HP'],
+    ['atk', '공격'],
+  ],
+  [
+    ['def', '방어'],
+    ['spa', '특공'],
+  ],
+  [
+    ['spd', '특방'],
+    ['spe', '스피드'],
+  ],
 ];
-/** 육각형 바깥 끝 = 이 실수치 */
-const HEX_MAX = 250;
 
 export interface ArenaScreenOptions {
   red: ArenaMon;
@@ -47,13 +51,6 @@ export interface ArenaScreenOptions {
   onStart: (pick: ArenaTeam, bet: number) => Promise<void>;
   /** [나가기] (횟수를 쓰지 않는다) */
   onExit: () => void;
-}
-
-const SVG = 'http://www.w3.org/2000/svg';
-function svg<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number>): SVGElementTagNameMap[K] {
-  const node = document.createElementNS(SVG, tag);
-  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
-  return node;
 }
 
 const typeKo = (type: string): string => DATA.types[type]?.ko ?? type;
@@ -141,8 +138,16 @@ export class ArenaScreen {
     ab.append(el('b', '', ability?.ko ?? owned.ability), el('span', '', ability?.koDesc ?? ''));
     // 지닌 도구 (변수: 예상 승률에는 넣지 않는다)
     const held = el('p', 'arena-item');
-    if (owned.item) held.append(itemIconEl(owned.item), el('b', '', DATA.items[owned.item]?.ko ?? owned.item), el('span', '', itemDescription(owned.item) ?? ''));
-    else held.append(el('b', '', '지닌 도구 없음'));
+    const heldHead = el('span', 'arena-item-head');
+    if (owned.item) {
+      heldHead.append(itemIconEl(owned.item), el('b', '', DATA.items[owned.item]?.ko ?? owned.item));
+      held.append(heldHead);
+      const itemDesc = itemDescription(owned.item);
+      if (itemDesc) held.append(el('span', 'arena-item-desc', itemDesc));
+    } else {
+      heldHead.append(el('b', '', '지닌 도구 없음'));
+      held.append(heldHead);
+    }
 
     const moves = el('ul', 'arena-moves');
     for (const moveId of owned.moves) {
@@ -165,32 +170,25 @@ export class ArenaScreen {
       this.refresh();
     });
 
-    card.append(head, top, ab, held, this.hexagon(mon, team === 'red' ? '#ff4d4d' : '#4da3ff'), moves, pick);
+    const desc = el('div', 'arena-desc');
+    desc.append(ab, held);
+    card.append(head, top, desc, this.statGrid(mon), moves, pick);
     return card;
   }
 
-  private hexagon(mon: ArenaMon, color: string): HTMLElement {
+  /** 육각형 대신 2개씩 3줄 (2026-10-24). 카드의 세로 공간을 적게 쓴다. */
+  private statGrid(mon: ArenaMon): HTMLElement {
     const stats = ownedStats(mon.entry, mon.owned);
-    const wrap = el('div', 'arena-hex');
-    const R = 74;
-    const C = 110;
-    const root = svg('svg', { width: 220, height: 206, viewBox: '0 -8 220 214' });
-    const pt = (i: number, r: number): [number, number] => [C + r * Math.sin((Math.PI / 3) * i), 100 - r * Math.cos((Math.PI / 3) * i)];
-    const ring = (f: number) => HEX.map((_, i) => pt(i, R * f).join(',')).join(' ');
-    root.append(svg('polygon', { points: ring(1), class: 'arena-hex-frame' }), svg('polygon', { points: ring(0.5), class: 'arena-hex-grid' }));
-    const poly = HEX.map(([key], i) => pt(i, R * Math.min(1, stats[key] / HEX_MAX)).join(',')).join(' ');
-    root.append(svg('polygon', { points: poly, fill: `${color}55`, stroke: color, 'stroke-width': 2.5 }));
-    HEX.forEach(([key, label], i) => {
-      const [x, y] = pt(i, R + 19);
-      const name = svg('text', { x, y: y - 3, class: 'arena-hex-label', 'text-anchor': 'middle' });
-      name.textContent = label;
-      const value = svg('text', { x, y: y + 13, class: 'arena-hex-value', 'text-anchor': 'middle' });
-      value.textContent = String(stats[key]);
-      value.dataset.stat = key;
-      root.append(name, value);
-    });
-    wrap.append(root);
-    return wrap;
+    const grid = el('div', 'arena-stats');
+    for (const row of STAT_ROWS) {
+      for (const [key, label] of row) {
+        const cell = el('div', 'arena-stat');
+        cell.dataset.stat = key;
+        cell.append(el('span', 'arena-stat-label', label), el('strong', 'arena-stat-value', String(stats[key])));
+        grid.append(cell);
+      }
+    }
+    return grid;
   }
 
   // ---- 가운데 ----

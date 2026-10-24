@@ -79,6 +79,13 @@
 - 에셋: `public/assets/ui/character/{male,female}-full.png`·`{male,female}-portrait.png`.
 - 검증: `character-select` **15검사**(표시·제목·그림 2·확인 문구·아니오 복귀·이름 입력/확인/복귀·로딩 막·예→스타팅·reveal·목장·portrait·player.name), 캡처 `character-select.png`·`character-confirm.png`·`character-name.png`·`character-name-confirm.png`·후보 `character-layout-a/b/c.png`, `typecheck`·`build`.
 
+### 2026-10-24: 카지노(지하투기장) 카드 밀림 수정
+- 카드의 **특성·도구 설명 영역만** 남는 높이에 맞춰 스크롤한다. 내용이 카드 UI 안에 들어오면 스크롤바가 뜨지 않고 전부 보이며, 넘칠 때만 스크롤된다.
+- 육각형 능력치를 **2개씩 3줄**(HP·공격 / 방어·특공 / 특방·스피드)로 바꿔 세로 공간을 줄였다. 능력치·기술·팀 선택은 카드 아래에 고정.
+- 특성·도구 설명을 같은 크기 **16.8px(기존 1.2배)**로 키웠다. 도구 이름 18px·아이콘 26px.
+- 게임 전체 스크롤바를 스타팅 화면과 같은 **10px 라운드 블루 썸**으로 통일(스크롤이 필요할 때만 표시).
+- 검증: `casino` **45검사**(cardsInfo·pickFits·startFits·descScroll 포함), 캡처 `arena-layout.png`, `typecheck`·`build`.
+
 ### 2026-10-23: 사운드 시스템 · 개발자 배경음/효과음 · 로그인 사운드 설정
 - `src/app/sound.ts`: 카테고리별 BGM/SFX, `public/assets/audio/manifest.json`, 여러 파일이면 **랜덤 재생**. 전역 볼륨(`pbl-audio-settings`) × 카테고리 볼륨(`pbl-audio-mix`). 울음소리 카테고리는 전역 `cry` 볼륨 사용.
 - 개발자 설정에 **배경음/효과음 탭**: 카테고리 카드마다 드래그/클릭 업로드(여러 개), 파일 목록·미리듣기·삭제, 개별 볼륨 슬라이더. 업로드는 `POST /__dev/audio`가 `public/assets/audio/<kind>/<category>/`와 manifest를 갱신.
@@ -450,10 +457,10 @@
   - 예상 승률(사용자 결정 '능력치·상성 공식'): 서로 쓰러뜨리는 타수(상대 HP ÷ 가장 큰 한 방, `baseDamage`×자속×상성) 비 s, 빠른 쪽 ×1.1, `s²/(1+s²)` 를 10~90% 로. 배당 `0.9 ÷ 승률`, 1.1~5배.
   - 판돈 500 단위·최소 500·최대 min(등급 한도 1000/2000/3000/4000/5000, 가진 돈). 적중 = 판돈×배당(원금 포함), 무승부 = 반환.
   - 하루 1회: `player.casinoDay = "계절-날"`(새 선택 필드). [예측 시작]에서 판돈을 빼고 그날을 적어 **먼저 저장**, [나가기]는 횟수 그대로.
-- **화면**(`src/ui/arenaScreen.ts`·`.css`, 배경 `02_charcoal_gold.png` → `assets/ui/casino/arena-bg.png`, `brave-ui.mjs`): 사용자가 고른 C안을 세로로 키운 배치 — 양쪽 카드(얼굴·이름·타입·특성·육각형+실수치·기술 4·팀 선택), 가운데 승률·배당 큰 숫자·띠·판돈 −/+·(정보) 등급 한도 팝업·[예측 시작], **[나가기]는 오른쪽 위**(사용자 지시). 팀 미선택 시 `먼저 팀을 골라 주세요` 토스트.
+- **화면**(`src/ui/arenaScreen.ts`·`.css`, 배경 `02_charcoal_gold.png` → `assets/ui/casino/arena-bg.png`, `brave-ui.mjs`): 사용자가 고른 C안을 세로로 키운 배치 — 양쪽 카드(얼굴·이름·타입·특성·지닌 도구·**능력치 2개×3줄**·기술 4·팀 선택), 가운데 승률·배당 큰 숫자·띠·판돈 −/+·(정보) 등급 한도 팝업·[예측 시작], **[나가기]는 오른쪽 위**(사용자 지시). 팀 미선택 시 `먼저 팀을 골라 주세요` 토스트.
 - **흐름**(`main.ts` `openCasino`/`openArena`/`finishArena`): 막 뒤 투기장 → [예측 시작] → 막 뒤 배틀(양쪽 AI, 왼쪽 레드) → 결과 창(`showArenaResult`: 적중!/빗나감/무승부·돈) → 정산 저장 → 막 뒤 목장(HUD 돈).
 - **공식 점검**: 헤드리스 배틀 70쌍×4판(280판 14초)으로 맞춰 보니 지수 2 가 가장 잘 맞았다(최적 2.1). 39% 쌍이 90/10 에 걸리는데 실제로도 그만큼 한쪽으로 기운다(예상 90% → 실제 ~100%). 그래서 **90% 쪽 배당 1.10 은 기대값이 +8% 쯤 플레이어 유리** — 바꿀지는 사용자 결정 대기.
-- 검증: 새 `casino` 36(규칙 200쌍·승률/배당·판돈·하루 1회·정산 / 메뉴·판·투기장·카드·−/+·정보·토스트·나가기 횟수 유지·예측 시작 저장·양쪽 AI·결과 강제·정산·턴 그대로·같은 날 막힘), 회귀 `home-menu`·`parttime`(외출 4줄)·`free-battle`·`transition`·`mon-info-ev`·`training`·`tsc`·`build`. 캡처 `casino-arena/info/toast.png`, 배치 후보 `arena-layout-A/B/C/C2.png`.
+- 검증: 새 `casino` 45(규칙 200쌍·승률/배당·판돈·하루 1회·정산 / 메뉴·판·투기장·카드·−/+·정보·토스트·나가기 횟수 유지·예측 시작 저장·양쪽 AI·결과 강제·정산·턴 그대로·같은 날 막힘), 회귀 `home-menu`·`parttime`(외출 4줄)·`free-battle`·`transition`·`mon-info-ev`·`training`·`tsc`·`build`. 캡처 `casino-arena/info/toast.png`, 배치 후보 `arena-layout-A/B/C/C2.png`.
 
 ## 최근 작업 (2026-10-20): 피해 배율 0.19 → 0.5 (초반 전투 늘어짐)
 - `STATS.damageScale`(`src/game/stats.ts`)을 0.5 로 올렸다(사용자 결정: 전체 배율, 초반 Lv.5 기본기 대면 8~10타 목표). `healScale` 0.5·상태이상/접촉 비율·혼란 위력은 그대로. 원작 피해 기술(`fullDamage.ts`)은 `1/damageScale` 이라 자동.

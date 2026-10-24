@@ -321,6 +321,13 @@ node scripts/resize-map-bg.mjs
 - `character-layout-a/b/c.png`: 선택 전 비교 후보(A 대칭·B 밀착·C 카드).
 - `character-select` 15검사(예→이름 입력→확인, 아니오→복귀, `player.portrait`·`player.name` 저장), `typecheck`·`build`.
 
+## 카지노 카드 밀림 수정 (2026-10-24)
+
+- `arena-layout.png`: 능력치 2×3, 설명이 UI 안에 들어오면 스크롤 없이 전부 표시, 팀 선택 버튼 고정.
+- 특성·도구 설명 16.8px(1.2배) / 도구 이름 18px·아이콘 26px.
+- 스크롤바는 10px 라운드 블루 썸으로 전역 통일.
+- `casino` **45검사**(pickFits·startFits·descScroll), `typecheck`·`build`.
+
 ## 사운드 · 개발자 배경음/효과음 (2026-10-23)
 
 - `dev-bgm-panel.png`: 개발자 설정 `배경음` 탭, 15개 카테고리·개별 볼륨·드래그/클릭 업로드·미리듣기/정지.
