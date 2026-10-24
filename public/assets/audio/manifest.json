@@ -42,7 +42,9 @@
       ]
     },
     "bgm:victory": {
-      "files": []
+      "files": [
+        "25. Victory_ _Trainer_.mp3"
+      ]
     },
     "sfx:center-heal": {
       "files": [
