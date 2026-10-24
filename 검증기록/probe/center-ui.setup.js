@@ -79,6 +79,7 @@
   document.querySelector(`.center-row[data-mon="${career.owned[0].id}"] [data-action="heal"]`).click();
   await wait(500);
   checks.healFatigue = window.__pbl.career.owned[0].fatigue === 0;
+  checks.homeFatigue = window.__pbl.farm?.mons?.find((mon) => mon.owned.id === career.owned[0].id)?.owned.fatigue === 0;
   checks.healTurn = window.__pbl.career.player.day === day0 && window.__pbl.career.player.period === '황혼' && period0 === '낮';
   checks.healNotice = document.querySelector('.center-notice')?.textContent?.includes('1턴') === true;
 

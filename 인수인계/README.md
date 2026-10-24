@@ -79,6 +79,18 @@
 - 에셋: `public/assets/ui/character/{male,female}-full.png`·`{male,female}-portrait.png`.
 - 검증: `character-select` **15검사**(표시·제목·그림 2·확인 문구·아니오 복귀·이름 입력/확인/복귀·로딩 막·예→스타팅·reveal·목장·portrait·player.name), 캡처 `character-select.png`·`character-confirm.png`·`character-name.png`·`character-name-confirm.png`·후보 `character-layout-a/b/c.png`, `typecheck`·`build`.
 
+### 2026-10-24: 센터 회복 홈 반영 · 백그라운드 무음 · 항복
+- 포켓몬센터 회복/입원 뒤 `home.refreshPartners(partyMons(...))`로 목장 포켓몬을 다시 세워 **홈 UI 피로도가 즉시 갱신**된다.
+- `visibilitychange`/`pagehide`에서 `sound.suspendAll()`, 복귀 시 `resumeAll()` — 모바일 홈 버튼으로 백그라운드에 가면 BGM·효과음·울음소리가 모두 멈추고, 돌아오면 BGM만 이어진다.
+- 배틀 우측 상단(오른쪽 HUD·사이드바 아래) **[항복]** 버튼. 누르면 `정말로 항복하시겠습니까?` + 예/아니오. 예 → `game.surrender()`(플레이어 패배). 팝업 중 승부가 나면 AbortSignal로 팝업을 강제로 닫고 결과 표시.
+- 검증: `center-ui` 19검사(`homeFatigue` 포함), 항복 확인/취소/패배·버튼 영역, `typecheck`·`build`.
+
+### 2026-10-24: 배틀 선택/로비 BGM 3종 추가
+- 기존 `리그 배틀 중`·`프리배틀 중`·`결승전 배틀 중`은 **실제 배틀 씬** BGM으로 유지.
+- 새 `리그 배틀 배틀중`(`league-battle-select`), `프리배틀 배틀중`(`free-battle-select`), `결승전 배틀 배틀중`(`final-battle-select`)은 **포켓몬 선택/로비** BGM.
+- 훅: 프리배틀 로비 → `free-battle-select`, 실제 배틀 → `free-battle`; 친선전 선택 → `league-battle-select`, 실제 배틀 → `league-battle`. 결승전 항목은 결승전 화면 연결 준비.
+- 배경음 탭 18종. `typecheck`·`build`.
+
 ### 2026-10-24: 사파리 볼 흔들림/멈춤 · 이로치 출현 효과음
 - 효과음 탭에 `볼 흔들림`(`ball-shake`), `볼 멈춤`(`ball-stop`) 추가. 흔들림마다 `ball-shake`, 흔들림이 끝나면 `ball-stop` 1회.
 - 기존 `이로치`(`shiny`) 카테고리를 사파리 맵 입장 시 **이로치가 출현했을 때 1회** 재생.

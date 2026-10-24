@@ -600,7 +600,30 @@
         font-size: calc(44 * var(--h7t));
         line-height: 1;
       }
-      .hud7-timer.is-low .hud7-timer-num {
+      /* 배틀 우측 상단 항복: 오른쪽 HUD(끝 1150px)와 사이드바를 피해 화면 끝에 (2026-10-24) */
+    .battle-surrender {
+      position: absolute;
+      top: 160px;
+      right: 8px;
+      z-index: 130;
+      min-width: 72px;
+      height: 32px;
+      padding: 0 10px;
+      border: 2px solid rgba(210, 225, 255, 0.9);
+      border-radius: 8px;
+      background: rgba(18, 27, 50, 0.86);
+      color: #cfe4ff;
+      font-family: var(--font-ui);
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.28);
+    }
+    .battle-surrender:hover { background: rgba(34, 47, 78, 0.96); color: #fff; }
+    .battle-surrender:active { transform: translateY(1px); }
+    .battle-surrender[hidden] { display: none; }
+    .hud7-timer.is-low .hud7-timer-num {
         color: #ff8f86;
       }
 

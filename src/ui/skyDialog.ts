@@ -22,8 +22,13 @@ export function confirmSky(
   message: string,
   parent: HTMLElement = document.body,
   labels: { yes?: string; no?: string } = {},
+  signal?: AbortSignal,
 ): Promise<boolean> {
   return new Promise((resolve) => {
+    if (signal?.aborted) {
+      resolve(false);
+      return;
+    }
     const backdrop = el('div', 'sky-dialog-backdrop');
     useSkyArt(backdrop);
     const dialog = el('div', 'sky-dialog');
@@ -39,8 +44,13 @@ export function confirmSky(
     dialog.append(text, actions);
     backdrop.append(dialog);
 
+    let settled = false;
+    const onAbort = (): void => finish(false);
     const finish = (answer: boolean): void => {
+      if (settled) return;
+      settled = true;
       window.removeEventListener('keydown', onKey, true);
+      signal?.removeEventListener('abort', onAbort);
       backdrop.remove();
       resolve(answer);
     };
@@ -57,6 +67,7 @@ export function confirmSky(
       if (event.target === backdrop) finish(false);
     });
     window.addEventListener('keydown', onKey, true);
+    signal?.addEventListener('abort', onAbort, { once: true });
     parent.append(backdrop);
     yes.focus({ preventScroll: true });
   });

@@ -27,6 +27,9 @@ export const SOUND_CATEGORIES: SoundCategory[] = [
   { id: 'league-battle', kind: 'bgm', ko: '리그 배틀 중', desc: '리그·친선전 배틀 중 반복 재생' },
   { id: 'final-select', kind: 'bgm', ko: '결승전 포켓몬 선택', desc: '결승전 6→3 선택 화면에서 반복 재생' },
   { id: 'final-battle', kind: 'bgm', ko: '결승전 배틀 중', desc: '결승전 배틀 중 반복 재생' },
+  { id: 'league-battle-select', kind: 'bgm', ko: '리그 배틀 배틀중', desc: '리그·친선전 포켓몬 선택/전투 준비 화면' },
+  { id: 'free-battle-select', kind: 'bgm', ko: '프리배틀 배틀중', desc: '프리배틀 팀 선택/로비 화면' },
+  { id: 'final-battle-select', kind: 'bgm', ko: '결승전 배틀 배틀중', desc: '결승전 포켓몬 선택/전투 준비 화면' },
   { id: 'victory', kind: 'bgm', ko: '승리', desc: '승리 결과 화면에서 재생' },
   { id: 'click', kind: 'sfx', ko: '버튼 클릭', desc: '일반 버튼을 누를 때' },
   { id: 'center-heal', kind: 'sfx', ko: '포켓몬센터 회복', desc: '회복이 끝났을 때' },
@@ -138,6 +141,9 @@ export class SoundManager {
   private mix = loadMix();
   private bgm: HTMLAudioElement | null = null;
   private bgmCategory = '';
+  private suspended = false;
+  private bgmWasPlaying = false;
+  private readonly activeAudios = new Set<HTMLAudioElement>();
 
   get masterSettings(): MasterAudio {
     return { ...this.master };
@@ -195,11 +201,13 @@ export class SoundManager {
   }
 
   async playBgm(id: string): Promise<void> {
+    if (this.suspended) return;
     if (this.bgmCategory === id && this.bgm && !this.bgm.paused) return;
     const file = await this.pickFile('bgm', id);
     if (!file) return;
     this.bgm?.pause();
     this.bgm = new Audio(file);
+    this.trackAudio(this.bgm);
     this.bgm.loop = true;
     this.bgmCategory = id;
     this.applyBgmVolume();
@@ -218,6 +226,7 @@ export class SoundManager {
   }
 
   async playCry(dataId: string): Promise<void> {
+    if (this.suspended) return;
     const files = await this.loadCryFiles();
     let file = files[dataId];
     // 메가진화 등 dataId 에 붙은 모습은 가장 긴 기본 종 울음소리로 대체한다.
@@ -266,6 +275,7 @@ export class SoundManager {
     if (!file) return;
     this.crying = true;
     const audio = new Audio(`${ASSET_BASE}audio/cries/${encodeURIComponent(file)}`);
+    this.trackAudio(audio);
     audio.volume = Math.max(0, Math.min(1, this.master.cry / 100));
     const next = (): void => {
       this.crying = false;
@@ -277,18 +287,22 @@ export class SoundManager {
   }
 
   async playMoveSfx(type: string): Promise<void> {
+    if (this.suspended) return;
     const id = type.toLowerCase();
     const file = await this.pickFile('move', id);
     if (!file) return;
     const audio = new Audio(file);
+    this.trackAudio(audio);
     audio.volume = this.volumeFor('move', id);
     await audio.play().catch(() => undefined);
   }
 
   async playSfx(id: string): Promise<void> {
+    if (this.suspended) return;
     const file = await this.pickFile('sfx', id);
     if (!file) return;
     const audio = new Audio(file);
+    this.trackAudio(audio);
     audio.volume = this.volumeFor('sfx', id);
     await audio.play().catch(() => undefined);
   }
@@ -306,6 +320,33 @@ export class SoundManager {
     this.bgm?.pause();
     this.bgm = null;
     this.bgmCategory = '';
+  }
+
+  /** 모바일 홈 버튼 등으로 앱이 백그라운드로 가면 모든 소리를 멈춘다. */
+  suspendAll(): void {
+    if (this.suspended) return;
+    this.suspended = true;
+    this.bgmWasPlaying = Boolean(this.bgm && !this.bgm.paused);
+    this.bgm?.pause();
+    for (const audio of this.activeAudios) audio.pause();
+    this.cryQueue = [];
+  }
+
+  /** 앱으로 돌아오면 배경음만 이어서 재생한다 (효과음은 다시 재생하지 않는다). */
+  resumeAll(): void {
+    if (!this.suspended) return;
+    this.suspended = false;
+    if (this.bgm && this.bgmWasPlaying) void this.bgm.play().catch(() => undefined);
+    this.bgmWasPlaying = false;
+  }
+
+  private trackAudio(audio: HTMLAudioElement): void {
+    this.activeAudios.add(audio);
+    const remove = (): void => {
+      this.activeAudios.delete(audio);
+    };
+    audio.addEventListener('ended', remove, { once: true });
+    audio.addEventListener('error', remove, { once: true });
   }
 
   private async pickFile(kind: SoundKind, id: string): Promise<string | null> {

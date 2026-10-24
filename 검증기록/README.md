@@ -335,6 +335,19 @@ node scripts/resize-map-bg.mjs
 - 스크롤바는 10px 라운드 블루 썸으로 전역 통일.
 - `casino` **45검사**(pickFits·startFits·descScroll), `typecheck`·`build`.
 
+## 센터 홈 반영 · 백그라운드 무음 · 항복 (2026-10-24)
+
+- `surrender-confirm.png`: 배틀 우측 상단 [항복], 확인 팝업(예/아니오), HUD·사이드바 비침범.
+- 센터 회복/입원 뒤 목장 refresh → 홈 피로도 즉시 반영(`center-ui` 19검사).
+- `visibilitychange`/`pagehide`에서 모든 소리 정지, 복귀 시 BGM 재개.
+- `typecheck`·`build`.
+
+## 배틀 선택/로비 BGM 3종 (2026-10-24)
+
+- `리그 배틀 배틀중`·`프리배틀 배틀중`·`결승전 배틀 배틀중`은 선택/로비 BGM.
+- 실제 배틀은 기존 `리그 배틀 중`·`프리배틀 중`·`결승전 배틀 중` 사용.
+- 배경음 18종, `typecheck`·`build`.
+
 ## 사파리 볼·이로치 효과음 (2026-10-24)
 
 - `dev-sfx-panel.png`: 효과음 18종(볼 흔들림·볼 멈춤 포함).

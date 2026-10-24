@@ -789,7 +789,7 @@ async function main(): Promise<void> {
     friendlyScreen = screen;
     screen.show();
     farm?.hide();
-    void sound.playBgm('league-select');
+    void sound.playBgm('league-battle-select');
   }
 
   async function leaveFriendly(): Promise<void> {
@@ -1218,7 +1218,7 @@ async function main(): Promise<void> {
   }
 
   async function openBattleLobby(): Promise<void> {
-    void sound.playBgm('free-battle');
+    void sound.playBgm('free-battle-select');
     const current = activeCareer;
     const home = farm;
     if (!current || !home || battleLobby || resultScreen || moveLearn || evolvePanel || safariLobby || inSafari || careerBattle) return;
@@ -1681,6 +1681,7 @@ async function main(): Promise<void> {
     const next = advanceTime(healed);
     activeCareer = next;
     home.setHudState(hudStateOf(next));
+    home.refreshPartners(partyMons(next, rosterByKey));
     await store.save(next);
     if (before.player.day === next.player.day && before.player.season === next.player.season) return next;
     centerScreen?.close();
@@ -1707,6 +1708,7 @@ async function main(): Promise<void> {
         onSave: async (next) => {
           activeCareer = next;
           home.setHudState(hudStateOf(next));
+          home.refreshPartners(partyMons(next, rosterByKey));
           await store.save(next);
         },
         onHealTurn: (next) => advanceCenterHeal(next),
@@ -2155,6 +2157,33 @@ async function main(): Promise<void> {
   });
   // 기술 패널: 화면 아래 좌/우에 기술 칸과 PP 를 얹는다 (ui/movePanel.ts)
   const movePanel = new MovePanel(document.getElementById('field')!);
+  // 배틀 우측 상단 항복 (2026-10-24): 오른쪽 HUD/사이드바와 겹치지 않게 화면 끝에 작게 둔다.
+  const surrenderButton = document.createElement('button');
+  surrenderButton.type = 'button';
+  surrenderButton.className = 'battle-surrender';
+  surrenderButton.textContent = '항복';
+  surrenderButton.hidden = true;
+  document.getElementById('field')!.append(surrenderButton);
+  let surrenderAbort: AbortController | null = null;
+  const askSurrender = async (): Promise<void> => {
+    if (!game || game.over || surrenderAbort) return;
+    const { confirmSky } = await import('./ui/skyDialog');
+    const controller = new AbortController();
+    surrenderAbort = controller;
+    const yes = await confirmSky(
+      '정말로 항복하시겠습니까?',
+      document.body,
+      { yes: '예', no: '아니오' },
+      controller.signal,
+    );
+    if (surrenderAbort === controller) surrenderAbort = null;
+    if (yes && game && !game.over) {
+      game.surrender();
+      surrenderButton.hidden = true;
+    }
+  };
+  surrenderButton.addEventListener('click', () => void askSurrender());
+
   // 기술 패널 가운데 위의 메가진화 아이콘 (필드 칸에 얹는다)
   const megaButton = new MegaButton(document.getElementById('field')!);
   const demo = new MoveDemo(currentMap());
@@ -2471,6 +2500,14 @@ async function main(): Promise<void> {
     true,
   );
 
+  // 모바일 홈 버튼·앱 전환: 백그라운드에서는 게임 소리를 전부 멈춘다 (2026-10-24).
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) sound.suspendAll();
+    else sound.resumeAll();
+  });
+  window.addEventListener('pagehide', () => sound.suspendAll());
+  window.addEventListener('pageshow', () => sound.resumeAll());
+
   // Tab 키로 버튼이 선택/포커스되는 것을 막는다. 글자 입력칸에서는 정상 동작 (2026-10-23 사용자 지시).
   window.addEventListener(
     'keydown',
@@ -2568,6 +2605,11 @@ async function main(): Promise<void> {
     teamBar.update(game);
     movePanel.update(game);
     megaButton.update(game);
+    if (game?.over && surrenderAbort) {
+      surrenderAbort.abort();
+      surrenderAbort = null;
+    }
+    surrenderButton.hidden = !game || game.over;
     battleHud.update(game);
     speedBox.update(game);
     requestAnimationFrame(frame);

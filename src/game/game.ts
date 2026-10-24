@@ -936,6 +936,15 @@ export class Game implements Battle {
 
   // ---- 팀과 교체 ----
 
+  /** 항복: 플레이어(0번) 패배로 즉시 종료한다. 결과는 기존 onFinish 흐름을 탄다. */
+  surrender(): void {
+    if (this.over) return;
+    this.over = true;
+    this.timeUp = false;
+    this.winnerSide = 1;
+    this.overTicks = 0;
+  }
+
   /** 이 쪽에서 지금 나와 있는 포켓몬 말고 싸울 수 있는 포켓몬이 남았는지 */
   hasBench(side: Side): boolean {
     return this.benchCount(side) > 0;
