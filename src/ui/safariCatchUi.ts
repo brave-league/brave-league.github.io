@@ -84,12 +84,15 @@ export class SafariCatchUi {
   private held: { item: SafariItem; ghost: HTMLImageElement } | null = null;
   private readonly ballType: SafariBall;
   private ballsLeft: number;
+  /** 맵에 들어갈 때마다 채울 볼 개수 */
+  private readonly ballLimit: number;
   private readonly fleeReduction: number;
   private ballToggle: HTMLButtonElement | null = null;
 
   constructor(private readonly host: SafariCatchHost, config: SafariCatchConfig = {}) {
     this.ballType = config.ballType ?? 'pokeball';
-    this.ballsLeft = Math.max(1, Math.floor(config.ballCount ?? 3));
+    this.ballLimit = Math.max(1, Math.floor(config.ballCount ?? 3));
+    this.ballsLeft = this.ballLimit;
     this.fleeReduction = Math.max(0, config.fleeReduction ?? 0);
     // 팝업 층: BattleFX 가 이 안에 .fx-world 등을 만든다. 1280×720 그대로라 --u = 1px.
     this.fxField = el('div', 'safari-fx');
@@ -149,6 +152,8 @@ export class SafariCatchUi {
 
   /** 맵에 새로 들어갈 때: 마리마다의 경계도·보정과 진행 상태를 비운다 */
   reset(): void {
+    this.ballsLeft = this.ballLimit;
+    this.updateBallCount();
     this.states.clear();
     this.drop();
     this.busy = false;

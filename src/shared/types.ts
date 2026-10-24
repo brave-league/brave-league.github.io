@@ -60,9 +60,15 @@ export interface OwnedPokemon {
    * 저장해 두었다가 목장에서 하나씩 처리한다.
    */
   pendingMoves?: string[];
+  /** 지금까지 배웠던 기술(잊은 기술 포함). 기술 변경에서 다시 배울 수 있다. */
+  learnedMoves?: string[];
   /** 목장 알림(말풍선) 상태. 알림이 실제로 있는지는 pendingMoves·진화 조건으로 판단하고, 여기에는 순서·나중에만 둔다. */
   notices?: Partial<Record<PokemonNoticeKind, PokemonNotice>>;
   item: string | null;
+  /** 즐겨찾기 — 선택 목록에서 최상단 (2026-10-24) */
+  favorite?: boolean;
+  /** 탐험중 — 어떤 행동에도 출전할 수 없다 (2026-10-24) */
+  exploring?: boolean;
   friendship: number;
   gender: Gender;
   shiny: boolean;
@@ -124,6 +130,17 @@ export interface LeagueFixture {
   winner?: string | null;
 }
 
+export interface LeagueFinalState {
+  league: string;
+  season: number;
+  home: string;
+  away: string;
+  playerIn: boolean;
+  played: boolean;
+  winner?: string | null;
+  runnerUp?: string | null;
+}
+
 export interface LeagueState {
   season: number;
   week: number;
@@ -136,6 +153,8 @@ export interface LeagueState {
   fixturesByLeague?: Partial<Record<LeagueKey, LeagueFixture[]>>;
   /** 이미 CPU 시뮬한 계절 날짜 (같은 날 두 번 돌지 않게) */
   simulatedDays?: number[];
+  /** 플레이어 리그 결승 (2026-10-24) */
+  final?: LeagueFinalState;
 }
 
 export interface CareerPlayer {
@@ -160,7 +179,7 @@ export interface CareerPlayer {
 
 /** 첫 커리어 세이브. 필드를 바꾸면 version을 올리고 migrate 함수를 남긴다. */
 /** 뉴스 종류. 우선순위는 챔피언(리그) > 리그 > 날씨 > 경제. */
-export type NewsKind = 'champion' | 'league' | 'weather' | 'economy';
+export type NewsKind = 'champion' | 'league' | 'weather' | 'economy' | 'exploration';
 
 /** 경제 뉴스의 상승/하락 항목 */
 export interface NewsEconomyMove {
@@ -226,7 +245,6 @@ export interface BattleUpgrades {
   intermediate: boolean;
   advanced: boolean;
   exp: number;
-  stamina: number;
 }
 
 export interface TrainingUpgrades {
@@ -236,6 +254,57 @@ export interface TrainingUpgrades {
   safety: number;
   /** 시설 확장 (동시 훈련 2/3마리) */
   space: number;
+}
+
+export interface ExplorationUpgrades {
+  /** 탐사 장치 강화 (레어 이상 아이템 확률 +5/10/15%p) */
+  device: number;
+  /** 빠른 발걸음 (즉시 귀환 확률 +10/20/30%) */
+  quick: number;
+  /** 수분 보충 (탐험 피로도 증가 -5/-10/-15) */
+  water: number;
+  /** 냄새 탐지 (알 발견 확률 +3/6/9%p, 2026-10-24) */
+  smell: number;
+}
+
+/** 부화장 둥지에 올린 알. 종·개체값·이로치는 부화할 때 뽑는다. */
+export interface HatcheryEgg {
+  id: string;
+  /** 0부터 시작하는 둥지 번호 */
+  slot: number;
+  startSeason: number;
+  startDay: number;
+  hatchSeason: number;
+  hatchDay: number;
+}
+
+export interface HatcheryState {
+  eggs: HatcheryEgg[];
+}
+
+export type RanchAnimalKind = 'miltank' | 'mareep' | 'porygon';
+
+/** 목장에서 기르는 동물 (포켓몬 개체가 아니다). */
+export interface RanchAnimal {
+  id: string;
+  kind: RanchAnimalKind;
+  /** 종별 0~2번 자리. 위치 좌표는 개발자 모드의 목장 배치 설정을 쓴다. */
+  slot: number;
+  /** 짝수 날에 생산되어 아직 받지 않았으면 true */
+  ready: boolean;
+}
+
+export interface RanchState {
+  animals: RanchAnimal[];
+}
+
+export interface HatcheryUpgrades {
+  /** 온도 조절 (부화 일수 -1/-2) */
+  temperature: number;
+  /** 둥지 추가 (둥지 +1/+2) */
+  nest: number;
+  /** 부화환경 조성 (3V 이상 고품질 확률 +5/10/15%p) */
+  environment: number;
 }
 
 export interface NewsState {
@@ -283,6 +352,10 @@ export interface CareerSaveV1 {
   party: string[];
   /** 박스별 OwnedPokemon.id */
   boxes: string[][];
+  /** 가방: 아이템 id -> 개수 (2026-10-24) */
+  inventory?: Record<string, number>;
+  /** 가방 최신순 (최근에 얻은 id가 앞) */
+  inventoryOrder?: string[];
   league: LeagueState;
   flags: Record<string, boolean | number | string>;
   /** 주간 뉴스 보관함 (2026-10-22) */
@@ -297,6 +370,28 @@ export interface CareerSaveV1 {
   partTimeUpgrades?: PartTimeUpgrades;
   safariUpgrades?: SafariUpgrades;
   battleUpgrades?: BattleUpgrades;
+  /** 탐험 업그레이드 레벨 (2026-10-24) */
+  explorationUpgrades?: ExplorationUpgrades;
+  /** 진행 중인 탐험 (한 번에 하나) */
+  exploration?: ExplorationState;
+  /** 간호순 조기 퇴원 팝업을 기다리는 포켓몬 id (2026-10-24) */
+  pendingEarlyDischarges?: string[];
+  /** 알 부화장 (2026-10-24) */
+  hatchery?: HatcheryState;
+  hatcheryUpgrades?: HatcheryUpgrades;
+  /** 목장 동물 (2026-10-24) */
+  ranch?: RanchState;
+}
+
+export type ExplorationKind = 'simple' | 'normal' | 'hard';
+
+export interface ExplorationState {
+  kind: ExplorationKind;
+  monId: string;
+  season: number;
+  departDay: number;
+  /** 이 날짜가 되면 귀환 (보낸 날을 1일로 센다) */
+  returnDay: number;
 }
 
 /** 저장 파일로 내보낼 때의 겉포장. 계정·비밀번호는 절대 들어가지 않는다. */

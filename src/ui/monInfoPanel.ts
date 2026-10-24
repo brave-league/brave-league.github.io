@@ -5,6 +5,7 @@
 // 2026-10-20(사용자 요청): 능력치 숫자 밑엔 개체값 저지 등급, 이름 옆엔 'nV'(31 인 능력치 수) 배지.
 // 육각형은 평소엔 예전 그대로이고, 오른쪽 아래 [노력치 확인]을 누르면 원작 소드·실드식으로 바뀐다:
 // 능력치 면은 옅게, 그 위에 노력치를 진한 노란 면(축 끝 = 252)으로, 252 를 채운 축 끝엔 반짝이. 다시 누르면 돌아온다.
+import { itemIconEl } from '../assets/itemIcon';
 import { ASSET_BASE, portraitUrl, type RosterEntry } from '../assets/roster';
 import { NATURES, type StatKey } from '../game/build';
 import { DATA } from '../game/data';
@@ -161,10 +162,17 @@ function moveRow(id: string, pp: number | undefined): HTMLElement {
   return row;
 }
 
+export interface MonInfoPanelOptions {
+  /** 기술 칸을 끌어다 놓았을 때 (from, to) */
+  onMoveReorder?: (from: number, to: number) => void;
+  /** 기술 칸 오른쪽에 세로로 붙일 버튼 묶음 (기술 변경·도구) */
+  moveActions?: () => HTMLElement;
+}
+
 export class MonInfoPanel {
   readonly root = el('section', 'mi-panel');
 
-  constructor(container: HTMLElement) {
+  constructor(container: HTMLElement, private readonly options: MonInfoPanelOptions = {}) {
     this.root.hidden = true;
     this.root.setAttribute('aria-label', '포켓몬 정보');
     // 창 안을 눌러도 지도 끌기·닫기로 이어지지 않게 한다.
@@ -192,6 +200,7 @@ export class MonInfoPanel {
       el('span', 'mi-name', `${mon.shiny ? '★ ' : ''}${mon.nickname ?? entry.ko}${gender}`),
       el('span', 'mi-level', `Lv.${mon.level}`),
     );
+    if (mon.exploring) title.append(el('span', 'mi-exploring', '탐험중'));
     // 개체값 31 인 능력치 수 (1V~6V). 6V 는 금색, 0V 면 붙이지 않는다.
     const perfect = perfectIvCount(mon);
     if (perfect > 0) {
@@ -218,7 +227,16 @@ export class MonInfoPanel {
     }
     const typeRow = el('div', 'mi-type-row');
     typeRow.append(types, sub);
-    headText.append(title, typeRow);
+    const friendship = Math.max(0, Math.min(255, Math.floor(mon.friendship ?? 0)));
+    headText.append(title, typeRow, el('p', 'mi-friendship', `친밀도 ${friendship}`));
+    if (mon.item && DATA.items[mon.item]) {
+      const item = DATA.items[mon.item];
+      const held = el('div', 'mi-item');
+      held.title = item.koDesc;
+      held.setAttribute('aria-label', `지닌 도구: ${item.ko} — ${item.koDesc}`);
+      held.append(itemIconEl(mon.item), el('span', 'mi-item-name', item.ko));
+      headText.append(held);
+    }
     head.append(face, headText);
 
     // 경험치 게이지: 현재 레벨 구간에서 다음 레벨까지 얼마나 찼는지
@@ -246,7 +264,7 @@ export class MonInfoPanel {
     fatFill.style.width = `${fatigue}%`;
     fatFill.style.background = band.color;
     fatTrack.append(fatFill);
-    const fatigueText = fatigue >= 100 ? '100 · 행동불가' : `${fatigue} · 부상확률`;
+    const fatigueText = fatigue >= 100 ? '100 · 행동불가' : `${fatigue} · 부상확률 ${Math.round(band.chance * 100)}%`;
     fatRow.append(fatTrack, el('span', 'mi-gauge-value mi-fatigue-value', fatigueText));
     gauges.append(expRow, fatRow);
 
@@ -259,6 +277,8 @@ export class MonInfoPanel {
       icon.src = `${ASSET_BASE}ui/icons/bandage.webp`;
       icon.alt = '';
       icon.draggable = false;
+      chip.title = `${def.ko} — ${def.effect}`;
+      chip.setAttribute('aria-label', `${def.ko}: ${def.effect}`);
       chip.append(icon, el('span', '', def.ko));
       injuryRow.append(chip);
     }
@@ -270,7 +290,31 @@ export class MonInfoPanel {
       el('p', 'mi-ability-desc', (abilityDescription(mon.ability) ?? ability?.koDesc ?? '').trim()),
     );
     const moves = el('div', 'mi-moves');
-    mon.moves.slice(0, 4).forEach((id, i) => moves.append(moveRow(id, mon.pp[i])));
+    mon.moves.slice(0, 4).forEach((id, i) => {
+      const row = moveRow(id, mon.pp[i]);
+      if (this.options.onMoveReorder) {
+        row.draggable = true;
+        row.dataset.moveIndex = String(i);
+        row.addEventListener('dragstart', (event) => {
+          event.dataTransfer?.setData('text/plain', String(i));
+          if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
+          row.classList.add('is-dragging');
+        });
+        row.addEventListener('dragend', () => row.classList.remove('is-dragging'));
+        row.addEventListener('dragover', (event) => event.preventDefault());
+        row.addEventListener('drop', (event) => {
+          event.preventDefault();
+          const from = Number(event.dataTransfer?.getData('text/plain'));
+          if (Number.isInteger(from) && from !== i) this.options.onMoveReorder?.(from, i);
+        });
+      }
+      moves.append(row);
+    });
+
+    const moveArea = el('div', 'mi-move-area');
+    moveArea.append(moves);
+    const moveActions = this.options.moveActions?.();
+    if (moveActions) moveArea.append(moveActions);
 
     const hex = el('div', 'mi-hex-box');
     hex.append(statHexagon(stats, mon, Math.min(mon.hp, stats.hp), mon.nature ?? 'hardy'));
@@ -286,7 +330,7 @@ export class MonInfoPanel {
     hex.append(evToggle);
 
     this.root.dataset.key = entry.key;
-    this.root.replaceChildren(head, gauges, injuryRow, hex, abilityBox, moves);
+    this.root.replaceChildren(head, gauges, injuryRow, hex, abilityBox, moveArea);
     this.root.hidden = false;
   }
 

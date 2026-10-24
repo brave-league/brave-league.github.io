@@ -21,13 +21,13 @@ interface MenuEntry {
 
 // 2026-10-20: 운영 자리에 훈련(▸ 트레이닝), 일정은 없애고 운영은 그 다음 자리, 외출 세 번째에 아르바이트, 네 번째에 카지노 (사용자 지시)
 const ENTRIES: MenuEntry[] = [
-  { id: 'pokemon', label: '포켓몬', items: ['박스'] },
+  { id: 'pokemon', label: '포켓몬', items: ['박스', '가방', '포켓몬 목록'] },
   { id: 'training', label: '훈련', items: ['트레이닝'] },
-  { id: 'manage', label: '운영', items: ['일정', '순위표', '뉴스', '포켓몬센터'] },
-  { id: 'shop', label: '상점', items: ['준비중'] },
+  { id: 'manage', label: '운영', items: ['일정', '순위표', '뉴스', '포켓몬센터', '목장'] },
+  { id: 'shop', label: '상점', items: ['도구'] },
   // 2026-10-21: 상점과 외출 사이에 배틀 (외출 > 배틀을 옮김, 사용자 지시)
   { id: 'battle', label: '배틀', items: [], direct: true },
-  { id: 'outing', label: '외출', items: ['사파리존', '아르바이트', '카지노'] },
+  { id: 'outing', label: '외출', items: ['사파리존', '아르바이트', '카지노', '탐험'] },
 ];
 
 /** 펼친 메뉴 그림에서 칸 N+1 이 시작하는 y (원본 px) = expanded_<N>.png 에서 아래 테두리가 붙는 자리 */
@@ -35,7 +35,7 @@ const ROW_CUT = [33, 89, 149, 208, 268, 323];
 /** 펼친 메뉴 그림 칸 수 */
 const MAX_ROWS = 5;
 /** 지금 기능이 연결된 하위 항목. 나머지(준비중)는 눌러도 메뉴를 그대로 둔다. */
-const ACTIONABLE = new Set(['박스', '트레이닝', '일정', '순위표', '뉴스', '포켓몬센터', '프리배틀', '타이틀 매치', '사파리존', '아르바이트', '카지노']);
+const ACTIONABLE = new Set(['박스', '가방', '포켓몬 목록', '트레이닝', '일정', '순위표', '뉴스', '포켓몬센터', '목장', '프리배틀', '타이틀 매치', '사파리존', '아르바이트', '카지노', '탐험', '도구']);
 /** 아직 준비 중인 칸 (화살표 커서, 무반응) */
 const SOON = new Set(['준비중']);
 
@@ -44,6 +44,7 @@ export class HomeMenu {
   private open: string | null = null;
   private blocked = new Set<string>();
   private readonly items = new Map<string, { item: HTMLElement; button: HTMLButtonElement; panel: HTMLElement }>();
+  private readonly rows = new Map<string, HTMLElement>();
 
   /**
    * @param onSelect 하위 항목을 골랐을 때 (menuId, label). '준비중'은 부르지 않는다.
@@ -87,6 +88,21 @@ export class HomeMenu {
       parts.panel.hidden = !isOpen;
       parts.item.classList.toggle('is-open', isOpen);
       parts.button.setAttribute('aria-expanded', String(isOpen));
+    }
+  }
+
+  /** 탐험중처럼 특정 하위 항목만 잠근다 (행은 눌러서 안내를 받을 수 있게 남긴다). */
+  setItemBlocked(label: string, reason = ''): void {
+    const row = this.rows.get(label);
+    if (!row) return;
+    row.classList.toggle('is-exploring-locked', Boolean(reason));
+    row.setAttribute('aria-disabled', String(Boolean(reason)));
+    if (reason) {
+      row.dataset.lockTip = reason;
+      row.setAttribute('aria-description', reason);
+    } else {
+      delete row.dataset.lockTip;
+      row.removeAttribute('aria-description');
     }
   }
 
@@ -136,6 +152,7 @@ export class HomeMenu {
       const row = el('button', 'home-menu-row', label);
       row.type = 'button';
       row.dataset.item = label;
+      this.rows.set(label, row);
       // 첫 칸은 그림에 선택(진한 파랑)으로 그려져 있어 흰 글자, 나머지는 짙은 파랑 (README)
       if (i === 0) row.classList.add('is-first');
       // 준비중 칸은 누를 것이 없다는 뜻으로 화살표 커서를 쓴다

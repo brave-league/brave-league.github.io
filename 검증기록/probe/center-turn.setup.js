@@ -37,7 +37,9 @@
   document.querySelector('[data-action="center-heal"]')?.click();
   await wait(100);
   const day0 = window.__pbl.career.player.day;
-  document.querySelector('.center-row [data-action="heal"]')?.click();
+  document.querySelector('.center-row.is-heal')?.click();
+  await wait(120);
+  document.querySelector('[data-action="center-heal-selected"]')?.click();
   await wait(2000);
   const after = window.__pbl.career;
   const checks = {

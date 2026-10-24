@@ -1,0 +1,33 @@
+{
+  "slots": 2,
+  "days": 2,
+  "money": 80000,
+  "checks": {
+    "ranchDefault": true,
+    "ranchTabs": true,
+    "ranchCards": true,
+    "title": true,
+    "threeSlots": true,
+    "oneUnlocked": true,
+    "twoLocked": true,
+    "eggCount": true,
+    "hatchDays": true,
+    "eggPool": true,
+    "emptyArt": true,
+    "eggUsed": true,
+    "oneEggSet": true,
+    "remaining": true,
+    "savedEgg": true,
+    "upgradeScreen": true,
+    "upgradeCategories": true,
+    "temperaturePrices": true,
+    "environmentEffects": true,
+    "environmentRates": true,
+    "nestBought": true,
+    "temperatureBought": true,
+    "twoUnlocked": true,
+    "headerDays": true,
+    "eggDaysAfterUpgrade": true
+  },
+  "failed": []
+}

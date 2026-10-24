@@ -63,7 +63,7 @@ export const LEVEL_MAX = 100;
 /** 친밀도(은혜갚기·화풀이의 위력). 0~255, 기본값은 최대치다. */
 export const FRIENDSHIP_MIN = 0;
 export const FRIENDSHIP_MAX = 255;
-export const FRIENDSHIP_DEFAULT = 255;
+export const FRIENDSHIP_DEFAULT = 0;
 export const BASE_MIN = 1;
 export const BASE_MAX = 255;
 export const EV_MAX_PER_STAT = 252;

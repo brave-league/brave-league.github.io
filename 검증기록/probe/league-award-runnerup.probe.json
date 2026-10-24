@@ -1,0 +1,16 @@
+{
+  "checks": {
+    "background": true,
+    "confetti": true,
+    "championScene": true,
+    "portrait": true,
+    "roster": true,
+    "text": true
+  },
+  "failed": [],
+  "state": {
+    "index": 8,
+    "line": "DODO House입니다! 준우승 축하합니다!",
+    "scene": "runnerup"
+  }
+}

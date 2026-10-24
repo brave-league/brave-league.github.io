@@ -1,5 +1,5 @@
 // 홈·사파리 카메라: 지도(세계) 위에서 화면(1280×720)이 어디를 얼마나 크게 보는지. 지도마다 MapLayout 을 넘긴다.
-// - 목장(FARM_LAYOUT, 2026-10-20 새 지도 4320×1320): 둘레 240px 는 나무 숲, 포켓몬은 가운데 3840×840 만 다닌다.
+// - 목장(FARM_LAYOUT, 2026-10-20 새 지도 4320×1320): 둘레 240px 는 나무 숲, 포켓몬은 가운데 3840×840 만 다닌다. (구조물 설치만 아래 한 줄 더 가능)
 //   줌 0.72 고정(휠 줌 없음) · **세로 고정**(가로로만 끈다). 위·아래 나무 띠가 각각 1/3(80px)만 보이는 배율 (사용자 결정).
 // - 사파리(SAFARI_LAYOUT, 4320×2640): 둘레 240px 숲, 땅 3840×2160. 기본·최대 줌 2/3(세계 1920×1080),
 //   최소 0.46(세계 약 2780×1565, 사용자 지시). 휠 줌은 커서 아래의 세계 점을 고정한 채 부드럽게 따라간다 (anchor).
@@ -17,6 +17,8 @@ export interface MapLayout {
    * 배틀과 같이 포켓몬의 위치 점(그림 가운데)을 이 박스 안으로 붙잡는다.
    */
   field: { left: number; top: number; right: number; bottom: number };
+  /** 카메라가 비출 수 있는 세계 사각형. 없으면 지도 전체. */
+  cameraBounds?: { left: number; top: number; right: number; bottom: number };
   defaultZoom: number;
   minZoom: number;
   maxZoom: number;
@@ -225,8 +227,18 @@ export class HomeCamera {
     const halfW = this.screenW / 2 / this.zoom;
     const halfH = this.screenH / 2 / this.zoom;
     const { world } = this.layout;
-    this.x = halfW * 2 >= world.width ? world.width / 2 : Math.min(world.width - halfW, Math.max(halfW, this.x));
+    const bounds = this.layout.cameraBounds ?? { left: 0, top: 0, right: world.width, bottom: world.height };
+    const width = bounds.right - bounds.left;
+    const height = bounds.bottom - bounds.top;
+    this.x =
+      halfW * 2 >= width
+        ? (bounds.left + bounds.right) / 2
+        : Math.min(bounds.right - halfW, Math.max(bounds.left + halfW, this.x));
     if (this.layout.lockY) this.y = world.height / 2;
-    else this.y = halfH * 2 >= world.height ? world.height / 2 : Math.min(world.height - halfH, Math.max(halfH, this.y));
+    else
+      this.y =
+        halfH * 2 >= height
+          ? (bounds.top + bounds.bottom) / 2
+          : Math.min(bounds.bottom - halfH, Math.max(bounds.top + halfH, this.y));
   }
 }

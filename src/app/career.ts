@@ -11,6 +11,7 @@ import { expForLevel, levelForExp } from '../game/exp';
 import { rollGender } from '../game/gender';
 import type { CareerSaveV1, OwnedPokemon, StatSpread } from '../shared/types';
 import { nowIso } from './save';
+import { favoritesFirst } from './favorites';
 
 function newId(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID();
@@ -44,6 +45,8 @@ export function createCareer(options: CreateCareerOptions): CareerSaveV1 {
     owned: [],
     party: [],
     boxes: [],
+    inventory: {},
+    inventoryOrder: [],
     league: {
       season: 1,
       week: 1,
@@ -56,7 +59,14 @@ export function createCareer(options: CreateCareerOptions): CareerSaveV1 {
     center: { facility: 0, nurse: 0 },
     partTimeUpgrades: { career: 0, skill: 0, knowhow: 0 },
     safariUpgrades: { balls: 0, ballTier: 0, habitat: 0, friendly: 0 },
-    battleUpgrades: { intermediate: false, advanced: false, exp: 0, stamina: 0 },
+    battleUpgrades: { intermediate: false, advanced: false, exp: 0 },
+    explorationUpgrades: { device: 0, quick: 0, water: 0, smell: 0 },
+    pendingEarlyDischarges: [],
+    hatchery: { eggs: [] },
+    hatcheryUpgrades: { temperature: 0, nest: 0, environment: 0 },
+    ranch: {
+      animals: [{ id: 'ranch-miltank-1', kind: 'miltank', slot: 0, ready: false }],
+    },
   };
 }
 
@@ -129,7 +139,7 @@ function makeOwned(
     moves: fields.moves,
     pp: fields.moves.map((id) => DATA.moves[id]?.pp ?? 0),
     item: null,
-    friendship: 70,
+    friendship: 0,
     gender: fields.gender,
     shiny: false,
     hp: 1,
@@ -235,7 +245,7 @@ export function createWildOwned(entry: RosterEntry, level: number, now: Date = n
     },
     now,
   );
-  mon.friendship = 255;
+  mon.friendship = 0;
   return mon;
 }
 
@@ -260,6 +270,9 @@ export function normalizeOwned(mon: OwnedPokemon, entry?: RosterEntry): OwnedPok
     exp = Math.max(exp, expForLevel(entry.no, level));
     level = levelForExp(entry.no, exp);
   }
+  const learnedMoves = [...new Set([...(mon.learnedMoves ?? []), ...moves, ...pending])].filter((id) =>
+    hasMoveData ? Boolean(DATA.moves[id]?.usable) : true,
+  );
   return {
     ...mon,
     level,
@@ -270,6 +283,7 @@ export function normalizeOwned(mon: OwnedPokemon, entry?: RosterEntry): OwnedPok
     moves,
     pp,
     pendingMoves: pending,
+    learnedMoves,
   };
 }
 
@@ -307,10 +321,12 @@ export function hasChosenStarter(career: CareerSaveV1 | null): boolean {
 /** 세이브의 파티에 있는 포켓몬들 (파티 순서, 빠진 값은 채운다) */
 export function partyMons(career: CareerSaveV1, byKey?: Map<string, RosterEntry>): OwnedPokemon[] {
   const byId = new Map(career.owned.map((mon) => [mon.id, mon]));
-  return career.party
-    .map((id) => byId.get(id))
-    .filter((mon): mon is OwnedPokemon => Boolean(mon))
-    .map((mon) => normalizeOwned(mon, byKey?.get(mon.speciesKey)));
+  return favoritesFirst(
+    career.party
+      .map((id) => byId.get(id))
+      .filter((mon): mon is OwnedPokemon => Boolean(mon))
+      .map((mon) => normalizeOwned(mon, byKey?.get(mon.speciesKey))),
+  );
 }
 
 /**

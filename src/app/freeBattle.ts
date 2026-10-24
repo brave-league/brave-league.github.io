@@ -6,6 +6,7 @@ import { expForLevel, expGainForDefeat, expProfileOf, levelForExp, wildEligible 
 import type { CareerSaveV1, OwnedPokemon } from '../shared/types';
 import { createWildOwned, healParty, normalizeOwned, ownedStats, withUpdatedAt } from './career';
 import { evolutionTarget, withNotice } from './evolution';
+import { adjustFriendship, FRIENDSHIP_LOSS, FRIENDSHIP_WIN } from './friendship';
 import { levelCapOf, rankOf } from './ranks';
 
 export type FreeBattleTierGroup = 'beginner' | 'intermediate' | 'advanced';
@@ -136,6 +137,8 @@ export function applyBattleResult(
   won: boolean,
   /** 배틀 업그레이드 '효율적인 싸움' 배율 (2026-10-23) */
   expMultiplier = 1,
+  /** 친밀도 변화 (기본: 승리 +10 / 패배 -5, 무승부는 호출하는 쪽이 0을 넘긴다) */
+  friendshipDelta = won ? FRIENDSHIP_WIN : -FRIENDSHIP_LOSS,
 ): AppliedBattleResult {
   const totalGain = won ? Math.round(battleExpReward(wilds) * Math.max(1, expMultiplier)) : 0;
   // 등급별 성장 레벨 제한 (주니어 20 … 챔피언 100). 제한 레벨의 시작 경험치를 넘게는 쌓이지 않는다(버려진다).
@@ -199,7 +202,8 @@ export function applyBattleResult(
   rows.sort((a, b) => selectedIds.indexOf(a.id) - selectedIds.indexOf(b.id));
   // 회복은 경험치·레벨을 반영한 뒤에 한다 (레벨업으로 최대 HP 가 늘 수 있다).
   const healed = healParty({ ...career, owned }, byKey);
-  return { career: healed, rows, totalGain };
+  // 친밀도는 이번 배틀에 출전한 포켓몬만 변한다 (무승부는 0).
+  return { career: adjustFriendship(healed, selectedIds, friendshipDelta), rows, totalGain };
 }
 
 /**
@@ -241,7 +245,13 @@ export function learnPendingMove(
     changed = true;
     // 잊은 기술이 대기열에 남아 있지 않게 정리한다 (보통은 대기열에 없다).
     const pending = (mon.pendingMoves ?? []).filter((id) => id !== moveId && !moves.includes(id));
-    return { ...mon, moves, pp, pendingMoves: pending };
+    return {
+      ...mon,
+      moves,
+      pp,
+      pendingMoves: pending,
+      learnedMoves: [...new Set([...(mon.learnedMoves ?? []), ...moves, moveId])].filter((id) => Boolean(DATA.moves[id]?.usable)),
+    };
   });
   if (!changed) return career;
   return withUpdatedAt({

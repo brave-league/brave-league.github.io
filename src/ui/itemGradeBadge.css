@@ -1,0 +1,4 @@
+.item-grade-badge { display: inline-flex; align-items: center; justify-content: center; height: 20px; padding: 0 8px; border-radius: 999px; font-family: var(--font-ui); font-size: 11px; font-weight: 800; white-space: nowrap; }
+.item-grade-badge.is-normal { border: 1px solid #c9c4dc; background: #fff; color: #5a566e; }
+.item-grade-badge.is-rare { border: 1px solid #6ea8ff; background: #e4efff; color: #1f63c9; }
+.item-grade-badge.is-unique { border: 1px solid #d9b521; background: #fff4c2; color: #8a6400; }

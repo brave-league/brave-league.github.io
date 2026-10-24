@@ -1,0 +1,11 @@
+{
+  "checks": {
+    "capacity": true,
+    "levelCaps": true,
+    "superUnlock": true,
+    "hyperUnlock": true,
+    "masterUnlock": true,
+    "sounds": true
+  },
+  "failed": []
+}

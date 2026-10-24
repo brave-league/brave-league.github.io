@@ -1,0 +1,15 @@
+{
+  "checks": {
+    "explorationReturn": true,
+    "discharge": true,
+    "eggHatch": true,
+    "order": true,
+    "cleaned": true
+  },
+  "failed": [],
+  "calls": [
+    "exploration-return",
+    "discharge",
+    "egg-hatch"
+  ]
+}

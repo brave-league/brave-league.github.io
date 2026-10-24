@@ -1,0 +1,16 @@
+{
+  "checks": {
+    "rows": true,
+    "gauge": true,
+    "selected": true,
+    "count": "선택 3 / 3",
+    "fatigue": [
+      30,
+      0,
+      0
+    ],
+    "oneTurn": true
+  },
+  "failed": [],
+  "day": 4
+}

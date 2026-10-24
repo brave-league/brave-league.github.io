@@ -183,7 +183,7 @@ export function addCaught(
   entry: RosterEntry,
   now: Date = new Date(),
 ): CaughtResult {
-  const base = normalizeOwned({ ...owned, friendship: 70, status: 'none', acquiredAt: now.toISOString() }, entry);
+  const base = normalizeOwned({ ...owned, friendship: 0, status: 'none', acquiredAt: now.toISOString() }, entry);
   const mon: OwnedPokemon = { ...base, hp: ownedStats(entry, base).hp, pendingMoves: [], notices: undefined };
   const capacity = ranchCapacity(career.player.rank);
   const owned2 = [...career.owned, mon];

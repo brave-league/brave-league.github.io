@@ -1,0 +1,11 @@
+{
+  "checks": {
+    "title": true,
+    "capacity": true,
+    "levelCap": true,
+    "land": true,
+    "unlock": true,
+    "portrait": true
+  },
+  "failed": []
+}

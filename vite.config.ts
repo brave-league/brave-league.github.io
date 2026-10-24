@@ -19,6 +19,10 @@ import { normalizeTitleMatches } from './src/app/titleMatchData';
 const SETTINGS_FILE = path.resolve(__dirname, 'scripts/move-settings.json');
 const MANIFEST_FILE = path.resolve(__dirname, 'public/assets/data/vfx.json');
 const MAP_SETTINGS_FILE = path.resolve(__dirname, 'scripts/map-settings.json');
+const HOME_LAYOUT_FILE = path.resolve(__dirname, 'scripts/home-layout.json');
+const HOME_LAYOUT_OUT = path.resolve(__dirname, 'public/assets/data/home_layout.json');
+const FREE_BATTLE_MAPS_FILE = path.resolve(__dirname, 'scripts/free-battle-maps.json');
+const FREE_BATTLE_MAPS_OUT = path.resolve(__dirname, 'public/assets/data/free_battle_maps.json');
 const MAPS_FILE = path.resolve(__dirname, 'public/assets/map/maps.json');
 const DURATION_SETTINGS_FILE = path.resolve(__dirname, 'scripts/duration-settings.json');
 const DURATIONS_FILE = path.resolve(__dirname, 'public/assets/data/durations.json');
@@ -34,6 +38,10 @@ const UI_IMAGE_SRC = path.resolve(__dirname, '..', '자료', 'ui');
 const UI_IMAGE_OUT = path.resolve(__dirname, 'public/assets/ui');
 const AUDIO_OUT = path.resolve(__dirname, 'public/assets/audio');
 const AUDIO_MANIFEST = path.join(AUDIO_OUT, 'manifest.json');
+const ITEM_PRICES_SRC = path.resolve(__dirname, 'scripts/item-prices.json');
+const ITEM_PRICES_OUT = path.resolve(__dirname, 'public/assets/data/item_prices.json');
+const ITEM_GRADES_SRC = path.resolve(__dirname, 'scripts/item-grades.json');
+const ITEM_GRADES_OUT = path.resolve(__dirname, 'public/assets/data/item_grades.json');
 const NEWS_WEATHER_IDS = ['heatwave', 'storm', 'thunderstorm', 'coldwave', 'yellowdust', 'fog', 'smog', 'clear', 'aurora'] as const;
 const NEWS_KINDS = ['champion', 'league', 'economy'] as const;
 /**
@@ -481,6 +489,134 @@ function newsImagesPlugin(): Plugin {
 }
 
 /**
+ * 개발자 모드 '아이템' 탭의 상점 판매가 저장 (2026-10-24).
+ * POST /__dev/item-prices { prices: { itemId: price } } -> scripts/item-prices.json + public/assets/data/item_prices.json
+ */
+/** 개발자 모드 목장 배치(목장 범위·동물 자리·영구 구조물) 저장 (2026-10-24). */
+/** 개발자 모드 프리배틀 탭: 무작위로 쓸 맵 목록 저장 (2026-10-24). */
+function freeBattleMapsPlugin(): Plugin {
+  return {
+    name: 'pbl-free-battle-maps',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/__dev/free-battle-maps', (req, res) => {
+        const reply = (status: number, body: unknown): void => {
+          res.statusCode = status;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify(body));
+        };
+        if (req.method !== 'POST') return reply(405, { error: 'POST only' });
+        const chunks: Buffer[] = [];
+        req.on('data', (chunk: Buffer) => chunks.push(chunk));
+        req.on('end', () => {
+          try {
+            const parsed = JSON.parse(Buffer.concat(chunks).toString('utf8')) as { maps?: unknown };
+            if (!Array.isArray(parsed.maps)) return reply(400, { error: 'maps 배열이 없습니다' });
+            const maps = parsed.maps.filter((key): key is string => typeof key === 'string');
+            const text = JSON.stringify({ maps }, null, 2) + '\n';
+            fs.mkdirSync(path.dirname(FREE_BATTLE_MAPS_OUT), { recursive: true });
+            fs.writeFileSync(FREE_BATTLE_MAPS_FILE, text, 'utf8');
+            fs.writeFileSync(FREE_BATTLE_MAPS_OUT, text, 'utf8');
+            reply(200, { ok: true, maps });
+          } catch (error) {
+            reply(400, { error: String(error) });
+          }
+        });
+      });
+    },
+  };
+}
+
+function homeLayoutPlugin(): Plugin {
+  return {
+    name: 'pbl-home-layout',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/__dev/home-layout', (req, res) => {
+        const reply = (status: number, body: unknown): void => {
+          res.statusCode = status;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify(body));
+        };
+        if (req.method !== 'POST') return reply(405, { error: 'POST only' });
+        const chunks: Buffer[] = [];
+        req.on('data', (chunk: Buffer) => chunks.push(chunk));
+        req.on('end', () => {
+          try {
+            const raw = Buffer.concat(chunks).toString('utf8');
+            const parsed: unknown = JSON.parse(raw);
+            if (!parsed || typeof parsed !== 'object') return reply(400, { error: '설정이 없습니다' });
+            const text = JSON.stringify(parsed, null, 2) + '\n';
+            fs.mkdirSync(path.dirname(HOME_LAYOUT_OUT), { recursive: true });
+            fs.writeFileSync(HOME_LAYOUT_FILE, text, 'utf8');
+            fs.writeFileSync(HOME_LAYOUT_OUT, text, 'utf8');
+            reply(200, { ok: true });
+          } catch (error) {
+            reply(400, { error: String(error) });
+          }
+        });
+      });
+    },
+  };
+}
+
+function itemPricesPlugin(): Plugin {
+  const readBody = (req: import('node:http').IncomingMessage, limit: number): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const chunks: Buffer[] = [];
+      let size = 0;
+      req.on('data', (chunk: Buffer) => {
+        chunks.push(chunk);
+        size += chunk.length;
+        if (size > limit) reject(new Error('too large'));
+      });
+      req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+      req.on('error', reject);
+    });
+  return {
+    name: 'pbl-item-prices',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/__dev/item-prices', (req, res) => {
+        const reply = (status: number, body: Json): void => {
+          res.statusCode = status;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify(body));
+        };
+        if (req.method !== 'POST') return reply(405, { error: 'POST only' });
+        readBody(req, 1_500_000)
+          .then((raw) => {
+            const body: unknown = JSON.parse(raw);
+            if (!isObject(body) || !isObject(body.prices)) return reply(400, { error: 'prices가 없습니다' });
+            const prices: Record<string, number> = {};
+            for (const [id, value] of Object.entries(body.prices)) {
+              const price = Math.round(Number(value));
+              if (!/^[a-z0-9-]+$/i.test(id) || !Number.isFinite(price) || price < 0) continue;
+              prices[id] = Math.min(10_000_000, price);
+            }
+            const grades: Record<string, string> = {};
+            if (isObject(body.grades)) {
+              for (const [id, value] of Object.entries(body.grades)) {
+                if (!/^[a-z0-9-]+$/i.test(id)) continue;
+                if (value === 'normal' || value === 'rare' || value === 'unique') grades[id] = value;
+              }
+            }
+            const priceText = `${JSON.stringify(prices, null, 2)}\n`;
+            const gradeText = `${JSON.stringify(grades, null, 2)}\n`;
+            fs.mkdirSync(path.dirname(ITEM_PRICES_OUT), { recursive: true });
+            fs.writeFileSync(ITEM_PRICES_SRC, priceText, 'utf8');
+            fs.writeFileSync(ITEM_PRICES_OUT, priceText, 'utf8');
+            fs.writeFileSync(ITEM_GRADES_SRC, gradeText, 'utf8');
+            fs.writeFileSync(ITEM_GRADES_OUT, gradeText, 'utf8');
+            reply(200, { ok: true, count: Object.keys(prices).length, grades: Object.keys(grades).length });
+          })
+          .catch((error) => reply(400, { error: String(error) }));
+      });
+    },
+  };
+}
+
+/**
  * 개발자 모드 '배경음'·'효과음' 업로드 (2026-10-23, 개발 서버에서만).
  * POST /__dev/audio { kind: 'bgm'|'sfx', category, name, data:<base64> } -> public/assets/audio/<kind>/<category>/<name>
  * POST /__dev/audio { kind, category, name, remove:true } -> 파일 삭제
@@ -800,7 +936,7 @@ export default defineConfig({
   define: { __BUILD_ID__: JSON.stringify(Date.now().toString(36)) },
   // 상대 경로로 빌드해서 일렉트론(app://)과 웹 호스팅 하위 경로 모두에서 동작하게 한다.
   base: './',
-  plugins: [moveSettingsPlugin(), mapSettingsPlugin(), durationSettingsPlugin(), leagueSettingsPlugin(), newsImagesPlugin(), uiImagesPlugin(), audioDevPlugin()],
+  plugins: [moveSettingsPlugin(), mapSettingsPlugin(), durationSettingsPlugin(), leagueSettingsPlugin(), newsImagesPlugin(), uiImagesPlugin(), audioDevPlugin(), itemPricesPlugin(), homeLayoutPlugin(), freeBattleMapsPlugin()],
   server: {
     host: '127.0.0.1',
     port: 5173,
@@ -816,6 +952,8 @@ export default defineConfig({
         '**/public/assets/ui/center/**',
         '**/public/assets/ui/battle/**',
         '**/public/assets/audio/**',
+        '**/public/assets/data/home_layout.json',
+        '**/public/assets/data/free_battle_maps.json',
       ],
     },
   },

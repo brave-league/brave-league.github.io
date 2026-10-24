@@ -155,17 +155,26 @@
   targetLight.encoreTicks = 0;
   targetLight.encoreMove = null;
   targetLight.lastUsedMove = moves.reflect;
+  const encoreIndex = targetLight.moves.findIndex((move) => move.id === moves.reflect.id);
+  targetLight.moveCooldowns[encoreIndex] = 1000;
   game.applyEffects(heavy, targetLight, moves.encore, true);
+  const encoreCooldown = targetLight.moveCooldowns[encoreIndex];
+  const encoreOtherBlocked = targetLight.usableNow(moves.taunt) === false;
+  targetLight.moveCooldowns[encoreIndex] = 0;
+  const encoreAllowed = targetLight.usableNow(moves.reflect) === true;
   record(
     'move.encore',
-    targetLight.encoreMove === moves.reflect &&
-      targetLight.encoreTicks > 0 &&
-      targetLight.usableNow(moves.taunt) === false &&
-      targetLight.usableNow(moves.reflect) === true,
+    targetLight.encoreMove?.id === moves.reflect.id &&
+      targetLight.encoreTicks === 300 &&
+      encoreCooldown === 500 &&
+      encoreOtherBlocked &&
+      encoreAllowed,
     {
       move: targetLight.encoreMove?.id ?? null,
       ticks: targetLight.encoreTicks,
-      otherBlocked: !targetLight.usableNow(moves.taunt),
+      cooldown: encoreCooldown,
+      otherBlocked: encoreOtherBlocked,
+      allowed: encoreAllowed,
     },
   );
   targetLight.encoreMove = null;

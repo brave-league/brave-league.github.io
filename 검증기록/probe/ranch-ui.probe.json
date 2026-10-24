@@ -1,0 +1,20 @@
+{
+  "checks": {
+    "menu": true,
+    "title": true,
+    "cards": true,
+    "cardIdleAnimation": true,
+    "miltankCount": true,
+    "prices": true,
+    "purchase": true,
+    "bought": true,
+    "money": true,
+    "saved": true,
+    "eggsTab": true,
+    "backToRanch": true,
+    "oddDay": true,
+    "evenDay": true,
+    "collect": true
+  },
+  "failed": []
+}

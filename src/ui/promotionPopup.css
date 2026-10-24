@@ -1,0 +1,104 @@
+/* 트레이너 승급 팝업 (2026-10-24) */
+.promotion-popup-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1350;
+  display: grid;
+  place-items: center;
+  background: rgba(14, 12, 24, .64);
+  font-family: var(--font-ui);
+  color: #1b2447;
+  user-select: none;
+}
+.promotion-popup-panel {
+  position: relative;
+  box-sizing: border-box;
+  width: 560px;
+  max-width: calc(100vw - 32px);
+  padding: 24px 30px 22px;
+  border: 3px solid #d9b96e;
+  border-radius: 30px;
+  background:
+    radial-gradient(circle at 50% 18%, rgba(255, 240, 178, .6), transparent 42%),
+    linear-gradient(165deg, #fffdf2 0%, #f5ead0 55%, #ead9b2 100%);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .5), inset 0 0 0 2px rgba(255,255,255,.8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+}
+.promotion-popup-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, rgba(226, 185, 78, .22) 1px, transparent 1px);
+  background-size: 17px 17px;
+  opacity: .55;
+  pointer-events: none;
+}
+.promotion-popup-badge {
+  position: relative;
+  z-index: 1;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #1b2447;
+  color: #ffe7a3;
+  font-family: var(--font-text);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+.promotion-popup-portrait {
+  position: relative;
+  z-index: 1;
+  width: 148px;
+  height: 148px;
+  overflow: hidden;
+  border: 5px solid #fff;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, #fff7df, #e8d6ae);
+  box-shadow: 0 0 0 4px #d9b96e, 0 12px 24px rgba(70, 50, 15, .2);
+}
+.promotion-popup-portrait img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+.promotion-popup-empty { display: grid; height: 100%; place-items: center; color: #9a7b36; font-size: 54px; font-weight: 900; }
+.promotion-popup-title {
+  position: relative;
+  z-index: 1;
+  margin: 2px 0 0;
+  color: #1b2447;
+  font-size: 29px;
+  line-height: 1.25;
+  text-align: center;
+  word-break: keep-all;
+}
+.promotion-popup-body {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 12px 18px;
+  border: 1px solid rgba(180, 140, 50, .28);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .62);
+}
+.promotion-popup-line { margin: 4px 0; color: #4f432e; font-family: var(--font-text); font-size: 17px; text-align: center; }
+.promotion-popup-special { margin: 4px 0; color: #8a5a00; font-family: var(--font-text); font-size: 21px; font-weight: 800; text-align: center; }
+.promotion-popup-done {
+  position: relative;
+  z-index: 1;
+  min-width: 178px;
+  height: 46px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 999px;
+  background: #8a5a00;
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: 20px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 7px 16px rgba(100, 70, 20, .28);
+}
+.promotion-popup-done:hover { background: #a36b08; }
+.promotion-popup-done:focus-visible { outline: 3px solid #ffe680; outline-offset: 3px; }
+.promotion-popup-panel.is-champion { border-color: #ffe17a; background: linear-gradient(165deg, #fffbea, #f4d98d 60%, #d7a92c); }

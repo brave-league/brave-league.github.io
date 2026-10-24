@@ -1,0 +1,240 @@
+/* 탐험 귀환 (2026-10-24): 초상화 가운데, 보상은 아이콘+등급+이름. */
+.explore-return-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1210;
+  display: grid;
+  place-items: center;
+  background: rgba(24, 21, 34, 0.56);
+  font-family: var(--font-ui);
+  color: #2b2b38;
+  user-select: none;
+}
+.explore-return-panel {
+  --tone: #b9b2c8;
+  position: relative;
+  box-sizing: border-box;
+  width: 520px;
+  max-width: calc(100vw - 32px);
+  padding: 16px 24px 20px;
+  border-radius: 30px;
+  background:
+    radial-gradient(circle at 50% 38%, rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0) 48%),
+    linear-gradient(165deg, #fbf7ee 0%, #f1e8d7 62%, #e9dcc5 100%);
+  box-shadow: 0 24px 64px rgba(15, 12, 24, 0.42), inset 0 0 0 2px rgba(255, 255, 255, 0.72);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+.explore-return-panel.is-normal { --tone: #b9b2c8; }
+.explore-return-panel.is-rare { --tone: #5d97ef; }
+.explore-return-panel.is-unique { --tone: #e3b62f; }
+.explore-return-panel::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 58px;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--tone) 18%, transparent), transparent 68%);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.explore-return-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+}
+.explore-return-kicker {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #1b2447;
+  color: #fff;
+  font-family: var(--font-text);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+.explore-return-place {
+  padding: 3px 9px;
+  border: 1px solid color-mix(in srgb, var(--tone) 55%, #fff);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.68);
+  color: #5d566e;
+  font-family: var(--font-text);
+  font-size: 12px;
+}
+.explore-return-close {
+  margin-left: auto;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(27, 36, 71, 0.08);
+  color: #4d4a5e;
+  font-family: var(--font-ui);
+  font-size: 22px;
+  line-height: 30px;
+  cursor: pointer;
+}
+.explore-return-close:hover { background: rgba(27, 36, 71, 0.16); }
+.explore-return-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.explore-return-portrait {
+  width: 178px;
+  height: 178px;
+  flex: none;
+  overflow: hidden;
+  border: 5px solid #fff;
+  border-radius: 30px;
+  background: radial-gradient(circle at 50% 42%, #fff7e4, #e8d9bd);
+  box-shadow: 0 0 0 3px var(--tone), 0 12px 26px rgba(54, 43, 28, 0.22);
+  display: grid;
+  place-items: center;
+}
+.explore-return-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+.explore-return-portrait-empty {
+  color: #9a8f7b;
+  font-size: 56px;
+  font-weight: 900;
+}
+.explore-return-title {
+  margin: 2px 0 0;
+  color: #1b2447;
+  font-size: 28px;
+  line-height: 1.24;
+  text-align: center;
+  word-break: keep-all;
+  text-wrap: balance;
+}
+.explore-return-lead {
+  margin: 0;
+  color: #80725b;
+  font-family: var(--font-text);
+  font-size: 19px;
+}
+.explore-return-reward {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 250px;
+  margin-top: 2px;
+  padding: 8px 18px 8px 10px;
+  border: 2px solid var(--tone);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.84);
+  box-shadow: 0 6px 16px rgba(70, 56, 33, 0.12);
+}
+.explore-return-item-icon {
+  width: 58px;
+  height: 58px;
+  flex: none;
+  border-radius: 14px;
+  background: #f7f1e4;
+  display: grid;
+  place-items: center;
+}
+.explore-return-item-icon img {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.explore-return-item-copy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.explore-return-item-copy strong {
+  color: #1b2447;
+  font-size: 25px;
+  line-height: 1.2;
+}
+.explore-return-item-copy .item-grade-badge {
+  height: 24px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+.explore-return-tail {
+  margin: 0;
+  color: #5f5545;
+  font-family: var(--font-text);
+  font-size: 20px;
+}
+.explore-return-foot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  padding-top: 4px;
+}
+.explore-return-done {
+  min-width: 168px;
+  height: 46px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 999px;
+  background: #1b2447;
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: 20px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 7px 16px rgba(22, 28, 56, 0.28);
+}
+.explore-return-done:hover { background: #293566; }
+.explore-return-close:focus-visible,
+.explore-return-done:focus-visible { outline: 3px solid #ffe680; outline-offset: 3px; }
+
+/* 탐험 귀환: 함께 가져온 알 (2026-10-24) */
+.explore-return-egg {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 330px;
+  margin-top: 2px;
+  padding: 7px 12px 7px 8px;
+  border: 2px dashed #d6b36a;
+  border-radius: 16px;
+  background: rgba(255, 247, 224, 0.9);
+}
+.explore-return-egg-icon {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #f7f1e4;
+  display: grid;
+  place-items: center;
+}
+.explore-return-egg-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 66%;
+  transform: scale(1.8);
+  image-rendering: pixelated;
+}
+.explore-return-egg-copy { display: flex; flex-direction: column; gap: 1px; text-align: left; }
+.explore-return-egg-copy strong { color: #8a5a00; font-size: 20px; }
+.explore-return-egg-copy span { color: #806f54; font-family: var(--font-text); font-size: 13px; }
+

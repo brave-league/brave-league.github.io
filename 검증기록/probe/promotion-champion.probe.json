@@ -1,0 +1,9 @@
+{
+  "checks": {
+    "title": true,
+    "capacity": true,
+    "levelCap": true,
+    "portrait": true
+  },
+  "failed": []
+}

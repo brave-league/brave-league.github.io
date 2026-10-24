@@ -17,6 +17,25 @@ function idHash(id: string): number {
   return hash;
 }
 
+/** 연결의끈으로만 진화하는 포켓몬 (dataId). */
+const LINKING_CORD_EVOLUTIONS: Record<string, string> = {
+  kadabra: 'alakazam',
+  machoke: 'machamp',
+  graveler: 'golem',
+  haunter: 'gengar',
+};
+
+function linkingCordTarget(
+  entry: RosterEntry,
+  mon: OwnedPokemon,
+  byKey: Map<string, RosterEntry>,
+): RosterEntry | null {
+  if (mon.item !== 'linkingcord') return null;
+  const targetDataId = LINKING_CORD_EVOLUTIONS[entry.dataId ?? ''];
+  if (!targetDataId) return null;
+  return [...byKey.values()].find((candidate) => candidate.dataId === targetDataId && candidate.available) ?? null;
+}
+
 /**
  * 지금 레벨업 진화를 할 수 있으면 진화할 종을 돌려준다 (없으면 null).
  * - 레벨이 닿은 대상 중 성별(도롱충이·세꿀버리 등)과 공격-방어 조건(배루키)을 맞는 것만 남긴다.
@@ -28,6 +47,8 @@ export function evolutionTarget(
   mon: OwnedPokemon,
   byKey: Map<string, RosterEntry>,
 ): RosterEntry | null {
+  const cordTarget = linkingCordTarget(entry, mon, byKey);
+  if (cordTarget) return cordTarget;
   const options = expProfileOf(entry).evo ?? [];
   if (options.length === 0) return null;
   let stats: ReturnType<typeof ownedStats> | null = null;
@@ -127,6 +148,7 @@ export function evolveOwned(
   const from = source ? byKey.get(source.speciesKey) : undefined;
   if (!source || !from) return null;
   const before = normalizeOwned(source, from);
+  const cordTarget = linkingCordTarget(from, before, byKey);
   const to = evolutionTarget(from, before, byKey);
   if (!to) return null;
 
@@ -134,7 +156,14 @@ export function evolveOwned(
   const ability = to.abilities[slot]?.id ?? to.abilities[0]?.id ?? before.ability;
   const oldMax = ownedStats(from, before).hp;
   let mon: OwnedPokemon = normalizeOwned(
-    { ...before, speciesKey: to.key, formKey: undefined, ability },
+    {
+      ...before,
+      speciesKey: to.key,
+      formKey: undefined,
+      ability,
+      // 연결의끈으로 진화하면 끈을 소모한다.
+      ...(cordTarget ? { item: null } : {}),
+    },
     to,
   );
   const newMax = ownedStats(to, mon).hp;

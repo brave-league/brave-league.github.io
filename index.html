@@ -2451,9 +2451,40 @@
       #stage .strip-cooldown.ready .strip-cd-fill {
         filter: hue-rotate(75deg) saturate(1.2);
       }
+      /* 첫 실행 부팅 로딩 (2026-10-24): 앱이 준비되기 전까지 가장 먼저 덮는다 */
+      #boot-loading {
+        position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center;
+        background: #0b1530 url('./assets/ui/brave/login.png') center / cover no-repeat;
+        color: #fff; font-family: var(--font-ui); transition: opacity .45s ease, visibility .45s ease;
+      }
+      #boot-loading::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 45%, rgba(11,21,48,.1), rgba(5,10,25,.78)); }
+      #boot-loading.is-ready { opacity: 0; visibility: hidden; pointer-events: none; }
+      .boot-card { position: relative; z-index: 1; width: min(520px, 88vw); text-align: center; padding: 30px 34px 26px; border: 2px solid rgba(255,226,122,.5); border-radius: 22px; background: rgba(8,15,35,.72); box-shadow: 0 18px 50px rgba(0,0,0,.42); backdrop-filter: blur(3px); }
+      .boot-kicker { margin: 0 0 4px; color: #f5c451; font-family: var(--font-text); font-size: 13px; letter-spacing: .16em; }
+      .boot-title { margin: 0; color: #fff6d1; font-size: 34px; text-shadow: 0 2px 0 #161a26; }
+      .boot-spinner { width: 44px; height: 44px; margin: 20px auto 12px; border: 5px solid rgba(255,255,255,.2); border-top-color: #ffe07a; border-radius: 50%; animation: boot-spin .9s linear infinite; }
+      @keyframes boot-spin { to { transform: rotate(360deg); } }
+      .boot-status { margin: 0; color: #fff; font-size: 20px; }
+      .boot-track { height: 8px; margin: 14px 0 10px; overflow: hidden; border-radius: 999px; background: rgba(255,255,255,.14); }
+      .boot-track span { display: block; width: 38%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #d9a83e, #ffe89a, #d9a83e); animation: boot-slide 1.3s ease-in-out infinite; }
+      @keyframes boot-slide { 0% { transform: translateX(-120%); } 100% { transform: translateX(300%); } }
+      .boot-detail { margin: 0; color: #b9c8e6; font-family: var(--font-text); font-size: 14px; line-height: 1.45; }
+      #boot-loading.is-error .boot-spinner { animation: none; border-color: #ff7a6e; }
+      #boot-loading.is-error .boot-status { color: #ffb3ab; }
+      @media (prefers-reduced-motion: reduce) { .boot-spinner, .boot-track span { animation: none; } }
     </style>
   </head>
   <body>
+    <div id="boot-loading" role="status" aria-live="polite" aria-busy="true">
+      <div class="boot-card">
+        <p class="boot-kicker">POKEMON BRAVE LEAGUE</p>
+        <h1 class="boot-title">브레이브 리그</h1>
+        <div class="boot-spinner" aria-hidden="true"></div>
+        <p class="boot-status" data-boot-status>게임을 준비하는 중…</p>
+        <div class="boot-track" aria-hidden="true"><span></span></div>
+        <p class="boot-detail" data-boot-detail>처음 실행은 게임 파일을 내려받아 조금 걸릴 수 있어요.</p>
+      </div>
+    </div>
     <div id="stage">
       <div id="team-left" class="team-strip team-strip-left empty"></div>
       <div id="field">

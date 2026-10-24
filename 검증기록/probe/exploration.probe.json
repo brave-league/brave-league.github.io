@@ -1,0 +1,28 @@
+{
+  "checks": {
+    "threeCards": true,
+    "cardOrder": true,
+    "cardTitles": true,
+    "places": true,
+    "days": true,
+    "art": true,
+    "artReady": true,
+    "daysUnderTitle": true,
+    "noNativeTitle": true,
+    "rateHelp": true,
+    "teamPhase": true,
+    "partyRows": true,
+    "noArtWhileTeam": true,
+    "sent": true,
+    "returnDay": true,
+    "fatigue": true,
+    "saved": true,
+    "hubClosed": true,
+    "lockedRow": true,
+    "lockedTip": true,
+    "noLockTitle": true,
+    "lockDialog": true,
+    "finalCards": true
+  },
+  "failed": []
+}

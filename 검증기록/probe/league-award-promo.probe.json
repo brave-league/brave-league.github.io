@@ -1,0 +1,21 @@
+{
+  "checks": {
+    "background": true,
+    "confetti": true,
+    "championScene": false,
+    "portrait": false,
+    "roster": false,
+    "text": false
+  },
+  "failed": [
+    "championScene",
+    "portrait",
+    "roster",
+    "text"
+  ],
+  "state": {
+    "index": 10,
+    "line": "슈퍼 리그로 승격할 트레이너는 플레이어와 DODO House입니다! 축하합니다!",
+    "scene": "promotions"
+  }
+}

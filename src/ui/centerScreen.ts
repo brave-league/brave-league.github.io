@@ -10,11 +10,12 @@ import {
   centerHealAmount,
   centerLevel,
   healAtCenter,
+  healAtCenterMany,
   hospitalTurnsFor,
   hospitalizeAtCenter,
   isHospitalized,
 } from '../app/center';
-import { injuriesOf, injuryDef } from '../app/fatigue';
+import { fatigueBand, injuriesOf, injuryDef } from '../app/fatigue';
 import { partyMons } from '../app/career';
 import { el } from './dom';
 import { skyButton, useSkyArt } from './skyDialog';
@@ -37,6 +38,7 @@ export class CenterScreen {
   private phase: 'services' | 'heal' | 'hospital' | 'upgrade' = 'services';
   private notice = '';
   private busy = false;
+  private selectedHeal = new Set<string>();
 
   constructor(private readonly options: CenterScreenOptions) {
     this.career = options.career;
@@ -89,7 +91,7 @@ export class CenterScreen {
       this.phase === 'upgrade'
         ? `소지금 ${this.career.player.money.toLocaleString('ko-KR')}G`
         : service === 'heal'
-          ? `피로도를 ${centerHealAmount(this.career)} 회복합니다. (1턴 소모)`
+          ? `피로도를 ${centerHealAmount(this.career)} 회복합니다. (최대 3마리 · 1턴 소모)`
           : service === 'hospital'
             ? `부상을 치료하고 ${hospitalTurnsFor(this.career)}턴 입원합니다. (턴 소모 없음)`
             : `회복 ${centerHealAmount(this.career)} · 입원 ${hospitalTurnsFor(this.career)}턴`;
@@ -223,6 +225,25 @@ export class CenterScreen {
     }
     if (!list.childElementCount) list.append(el('p', 'center-service-empty', '목장에 포켓몬이 없습니다.'));
     wrap.append(list);
+    if (kind === 'heal') {
+      const partyIds = new Set(party.map((mon) => mon.id));
+      for (const id of [...this.selectedHeal]) if (!partyIds.has(id)) this.selectedHeal.delete(id);
+      const foot = el('div', 'center-heal-foot');
+      const hint = el(
+        'p',
+        'center-heal-hint',
+        `피로도를 ${centerHealAmount(this.career)} 회복합니다. 최대 3마리까지 고를 수 있습니다.`,
+      );
+      const count = el('span', 'center-heal-count', `선택 ${this.selectedHeal.size} / 3`);
+      const done = skyButton(`회복하기 (${this.selectedHeal.size}/3)`, 'is-primary');
+      done.dataset.action = 'center-heal-selected';
+      done.disabled = this.busy || this.selectedHeal.size === 0;
+      done.addEventListener('click', () => void this.applyHeal());
+      const actions = el('div', 'center-heal-actions');
+      actions.append(count, done);
+      foot.append(hint, actions);
+      wrap.append(foot);
+    }
     return wrap;
   }
 
@@ -239,17 +260,90 @@ export class CenterScreen {
     if (injuriesOf(mon).length) {
       info.append(el('span', 'center-injuries', injuriesOf(mon).map((type) => injuryDef(type).ko).join(' · ')));
     }
-    if (kind === 'heal') info.append(el('span', 'center-fatigue', `피로도 ${mon.fatigue} / 100`));
-    const button = skyButton(kind === 'heal' ? '회복' : '입원', 'is-primary');
-    button.dataset.action = kind;
-    const disabled =
-      kind === 'heal'
-        ? mon.fatigue <= 0
-        : isHospitalized(mon) || injuriesOf(mon).length === 0;
-    button.disabled = disabled || this.busy;
-    button.addEventListener('click', () => void this.apply(kind, mon));
+    if (kind === 'heal') {
+      row.classList.add('is-heal');
+      const fatigue = Math.max(0, Math.min(100, Math.floor(mon.fatigue) || 0));
+      info.append(
+        el(
+          'span',
+          'center-fatigue',
+          `피로도 ${fatigue} / 100 · 부상확률 ${Math.round(fatigueBand(fatigue).chance * 100)}%`,
+        ),
+      );
+      const gauge = el('div', 'center-fatigue-gauge');
+      const fill = el('span', 'center-fatigue-fill');
+      fill.style.width = `${fatigue}%`;
+      fill.classList.add(fatigue >= 80 ? 'is-danger' : fatigue >= 50 ? 'is-warn' : fatigue >= 20 ? 'is-mid' : 'is-ok');
+      gauge.append(fill);
+      info.append(gauge);
+      const selected = this.selectedHeal.has(mon.id);
+      row.classList.toggle('is-selected', selected);
+      row.setAttribute('role', 'button');
+      row.setAttribute('aria-pressed', String(selected));
+      row.tabIndex = 0;
+      const check = el('span', `center-row-select${fatigue <= 0 ? ' is-disabled' : ''}`, selected ? '선택됨' : '선택');
+      row.append(face, info, check);
+      const toggle = (): void => this.toggleHeal(mon.id);
+      row.addEventListener('click', toggle);
+      row.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        toggle();
+      });
+      return row;
+    }
+    const button = skyButton('입원', 'is-primary');
+    button.dataset.action = 'hospital';
+    button.disabled = isHospitalized(mon) || injuriesOf(mon).length === 0 || this.busy;
+    button.addEventListener('click', () => void this.apply('hospital', mon));
     row.append(face, info, button);
     return row;
+  }
+
+  private toggleHeal(monId: string): void {
+    if (this.busy) return;
+    const mon = this.career.owned.find((row) => row.id === monId);
+    if (!mon || mon.fatigue <= 0) return;
+    if (this.selectedHeal.has(monId)) {
+      this.selectedHeal.delete(monId);
+    } else if (this.selectedHeal.size >= 3) {
+      this.notice = '피로도 회복은 최대 3마리까지 선택할 수 있습니다.';
+      this.render();
+      return;
+    } else {
+      this.selectedHeal.add(monId);
+    }
+    this.notice = '';
+    this.render();
+  }
+
+  private async applyHeal(): Promise<void> {
+    if (this.busy || this.selectedHeal.size === 0) return;
+    const ids = [...this.selectedHeal];
+    const next = healAtCenterMany(this.career, ids);
+    if (!next) return;
+    this.busy = true;
+    try {
+      if (this.options.onHealTurn) {
+        const advanced = await this.options.onHealTurn(next);
+        if (!advanced) return;
+        this.career = advanced;
+        this.selectedHeal.clear();
+        void sound.playSfx('center-heal');
+        this.notice = `${ids.length}마리의 피로도를 회복했습니다. (1턴)`;
+        return;
+      }
+      await this.options.onSave(next);
+      this.career = next;
+      this.selectedHeal.clear();
+      void sound.playSfx('success');
+      this.notice = `${ids.length}마리의 피로도를 회복했습니다.`;
+    } catch (error) {
+      this.notice = `저장하지 못했습니다: ${(error as Error).message}`;
+    } finally {
+      this.busy = false;
+      this.render();
+    }
   }
 
   private async apply(kind: 'heal' | 'hospital', mon: OwnedPokemon): Promise<void> {

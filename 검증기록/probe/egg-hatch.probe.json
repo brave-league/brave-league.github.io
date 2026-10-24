@@ -1,0 +1,16 @@
+{
+  "ownedBefore": 1,
+  "ownedAfter": 2,
+  "hatchedName": "리오르",
+  "checks": {
+    "popup": true,
+    "title": true,
+    "iv": true,
+    "portrait": true,
+    "added": true,
+    "eggCleared": true,
+    "saved": true,
+    "closed": true
+  },
+  "failed": []
+}

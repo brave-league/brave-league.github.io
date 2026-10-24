@@ -1,0 +1,23 @@
+{
+  "range": "left: 240px; top: 240px; width: 3840px; height: 840px;",
+  "checks": {
+    "buttons": true,
+    "rangeVisible": true,
+    "rangeSize": true,
+    "activeButton": true,
+    "rankPicker": true,
+    "horizontalHandles": true,
+    "rankSwitch": true,
+    "spotMarkers": true,
+    "rangeHidden": true,
+    "spotLabel": true,
+    "grid": true,
+    "buildPanel": true,
+    "moveTab": true,
+    "cameraButton": true,
+    "defaultCameraSaved": true,
+    "backToRange": true,
+    "cameraBounds": true
+  },
+  "failed": []
+}

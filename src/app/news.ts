@@ -153,7 +153,7 @@ function championItem(career: CareerSaveV1, settings: LeagueSettings, byKey: Map
     title: `트레이너 ${champion}, 챔피언 등극!`,
     lines: [
       `${seasonNameOf(career.player.season)} 시즌이 시작되면서 ${champion} 트레이너가 챔피언 자리에 올랐습니다.`,
-      isPlayer ? '플레이어가 직접 브레이브 리그의 왕좌에 올랐습니다!' : '브레이브 리그의 왕좌를 두고 새로운 도전이 시작됩니다.',
+      isPlayer ? `${career.player.name}가 직접 브레이브 리그의 왕좌에 올랐습니다!` : '브레이브 리그의 왕좌를 두고 새로운 도전이 시작됩니다.',
     ],
     image: 'ui/news/champion.png',
     fallbackImage: trainer?.image ?? mon?.image ?? null,
@@ -180,16 +180,16 @@ function leagueItem(
       season: career.player.season,
       day: career.player.day,
       week: weekOf(career.player.day),
-      title: `${leagueKo}, ${season} 친선전 시즌!`,
+      title: `${career.player.name}, ${leagueKo} 승리 노린다!`,
       lines: [
-        `${season}에는 ${leagueKo} 정규 리그 대신 친선전이 열립니다.`,
+        `${season} ${leagueKo}는 정규 리그 대신 친선전으로 열립니다.`,
         '토요일 낮·황혼에 농장의 경기 버튼으로 3v3 친선전을 치를 수 있습니다.',
-        mon ? `플레이어의 ${mon.name}, 친선전 승리를 노립니다.` : '플레이어의 친선전 승리를 기대해 주세요.',
+        `${career.player.name} 선수, ${leagueKo} 승리를 노리고 있습니다.`,
       ],
-      image: 'ui/news/league.png',
-      fallbackImage: mon?.image ?? null,
-      portrait: Boolean(mon?.image),
-      species: mon?.species ?? null,
+      image: playerPortraitPath(career),
+      fallbackImage: null,
+      portrait: true,
+      species: null,
     };
   }
   const records = career.league.standingsByLeague?.[league] ?? career.league.standings ?? {};
@@ -204,16 +204,16 @@ function leagueItem(
       season: career.player.season,
       day: career.player.day,
       week: weekOf(career.player.day),
-      title: `${leagueKo}, 새 시즌 개막!`,
+      title: `${career.player.name}, ${leagueKo} 참가!`,
       lines: [
-        `${leagueKo}의 7라운드 일정이 시작됩니다.`,
-        '경기일마다 CPU 경기가 자동으로 진행됩니다.',
-        mon ? `플레이어의 ${mon.name}, 첫 승리를 노립니다.` : '플레이어의 첫 승리를 기대해 주세요.',
+        `${career.player.name} 선수가 ${leagueKo}에 참가했습니다.`,
+        `${leagueKo}의 7라운드 일정이 시작됩니다. 경기일마다 CPU 경기가 자동으로 진행됩니다.`,
+        mon ? `${career.player.name}의 ${mon.name}, 첫 승리를 노립니다.` : `${career.player.name}의 첫 승리를 기대해 주세요.`,
       ],
-      image: 'ui/news/league.png',
-      fallbackImage: mon?.image ?? null,
-      portrait: Boolean(mon?.image),
-      species: mon?.species ?? null,
+      image: playerPortraitPath(career),
+      fallbackImage: null,
+      portrait: true,
+      species: null,
     };
   }
 
@@ -237,10 +237,10 @@ function leagueItem(
     .indexOf(STANDINGS_PLAYER_KEY) + 1;
   const playerLine =
     playerRecord && playerRecord.played > 0 && leaderId !== STANDINGS_PLAYER_KEY
-      ? `플레이어는 ${playerRank}위(${recordText(playerRecord)})로 뒤를 쫓고 있습니다.`
+      ? `${career.player.name}는 ${playerRank}위(${recordText(playerRecord)})로 뒤를 쫓고 있습니다.`
       : playerMon
-        ? `플레이어의 ${playerMon.name}, 다음 경기에서 반격을 노립니다.`
-        : '플레이어의 다음 경기를 기대해 주세요.';
+        ? `${career.player.name}의 ${playerMon.name}, 다음 경기에서 반격을 노립니다.`
+        : `${career.player.name}의 다음 경기를 기대해 주세요.`;
 
   return {
     id: newsId(career, 'league'),
@@ -323,6 +323,11 @@ interface Spotlight {
   name: string;
   image: string;
   species: string;
+}
+
+/** 뉴스에 쓰는 플레이어 캐릭터 초상화. 옛 세이브는 남주로 둔다. */
+function playerPortraitPath(career: CareerSaveV1): string {
+  return `ui/character/${career.player.portrait ?? 'male'}-portrait.png`;
 }
 
 function playerSpotlight(

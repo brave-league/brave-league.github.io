@@ -14,8 +14,8 @@ import {
 } from './homeFacilities';
 
 /** build = 설치, floor = 이미 놓은 목장의 바닥 바꾸기, remove = 철거 */
-export type BuildMode = 'build' | 'floor' | 'remove';
-const MODES: BuildMode[] = ['build', 'floor', 'remove'];
+export type BuildMode = 'build' | 'move' | 'floor' | 'remove';
+const MODES: BuildMode[] = ['build', 'move', 'floor', 'remove'];
 
 export interface BuildSelection {
   size: FacilitySize;
@@ -70,6 +70,7 @@ export class HomeBuildPanel {
       </header>
       <div class="home-build-modes" role="group" aria-label="모드">
         <button type="button" class="home-build-mode" data-build-mode="build">설치</button>
+        <button type="button" class="home-build-mode" data-build-mode="move">이동</button>
         <button type="button" class="home-build-mode" data-build-mode="floor">바닥 변경</button>
         <button type="button" class="home-build-mode" data-build-mode="remove">철거</button>
       </div>
@@ -95,6 +96,7 @@ export class HomeBuildPanel {
     this.hint = q('[data-build-hint]');
     this.modeButtons = {
       build: q<HTMLButtonElement>('[data-build-mode="build"]'),
+      move: q<HTMLButtonElement>('[data-build-mode="move"]'),
       floor: q<HTMLButtonElement>('[data-build-mode="floor"]'),
       remove: q<HTMLButtonElement>('[data-build-mode="remove"]'),
     };
@@ -186,6 +188,7 @@ export class HomeBuildPanel {
     this.el.dataset.mode = this.mode;
     this.el.classList.toggle('is-removing', this.mode === 'remove');
     this.hint.textContent = {
+      move: '옮길 구조물 클릭 → 옮길 땅 클릭 · 우클릭/Esc: 닫기',
       build: '클릭: 설치 · 드래그: 시점 이동 · 우클릭/Esc: 끝내기',
       floor: '바닥을 고르고 목장을 클릭하면 바닥을 바꿉니다 · 우클릭/Esc: 끝내기',
       remove: '목장을 클릭하면 철거합니다 · 우클릭/Esc: 끝내기',

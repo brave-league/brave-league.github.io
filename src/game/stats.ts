@@ -3,6 +3,10 @@
  * 기술 데이터에서 나오고, 그 기준값과 사거리는 스프라이트 데이터가 아니라 여기 값을 쓴다.
  * 시간 단위는 틱(1/60초)이다.
  */
+/** 피해 배율을 0.19 → 0.5 로 올리기 전 값. 접촉·설치기 피해를 같은 비율로 맞추는 데 쓴다. */
+const OLD_DAMAGE_SCALE = 0.19;
+const RESIDUAL_SCALE = 0.5 / OLD_DAMAGE_SCALE;
+
 export const STATS = {
   /** 기준 스피드일 때의 이동 속도 (px/틱) */
   moveSpeed: 3.1,
@@ -156,11 +160,11 @@ export const STATS = {
    * 접촉해 온 상대가 잃는 최대 HP 비율: 울퉁불퉁멧(원작 1/6), 까칠한피부·철가시(1/8), 니들가드(1/8).
    * 원작의 수치면 한 방의 피해보다 훨씬 커서 접촉기 위주인 상대에게 100% 이긴다. 1/32 여도 63% 다.
    */
-  contactChip: 1 / 48,
+  contactChip: (1 / 48) * RESIDUAL_SCALE,
   /** 울퉁불퉁멧: 접촉해 온 상대가 잃는 최대 HP 비율 (개발자 모드 '피해량'에서 바꾼다) */
-  rockyHelmetDamage: 1 / 48,
+  rockyHelmetDamage: (1 / 48) * RESIDUAL_SCALE,
   /** 까칠한피부: 접촉해 온 상대가 잃는 최대 HP 비율 (개발자 모드 '피해량'에서 바꾼다) */
-  roughSkinDamage: 1 / 48,
+  roughSkinDamage: (1 / 48) * RESIDUAL_SCALE,
   /** 끈적끈적바늘·검은오물(독 타입이 아닐 때): turnTicks 마다 잃는 최대 HP 비율 */
   itemChip: 1 / 8,
 
@@ -434,7 +438,7 @@ export const STATS = {
    * 0.65~0.85 가 모두 55~65% 안에 들어서, 그중 AI 가 가장 잘 쓰는 4/5 로 정한다.
    * 압정은 같은 값에서 50~57% (판당 1.1회) 라 함께 쓸 만하다.
    */
-  hazardScale: 4 / 5,
+  hazardScale: (4 / 5) * RESIDUAL_SCALE,
   /**
    * 재생력: 교체해 나갈 때 회복하는 최대 HP 비율 (원작 1/3. 교체가 잦아서 줄였다).
    * 6마리 중 한 마리가 가졌을 때의 승률(그 포켓몬이 특성 없을 때 대비)이 1/6 에서 평균 59%, 1/3 에서 62%.
@@ -466,7 +470,7 @@ export const STATS = {
   trickRoomTicks: 900,
   /** 도발·앙코르 (원작 3턴) */
   tauntTicks: 900,
-  encoreTicks: 900,
+  encoreTicks: 300,
   /** 잠자기로 잠드는 시간 (원작 2턴) */
   restTicks: 600,
   /** 역린류가 다음 타격을 강제로 내는 간격 (1초). 기술 동작 시간이 이 안에 들어간다 */

@@ -22,8 +22,8 @@ export interface AbilityInfo {
 export interface ItemInfo {
   ko: string;
   koDesc: string;
-  /** held = 일반 도구, berry = 나무열매, megaStone = 메가스톤 */
-  kind: 'held' | 'berry' | 'megaStone';
+  /** held = 일반 도구, berry = 나무열매, megaStone = 메가스톤, egg = 포켓몬 알 */
+  kind: 'held' | 'berry' | 'megaStone' | 'egg' | 'consumable' | 'tm';
   /** 포켓몬 챔피언스에서 쓸 수 있는 도구인지 */
   champions: boolean;
   /**
@@ -212,6 +212,13 @@ export async function loadGameData(): Promise<void> {
   DATA.typechart = typechart;
   DATA.abilities = abilities;
   DATA.items = items;
+  // 탐험에서 얻는 알. 상점·도구 데이터에는 없고 가방의 '알' 분류에서만 쓴다.
+  DATA.items.egg = {
+    ko: '포켓몬 알',
+    koDesc: '알 부화장 둥지에 올리면 부화한다.',
+    kind: 'egg',
+    champions: false,
+  };
   DATA.weights = weights;
   const { types: typeVfx, moves: moveVfx, common, ranges, styles, tuning, dropFrom } = vfx.settings;
   DATA.vfx = { sheets: vfx.sheets, map: { types: typeVfx, moves: moveVfx, common } };

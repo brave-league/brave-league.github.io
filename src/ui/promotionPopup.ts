@@ -1,0 +1,95 @@
+// 트레이너 승급 팝업 (2026-10-24): 시상식이 끝난 뒤 홈에서 표시.
+import { sound } from '../app/sound';
+import { el } from './dom';
+import './promotionPopup.css';
+
+export interface PromotionData {
+  previousRank: string;
+  rank: string;
+  capacity: number;
+  levelCap: number;
+  unlockedGroup: '중급' | '고급' | null;
+  portrait: string | null;
+  champion: boolean;
+}
+
+export class PromotionPopup {
+  readonly root = el('div', 'promotion-popup-overlay');
+
+  constructor(
+    private readonly data: PromotionData,
+    private readonly onClose: () => void,
+  ) {
+    this.render();
+    this.root.addEventListener('click', (event) => {
+      if (event.target === this.root) this.close();
+    });
+    window.addEventListener('keydown', this.onKey, true);
+  }
+
+  state(): PromotionData & { title: string } {
+    return { ...this.data, title: this.title() };
+  }
+
+  show(): void {
+    document.body.append(this.root);
+    void sound.playSfx('promotion');
+    this.root.querySelector<HTMLButtonElement>('[data-action="promotion-done"]')?.focus({ preventScroll: true });
+  }
+
+  close(): void {
+    if (!this.root.isConnected) return;
+    window.removeEventListener('keydown', this.onKey, true);
+    this.root.remove();
+    this.onClose();
+  }
+
+  private onKey = (event: KeyboardEvent): void => {
+    if (event.code !== 'Enter' && event.code !== 'Space' && event.code !== 'Escape') return;
+    event.preventDefault();
+    event.stopPropagation();
+    this.close();
+  };
+
+  private title(): string {
+    return this.data.champion ? '당신은 이제 챔피언이다!' : `${this.data.rank} 트레이너로 승급했다!`;
+  }
+
+  private render(): void {
+    const panel = el('section', `promotion-popup-panel${this.data.champion ? ' is-champion' : ''}`);
+    const badge = el('span', 'promotion-popup-badge', this.data.champion ? 'CHAMPION' : 'RANK UP');
+    const portrait = el('div', 'promotion-popup-portrait');
+    if (this.data.portrait) {
+      const image = document.createElement('img');
+      image.src = this.data.portrait;
+      image.alt = '';
+      image.draggable = false;
+      portrait.append(image);
+    } else {
+      portrait.append(el('span', 'promotion-popup-empty', '?'));
+    }
+    const title = el('h2', 'promotion-popup-title', this.title());
+    const body = el('div', 'promotion-popup-body');
+    if (this.data.champion) {
+      body.append(
+        el('p', 'promotion-popup-line', `• 포켓몬의 레벨 제한이 Lv.${this.data.levelCap}까지 상승했다!`),
+        el('p', 'promotion-popup-special', '앞으로도 목표를 향해 달려나가자!'),
+      );
+    } else {
+      body.append(
+        el('p', 'promotion-popup-line', `• 포켓몬의 레벨 제한이 Lv.${this.data.levelCap}까지 상승했다!`),
+        el('p', 'promotion-popup-line', `• 목장 수용가능 포켓몬이 ${this.data.capacity}마리로 늘어났다!`),
+        el('p', 'promotion-popup-line', '• 목장의 땅이 더 커졌다!'),
+      );
+      if (this.data.unlockedGroup) {
+        body.append(el('p', 'promotion-popup-line', `• 프리배틀에서 ${this.data.unlockedGroup}배틀이 해금됐다!`));
+      }
+    }
+    const done = el('button', 'promotion-popup-done', '확인');
+    done.type = 'button';
+    done.dataset.action = 'promotion-done';
+    done.addEventListener('click', () => this.close());
+    panel.append(badge, portrait, title, body, done);
+    this.root.replaceChildren(panel);
+  }
+}

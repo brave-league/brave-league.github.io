@@ -1,0 +1,181 @@
+/* 조기 퇴원 (2026-10-24): 탐험 귀환과 별개의 포켓몬센터 팝업. */
+.early-discharge-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1212;
+  display: grid;
+  place-items: center;
+  background: rgba(20, 28, 34, 0.56);
+  font-family: var(--font-ui);
+  color: #243131;
+  user-select: none;
+}
+.early-discharge-panel {
+  position: relative;
+  box-sizing: border-box;
+  width: 500px;
+  max-width: calc(100vw - 32px);
+  padding: 16px 24px 20px;
+  border-radius: 30px;
+  background:
+    radial-gradient(circle at 50% 34%, rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0) 50%),
+    linear-gradient(165deg, #f3fbf6 0%, #e8f4ee 58%, #dcebe4 100%);
+  box-shadow: 0 24px 64px rgba(10, 24, 20, 0.42), inset 0 0 0 2px rgba(255, 255, 255, 0.78);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+.early-discharge-panel::before {
+  content: '+';
+  position: absolute;
+  right: 26px;
+  bottom: 72px;
+  color: rgba(66, 160, 134, 0.1);
+  font-family: var(--font-ui);
+  font-size: 150px;
+  font-weight: 900;
+  line-height: .8;
+  pointer-events: none;
+}
+.early-discharge-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+}
+.early-discharge-kicker {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #1e6b5b;
+  color: #fff;
+  font-family: var(--font-text);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+.early-discharge-place {
+  padding: 3px 9px;
+  border: 1px solid rgba(66, 160, 134, 0.4);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  color: #39695d;
+  font-family: var(--font-text);
+  font-size: 12px;
+}
+.early-discharge-close {
+  margin-left: auto;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(30, 107, 91, 0.08);
+  color: #3d5f57;
+  font-family: var(--font-ui);
+  font-size: 22px;
+  line-height: 30px;
+  cursor: pointer;
+}
+.early-discharge-close:hover { background: rgba(30, 107, 91, 0.16); }
+.early-discharge-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.early-discharge-portraits {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 12px;
+  max-width: 100%;
+}
+.early-discharge-mon {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.early-discharge-portrait {
+  width: 178px;
+  height: 178px;
+  overflow: hidden;
+  border: 5px solid #fff;
+  border-radius: 30px;
+  background: radial-gradient(circle at 50% 42%, #fff7e4, #d9e9e1);
+  box-shadow: 0 0 0 3px #5cb69c, 0 12px 26px rgba(22, 60, 49, 0.22);
+  display: grid;
+  place-items: center;
+}
+.early-discharge-panel.is-multi .early-discharge-portrait {
+  width: 118px;
+  height: 118px;
+  border-radius: 24px;
+  border-width: 4px;
+}
+.early-discharge-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+.early-discharge-empty {
+  color: #7f9a91;
+  font-size: 52px;
+  font-weight: 900;
+}
+.early-discharge-name {
+  color: #1e5c4f;
+  font-family: var(--font-ui);
+  font-size: 21px;
+  font-weight: 800;
+  text-align: center;
+}
+.early-discharge-panel.is-multi .early-discharge-name { font-size: 17px; }
+.early-discharge-title {
+  margin: 2px 0 0;
+  color: #173f37;
+  font-size: 28px;
+  line-height: 1.25;
+  text-align: center;
+  word-break: keep-all;
+  text-wrap: balance;
+}
+.early-discharge-sub {
+  margin: 0;
+  color: #567168;
+  font-family: var(--font-text);
+  font-size: 20px;
+  text-align: center;
+}
+.early-discharge-foot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  padding-top: 4px;
+}
+.early-discharge-done {
+  min-width: 168px;
+  height: 46px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 999px;
+  background: #1e6b5b;
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: 20px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 7px 16px rgba(24, 77, 63, 0.28);
+}
+.early-discharge-done:hover { background: #267c69; }
+.early-discharge-close:focus-visible,
+.early-discharge-done:focus-visible { outline: 3px solid #ffe680; outline-offset: 3px; }

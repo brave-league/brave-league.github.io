@@ -2616,6 +2616,18 @@ copy(path.join(SRC, 'data', 'typechart.json'), path.join(DATA_OUT, 'typechart.js
   }
 }
 
+// ---- 알 부화장 (2026-10-24, 자료/ui/부화장) ----
+// 1024×1536 원본을 변환하지 않고 복사한다. 둥지 그림은 화면에서 CSS로만 자른다.
+{
+  const hatcheryDir = path.join(SRC, 'ui', '부화장');
+  if (fs.existsSync(hatcheryDir)) {
+    copyExact(path.join(hatcheryDir, 'egg in.png'), path.join(OUT, 'ui', 'hatchery', 'egg-in.png'));
+    copyExact(path.join(hatcheryDir, 'empty.png'), path.join(OUT, 'ui', 'hatchery', 'empty.png'));
+  } else {
+    console.warn('자료/ui/부화장 이 없습니다: 알 둥지 그림을 복사하지 않았습니다.');
+  }
+}
+
 // ---- 리그 (2026-10-21, src/app/league.ts) ----
 // CPU 팀 데이터 scripts/league-settings.json → data/leagues.json, 트레이너 그림 자료/league/trainers/* → league/trainers/
 // (개발자 모드 '리그 설정'이 저장할 때도 둘 다 바로 쓴다, vite.config.ts)

@@ -1,0 +1,6 @@
+{
+  "checks": {
+    "home": true,
+    "popup": true
+  }
+}

@@ -842,7 +842,7 @@ export class TrainingScreen {
 
     this.busy = true;
     this.render();
-    // 훈련 참여 N마리 피로도 +10 + 부상 판정 (행동 전 피로도 기준). 마지막 포켓몬 저장 때 한 번만.
+    // 훈련 참여 N마리 피로도 +5 + 부상 판정 (행동 전 피로도 기준). 마지막 포켓몬 저장 때 한 번만.
     const fatigued = applyActionFatigue(outcome.career, this.squad.map((member) => member.id), FATIGUE_COST.training, this.rng);
     const finalOutcome = { ...outcome, career: fatigued.career };
     try {

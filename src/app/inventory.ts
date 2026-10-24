@@ -1,0 +1,85 @@
+// 플레이어 가방 (2026-10-24). 지닌 도구와 별개로, 상점에서 산 아이템을 id별 개수로 보관한다.
+import type { CareerSaveV1 } from '../shared/types';
+import { withUpdatedAt } from './career';
+
+export interface InventoryEntry {
+  id: string;
+  qty: number;
+}
+
+export type BagSort = 'recent' | 'price' | 'name';
+export type ShopSort = 'price' | 'name';
+
+export function inventoryOf(career: CareerSaveV1): Record<string, number> {
+  const source = career.inventory ?? {};
+  const out: Record<string, number> = {};
+  for (const [id, qty] of Object.entries(source)) {
+    const count = Math.max(0, Math.floor(Number(qty)));
+    if (count > 0) out[id] = count;
+  }
+  return out;
+}
+
+export function inventoryEntries(career: CareerSaveV1): InventoryEntry[] {
+  return Object.entries(inventoryOf(career)).map(([id, qty]) => ({ id, qty }));
+}
+
+export function inventoryQuantity(career: CareerSaveV1, id: string): number {
+  return inventoryOf(career)[id] ?? 0;
+}
+
+/** 가방에 아이템을 넣고, 최근 목록 맨 앞으로 올린다. */
+export function addInventory(career: CareerSaveV1, id: string, qty = 1): CareerSaveV1 {
+  const count = Math.max(1, Math.floor(qty));
+  const inventory = inventoryOf(career);
+  inventory[id] = (inventory[id] ?? 0) + count;
+  const order = [id, ...(career.inventoryOrder ?? []).filter((entry) => entry !== id)];
+  return withUpdatedAt({ ...career, inventory, inventoryOrder: order });
+}
+
+/** 가방에서 아이템을 뺀다. 0이 되면 목록에서도 지운다. */
+export function removeInventory(career: CareerSaveV1, id: string, qty = 1): CareerSaveV1 {
+  const inventory = inventoryOf(career);
+  if (!inventory[id]) return career;
+  inventory[id] = Math.max(0, inventory[id] - Math.max(1, Math.floor(qty)));
+  if (inventory[id] <= 0) delete inventory[id];
+  return withUpdatedAt({
+    ...career,
+    inventory,
+    inventoryOrder: (career.inventoryOrder ?? []).filter((entry) => entry !== id || Boolean(inventory[entry])),
+  });
+}
+
+/** 상점 구매: 돈이 모자라면 null. */
+export function buyInventoryItem(career: CareerSaveV1, id: string, price: number): CareerSaveV1 | null {
+  const cost = Math.max(0, Math.floor(price));
+  if (cost <= 0 || career.player.money < cost) return null;
+  const next = addInventory(career, id);
+  return { ...next, player: { ...next.player, money: next.player.money - cost } };
+}
+
+/** 가방 판매: 가격의 반값(내림). */
+export function sellInventoryItem(career: CareerSaveV1, id: string, price: number): CareerSaveV1 | null {
+  if (!inventoryOf(career)[id]) return null;
+  const next = removeInventory(career, id);
+  const gain = Math.max(0, Math.floor(Math.max(0, price) / 2));
+  return { ...next, player: { ...next.player, money: next.player.money + gain } };
+}
+
+/** 가방 아이템 하나를 목장 포켓몬에게 지니게 한다. 그 포켓몬이 원래 지니던 도구는 가방으로 돌아온다. */
+export function equipInventoryItem(career: CareerSaveV1, itemId: string, monId: string): CareerSaveV1 | null {
+  if (!inventoryOf(career)[itemId]) return null;
+  const mon = career.owned.find((entry) => entry.id === monId);
+  if (!mon) return null;
+  if (mon.item === itemId) return career;
+  let next = removeInventory(career, itemId);
+  const owned = next.owned.map((entry) => (entry.id === monId ? { ...entry, item: itemId } : entry));
+  next = { ...next, owned };
+  if (mon.item) next = addInventory(next, mon.item);
+  return withUpdatedAt(next);
+}
+
+/** 가방 최신순 인덱스 (없는 id는 뒤). */
+export function recentIndex(career: CareerSaveV1): Map<string, number> {
+  return new Map((career.inventoryOrder ?? []).map((id, index) => [id, index]));
+}

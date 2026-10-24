@@ -33,10 +33,10 @@ export const PART_TIME_UPGRADE_CATEGORIES: PartTimeCategory[] = [
   {
     id: 'knowhow', ko: '노하우 증진', desc: '아르바이트로 쌓이는 피로도가 감소합니다.',
     levels: [
-      { level: 0, effect: '피로도 +20', price: 0 },
-      { level: 1, effect: '피로도 증가 -5 (15)', price: 10000 },
-      { level: 2, effect: '피로도 증가 -10 (10)', price: 20000 },
-      { level: 3, effect: '피로도 증가 -15 (5)', price: 30000 },
+      { level: 0, effect: '피로도 +10', price: 0 },
+      { level: 1, effect: '피로도 증가 -5 (5)', price: 10000 },
+      { level: 2, effect: '피로도 증가 -10 (0)', price: 20000 },
+      { level: 3, effect: '피로도 증가 -15 (0)', price: 30000 },
     ],
   },
 ];
@@ -78,7 +78,7 @@ export function partTimeSkillBonus(career: CareerSaveV1): number {
   return partTimeLevel(career, 'skill') * 0.05;
 }
 
-/** 아르바이트 기본 피로도 20에서 노하우 레벨*5를 뺀다 (최소 5) */
+/** 아르바이트 기본 피로도 10에서 노하우 레벨*5를 뺀다 (최소 5) */
 export function partTimeFatigueCost(career: CareerSaveV1): number {
-  return Math.max(5, 20 - partTimeLevel(career, 'knowhow') * 5);
+  return Math.max(0, 10 - partTimeLevel(career, 'knowhow') * 5);
 }

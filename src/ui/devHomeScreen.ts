@@ -23,9 +23,13 @@ import { mountHomeLightFilters } from './homeLight';
 import { currentMap } from '../game/maps';
 import { dirFromVector } from '../game/pokemon';
 import { ASSET_BASE } from '../assets/roster';
-import { appScale } from './dom';
+import { appScale, el } from './dom';
 import { useSkyArt } from './skyDialog';
 import { FARM_LAYOUT, HOME_DEFAULT_ZOOM, HomeCamera, SAFARI_LAYOUT, type HomeView, type MapLayout, type Point } from './homeCamera';
+import { animalSpotPoint, loadHomeLayout, normalizeHomeLayout, saveHomeLayout, snapGridSpot, type HomeLayoutSettings, type HomeRect } from './homeLayout';
+import { RANKS, rankOf, type Rank } from '../app/ranks';
+import { ranchKindOf } from '../app/ranch';
+import { itemIconEl } from '../assets/itemIcon';
 import { HomeBuildPanel, type BuildMode, type BuildSelection } from './homeBuildPanel';
 import { HomeMenu } from './homeMenu';
 import { SettingsPopup } from './settingsPopup';
@@ -38,13 +42,12 @@ import {
   createFacilityParts,
   createFloorPart,
   facilityRect,
+  GRID,
   fenceUrl,
   floorUrl,
   homeOf,
-  loadFacilities,
   maskFloorToFence,
   monZIndex,
-  saveFacilities,
   settle,
   type Facility,
   type FacilityParts,
@@ -52,7 +55,7 @@ import {
 import { SEASON_MAP_IMAGE, seasonMapUrl } from './mapBackground';
 import { PobreHud, type PobreHudState, type PobrePeriod, type PobreSeason } from './pobreHud';
 import { createDevOwned } from '../app/career';
-import type { OwnedPokemon, PokemonNoticeKind } from '../shared/types';
+import type { OwnedPokemon, PokemonNoticeKind, RanchAnimal, RanchAnimalKind } from '../shared/types';
 import { MonInfoPanel } from './monInfoPanel';
 import { PobreHudSettings } from './pobreHudSettings';
 import './devHomeScreen.css';
@@ -75,6 +78,14 @@ const CLICK_MS = 350;
 interface MonSpriteData {
   set: SpriteSet;
   scale: number;
+}
+
+interface RanchAnimState {
+  img: HTMLImageElement;
+  anim: Anim;
+  scale: number;
+  tick: number;
+  frame: number;
 }
 
 /** 화면 위 한 마리의 산책·대기 상태. 저장되는 값이 아니라 매번 다시 만든다. */
@@ -237,6 +248,10 @@ export interface DevHomeOptions {
   safariConfig?: SafariCatchConfig;
   /** safari: 포켓몬을 잡았을 때 (세이브에 넣고 목장/박스 중 어디로 갔는지 돌려준다) */
   onCaught?: (owned: OwnedPokemon) => Promise<'ranch' | 'box'>;
+  ranchAnimals?: RanchAnimal[];
+  onCollectRanchProduct?: (productId: string) => Promise<RanchAnimal[] | null>;
+  homeLayout?: HomeLayoutSettings;
+  rank?: string;
 }
 
 /** 때 → 조명 이름 (CSS 선택자에 한글을 쓰지 않으려고) */
@@ -311,6 +326,7 @@ export class DevHomeScreen {
   private readonly buildButton: HTMLButtonElement;
   /** 'none' = 평소, 'build' = 미리보기를 따라 클릭으로 설치, 'floor' = 클릭한 목장의 바닥 바꾸기, 'remove' = 클릭으로 철거 */
   private buildMode: 'none' | BuildMode = 'none';
+  private movingFacilityId: string | null = null;
   private readonly ghost: HTMLElement;
   private readonly ghostFloor: HTMLImageElement;
   private readonly ghostFence: HTMLImageElement;
@@ -368,16 +384,41 @@ export class DevHomeScreen {
   private readonly safari: boolean;
   /** safari: 아래 [몬스터볼] [먹이] [돌] 메뉴·끌어 던지기·포획 연출 (src/ui/safariCatchUi.ts) */
   catchUi: SafariCatchUi | null = null;
+  /** 사파리 [퇴장] 버튼 (포획 상호작용 중 잠금) */
+  private safariExitButton: HTMLButtonElement | null = null;
   /** player: 오른쪽 세로 알림 아이콘 (별·전구) */
   private alerts: HomeAlerts | null = null;
   /** 정보창에 보이는 포켓몬 id */
   private selectedId: string | null = null;
+  private ranchAnimals: RanchAnimal[] = [];
+  private ranchLayer: HTMLElement | null = null;
+  private ranchDock: HTMLElement | null = null;
+  private ranchBusy = false;
+  private ranchAnims: RanchAnimState[] = [];
+  private readonly onCollectRanchProduct?: (productId: string) => Promise<RanchAnimal[] | null>;
+  private homeLayout!: HomeLayoutSettings;
+  private homeRank: Rank = '주니어';
+  private editHomeMode: 'none' | 'range' | 'spots' | 'structure' = 'none';
+  private rangeBox: HTMLElement | null = null;
+  private editMarkers: HTMLElement | null = null;
+  private rankPicker: HTMLElement | null = null;
+  private rangeDrag: { kind: 'left' | 'right'; start: Point; rect: HomeRect } | null = null;
+  private spotDrag: { kind: RanchAnimalKind; slot: number } | null = null;
   /** 포켓몬을 누른 순간 (클릭 판정) */
   private pressStart: { id: string; x: number; y: number; at: number } | null = null;
 
   constructor(options: DevHomeOptions = {}) {
     this.safari = options.mode === 'safari';
-    this.layout = this.safari ? SAFARI_LAYOUT : FARM_LAYOUT;
+    this.homeLayout = normalizeHomeLayout(options.homeLayout ?? loadHomeLayout());
+    this.homeRank = rankOf(options.rank);
+    const homeRange = this.homeLayout.ranges[this.homeRank];
+    this.layout = this.safari
+      ? SAFARI_LAYOUT
+      : {
+          ...FARM_LAYOUT,
+          field: { ...homeRange },
+          cameraBounds: { ...homeRange },
+        };
     this.camera = new HomeCamera(SCREEN_W, SCREEN_H, this.layout);
     this.player = options.mode === 'player' || this.safari;
     this.pendingPartners = this.player ? [...(options.partners ?? [])] : [];
@@ -387,6 +428,8 @@ export class DevHomeScreen {
     this.onLearnMoves = options.onLearnMoves;
     this.onEvolve = options.onEvolve;
     this.onInjury = options.onInjury;
+    this.ranchAnimals = [...(options.ranchAnimals ?? [])];
+    this.onCollectRanchProduct = options.onCollectRanchProduct;
     this.root = document.createElement('div');
     // 사파리 화면은 목장과 동시에 있으므로 id 를 따로 둔다 (probe·코드가 #dev-home-screen 으로 목장을 찾는다).
     this.root.id = this.safari ? 'safari-screen' : 'dev-home-screen';
@@ -409,16 +452,30 @@ export class DevHomeScreen {
         <button class="dev-home-load dev-home-build-open" type="button" data-dev-home="open-build" aria-expanded="false">
           설치
         </button>
+        <button class="dev-home-load" type="button" data-dev-home="edit-range">목장 범위설정</button>
+        <button class="dev-home-load" type="button" data-dev-home="edit-spots">목장동물 설치범위</button>
+        <button class="dev-home-load" type="button" data-dev-home="edit-structure">영구 구조물 설치</button>
+        <button class="dev-home-load" type="button" data-dev-home="save-camera">기본 카메라</button>
       </div>
       <div class="dev-home-world" data-dev-home-world>
         <div class="home-facilities" data-home-facilities></div>
+        <div class="home-ranch-animals" data-home-ranch-animals></div>
         <div class="dev-home-layer" data-dev-home-layer></div>
         <div class="home-facility-ghost" data-home-ghost hidden>
           <img class="home-ghost-floor" alt="" draggable="false" />
           <img class="home-ghost-fence" alt="" draggable="false" />
         </div>
         <div class="home-facility-highlight" data-home-highlight hidden></div>
+        <div class="home-edit-range" data-home-edit-range hidden>
+          <span class="home-edit-handle" data-range-handle="left"></span>
+          <span class="home-edit-handle" data-range-handle="right"></span>
+          <span class="home-edit-range-label">목장 범위</span>
+        </div>
+        <div class="home-edit-markers" data-home-edit-markers hidden></div>
+        
       </div>
+      <div class="home-ranch-dock" data-home-ranch-dock hidden></div>
+      <div class="home-edit-rank-picker" data-home-edit-rank hidden></div>
       <div class="home-toast" data-home-toast hidden>
         <span data-home-toast-text></span>
         <button type="button" data-home-undo>되돌리기</button>
@@ -518,6 +575,12 @@ export class DevHomeScreen {
       return found;
     };
     this.facilityLayer = q('[data-home-facilities]');
+    this.ranchLayer = q('[data-home-ranch-animals]');
+    this.ranchDock = q('[data-home-ranch-dock]');
+    this.rangeBox = q('[data-home-edit-range]');
+    this.editMarkers = q('[data-home-edit-markers]');
+    this.rankPicker = q('[data-home-edit-rank]');
+    this.setupRangeEditor();
     this.ghost = q('[data-home-ghost]');
     this.ghostFloor = q<HTMLImageElement>('.home-ghost-floor');
     this.ghostFence = q<HTMLImageElement>('.home-ghost-fence');
@@ -529,7 +592,17 @@ export class DevHomeScreen {
       () => this.setBuildOpen(false),
     );
     this.root.append(this.buildPanel.el);
+    this.root.querySelector<HTMLButtonElement>('[data-dev-home="save-camera"]')?.addEventListener('click', () => this.saveDefaultCamera());
     this.buildButton.addEventListener('click', () => this.setBuildOpen(this.buildPanel.el.hidden));
+    const editButtons: Array<[string, 'range' | 'spots' | 'structure']> = [
+      ['edit-range', 'range'],
+      ['edit-spots', 'spots'],
+      ['edit-structure', 'structure'],
+    ];
+    for (const [name, mode] of editButtons) {
+      const button = this.root.querySelector<HTMLButtonElement>(`[data-dev-home="${name}"]`);
+      button?.addEventListener('click', () => this.setHomeEditMode(this.editHomeMode === mode ? 'none' : mode));
+    }
     q('[data-home-undo]').addEventListener('click', () => this.undoRemove());
     this.badge = badge;
     this.picker = picker;
@@ -558,10 +631,13 @@ export class DevHomeScreen {
     });
 
     // 플레이어 목장은 개발용 배치(시설·포켓몬·시점)를 쓰지 않는다: 빈 목장, 처음 시점.
-    this.facilities = this.player ? [] : loadFacilities();
+    // 사파리존에는 영구 설치 가구를 절대 두지 않는다 (2026-10-24).
+    this.facilities = this.safari ? [] : [...this.homeLayout.structures];
     this.renderFacilities();
-    if (this.player) this.camera.reset();
-    else this.load();
+    if (this.player) {
+      if (this.safari) this.camera.reset();
+      else this.camera.setView({ x: this.homeLayout.defaultCamera.x, y: this.homeLayout.defaultCamera.y });
+    } else this.load();
     this.updateCount();
     if (this.safari) {
       // 오른쪽 위 [퇴장] → 목장으로 (main.ts 가 이 화면을 숨기고 목장을 다시 보인다)
@@ -572,6 +648,7 @@ export class DevHomeScreen {
       leave.textContent = '퇴장';
       useSkyArt(leave);
       leave.addEventListener('pointerdown', (event) => event.stopPropagation());
+      this.safariExitButton = leave;
       leave.addEventListener('click', () => options.onExit?.());
       this.root.append(leave);
       // 포획: 아래 메뉴에서 아이템을 끌어 포켓몬에게 놓는다. 화면의 지도·포켓몬을 만지는 길만 넘긴다.
@@ -606,7 +683,10 @@ export class DevHomeScreen {
           motion.idleUntil = on ? Infinity : performance.now() + 400 + Math.random() * 800;
           this.switchAnim(motion, 'Idle');
         },
-        setBusy: (on) => this.setPaused(on),
+        setBusy: (on) => {
+          this.setPaused(on);
+          this.setSafariExitBlocked(on);
+        },
         removeMon: (id) => {
           if (this.selectedId === id) this.closeInfo();
           this.removeMon(id);
@@ -704,6 +784,8 @@ export class DevHomeScreen {
     document.body.style.setProperty('--game-bg', '#6cbf3a');
     document.body.classList.add('dev-home-open');
     if (this.byKey.size > 0) this.renderMons();
+    this.renderRanch();
+    this.renderHomeEdit();
     this.updateCount();
     this.applyCamera();
     this.startMotion();
@@ -858,6 +940,7 @@ export class DevHomeScreen {
     if (!this.safari) return;
     this.closeInfo();
     this.catchUi?.reset();
+    this.setSafariExitBlocked(false);
     this.mons = [];
     this.motions.clear();
     this.layer.replaceChildren();
@@ -883,10 +966,27 @@ export class DevHomeScreen {
     this.hud.setState(patch);
   }
 
+  setItemBlocked(label: string, reason: string): void {
+    this.menu?.setItemBlocked(label, reason);
+  }
+
+  setRanchAnimals(animals: RanchAnimal[]): void {
+    this.ranchAnimals = [...animals];
+    this.renderRanch();
+  }
+
   /**
    * 지도 조명: 루트의 data-period 로 CSS(devHomeScreen.css '때별 조명')가 지도·시설·포켓몬 그림에 색을 입힌다.
    * 말풍선·HUD·메뉴는 조명을 받지 않는다.
    */
+  private setSafariExitBlocked(blocked: boolean): void {
+    const button = this.safariExitButton;
+    if (!button) return;
+    button.disabled = blocked;
+    button.classList.toggle('is-blocked', blocked);
+    button.setAttribute('aria-disabled', String(blocked));
+  }
+
   private setPeriodLight(period: PobrePeriod): void {
     this.root.dataset.period = PERIOD_LIGHT[period];
   }
@@ -1356,6 +1456,7 @@ export class DevHomeScreen {
       this.lastFrameTime = now;
       this.stepCamera(dt);
       this.stepMotions(dt, now);
+      this.stepRanchAnimations(dt);
       this.drawBackground(now);
       this.raf = window.requestAnimationFrame(tick);
     };
@@ -1447,6 +1548,328 @@ export class DevHomeScreen {
     motion.idleUntil = now + 1200 + Math.random() * 2300 + extra;
     this.switchAnim(motion, 'Idle');
     this.save();
+  }
+
+  private setHomeEditMode(mode: 'none' | 'range' | 'spots' | 'structure'): void {
+    if (this.player || this.safari) return;
+    if (mode === 'structure') {
+      this.editHomeMode = 'none';
+      this.renderHomeEdit();
+      this.setBuildOpen(true);
+      this.root.querySelector('[data-dev-home="edit-structure"]')?.classList.add('is-active');
+      return;
+    }
+    this.editHomeMode = mode;
+    if (mode !== 'none') this.setBuildOpen(false);
+    for (const name of ['edit-range', 'edit-spots', 'edit-structure']) {
+      this.root.querySelector(`[data-dev-home="${name}"]`)?.classList.remove('is-active');
+    }
+    if (mode !== 'none') this.root.querySelector(`[data-dev-home="edit-${mode}"]`)?.classList.add('is-active');
+    this.renderHomeEdit();
+  }
+
+  private renderHomeEdit(): void {
+    const range = this.rangeBox;
+    const markers = this.editMarkers;
+    if (!range || !markers) return;
+    const rect = this.homeLayout.ranges[this.homeRank];
+    range.hidden = this.editHomeMode !== 'range';
+    markers.hidden = this.editHomeMode !== 'spots';
+    range.style.left = `${rect.left}px`;
+    range.style.top = `${rect.top}px`;
+    range.style.width = `${rect.right - rect.left}px`;
+    range.style.height = `${rect.bottom - rect.top}px`;
+    const label = range.querySelector('.home-edit-range-label');
+    if (label) label.textContent = `${this.homeRank} 목장 범위 · 좌우 점으로 조절`;
+    markers.replaceChildren();
+    if (this.editHomeMode === 'spots') {
+      const grid = el('div', 'home-edit-grid');
+      grid.style.left = `${rect.left}px`;
+      grid.style.top = `${rect.top}px`;
+      grid.style.width = `${rect.right - rect.left}px`;
+      grid.style.height = `${rect.bottom - rect.top}px`;
+      markers.append(grid);
+      for (const kind of ['miltank', 'mareep', 'porygon'] as const) {
+        const def = ranchKindOf(kind);
+        this.homeLayout.spots[kind].forEach((spot, slot) => {
+          const marker = el('div', 'home-edit-marker is-animal', `${def.ko} ${slot + 1}`);
+          marker.dataset.kind = kind;
+          marker.dataset.slot = String(slot);
+          const point = animalSpotPoint(rect, spot);
+          marker.style.left = `${point.x}px`;
+          marker.style.top = `${point.y - GRID / 2}px`;
+          marker.addEventListener('pointerdown', (event) => this.startSpotDrag(event, kind, slot));
+          markers.append(marker);
+        });
+      }
+      grid.style.setProperty('--home-grid-size', `${GRID}px`);
+    }
+    this.renderRankPicker();
+  }
+
+  private renderRankPicker(): void {
+    const picker = this.rankPicker;
+    if (!picker) return;
+    picker.hidden = this.editHomeMode !== 'range';
+    picker.replaceChildren();
+    if (picker.hidden) return;
+    for (const rank of RANKS) {
+      const button = el('button', `home-edit-rank${rank === this.homeRank ? ' is-active' : ''}`, rank);
+      button.type = 'button';
+      button.dataset.rank = rank;
+      button.addEventListener('click', () => this.setHomeRank(rank));
+      picker.append(button);
+    }
+  }
+
+  private setHomeRank(rank: Rank): void {
+    if (this.homeRank === rank) return;
+    this.homeRank = rank;
+    const rect = this.homeLayout.ranges[rank];
+    this.layout.field = { ...rect };
+    this.layout.cameraBounds = { ...rect };
+    this.camera.setView({});
+    this.renderHomeEdit();
+  }
+
+  private startSpotDrag(event: PointerEvent, kind: RanchAnimalKind, slot: number): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.spotDrag = { kind, slot };
+    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+    const move = (moveEvent: PointerEvent): void => {
+      if (!this.spotDrag) return;
+      const world = this.camera.screenToWorld(this.toScreen(moveEvent));
+      this.homeLayout.spots[this.spotDrag.kind][this.spotDrag.slot] = snapGridSpot(
+        this.homeLayout.ranges[this.homeRank],
+        world.x,
+        world.y,
+      );
+      this.renderHomeEdit();
+    };
+    const up = (): void => {
+      this.spotDrag = null;
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      this.saveHomeLayoutSettings();
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  }
+
+  private setupRangeEditor(): void {
+    const box = this.rangeBox;
+    if (!box) return;
+    box.addEventListener('pointerdown', (event) => {
+      const target = event.target as HTMLElement;
+      const handle = target.dataset.rangeHandle;
+      if (handle !== 'left' && handle !== 'right') return;
+      event.preventDefault();
+      event.stopPropagation();
+      const start = this.camera.screenToWorld(this.toScreen(event));
+      this.rangeDrag = { kind: handle, start, rect: { ...this.homeLayout.ranges[this.homeRank] } };
+      box.setPointerCapture(event.pointerId);
+    });
+    box.addEventListener('pointermove', (event) => {
+      if (!this.rangeDrag || !this.editHomeMode) return;
+      const world = this.camera.screenToWorld(this.toScreen(event));
+      const dx = world.x - this.rangeDrag.start.x;
+      const r = this.rangeDrag.rect;
+      const minW = GRID * 3;
+      const next = { ...r };
+      if (this.rangeDrag.kind === 'left') next.left = Math.min(r.right - minW, Math.max(0, r.left + dx));
+      else next.right = Math.max(r.left + minW, Math.min(this.layout.world.width, r.right + dx));
+      next.top = FARM_LAYOUT.field.top;
+      next.bottom = FARM_LAYOUT.field.bottom;
+      this.homeLayout.ranges[this.homeRank] = next;
+      this.layout.field = { ...next };
+      this.layout.cameraBounds = { ...next };
+      this.camera.setView({});
+      this.renderHomeEdit();
+    });
+    box.addEventListener('pointerup', () => {
+      if (!this.rangeDrag) return;
+      this.rangeDrag = null;
+      this.saveHomeLayoutSettings();
+    });
+    box.addEventListener('pointercancel', () => {
+      this.rangeDrag = null;
+    });
+  }
+
+  /** 지금 보이는 카메라 중심을 홈에 들어올 때의 기본 위치로 저장한다. */
+  private saveDefaultCamera(): void {
+    if (this.player || this.safari) return;
+    const view = this.camera.view();
+    this.homeLayout.defaultCamera = { x: view.x, y: view.y };
+    this.saveHomeLayoutSettings();
+    this.showInfo('현재 카메라 위치를 홈 기본 위치로 저장했습니다.');
+  }
+
+  private showInfo(message: string): void {
+    this.undoFacility = null;
+    const undo = this.toast.querySelector<HTMLElement>('[data-home-undo]');
+    if (undo) undo.hidden = true;
+    const text = this.toast.querySelector<HTMLElement>('[data-home-toast-text]');
+    if (text) text.textContent = message;
+    this.toast.hidden = false;
+    window.clearTimeout(this.toastTimer);
+    this.toastTimer = window.setTimeout(() => {
+      this.toast.hidden = true;
+    }, 2200);
+  }
+
+  private saveHomeLayoutSettings(): void {
+    saveHomeLayout(this.homeLayout);
+  }
+
+  private renderRanch(): void {
+    const layer = this.ranchLayer;
+    const dock = this.ranchDock;
+    if (!layer || !dock) return;
+    layer.replaceChildren();
+    this.ranchAnims = [];
+    for (const animal of this.ranchAnimals) {
+      const def = ranchKindOf(animal.kind);
+      const cell = this.homeLayout.spots[animal.kind]?.[animal.slot];
+      if (!cell) continue;
+      const spot = animalSpotPoint(this.homeLayout.ranges[this.homeRank], cell);
+      const node = el('div', 'home-ranch-animal');
+      node.dataset.kind = animal.kind;
+      node.dataset.slot = String(animal.slot);
+      node.style.left = `${spot.x}px`;
+      node.style.top = `${spot.y}px`;
+      const entry = this.byKey.get(def.no);
+      if (entry) {
+        void this.loadMonSprite(entry).then((data) => {
+          if (!node.isConnected || !data) {
+            if (node.isConnected) node.prepend(this.ranchFallback(def.no));
+            return;
+          }
+          const anim = data.set.anims.Idle;
+          if (!anim) {
+            node.prepend(this.ranchFallback(def.no));
+            return;
+          }
+          const art = el('div', 'home-ranch-art');
+          const sheet = document.createElement('img');
+          sheet.className = 'home-ranch-sheet';
+          sheet.src = anim.image.src;
+          sheet.alt = '';
+          sheet.draggable = false;
+          art.append(sheet);
+          const state: RanchAnimState = { img: sheet, anim, scale: data.scale, tick: 0, frame: -1 };
+          this.ranchAnims.push(state);
+          this.paintRanch(state);
+          node.prepend(art);
+        });
+      } else {
+        node.prepend(this.ranchFallback(def.no));
+      }
+      if (animal.ready) node.append(this.ranchProductBubble(def));
+      layer.append(node);
+    }
+    this.renderRanchDock(dock);
+  }
+
+  private ranchProductBubble(def: ReturnType<typeof ranchKindOf>): HTMLElement {
+    const group = el('div', 'home-bubbles home-ranch-bubbles');
+    group.style.setProperty('--bubble-frame', `url("${ASSET_BASE}ui/icons/speech-bubble.webp")`);
+    group.style.bottom = 'calc(100% - 26px)';
+    group.addEventListener('pointerdown', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+    });
+    const bubble = el('button', 'home-bubble home-ranch-product-bubble');
+    bubble.type = 'button';
+    bubble.dataset.product = def.productId;
+    bubble.setAttribute('aria-label', `${def.productKo} 받기`);
+    const icon = itemIconEl(def.productId);
+    icon.classList.add('home-bubble-icon');
+    icon.alt = '';
+    icon.draggable = false;
+    bubble.append(icon);
+    bubble.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      void this.collectRanchProduct(def.productId);
+    });
+    group.append(bubble);
+    return group;
+  }
+
+  private renderRanchDock(dock: HTMLElement): void {
+    dock.replaceChildren();
+    const counts = new Map<string, { productId: string; productKo: string; count: number }>();
+    for (const animal of this.ranchAnimals) {
+      if (!animal.ready) continue;
+      const def = ranchKindOf(animal.kind);
+      const row = counts.get(def.productId) ?? { productId: def.productId, productKo: def.productKo, count: 0 };
+      row.count += 1;
+      counts.set(def.productId, row);
+    }
+    dock.hidden = counts.size === 0;
+    for (const row of counts.values()) {
+      const button = el('button', 'home-ranch-product');
+      button.type = 'button';
+      button.dataset.product = row.productId;
+      button.dataset.tip = `${row.productKo} ${row.count}개 받기`;
+      button.setAttribute('aria-label', `${row.productKo} ${row.count}개 받기`);
+      const icon = itemIconEl(row.productId);
+      icon.draggable = false;
+      button.append(icon, el('span', 'home-ranch-product-count', `×${row.count}`));
+      button.addEventListener('click', () => void this.collectRanchProduct(row.productId));
+      dock.append(button);
+    }
+  }
+
+  private async collectRanchProduct(productId: string): Promise<void> {
+    if (this.ranchBusy || !this.onCollectRanchProduct) return;
+    this.ranchBusy = true;
+    try {
+      const next = await this.onCollectRanchProduct(productId);
+      if (next) this.setRanchAnimals(next);
+    } finally {
+      this.ranchBusy = false;
+    }
+  }
+
+  private ranchFallback(no: string): HTMLImageElement {
+    const img = document.createElement('img');
+    img.src = `${ASSET_BASE}box/regular/${no}.png`;
+    img.alt = '';
+    img.draggable = false;
+    img.style.width = '102px';
+    img.style.height = 'auto';
+    img.style.imageRendering = 'pixelated';
+    return img;
+  }
+
+  private paintRanch(state: RanchAnimState): void {
+    const art = state.img.parentElement;
+    if (!art) return;
+    const { frameWidth, frameHeight } = state.anim.meta;
+    const width = frameWidth * state.scale;
+    const height = frameHeight * state.scale;
+    art.style.width = `${width}px`;
+    art.style.height = `${height}px`;
+    state.img.style.width = `${state.anim.image.naturalWidth * state.scale}px`;
+    state.img.style.height = `${state.anim.image.naturalHeight * state.scale}px`;
+    state.img.style.transform = `translate(${-state.frame * width}px, 0)`;
+  }
+
+  private stepRanchAnimations(dt: number): void {
+    const ticks = dt / (1000 / 60);
+    for (const state of this.ranchAnims) {
+      const total = Math.max(1, state.anim.meta.totalTicks);
+      state.tick = (state.tick + ticks) % total;
+      const starts = state.anim.meta.frameStarts;
+      let frame = starts.length - 1;
+      while (frame > 0 && starts[frame] > state.tick) frame--;
+      if (frame === state.frame) continue;
+      state.frame = Math.max(0, frame);
+      this.paintRanch(state);
+    }
   }
 
   private renderMons(): void {
@@ -1971,9 +2394,30 @@ export class DevHomeScreen {
   private updateBuildHover(): void {
     const pointer = this.lastPointer;
     const world = pointer ? this.camera.screenToWorld(pointer) : null;
-    // 커서가 지도 위 UI(판·버튼)에 있으면 미리보기를 숨긴다.
     const overUi = pointer ? this.pointerOverUi(pointer) : true;
-    if (this.buildMode === 'build' && world && !overUi) {
+    const moving = this.buildMode === 'move'
+      ? this.facilities.find((facility) => facility.id === this.movingFacilityId) ?? null
+      : null;
+    if (moving && world && !overUi) {
+      const candidate = { ...moving, ...cellForCenter(world, moving.size) };
+      const rect = facilityRect(candidate);
+      this.ghost.hidden = false;
+      this.ghost.style.left = `${rect.left}px`;
+      this.ghost.style.top = `${rect.top}px`;
+      this.ghost.style.width = `${rect.right - rect.left}px`;
+      this.ghost.style.height = `${rect.bottom - rect.top}px`;
+      this.ghostFloor.hidden = !moving.floor;
+      this.ghostFence.src = fenceUrl(moving.fence, moving.size);
+      if (moving.floor) {
+        this.ghostFloor.src = floorUrl(moving.floor, moving.size);
+        maskFloorToFence(this.ghostFloor, moving.fence, moving.size);
+      }
+      const ok = canPlace(candidate, this.facilities.filter((facility) => facility.id !== moving.id));
+      this.ghost.classList.toggle('is-ok', ok);
+      this.ghost.classList.toggle('is-bad', !ok);
+      this.ghost.dataset.col = String(candidate.col);
+      this.ghost.dataset.row = String(candidate.row);
+    } else if (this.buildMode === 'build' && world && !overUi) {
       const candidate = this.buildCandidate(world);
       const rect = facilityRect(candidate);
       this.ghost.hidden = false;
@@ -1989,7 +2433,7 @@ export class DevHomeScreen {
     } else {
       this.ghost.hidden = true;
     }
-    const picking = this.buildMode === 'remove' || this.buildMode === 'floor';
+    const picking = this.buildMode === 'remove' || this.buildMode === 'floor' || (this.buildMode === 'move' && !moving);
     const target = picking && world && !overUi ? this.facilityAt(world) : null;
     this.highlight.hidden = !target;
     if (target) {
@@ -2023,6 +2467,27 @@ export class DevHomeScreen {
   private buildClick(screen: Point): void {
     if (this.pointerOverUi(screen)) return;
     const world = this.camera.screenToWorld(screen);
+    if (this.buildMode === 'move') {
+      const source = this.facilities.find((facility) => facility.id === this.movingFacilityId);
+      if (!source) {
+        const target = this.facilityAt(world);
+        if (target) {
+          this.movingFacilityId = target.id;
+          this.updateBuildHover();
+        }
+        return;
+      }
+      const candidate = { ...source, ...cellForCenter(world, source.size) };
+      if (!canPlace(candidate, this.facilities.filter((facility) => facility.id !== source.id))) return;
+      this.facilities = this.facilities.map((facility) =>
+        facility.id === source.id ? { ...facility, col: candidate.col, row: candidate.row } : facility,
+      );
+      this.movingFacilityId = null;
+      this.renderFacilities();
+      this.persistStructures();
+      this.updateBuildHover();
+      return;
+    }
     if (this.buildMode === 'build') {
       const candidate = this.buildCandidate(world);
       if (!canPlace(candidate, this.facilities)) return;
@@ -2038,10 +2503,16 @@ export class DevHomeScreen {
     this.updateBuildHover();
   }
 
+  /** 설치한 구조물을 플레이어 목장에도 남는 영구 구조물로 저장한다. */
+  private persistStructures(): void {
+    this.homeLayout.structures = [...this.facilities];
+    saveHomeLayout(this.homeLayout);
+  }
+
   private addFacility(facility: Facility): void {
     this.facilities.push(facility);
     this.mountFacility(facility);
-    saveFacilities(this.facilities);
+    this.persistStructures();
     this.settleMons();
   }
 
@@ -2050,7 +2521,7 @@ export class DevHomeScreen {
     const parts = this.facilityParts.get(facility.id);
     for (const part of parts ? [parts.floor, parts.back, parts.front] : []) part?.remove();
     this.facilityParts.delete(facility.id);
-    saveFacilities(this.facilities);
+    this.persistStructures();
     // 없어진 목장 안에 있던 포켓몬은 그 자리에서 그대로 밖의 포켓몬이 된다.
     for (const motion of this.motions.values()) if (motion.walkHome?.id === facility.id) motion.walkHome = null;
     this.showUndo(facility);
@@ -2067,7 +2538,7 @@ export class DevHomeScreen {
       // 바닥은 z 1 이라 층 안 순서와 상관없이 맨 아래에 그려진다.
       if (parts.floor) this.facilityLayer.prepend(parts.floor);
     }
-    saveFacilities(this.facilities);
+    this.persistStructures();
   }
 
   /** 철거 알림 (5초 동안 되돌리기) */

@@ -1,0 +1,11 @@
+{
+  "checks": {
+    "button": true,
+    "label": true,
+    "screen": true,
+    "title": true,
+    "cells": true,
+    "format": true
+  },
+  "failed": []
+}

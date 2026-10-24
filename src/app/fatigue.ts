@@ -1,5 +1,5 @@
 // 피로도와 부상 (2026-10-23, 자료/계획/피로도와 부상 시스템.txt).
-// - 배틀(3판2선도 1회) +20, 아르바이트 +20, 훈련 선택 N마리 각각 +10.
+// - 배틀(3판2선도 1회) +10, 아르바이트 +10, 훈련 선택 N마리 각각 +5.
 // - 부상은 행동 전 피로도 단계로 참여 포켓몬마다 판정하고, 종류별 1회까지 중첩된다.
 // - 부상 랭크는 전투 시작부터 끝까지 유지(-2), 허리는 전투 최대 HP -20%.
 // - 현재 회복 수단 없음(센터·아이템은 추후). 100이면 그 포켓몬만 행동에 참여 불가.
@@ -8,7 +8,7 @@ import type { StatKey } from '../game/build';
 import { withUpdatedAt } from './career';
 
 export const FATIGUE_MAX = 100;
-export const FATIGUE_COST = { battle: 20, partTime: 20, training: 10 } as const;
+export const FATIGUE_COST = { battle: 10, partTime: 10, training: 5 } as const;
 
 export type FatigueBandKey = 'fresh' | 'wary' | 'tired' | 'exhausted' | 'unable';
 
@@ -30,11 +30,12 @@ export function fatigueBand(value: number): FatigueBand {
 }
 
 export function canParticipate(mon: OwnedPokemon): boolean {
-  return (mon.fatigue ?? 0) < FATIGUE_MAX && (mon.hospitalTurns ?? 0) <= 0;
+  return (mon.fatigue ?? 0) < FATIGUE_MAX && (mon.hospitalTurns ?? 0) <= 0 && !mon.exploring;
 }
 
 /** 참여할 수 없을 때 화면에 보여 줄 이유 (입원이 피로도보다 먼저) */
 export function participationBlockReason(mon: OwnedPokemon): string | null {
+  if (mon.exploring) return '탐험중';
   if ((mon.hospitalTurns ?? 0) > 0) return `입원 ${mon.hospitalTurns}턴`;
   if ((mon.fatigue ?? 0) >= FATIGUE_MAX) return '피로도 100 · 행동불가';
   return null;

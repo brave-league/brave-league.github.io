@@ -20,7 +20,7 @@
     "stageTicks": 1800,
     "sureCritTicks": 600,
     "tauntTicks": 1800,
-    "encoreTicks": 1800,
+    "encoreTicks": 300,
     "magicRoomTicks": 1800,
     "yawnTicks": 600,
     "perishTicks": 1800,

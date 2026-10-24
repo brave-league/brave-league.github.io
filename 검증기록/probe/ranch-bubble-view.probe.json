@@ -1,0 +1,10 @@
+{
+  "checks": {
+    "bubbles": true,
+    "images": true,
+    "iconLoaded": true,
+    "bubbleForMilk": true
+  },
+  "bubbles": 2,
+  "images": 2
+}

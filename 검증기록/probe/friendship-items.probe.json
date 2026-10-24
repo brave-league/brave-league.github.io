@@ -1,0 +1,21 @@
+{
+  "moveId": "facade",
+  "checks": {
+    "consumableTab": true,
+    "rows": true,
+    "milkUsed": true,
+    "fatigue": true,
+    "furUsed": true,
+    "friendship20": true,
+    "tmUsed": true,
+    "tmLearned": true,
+    "saved": true,
+    "infoFriendship": true,
+    "adjustWin": true,
+    "adjustLoss": true,
+    "battleFriendship": true,
+    "megaGate": true,
+    "megaText": true
+  },
+  "failed": []
+}

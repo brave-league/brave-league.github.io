@@ -26,10 +26,10 @@ export const CENTER_CATEGORIES: CenterCategory[] = [
     ko: '시설 개선',
     desc: '피로도 회복수치를 높입니다.',
     levels: [
-      { level: 0, effect: '기본 회복 80', price: 0 },
-      { level: 1, effect: '회복수치 +5 (85)', price: 5000 },
-      { level: 2, effect: '회복수치 +10 (90)', price: 10000 },
-      { level: 3, effect: '회복수치 +15 (95)', price: 15000 },
+      { level: 0, effect: '기본 회복 50', price: 0 },
+      { level: 1, effect: '회복수치 +5 (55)', price: 5000 },
+      { level: 2, effect: '회복수치 +10 (60)', price: 10000 },
+      { level: 3, effect: '회복수치 +15 (65)', price: 15000 },
     ],
   },
   {
@@ -72,7 +72,7 @@ export function buyCenterUpgrade(career: CareerSaveV1, id: CenterUpgradeId): Car
 }
 
 export function centerHealAmount(career: CareerSaveV1): number {
-  return 80 + centerLevel(career, 'facility') * 5;
+  return 50 + centerLevel(career, 'facility') * 5;
 }
 
 /** 간호순 즉시 퇴원 확률 (0 / 10 / 20 / 30 / 35%) */
@@ -86,13 +86,21 @@ export function hospitalTurnsFor(career: CareerSaveV1): number {
 }
 
 export function healAtCenter(career: CareerSaveV1, monId: string): CareerSaveV1 | null {
-  const mon = career.owned.find((item) => item.id === monId);
-  if (!mon) return null;
-  const fatigue = Math.max(0, Math.min(100, mon.fatigue - centerHealAmount(career)));
-  return withUpdatedAt({
-    ...career,
-    owned: career.owned.map((item) => (item.id === monId ? { ...item, fatigue } : item)),
+  return healAtCenterMany(career, [monId]);
+}
+
+/** 회복은 한 번에 최대 3마리까지. 선택한 포켓몬 각각의 피로도를 회복량만큼 줄인다. */
+export function healAtCenterMany(career: CareerSaveV1, monIds: readonly string[]): CareerSaveV1 | null {
+  const ids = new Set(monIds);
+  if (ids.size === 0) return null;
+  const amount = centerHealAmount(career);
+  let changed = false;
+  const owned = career.owned.map((item) => {
+    if (!ids.has(item.id) || item.fatigue <= 0) return item;
+    changed = true;
+    return { ...item, fatigue: Math.max(0, Math.min(100, item.fatigue - amount)) };
   });
+  return changed ? withUpdatedAt({ ...career, owned }) : null;
 }
 
 export function hospitalizeAtCenter(career: CareerSaveV1, monId: string): CareerSaveV1 | null {
@@ -111,16 +119,26 @@ export function isHospitalized(mon: OwnedPokemon): boolean {
   return (mon.hospitalTurns ?? 0) > 0;
 }
 
-/** 한 턴이 지날 때마다 입원 포켓몬의 즉시 퇴원을 굴리고 남은 턴을 줄인다. */
+/**
+ * 한 턴이 지날 때마다 입원 포켓몬의 조기 퇴원을 굴리고 남은 턴을 줄인다.
+ * 남은 턴이 2턴 이상일 때 성공해야 '조기' 퇴원이며, 그 포켓몬 id를 팝업 대기열에 남긴다.
+ */
 export function tickHospital(career: CareerSaveV1, rng: () => number = Math.random): CareerSaveV1 {
   const chance = nurseDischargeChance(career);
   let changed = false;
+  const early: string[] = [];
   const owned = career.owned.map((mon) => {
     const turns = Math.max(0, Math.floor(mon.hospitalTurns ?? 0));
     if (turns <= 0) return mon;
     changed = true;
-    if (chance > 0 && rng() < chance) return { ...mon, hospitalTurns: 0 };
+    if (chance > 0 && rng() < chance) {
+      if (turns > 1) early.push(mon.id);
+      return { ...mon, hospitalTurns: 0 };
+    }
     return { ...mon, hospitalTurns: Math.max(0, turns - 1) };
   });
-  return changed ? { ...career, owned } : career;
+  if (!changed) return career;
+  if (early.length === 0) return { ...career, owned };
+  const pendingEarlyDischarges = [...new Set([...(career.pendingEarlyDischarges ?? []), ...early])];
+  return { ...career, owned, pendingEarlyDischarges };
 }

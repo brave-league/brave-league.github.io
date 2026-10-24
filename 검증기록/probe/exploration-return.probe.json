@@ -1,0 +1,26 @@
+{
+  "reward": {
+    "itemName": "로매열매",
+    "grade": "일반",
+    "particle": "를"
+  },
+  "checks": {
+    "firstPopup": true,
+    "newsFirst": true,
+    "noReturnYet": true,
+    "returnPopup": true,
+    "returnKicker": true,
+    "returnTitle": true,
+    "returnLead": true,
+    "returnTail": true,
+    "itemAsIcon": true,
+    "gradeBadge": true,
+    "noBigItemFigure": true,
+    "portraitCentered": true,
+    "portraitAboveText": true,
+    "cleared": true,
+    "itemAdded": true,
+    "lockedReleased": true
+  },
+  "failed": []
+}

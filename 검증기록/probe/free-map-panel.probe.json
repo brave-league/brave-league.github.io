@@ -1,0 +1,19 @@
+{
+  "checks": {
+    "tab": true,
+    "panel": true,
+    "items": true,
+    "selected": true,
+    "count": true,
+    "random": true
+  },
+  "failed": [],
+  "keys": [
+    "가을 낙엽숲",
+    "기본"
+  ],
+  "picked": [
+    "기본",
+    "가을 낙엽숲"
+  ]
+}

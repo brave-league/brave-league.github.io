@@ -1,0 +1,20 @@
+{
+  "remainingDock": [
+    "pluffyfur"
+  ],
+  "checks": {
+    "animals": true,
+    "miltankSpot": true,
+    "bubbles": false,
+    "dock": true,
+    "dockMilk": true,
+    "images": true,
+    "idleAnimation": true,
+    "collected": true,
+    "dockMilkGone": true,
+    "saved": true
+  },
+  "failed": [
+    "bubbles"
+  ]
+}

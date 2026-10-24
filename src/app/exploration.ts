@@ -1,0 +1,191 @@
+// 탐험 (2026-10-24, 자료/계획/탐험.txt).
+// - 외출 > 탐험에서 간단(1일)/보통(2일)/어려운(3일) 중 하나를 보낸다.
+// - 보낸 날을 1일로 세고, 날짜가 바뀔 때마다 하루씩. 예: 2일에 어려운 탐험 → 5일 귀환.
+// - 피로도 기본 +20 (수분 보충 업그레이드로 감소), 한 번에 하나만. 탐험중인 포켓몬은 canParticipate가 막는다.
+// - 귀환하면 등급 확률로 아이템 1개를 가방에 넣는다.
+import type { RosterEntry } from '../assets/roster';
+import type { CareerSaveV1, ExplorationKind, ExplorationState } from '../shared/types';
+import { DATA } from '../game/data';
+import { withUpdatedAt } from './career';
+import { explorationEggBonus, explorationFatigueCost, explorationRateBonus } from './explorationUpgrades';
+import { addInventory } from './inventory';
+import { isMonsterBallItem, type ItemGrade, type ItemGrades } from './itemPrices';
+
+export interface ExplorationDef {
+  id: ExplorationKind;
+  ko: string;
+  place: string;
+  art: string;
+  days: number;
+  rates: { normal: number; rare: number; unique: number };
+  /** 알을 함께 가져올 기본 확률 */
+  eggRate: number;
+}
+
+export const EXPLORATIONS: ExplorationDef[] = [
+  {
+    id: 'simple',
+    ko: '간단한 탐험',
+    place: '숲',
+    art: 'forest',
+    days: 1,
+    rates: { normal: 0.85, rare: 0.12, unique: 0.03 },
+    eggRate: 0.05,
+  },
+  {
+    id: 'normal',
+    ko: '보통 탐험',
+    place: '동굴',
+    art: 'cave',
+    days: 2,
+    rates: { normal: 0.7, rare: 0.22, unique: 0.08 },
+    eggRate: 0.1,
+  },
+  {
+    id: 'hard',
+    ko: '어려운 탐험',
+    place: '화산',
+    art: 'volcano',
+    days: 3,
+    rates: { normal: 0.56, rare: 0.32, unique: 0.12 },
+    eggRate: 0.15,
+  },
+];
+
+export function explorationDef(kind: ExplorationKind): ExplorationDef {
+  return EXPLORATIONS.find((entry) => entry.id === kind) ?? EXPLORATIONS[0];
+}
+
+/**
+ * 탐사 장치 강화만큼 일반 확률을 레어·유니크로 옮긴다 (레어 4 : 유니크 1).
+ * '레어 이상' 합계는 레벨당 +5%p.
+ */
+export function explorationRates(
+  career: CareerSaveV1,
+  kind: ExplorationKind,
+): { normal: number; rare: number; unique: number } {
+  const base = explorationDef(kind).rates;
+  const bonus = explorationRateBonus(career);
+  return {
+    normal: Math.max(0, base.normal - bonus.rare - bonus.unique),
+    rare: base.rare + bonus.rare,
+    unique: base.unique + bonus.unique,
+  };
+}
+
+export function explorationEggChance(career: CareerSaveV1, kind: ExplorationKind): number {
+  return Math.min(1, explorationDef(kind).eggRate + explorationEggBonus(career));
+}
+
+export function explorationRateText(career: CareerSaveV1, kind: ExplorationKind): string {
+  const rates = explorationRates(career, kind);
+  return `일반 ${Math.round(rates.normal * 100)}% · 레어 ${Math.round(rates.rare * 100)}% · 유니크 ${Math.round(rates.unique * 100)}% · 알 ${Math.round(explorationEggChance(career, kind) * 100)}%`;
+}
+
+export function isExploring(career: CareerSaveV1, monId: string): boolean {
+  return career.exploration?.monId === monId;
+}
+
+/** 탐험을 보낸다. 이미 탐험중이거나 참여할 수 없는 포켓몬이면 null. */
+export function sendExploration(
+  career: CareerSaveV1,
+  monId: string,
+  kind: ExplorationKind,
+  now: number = Date.now(),
+): CareerSaveV1 | null {
+  if (career.exploration) return null;
+  const source = career.owned.find((mon) => mon.id === monId);
+  if (!source || source.exploring || (source.hospitalTurns ?? 0) > 0 || (source.fatigue ?? 0) >= 100) return null;
+  const def = explorationDef(kind);
+  const state: ExplorationState = {
+    kind,
+    monId,
+    season: career.player.season,
+    departDay: career.player.day,
+    returnDay: career.player.day + def.days,
+  };
+  const fatigue = explorationFatigueCost(career);
+  const owned = career.owned.map((mon) =>
+    mon.id === monId
+      ? { ...mon, exploring: true, fatigue: Math.min(100, (mon.fatigue ?? 0) + fatigue) }
+      : mon,
+  );
+  return withUpdatedAt({
+    ...career,
+    owned,
+    exploration: state,
+    updatedAt: new Date(now).toISOString(),
+  });
+}
+
+export interface ExplorationReturn {
+  monId: string;
+  monName: string;
+  kind: ExplorationKind;
+  itemId: string;
+  grade: ItemGrade;
+  /** 함께 가져온 포켓몬 알 */
+  egg: boolean;
+  /** 빠른 발걸음으로 귀환일 전에 돌아왔다 */
+  early: boolean;
+}
+
+function pickGrade(rates: { normal: number; rare: number; unique: number }, rng: () => number): ItemGrade {
+  const roll = rng();
+  if (roll < rates.normal) return 'normal';
+  if (roll < rates.normal + rates.rare) return 'rare';
+  return 'unique';
+}
+
+/**
+ * 날짜가 바뀐 뒤 호출. 귀환일이면 보상을 가방에 넣고 상태를 지운다.
+ * 귀환일 전에도 earlyChance(빠른 발걸음) 판정에 성공하면 즉시 귀환한다.
+ */
+export function resolveExploration(
+  career: CareerSaveV1,
+  grades: ItemGrades,
+  byKey: Map<string, RosterEntry>,
+  rng: () => number = Math.random,
+  /** 날짜가 바뀔 때마다 굴리는 즉시 귀환 확률 (0~1) */
+  earlyChance = 0,
+): { career: CareerSaveV1; result: ExplorationReturn } | null {
+  const state = career.exploration;
+  if (!state) return null;
+  const sameSeason = career.player.season === state.season;
+  if (!sameSeason && career.player.season < state.season) return null;
+  let early = false;
+  if (sameSeason && career.player.day < state.returnDay) {
+    if (earlyChance <= 0 || rng() >= earlyChance) return null;
+    early = true;
+  }
+  const grade = pickGrade(explorationRates(career, state.kind), rng);
+  let candidates = Object.entries(DATA.items)
+    .filter(
+      ([id, info]) =>
+        id !== 'egg' &&
+        !isMonsterBallItem(id) &&
+        (grades[id] ?? (info.kind === 'megaStone' ? 'unique' : 'normal')) === grade,
+    )
+    .map(([id]) => id);
+  if (candidates.length === 0) candidates = Object.keys(DATA.items).filter((id) => id !== 'egg' && !isMonsterBallItem(id));
+  if (candidates.length === 0) return null;
+  const itemId = candidates[Math.min(candidates.length - 1, Math.floor(rng() * candidates.length))];
+  const gotEgg = rng() < explorationEggChance(career, state.kind);
+  const mon = career.owned.find((entry) => entry.id === state.monId);
+  const entry = mon ? byKey.get(mon.speciesKey) : undefined;
+  const monName = mon?.nickname || entry?.ko || '포켓몬';
+  let next: CareerSaveV1 = {
+    ...career,
+    owned: career.owned.map((entryMon) =>
+      entryMon.id === state.monId ? { ...entryMon, exploring: false } : entryMon,
+    ),
+    exploration: undefined,
+  };
+  next = addInventory(next, itemId);
+  if (gotEgg) next = addInventory(next, 'egg');
+  next = withUpdatedAt(next);
+  return {
+    career: next,
+    result: { monId: state.monId, monName, kind: state.kind, itemId, grade, egg: gotEgg, early },
+  };
+}

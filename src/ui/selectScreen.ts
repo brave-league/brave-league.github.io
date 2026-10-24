@@ -66,6 +66,8 @@ export interface Pick {
    * 그런 그림이 없는 포켓몬은 성능·그림 모두 그대로다 (표시만 다르다).
    */
   gender: Gender;
+  /** 세이브 개체의 친밀도. 없으면 개발용 픽으로 보고 메가진화를 허용한다. */
+  friendship?: number;
   /** 부상으로 인한 전투 시작 랭크 -2 (능력치별, 전투 중 유지) */
   injuryStages?: Partial<Record<StatKey, number>>;
   /** 허리 부상: 전투 최대 HP 배율 (1 = 정상) */
@@ -1242,11 +1244,12 @@ class SidePanel {
   }
 }
 
-function copyPick({ entry, build, shiny, gender }: Pick): Pick {
+function copyPick({ entry, build, shiny, gender, friendship }: Pick): Pick {
   return {
     entry,
     shiny,
     gender,
+    friendship,
     build: {
       ...build,
       base: { ...build.base },

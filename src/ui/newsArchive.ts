@@ -116,5 +116,7 @@ function kindLabel(item: NewsItem): string {
       return '날씨';
     case 'economy':
       return '경제';
+    case 'exploration':
+      return '탐험';
   }
 }

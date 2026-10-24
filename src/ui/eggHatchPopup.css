@@ -1,0 +1,131 @@
+/* 알 부화 결과 (2026-10-24) */
+.egg-hatch-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1214;
+  display: grid;
+  place-items: center;
+  background: rgba(22, 28, 22, 0.58);
+  font-family: var(--font-ui);
+  color: #2f352d;
+  user-select: none;
+}
+.egg-hatch-panel {
+  position: relative;
+  box-sizing: border-box;
+  width: 500px;
+  max-width: calc(100vw - 32px);
+  padding: 16px 24px 20px;
+  border-radius: 30px;
+  background:
+    radial-gradient(circle at 50% 34%, rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0) 52%),
+    linear-gradient(165deg, #fff9e9 0%, #f7efd9 58%, #efe2c4 100%);
+  box-shadow: 0 24px 64px rgba(42, 38, 18, 0.42), inset 0 0 0 2px rgba(255, 255, 255, 0.8);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+.egg-hatch-panel::before {
+  content: '';
+  position: absolute;
+  inset: auto -20% -38% -20%;
+  height: 62%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(231, 190, 91, 0.16), transparent 68%);
+  pointer-events: none;
+}
+.egg-hatch-head { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; height: 30px; }
+.egg-hatch-kicker {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #8a5a00;
+  color: #fff;
+  font-family: var(--font-text);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+.egg-hatch-place {
+  padding: 3px 9px;
+  border: 1px solid rgba(160, 116, 25, .35);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .7);
+  color: #7d5c1d;
+  font-family: var(--font-text);
+  font-size: 12px;
+}
+.egg-hatch-close {
+  margin-left: auto;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(138, 90, 0, .08);
+  color: #6d572b;
+  font-family: var(--font-ui);
+  font-size: 22px;
+  line-height: 30px;
+  cursor: pointer;
+}
+.egg-hatch-close:hover { background: rgba(138, 90, 0, .16); }
+.egg-hatch-body { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.egg-hatch-list { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 14px; }
+.egg-hatch-mon { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.egg-hatch-portrait {
+  width: 178px;
+  height: 178px;
+  overflow: hidden;
+  border: 5px solid #fff;
+  border-radius: 30px;
+  background: radial-gradient(circle at 50% 42%, #fff7e4, #eadbb8);
+  box-shadow: 0 0 0 3px #d9b96e, 0 12px 26px rgba(78, 62, 26, .22);
+  display: grid;
+  place-items: center;
+}
+.egg-hatch-panel.is-multi .egg-hatch-portrait { width: 118px; height: 118px; border-radius: 24px; border-width: 4px; }
+.egg-hatch-portrait img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+.egg-hatch-empty { color: #a08b5c; font-size: 52px; font-weight: 900; }
+.egg-hatch-caption { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.egg-hatch-name { color: #1b2447; font-size: 22px; text-align: center; }
+.egg-hatch-panel.is-multi .egg-hatch-name { font-size: 18px; }
+.egg-hatch-shiny {
+  margin-left: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #fff1b8;
+  color: #9a6500;
+  font-family: var(--font-text);
+  font-size: 11px;
+  vertical-align: 3px;
+}
+.egg-hatch-iv {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #1b2447;
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 800;
+}
+.egg-hatch-title { margin: 2px 0 0; color: #1b2447; font-size: 28px; text-align: center; word-break: keep-all; text-wrap: balance; }
+.egg-hatch-sub { margin: 0; color: #776a4e; font-family: var(--font-text); font-size: 17px; text-align: center; }
+.egg-hatch-foot { position: relative; z-index: 1; display: flex; justify-content: center; padding-top: 4px; }
+.egg-hatch-done {
+  min-width: 168px;
+  height: 46px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 999px;
+  background: #8a5a00;
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: 20px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 7px 16px rgba(100, 70, 20, .28);
+}
+.egg-hatch-done:hover { background: #a36b08; }
+.egg-hatch-close:focus-visible,
+.egg-hatch-done:focus-visible { outline: 3px solid #ffe680; outline-offset: 3px; }

@@ -22,6 +22,9 @@ export interface UpgradePanelOptions {
   levels: Record<string, number>;
   money: number;
   busy?: boolean;
+  /** 다시 그릴 때도 같은 항목을 고른 채로 둔다 */
+  initialCategory?: string;
+  onCategory?: (id: string) => void;
   onBuy: (id: string) => void;
 }
 
@@ -30,7 +33,11 @@ export class UpgradePanel {
   private categoryId: string;
 
   constructor(private options: UpgradePanelOptions) {
-    this.categoryId = options.categories[0]?.id ?? '';
+    const initial = options.initialCategory;
+    this.categoryId =
+      initial && options.categories.some((item) => item.id === initial)
+        ? initial
+        : (options.categories[0]?.id ?? '');
     this.root = el('div', 'upgrade-panel-root');
     this.render();
   }
@@ -57,6 +64,7 @@ export class UpgradePanel {
       );
       button.addEventListener('click', () => {
         this.categoryId = item.id;
+        this.options.onCategory?.(item.id);
         this.render();
       });
       nav.append(button);

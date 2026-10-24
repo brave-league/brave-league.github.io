@@ -5,6 +5,8 @@ import { ASSET_BASE } from './roster';
 
 /** 그림 파일 경로 (public/assets/item/<id>.png). 도구 id 는 data/items.json 의 키와 같다. */
 export function itemIconUrl(id: string): string {
+  // 알은 도구 그림 대신 부화장 둥지 그림을 쓴다 (자료/ui/부화장, 2026-10-24).
+  if (id === 'egg') return `${ASSET_BASE}ui/hatchery/egg-in.png`;
   return `${ASSET_BASE}item/${id}.png`;
 }
 

@@ -1,0 +1,11 @@
+{
+  "checks": {
+    "noReturnOnSend": true,
+    "popup": true,
+    "kicker": true,
+    "title": true,
+    "lead": true,
+    "day": true
+  },
+  "failed": []
+}

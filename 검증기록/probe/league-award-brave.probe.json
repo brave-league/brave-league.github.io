@@ -1,0 +1,18 @@
+{
+  "checks": {
+    "background": true,
+    "confetti": true,
+    "championScene": true,
+    "portrait": true,
+    "roster": true,
+    "text": false
+  },
+  "failed": [
+    "text"
+  ],
+  "state": {
+    "index": 10,
+    "line": "브레이브 리그를 제패하고 플레이어가 챔피언에 올랐습니다!",
+    "scene": "brave"
+  }
+}

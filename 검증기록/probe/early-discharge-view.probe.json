@@ -1,0 +1,19 @@
+{
+  "day": 4,
+  "pendingAtOpen": [
+    "80ad9116-6f75-47f8-801c-08542359d2ee"
+  ],
+  "checks": {
+    "notEarlyOnFinalTurn": true,
+    "popup": true,
+    "separateFromExploration": true,
+    "title": true,
+    "kicker": true,
+    "name": true,
+    "portrait": true,
+    "turnsCleared": true,
+    "pendingAtOpen": true,
+    "savedAtOpen": true
+  },
+  "failed": []
+}

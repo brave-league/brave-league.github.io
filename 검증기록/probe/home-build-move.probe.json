@@ -1,0 +1,14 @@
+{
+  "checks": {
+    "panel": true,
+    "modes": true,
+    "moveHint": true
+  },
+  "failed": [],
+  "modes": [
+    "설치",
+    "이동",
+    "바닥 변경",
+    "철거"
+  ]
+}

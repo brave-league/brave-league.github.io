@@ -1472,7 +1472,7 @@ export class Pokemon {
     // 지옥찌르기: 소리 계열 기술을 쓸 수 없다.
     if (this.soundBlockTicks > 0 && hasCat(move, 'sound')) return false;
     // 앙코르: 마지막에 쓴 기술만 되풀이한다.
-    if (this.encoreTicks > 0 && this.encoreMove && move !== this.encoreMove) return false;
+    if (this.encoreTicks > 0 && this.encoreMove && move.id !== this.encoreMove.id) return false;
     return true;
   }
 

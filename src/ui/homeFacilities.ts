@@ -10,7 +10,6 @@ import { ASSET_BASE } from '../assets/roster';
 import { FARM_LAYOUT, type MapLayout, type Point } from './homeCamera';
 
 /** 목장 지도의 땅 (목장은 홈에만 있다) */
-const FIELD = FARM_LAYOUT.field;
 type Field = MapLayout['field'];
 
 /** 팩 그림(1px 도트)을 세계에 그리는 배율 */
@@ -19,7 +18,9 @@ export const FACILITY_SCALE = 3;
 const PACK_CELL = 32;
 /** 세계 격자 1칸 (96 세계 px) — 울타리 띠 두께이기도 하다 */
 export const GRID = PACK_CELL * FACILITY_SCALE;
-/** 땅 안에 들어가는 격자 칸 수 (3840×840 → 40×8칸, 아래 72px 는 남는다) */
+/** 구조물 설치는 동물 이동 범위보다 아래로 한 줄 더 가능하다 (2026-10-24). */
+const FIELD = { ...FARM_LAYOUT.field, bottom: FARM_LAYOUT.field.bottom + GRID };
+/** 땅 안에 들어가는 격자 칸 수 (3840×840 동물 이동 + 설치 한 줄 = 40×9칸, 아래 72px 는 남는다) */
 export const GRID_COLS = Math.floor((FIELD.right - FIELD.left) / GRID);
 export const GRID_ROWS = Math.floor((FIELD.bottom - FIELD.top) / GRID);
 

@@ -68,7 +68,7 @@
       "detail": {
         "cost": 38,
         "subBefore": 38,
-        "subAfter": 34,
+        "subAfter": 29,
         "hp": 117
       }
     },
@@ -84,14 +84,16 @@
       "pass": true,
       "detail": {
         "move": "reflect",
-        "ticks": 1800,
-        "otherBlocked": true
+        "ticks": 300,
+        "cooldown": 500,
+        "otherBlocked": true,
+        "allowed": true
       }
     },
     "move.screens": {
       "pass": true,
       "detail": {
-        "reflectTicks": 1800,
+        "reflectTicks": 900,
         "physical": [
           0.5,
           0.25
@@ -105,7 +107,7 @@
     "move.safeguard": {
       "pass": true,
       "detail": {
-        "ticks": 1800,
+        "ticks": 900,
         "foeParalysis": false,
         "selfParalysis": true
       }
@@ -180,7 +182,8 @@
             [
               "substitute",
               "rest",
-              "trickroom"
+              "trickroom",
+              "haze"
             ],
             [],
             []
@@ -189,8 +192,8 @@
             [
               "reflect",
               "lightscreen",
-              "safeguard",
-              "tailwind"
+              "tailwind",
+              "safeguard"
             ],
             [
               "reflect",

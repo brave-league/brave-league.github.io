@@ -1,0 +1,21 @@
+{
+  "checks": {
+    "background": true,
+    "confetti": true,
+    "championScene": false,
+    "portrait": false,
+    "roster": false,
+    "text": false
+  },
+  "failed": [
+    "championScene",
+    "portrait",
+    "roster",
+    "text"
+  ],
+  "state": {
+    "index": 2,
+    "line": "플레이어의 이상해씨가 5마리의 포켓몬을 쓰러뜨리며 MVP의 자리에 올랐습니다!",
+    "scene": "mvp"
+  }
+}

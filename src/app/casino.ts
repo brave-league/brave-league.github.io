@@ -141,6 +141,8 @@ export function rollArenaPair(roster: RosterEntry[], rng: () => number = Math.ra
       if (!owned.moves.some(isAttack)) continue;
       owned.evs = randomEvs(rng);
       owned.item = arenaItem(entry, rng);
+      // 지하 투기장은 친밀도 100 고정 (정보창에는 표시하지 않는다, 2026-10-24).
+      owned.friendship = 100;
       owned.hp = ownedStats(entry, owned).hp;
       return { entry, owned };
     }

@@ -1,0 +1,9 @@
+{
+  "checks": {
+    "rows": true,
+    "gauge": true,
+    "selected": true,
+    "count": "선택 3 / 3"
+  },
+  "failed": []
+}

@@ -20,6 +20,7 @@ const KIND_LABEL: Record<NewsItem['kind'], string> = {
   league: '리그 소식',
   weather: '날씨 소식',
   economy: '경제 소식',
+  exploration: '탐험 소식',
 };
 
 export class NewsPopup {

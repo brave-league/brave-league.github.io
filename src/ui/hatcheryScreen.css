@@ -1,0 +1,161 @@
+/* 알 부화장 (2026-10-24). 둥지 그림은 자료/ui/부화장 원본을 그대로 쓴다. */
+.hatchery-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  background: rgba(24, 21, 34, 0.52);
+  font-family: var(--font-ui);
+  color: #2b2b38;
+  user-select: none;
+}
+.hatchery-panel {
+  box-sizing: border-box;
+  width: 1040px;
+  max-width: 1240px;
+  height: 680px;
+  max-height: 684px;
+  padding: 18px 24px;
+  border-radius: 28px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.hatchery-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid rgba(130, 109, 76, 0.16);
+}
+.hatchery-kicker { margin: 0; color: #8b7c64; font-size: 12px; letter-spacing: 0.08em; }
+.hatchery-title { margin: 2px 0; color: #1b2447; font-size: 30px; }
+.hatchery-sub { margin: 0; color: #6f6047; font-family: var(--font-text); font-size: 16px; }
+.hatchery-head-actions { display: flex; align-items: center; gap: 8px; }
+.hatchery-body { flex: 1 1 auto; min-height: 0; padding-top: 12px; }
+.hatchery-body.is-upgrade { display: flex; }
+.hatchery-body.is-upgrade .upgrade-panel-root { flex: 1 1 auto; min-height: 0; }
+.hatchery-slots-wrap { height: 100%; display: flex; flex-direction: column; gap: 10px; }
+.hatchery-slots {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 18px;
+  padding: 6px 8px 0;
+}
+.hatchery-slot {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 310px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px 14px;
+  border: 2px solid #e4d5bd;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 8px 20px rgba(86, 68, 40, 0.1);
+}
+.hatchery-slot.is-locked {
+  opacity: .52;
+  filter: grayscale(.8);
+}
+.hatchery-slot-figure {
+  position: relative;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #f7f1e5;
+  display: grid;
+  place-items: center;
+}
+.hatchery-slot-figure img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center 62%;
+  image-rendering: pixelated;
+}
+.hatchery-slot-lock {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(38, 31, 25, 0.34);
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: 25px;
+  font-weight: 900;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, .35);
+}
+.hatchery-slot-title { margin: 0; color: #1b2447; font-size: 24px; }
+.hatchery-slot-days { margin: 0; color: #2f7b5c; font-family: var(--font-ui); font-size: 21px; font-weight: 800; }
+.hatchery-slot-sub { margin: 0; color: #806f54; font-family: var(--font-text); font-size: 14px; text-align: center; }
+.hatchery-set-egg {
+  margin-top: auto;
+  min-width: 150px;
+  height: 40px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: #2f7b5c;
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(47, 123, 92, .24);
+}
+.hatchery-set-egg:hover { background: #3a9270; }
+.hatchery-set-egg:disabled { opacity: .45; cursor: default; box-shadow: none; }
+.hatchery-slot.is-occupied .hatchery-slot-figure { box-shadow: inset 0 0 0 2px rgba(106, 174, 123, .35); }
+.hatchery-hint {
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid #eadfcd;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .62);
+  color: #6f6047;
+  font-family: var(--font-text);
+  font-size: 14px;
+  text-align: center;
+}
+.hatchery-notice { margin: 4px 0 0; color: #1d7a43; font-family: var(--font-text); font-size: 15px; }
+
+/* 목장 동물 탭 (2026-10-24) */
+.hatchery-tabs { display: flex; gap: 6px; padding: 8px 0 2px; }
+.hatchery-tab {
+  height: 32px;
+  padding: 0 16px;
+  border: 1px solid #d6c6aa;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .75);
+  color: #6d5d45;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  cursor: pointer;
+}
+.hatchery-tab.is-active { border-color: #2f7b5c; background: #e7f5ec; color: #1d6048; font-weight: 800; }
+.hatchery-ranch { height: 100%; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.hatchery-ranch-lead { margin: 0; padding: 9px 12px; border: 1px solid #eadfcd; border-radius: 12px; background: rgba(255,255,255,.62); color: #6f6047; font-family: var(--font-text); font-size: 14px; }
+.hatchery-ranch-grid { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 2px 6px 0; }
+.hatchery-ranch-card { display: flex; flex-direction: column; align-items: center; gap: 5px; min-height: 0; padding: 12px 14px 14px; border: 2px solid #e1d3ba; border-radius: 24px; background: rgba(255,255,255,.86); box-shadow: 0 8px 20px rgba(86,68,40,.1); }
+.hatchery-ranch-figure { flex: 1 1 auto; min-height: 80px; width: 100%; display: grid; place-items: center; overflow: hidden; border-radius: 18px; background: radial-gradient(circle at 50% 60%, #fffdf7, #efe6d2); }
+.hatchery-ranch-figure { position: relative; }
+.hatchery-ranch-art { position: relative; overflow: hidden; }
+.hatchery-ranch-sheet { position: absolute; left: 0; top: 0; max-width: none; image-rendering: pixelated; }
+.hatchery-ranch-head { display: flex; align-items: baseline; gap: 8px; }
+.hatchery-ranch-name { margin: 0; color: #1b2447; font-size: 23px; }
+.hatchery-ranch-count { color: #2f7b5c; font-family: var(--font-ui); font-size: 15px; font-weight: 800; }
+.hatchery-ranch-product { margin: 0; color: #6f6047; font-family: var(--font-text); font-size: 14px; text-align: center; }
+.hatchery-ranch-price { margin: 0; color: #8a5a00; font-family: var(--font-ui); font-size: 18px; font-weight: 800; }
+.hatchery-ranch-buy { min-width: 130px; height: 38px; border: 0; border-radius: 999px; background: #2f7b5c; color: #fff; font-family: var(--font-ui); font-size: 17px; font-weight: 800; cursor: pointer; box-shadow: 0 5px 12px rgba(47,123,92,.24); }
+.hatchery-ranch-buy:hover:not(:disabled) { background: #3a9270; }
+.hatchery-ranch-buy:disabled { opacity: .42; cursor: default; box-shadow: none; }

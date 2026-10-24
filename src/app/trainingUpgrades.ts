@@ -53,8 +53,8 @@ export const TRAINING_UPGRADE_DEFS: TrainingUpgradeDef[] = [
     desc: '동시에 훈련 가능한 포켓몬의 수가 증가합니다.',
     levels: [
       { level: 0, effect: '훈련 가능 포켓몬 1마리', price: 0 },
-      { level: 1, effect: '훈련 가능 포켓몬 2마리', price: 5000 },
-      { level: 2, effect: '훈련 가능 포켓몬 3마리', price: 10000 },
+      { level: 1, effect: '훈련 가능 포켓몬 2마리', price: 10000 },
+      { level: 2, effect: '훈련 가능 포켓몬 3마리', price: 20000 },
     ],
   },
 ];

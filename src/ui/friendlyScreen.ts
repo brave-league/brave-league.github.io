@@ -44,6 +44,12 @@ export interface FriendlyScreenOptions {
   series: FriendlyGameResult[];
   /** 기록칸 수: 친선전 3판 2선, 리그 결승 5판 3선 */
   seriesFormat?: 'best-of-3' | 'best-of-5';
+  /** 화면 제목 (기본 친선전, 리그 결승은 리그 결승) */
+  title?: string;
+  /** 상단 형식 문구 */
+  subtitle?: string;
+  /** 상단 날짜/안내 문구 (기본 주차·요일) */
+  dateLabel?: string;
   /** 경기 사이에 보여 줄 안내 (예: 1차전 승리 · 1승 0패) */
   notice?: string;
   byKey: Map<string, RosterEntry>;
@@ -73,7 +79,7 @@ export class FriendlyScreen {
 
   constructor(private readonly options: FriendlyScreenOptions) {
     this.root.setAttribute('role', 'dialog');
-    this.root.setAttribute('aria-label', '친선전');
+    this.root.setAttribute('aria-label', this.options.title ?? '친선전');
     this.root.style.setProperty('--friendly-bg', `url("${ASSET_BASE}ui/brave/motion/background.png")`);
     this.canvas.className = 'friendly-motion';
     this.canvas.setAttribute('aria-hidden', 'true');
@@ -171,10 +177,17 @@ export class FriendlyScreen {
 
     const center = el('div', 'friendly-top-center');
     const tabs = el('div', 'friendly-tabs');
-    tabs.append(el('span', 'friendly-tab is-active', '친선전'), el('span', 'friendly-tab', '3 vs 3 · 3판 2선'));
+    tabs.append(
+      el('span', 'friendly-tab is-active', this.options.title ?? '친선전'),
+      el('span', 'friendly-tab', this.options.subtitle ?? (this.options.seriesFormat === 'best-of-5' ? '3 vs 3 · 5판 3선' : '3 vs 3 · 3판 2선')),
+    );
     const vs = this.buildVs();
     vs.classList.add('is-top');
-    const date = el('p', 'friendly-top-date', `${status.seasonName} ${plan.week}주차 토요일 · ${LEAGUE_KO[plan.league]} 리그`);
+    const date = el(
+      'p',
+      'friendly-top-date',
+      this.options.dateLabel ?? `${status.seasonName} ${plan.week}주차 토요일 · ${LEAGUE_KO[plan.league]} 리그`,
+    );
     center.append(tabs, vs, date);
 
     top.append(left, center, right);
@@ -383,7 +396,11 @@ export class FriendlyScreen {
 
   private buildMeta(): HTMLElement {
     const meta = el('div', 'friendly-meta');
-    meta.append(document.createTextNode('3 vs 3 · 3판 2선'), el('br', ''), el('b', '', '승리 1,000 G'));
+    meta.append(
+      document.createTextNode(this.options.subtitle ?? (this.options.seriesFormat === 'best-of-5' ? '3 vs 3 · 5판 3선' : '3 vs 3 · 3판 2선')),
+      el('br', ''),
+      el('b', '', this.options.seriesFormat === 'best-of-5' ? '리그 결승' : '승리 1,000 G'),
+    );
     return meta;
   }
 

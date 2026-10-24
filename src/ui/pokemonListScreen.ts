@@ -1,0 +1,367 @@
+// 포켓몬 목록 (2026-10-24): 목장 포켓몬을 고르고 능력치·도구를 확인하며 즐겨찾기/도구 전달을 한다.
+import { itemIconEl } from '../assets/itemIcon';
+import { portraitUrl, type RosterEntry } from '../assets/roster';
+import { partyMons } from '../app/career';
+import { inventoryEntries } from '../app/inventory';
+import { DATA } from '../game/data';
+import type { CareerSaveV1, OwnedPokemon } from '../shared/types';
+import { el } from './dom';
+import { skyButton } from './skyDialog';
+import { MonInfoPanel } from './monInfoPanel';
+import './pokemonListScreen.css';
+
+export interface PokemonListOptions {
+  career: CareerSaveV1;
+  byKey: Map<string, RosterEntry>;
+  layout?: 'a' | 'b' | 'c';
+  onToggleFavorite: (monId: string) => Promise<CareerSaveV1>;
+  onEquip: (itemId: string, monId: string) => Promise<CareerSaveV1>;
+  onChangeMoves: (monId: string, moves: string[], pp: number[]) => Promise<CareerSaveV1>;
+  onClose: () => void;
+}
+
+export class PokemonListScreen {
+  readonly root: HTMLElement;
+  private career: CareerSaveV1;
+  private selectedId: string | null = null;
+  private pickingItem = false;
+  private moveEditor: { monId: string; slots: (string | null)[]; pp: number[]; active: number } | null = null;
+  private busy = false;
+  private notice = '';
+
+  constructor(private readonly options: PokemonListOptions) {
+    this.career = options.career;
+    this.selectedId = partyMons(this.career, options.byKey)[0]?.id ?? null;
+    this.root = el('div', 'pl-overlay');
+    this.root.dataset.layout = options.layout ?? 'a';
+    this.root.setAttribute('role', 'dialog');
+    this.root.setAttribute('aria-modal', 'true');
+    this.root.setAttribute('aria-label', '포켓몬 목록');
+    this.root.addEventListener('pointerdown', (event) => event.stopPropagation());
+    this.root.addEventListener('click', (event) => {
+      if (event.target === this.root) this.close();
+    });
+    this.render();
+  }
+
+  show(): void {
+    document.body.append(this.root);
+    window.addEventListener('keydown', this.onKey, true);
+  }
+
+  close(): void {
+    if (!this.root.isConnected) return;
+    window.removeEventListener('keydown', this.onKey, true);
+    this.root.remove();
+    this.options.onClose();
+  }
+
+  private onKey = (event: KeyboardEvent): void => {
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (this.pickingItem) {
+      this.pickingItem = false;
+      this.render();
+      return;
+    }
+    if (this.moveEditor) {
+      this.moveEditor = null;
+      this.render();
+      return;
+    }
+    this.close();
+  };
+
+  private render(): void {
+    const party = partyMons(this.career, this.options.byKey);
+    const selected = party.find((mon) => mon.id === this.selectedId) ?? party[0] ?? null;
+    this.selectedId = selected?.id ?? null;
+    const panel = el('section', 'pl-panel');
+    const head = el('header', 'pl-head');
+    const titles = el('div', 'pl-titles');
+    titles.append(el('p', 'pl-kicker', '포켓몬'), el('h2', 'pl-title', '포켓몬 목록'));
+    titles.append(el('p', 'pl-sub', `목장 ${party.length}마리`));
+    const actions = el('div', 'pl-head-actions');
+    const close = skyButton('닫기');
+    close.dataset.action = 'pl-close';
+    close.addEventListener('click', () => this.close());
+    actions.append(close);
+    head.append(titles, actions);
+
+    const body = el('div', 'pl-body');
+    const list = el('div', 'pl-list');
+    if (party.length === 0) list.append(el('p', 'pl-empty', '목장에 포켓몬이 없습니다.'));
+    for (const mon of party) list.append(this.card(mon));
+    body.append(list);
+    if (selected) body.append(this.detail(selected));
+    else body.append(el('div', 'pl-detail', '포켓몬이 없습니다.'));
+
+    panel.append(head, body);
+    if (this.notice) panel.append(el('p', 'pl-notice', this.notice));
+    this.root.replaceChildren(panel);
+    if (this.pickingItem && selected) this.root.append(this.itemPicker(selected));
+    if (this.moveEditor) this.root.append(this.moveEditorModal());
+  }
+
+  private card(mon: OwnedPokemon): HTMLElement {
+    const entry = this.options.byKey.get(mon.speciesKey);
+    const card = el('article', `pl-card${mon.id === this.selectedId ? ' is-selected' : ''}`);
+    card.dataset.mon = mon.id;
+    card.tabIndex = 0;
+    card.setAttribute('role', 'button');
+    const star = this.star(mon);
+    star.classList.add('pl-card-star');
+    const img = document.createElement('img');
+    img.src = entry ? portraitUrl(entry, mon.shiny, mon.gender === 'female') : '';
+    img.alt = '';
+    img.draggable = false;
+    const text = el('div', 'pl-card-text');
+    text.append(
+      el('strong', '', mon.nickname || entry?.ko || mon.speciesKey),
+      el('span', '', `Lv.${mon.level}${mon.item ? ` · ${DATA.items[mon.item]?.ko ?? mon.item}` : ''}`),
+    );
+    card.append(star, img, text);
+    card.addEventListener('click', () => {
+      this.selectedId = mon.id;
+      this.pickingItem = false;
+      this.notice = '';
+      this.render();
+    });
+    card.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        card.click();
+      }
+    });
+    return card;
+  }
+
+  private star(mon: OwnedPokemon): HTMLButtonElement {
+    const star = el('button', `pl-star${mon.favorite ? ' is-on' : ''}`, mon.favorite ? '★' : '☆');
+    star.type = 'button';
+    star.title = '즐겨찾기';
+    star.dataset.favorite = mon.id;
+    star.setAttribute('aria-label', '즐겨찾기');
+    star.setAttribute('aria-pressed', String(Boolean(mon.favorite)));
+    star.addEventListener('click', (event) => {
+      event.stopPropagation();
+      void this.toggleFavorite(mon.id);
+    });
+    return star;
+  }
+
+  private detail(mon: OwnedPokemon): HTMLElement {
+    const entry = this.options.byKey.get(mon.speciesKey);
+    if (!entry) return el('div', 'pl-detail', '포켓몬 정보를 찾지 못했습니다.');
+    const detail = el('section', 'pl-detail');
+    const info = el('div', 'pl-detail-info');
+    const actions = el('div', 'pl-move-actions');
+    const changeMoves = el('button', 'pl-moves-change', '기술 변경');
+    changeMoves.type = 'button';
+    changeMoves.dataset.changeMoves = mon.id;
+    changeMoves.addEventListener('click', () => this.openMoveEditor(mon));
+    const equip = el('button', 'pl-equip', '도구를 건네준다');
+    equip.type = 'button';
+    equip.dataset.equip = mon.id;
+    equip.addEventListener('click', () => {
+      this.pickingItem = true;
+      this.notice = '';
+      this.render();
+    });
+    actions.append(changeMoves, equip);
+    new MonInfoPanel(info, {
+      onMoveReorder: (from, to) => void this.reorderMoves(mon, from, to),
+      moveActions: () => actions,
+    }).open(entry, mon);
+    detail.append(info);
+    return detail;
+  }
+
+  private openMoveEditor(mon: OwnedPokemon): void {
+    const slots: (string | null)[] = [0, 1, 2, 3].map((index) => mon.moves[index] ?? null);
+    const pp = [0, 1, 2, 3].map((index) => mon.pp[index] ?? 0);
+    this.moveEditor = { monId: mon.id, slots, pp, active: 0 };
+    this.render();
+  }
+
+  private moveEditorModal(): HTMLElement {
+    const editor = this.moveEditor!;
+    const mon = this.career.owned.find((entry) => entry.id === editor.monId);
+    const overlay = el('div', 'pl-picker-overlay');
+    const panel = el('section', 'pl-move-editor');
+    const head = el('header', 'pl-picker-head');
+    head.append(el('h3', '', '기술 변경 · 칸을 끌어 순서를 바꿀 수 있습니다'));
+    const close = skyButton('취소');
+    close.addEventListener('click', () => {
+      this.moveEditor = null;
+      this.render();
+    });
+    head.append(close);
+    const slots = el('div', 'pl-move-slots');
+    editor.slots.forEach((moveId, index) => {
+      const button = el('button', `pl-move-slot${editor.active === index ? ' is-active' : ''}`, moveId ? (DATA.moves[moveId]?.ko ?? moveId) : '비어 있음');
+      button.type = 'button';
+      button.dataset.slot = String(index);
+      button.draggable = Boolean(moveId);
+      button.addEventListener('click', () => {
+        editor.active = index;
+        this.render();
+      });
+      button.addEventListener('dragstart', (event) => event.dataTransfer?.setData('text/plain', String(index)));
+      button.addEventListener('dragover', (event) => event.preventDefault());
+      button.addEventListener('drop', (event) => {
+        event.preventDefault();
+        const from = Number(event.dataTransfer?.getData('text/plain'));
+        if (!Number.isInteger(from) || from === index) return;
+        const moving = editor.slots[from];
+        editor.slots[from] = editor.slots[index];
+        editor.slots[index] = moving;
+        const movingPp = editor.pp[from];
+        editor.pp[from] = editor.pp[index];
+        editor.pp[index] = movingPp;
+        this.render();
+      });
+      slots.append(button);
+    });
+    const known = el('div', 'pl-move-known');
+    const learned = mon ? [...new Set([...(mon.learnedMoves ?? []), ...mon.moves])] : [];
+    for (const id of learned) {
+      const move = DATA.moves[id];
+      if (!move?.usable) continue;
+      const chip = el('button', `pl-move-chip${editor.slots.includes(id) ? ' is-current' : ''}`, move.ko);
+      chip.type = 'button';
+      chip.dataset.move = id;
+      chip.title = `${move.ko} · ${move.type}`;
+      chip.addEventListener('click', () => {
+        const at = Math.max(0, Math.min(3, editor.active));
+        editor.slots[at] = id;
+        editor.pp[at] = move.pp;
+        for (let i = 0; i < editor.slots.length; i++) {
+          if (i !== at && editor.slots[i] === id) editor.slots[i] = null;
+        }
+        this.render();
+      });
+      known.append(chip);
+    }
+    const save = el('button', 'pl-move-save', '저장');
+    save.type = 'button';
+    save.addEventListener('click', () => void this.saveMoves(editor));
+    panel.append(head, slots, el('p', 'pl-picker-hint', '칸을 고른 뒤 배웠던 기술을 누르면 그 자리에 들어갑니다.'), known, save);
+    overlay.append(panel);
+    overlay.addEventListener('click', (event) => {
+      if (event.target === overlay) {
+        this.moveEditor = null;
+        this.render();
+      }
+    });
+    return overlay;
+  }
+
+  private async saveMoves(editor: { monId: string; slots: (string | null)[]; pp: number[] }): Promise<void> {
+    if (this.busy) return;
+    const moves = editor.slots.filter((id): id is string => Boolean(id));
+    if (moves.length === 0) {
+      this.notice = '기술을 하나 이상 남겨야 합니다.';
+      this.render();
+      return;
+    }
+    const pp = editor.slots.map((id, index) => (id ? editor.pp[index] : 0)).filter((_, index) => Boolean(editor.slots[index]));
+    this.busy = true;
+    try {
+      this.career = await this.options.onChangeMoves(editor.monId, moves, pp);
+      this.moveEditor = null;
+      this.notice = '기술을 바꿨습니다.';
+    } catch (error) {
+      this.notice = `기술을 바꾸지 못했습니다: ${(error as Error).message}`;
+    } finally {
+      this.busy = false;
+      this.render();
+    }
+  }
+
+  private async reorderMoves(mon: OwnedPokemon, from: number, to: number): Promise<void> {
+    const moves = [...mon.moves];
+    const pp = [...mon.pp];
+    if (from < 0 || from >= moves.length || to < 0 || to >= moves.length) return;
+    const [move] = moves.splice(from, 1);
+    const [power] = pp.splice(from, 1);
+    moves.splice(to, 0, move);
+    pp.splice(to, 0, power);
+    try {
+      this.career = await this.options.onChangeMoves(mon.id, moves, pp);
+      this.notice = '기술 순서를 바꿨습니다.';
+      this.render();
+    } catch (error) {
+      this.notice = `기술 순서를 바꾸지 못했습니다: ${(error as Error).message}`;
+      this.render();
+    }
+  }
+
+  private itemPicker(mon: OwnedPokemon): HTMLElement {
+    const overlay = el('div', 'pl-picker-overlay');
+    const panel = el('section', 'pl-picker');
+    const head = el('header', 'pl-picker-head');
+    head.append(el('h3', '', `${mon.nickname || this.options.byKey.get(mon.speciesKey)?.ko || '포켓몬'}에게 건넬 도구`));
+    const close = skyButton('취소');
+    close.addEventListener('click', () => {
+      this.pickingItem = false;
+      this.render();
+    });
+    head.append(close);
+    const list = el('div', 'pl-picker-list');
+    const items = inventoryEntries(this.career);
+    if (items.length === 0) list.append(el('p', 'pl-empty', '가방에 도구가 없습니다. 상점에서 구매해 보세요.'));
+    for (const item of items) {
+      const info = DATA.items[item.id];
+      if (!info) continue;
+      const button = el('button', 'pl-picker-row');
+      button.type = 'button';
+      button.dataset.item = item.id;
+      const itemImg = itemIconEl(item.id);
+      const text = el('span', 'pl-picker-text');
+      text.append(el('strong', '', info.ko), el('span', '', info.koDesc));
+      const qty = el('span', 'pl-picker-qty', `×${item.qty}`);
+      button.append(itemImg, text, qty);
+      button.addEventListener('click', () => void this.equip(item.id, mon.id));
+      list.append(button);
+    }
+    panel.append(head, list);
+    overlay.append(panel);
+    overlay.addEventListener('click', (event) => {
+      if (event.target === overlay) {
+        this.pickingItem = false;
+        this.render();
+      }
+    });
+    return overlay;
+  }
+
+  private async toggleFavorite(monId: string): Promise<void> {
+    if (this.busy) return;
+    this.busy = true;
+    try {
+      this.career = await this.options.onToggleFavorite(monId);
+    } catch (error) {
+      this.notice = `즐겨찾기를 바꾸지 못했습니다: ${(error as Error).message}`;
+    } finally {
+      this.busy = false;
+      this.render();
+    }
+  }
+
+  private async equip(itemId: string, monId: string): Promise<void> {
+    if (this.busy) return;
+    this.busy = true;
+    try {
+      this.career = await this.options.onEquip(itemId, monId);
+      this.pickingItem = false;
+      this.notice = `${DATA.items[itemId]?.ko ?? itemId}을(를) 건넸습니다.`;
+    } catch (error) {
+      this.notice = `도구를 건네지 못했습니다: ${(error as Error).message}`;
+    } finally {
+      this.busy = false;
+      this.render();
+    }
+  }
+}

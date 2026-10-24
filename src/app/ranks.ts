@@ -19,11 +19,11 @@ export interface RankInfo {
 
 export const RANK_TABLE: Record<Rank, RankInfo> = {
   주니어: { levelCap: 20, betLimit: 1000, safariMax: 10, ranchCapacity: 6 },
-  슈퍼: { levelCap: 30, betLimit: 2000, safariMax: 20, ranchCapacity: 10 },
-  하이퍼: { levelCap: 40, betLimit: 3000, safariMax: 30, ranchCapacity: 15 },
-  마스터: { levelCap: 50, betLimit: 4000, safariMax: 40, ranchCapacity: 20 },
-  브레이브: { levelCap: 65, betLimit: 5000, safariMax: 50, ranchCapacity: 25 },
-  챔피언: { levelCap: 100, betLimit: 10000, safariMax: 65, ranchCapacity: 30 },
+  슈퍼: { levelCap: 30, betLimit: 2000, safariMax: 20, ranchCapacity: 9 },
+  하이퍼: { levelCap: 40, betLimit: 3000, safariMax: 30, ranchCapacity: 12 },
+  마스터: { levelCap: 50, betLimit: 4000, safariMax: 40, ranchCapacity: 15 },
+  브레이브: { levelCap: 65, betLimit: 5000, safariMax: 50, ranchCapacity: 18 },
+  챔피언: { levelCap: 100, betLimit: 10000, safariMax: 65, ranchCapacity: 18 },
 };
 
 /** 옛 세이브·이상한 값은 주니어 */

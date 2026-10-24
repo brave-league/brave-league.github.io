@@ -5,6 +5,26 @@
 
 루트에 흩어져 있던 것을 2026-10-17 에 모았다 (루트에는 `index.html`·`package.json`·`package-lock.json`·`tsconfig.json`·`vite.config.ts`·`.gitignore` 만 남긴다).
 
+## 2026-10-24 변경 요약
+
+- **탐험**: 숲·동굴·화산 카드(그림/1·2·3일/알 확률), 탐사 장치(레어 4:유니크 1), 빠른 발걸음(날짜 전환 판정), 수분 보충(피로도 20→15/10/5), 냄새 탐지(+3/6/9%p). 귀환 팝업에 알 카드.
+- **알 시스템**: 탐험 알 5/10/15%, 가방 알 탭, 운영 > 목장 > 알 부화장 탭. 둥지 1→3칸, 부화 3→1일, 부화환경 65/18/12/5 → 55/23/15/7, 이로치 1/256. 부화 팝업·목장/박스 추가.
+- **조기 귀환/조기 퇴원**: 조기 귀환은 기존 팝업 문구 변경, 조기 퇴원은 전용 팝업과 대기열. 마지막 1턴은 조기 퇴원 제외.
+- **친밀도**: 신규 개체 0, 승리 +10/패배 -5(출전 개체), 정보창 수치, 투기장 숨김·100, 메가 200 제한과 모든 메가스톤 설명.
+- **소모품**: 튼튼밀크(피로도 -20), 푹신한털(친밀도 +20), 기술머신(learnset 중 1개, 4칸이면 교체).
+- **목장**: 운영 > 목장. 기본 밀탱크 1, 종별 3, 가격 5,000→10,000→15,000G(밀탱크 기본 1마리 때문에 다음 10,000G). 홀수 날 생산·1개 대기·우측 아이콘 수령·말풍선. 가축은 배틀 정면 Idle.
+- **리그 뉴스**: 봄·가을 친선전 기사 사진을 플레이어 초상화로 바꾸고, 제목을 `플레이어, 주니어 리그 승리 노린다!`로 변경. 본문도 플레이어가 리그 승리를 노린다는 내용으로 수정 (`news-player-final.png`).
+- **오프라인/PWA**: `index.html`의 부팅 로딩 막(최우선) → 서비스워커가 `index.html`·해시 JS/CSS·핵심 데이터/UI를 첫 실행에 캐시. 이후 페이지 이동은 network-first+캐시 fallback, `assets/`는 cache-first. `public/sw.js` 버전은 빌드 id. 657MB 전체를 자동 다운로드하지 않고 방문/사용한 맵·스프라이트·음원을 런타임 캐시한다. 로그인·Supabase 동기화만 온라인 기능.
+- **가축 생산 말풍선**: 포켓몬 머리 위 말풍선과 같은 `speech-bubble.webp` UI에 생산 아이템 아이콘을 띄운다. 아이콘을 눌러도 수령된다. 가축 머리 쪽으로 조금 내려 배치. `ranch-bubble-final.png`.
+- **승급 팝업**: 시상식 종료 후 승급하면 홈 위에 표시. `ㅇㅇ 트레이너로 승급했다!`, 포켓몬 레벨 제한 상승(주니어20·슈퍼30·하이퍼40·마스터50·브레이브65·챔피언100), 목장 수용 n(주니어6·슈퍼9·하이퍼12·마스터15·브레이브/챔피언18), 땅 확장, 슈퍼=중급·하이퍼=고급 프리배틀 해금. 챔피언은 레벨 제한 100과 특별 문구. `promotion-popup-final.png`, `promotion-champion-final.png`.
+- **오디오 탭**: SFX에 `승급 팝업창`·`탐험 복귀`·`퇴원`·`알 부화`, BGM에 `시상식` 카테고리 추가. 승급 팝업은 `promotion`, 탐험 귀환 팝업은 `exploration-return`, 조기 퇴원 팝업은 `discharge`, 알 부화 팝업은 `egg-hatch` 효과음을 사용한다. 새 세 효과음은 파일을 올리기 전까지 무음.
+- **리그 결승·시상식**: 정규 7라운드는 자동 시뮬, 20일에 상위 2명으로 결승. 플레이어가 결승에 들면 농장의 결승 버튼으로 5판 3선을 직접 치르고, 결과 화면 확인 후 시상식. 일반 리그는 상위 2명 승격, 브레이브는 챔피언 특별 연출. 상금은 주니어 10/5천, 슈퍼 20/10천, 하이퍼 30/15천, 마스터 40/20천, 브레이브 50/25천 G. MVP 5,000G·색종이·초상화/6마리 대기모션. 장면별 스크린샷 `league-award-final.png`, `league-award-mvp-final.png`, `league-award-runnerup-final.png`, `league-award-promo-final.png`, `league-award-brave-final.png`.
+- **프리배틀 맵**: 개발자 모드 `프리배틀` 탭에서 맵을 여러 개 고른다. 0개면 선택 화면의 맵, 1개면 고정, 2개 이상이면 프리배틀 시작마다 무작위. 설정은 `public/assets/data/free_battle_maps.json`에 저장.
+- **배치 편집**: 등급별(주니어~챔피언) 목장/카메라 범위(위아래 고정·좌우 점 조절, 구조물 설치만 아래 한 줄 추가), 96px 칸 동물 자리, 기존 `설치` 울타리·바닥 영구 구조물, 설치 탭 **이동** 모드, **기본 카메라 위치** 저장. `home_layout.json` 저장.
+- **피로도/센터**: 배틀 +10, 아르바이트 +10, 훈련 +5, 탐험 +20. 센터 회복 50·최대 3마리 선택·1턴, 피로도 게이지. 배틀 업그레이드 **체력 배분 삭제**.
+- 스크린샷: `exploration-final.png`, `exploration-return-final.png`, `exploration-upgrade-final.png`, `hatchery-final.png`, `egg-bag-final.png`, `egg-hatch-final.png`, `early-discharge-final.png`, `exploration-early-return-final.png`, `ranch-home-final.png`, `ranch-ui-final.png`, `home-layout-editor-final.png`, `home-build-move-final.png`, `center-heal-final.png`, `free-map-panel-final.png`, `news-player-final.png`, `league-award-final.png`, `league-final-screen-final.png`, `promotion-popup-final.png`, `promotion-champion-final.png`, `promotion-home-final.png`, `ranch-bubble-final.png`, `sound-sfx-final.png`, `league-award-runnerup-final.png`, `league-award-brave-final.png`.
+- 최근 검증: `exploration-upgrade` 35, `ranch-home` 10, `ranch-ui` 15, `hatchery-ui` 25, `home-layout-editor` 17, `center-heal-batch` 9, `fatigue-costs` 6, `friendship-items` 15, `free-map-panel` 6, `news-player` 5, `league-award` 6, `league-final-screen` 6, `promotion-popup` 6, `promotion-champion` 4, `promotion-logic` 6, `sound-sfx-new` 7, `sound-popup-hooks` 5, `ranch-bubble-view` 4, `sw.js` syntax, `typecheck`·`build`.
+
 ## 묶음
 
 | 폴더 | 무엇 | 만들어진 경로 |
@@ -370,7 +390,7 @@ node scripts/resize-map-bg.mjs
 ## 사운드 · 개발자 배경음/효과음 (2026-10-23)
 
 - `dev-bgm-panel.png`: 개발자 설정 `배경음` 탭, 15개 카테고리·개별 볼륨·드래그/클릭 업로드·미리듣기/정지.
-- `dev-sfx-panel.png`: `효과음` 탭, 16개 카테고리(회복·레벨업·성공/대성공/실패·패배·포획·도망·볼 등장/회수 등).
+- `dev-sfx-panel.png`: `효과음` 탭, 22개 카테고리(회복·탐험 복귀·퇴원·알 부화·레벨업·성공/대성공/실패·패배·포획·도망·볼 등장/회수 등).
 - `login-sound-settings.png`: 로그인 왼쪽 위 톱니 → 사운드 설정만, 3개 슬라이더.
 - 업로드 `POST /__dev/audio` 200 → `public/assets/audio/bgm/login/test-tone.wav` + manifest 1파일 확인 후 테스트 파일 삭제.
 - `sound-dev` 6검사(15 BGM), `login-settings` 5검사, `typecheck`·`build`.

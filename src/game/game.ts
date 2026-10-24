@@ -3872,6 +3872,11 @@ export class Game implements Battle {
         if (last && index >= 0 && target.pp[index] > 0) {
           target.encoreMove = last;
           target.encoreTicks = STATS.encoreTicks;
+          // 앙코르에 걸린 기술은 이미 돌고 있던 쿨타임도 스카프처럼 줄여 바로 쓸 수 있게 한다.
+          target.moveCooldowns[index] = Math.max(
+            0,
+            Math.round(target.moveCooldowns[index] * STATS.lockCooldownScale),
+          );
           this.float(target, `앙코르: ${last.ko}`, COLOR.down, 20);
           changed = true;
         }

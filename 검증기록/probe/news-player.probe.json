@@ -1,0 +1,17 @@
+{
+  "checks": {
+    "article": true,
+    "title": true,
+    "body": true,
+    "playerPortrait": true,
+    "portraitShown": true
+  },
+  "failed": [],
+  "title": "플레이어, 주니어 리그 승리 노린다!",
+  "lines": [
+    "봄 주니어 리그는 정규 리그 대신 친선전으로 열립니다.",
+    "토요일 낮·황혼에 농장의 경기 버튼으로 3v3 친선전을 치를 수 있습니다.",
+    "플레이어 선수, 주니어 리그 승리를 노리고 있습니다."
+  ],
+  "image": "ui/character/male-portrait.png"
+}

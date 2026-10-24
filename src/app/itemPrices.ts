@@ -1,0 +1,86 @@
+import { ASSET_BASE } from '../assets/roster';
+
+export type ItemPrices = Record<string, number>;
+
+/** 상점·아이템 설정에서 빼는 몬스터볼류 (일반 도구 분류에 들어 있지만 상점 판매 대상이 아니다). */
+export const MONSTER_BALL_IDS = new Set([
+  'beastball', 'diveball', 'dreamball', 'duskball', 'fastball', 'friendball', 'greatball',
+  'healball', 'heavyball', 'levelball', 'loveball', 'lureball', 'luxuryball', 'masterball',
+  'moonball', 'nestball', 'netball', 'pokeball', 'premierball', 'quickball', 'repeatball',
+  'safariball', 'sportball', 'timerball', 'ultraball',
+]);
+
+export function isMonsterBallItem(id: string): boolean {
+  return MONSTER_BALL_IDS.has(id);
+}
+
+/** 특정 포켓몬을 진화시키는 도구 (상점 '진화' 탭). */
+export const EVOLUTION_ITEM_IDS = new Set([
+  'auspiciousarmor', 'chippedpot', 'crackedpot', 'dawnstone', 'duskstone', 'firestone',
+  'icestone', 'leafstone', 'maliciousarmor', 'masterpieceteacup', 'metalalloy', 'moonstone',
+  'ovalstone', 'prismscale', 'shinystone', 'sunstone', 'sweetapple', 'syrupyapple', 'tartapple',
+  'thunderstone', 'unremarkableteacup', 'waterstone', 'linkingcord',
+]);
+
+export function isEvolutionItem(id: string): boolean {
+  return EVOLUTION_ITEM_IDS.has(id);
+}
+
+/** 타입별 위력을 1.2배로 올리는 실크스카프류. */
+export const TYPE_BOOST_ITEM_IDS = new Set([
+  'silkscarf', 'charcoal', 'mysticwater', 'magnet', 'miracleseed', 'nevermeltice',
+  'blackbelt', 'poisonbarb', 'softsand', 'sharpbeak', 'twistedspoon', 'silverpowder',
+  'hardstone', 'spelltag', 'dragonfang', 'blackglasses', 'metalcoat', 'fairyfeather',
+]);
+export type ItemGrade = 'normal' | 'rare' | 'unique';
+export type ItemGrades = Record<string, ItemGrade>;
+
+export const ITEM_GRADES: { id: ItemGrade; ko: string }[] = [
+  { id: 'normal', ko: '일반' },
+  { id: 'rare', ko: '레어' },
+  { id: 'unique', ko: '유니크' },
+];
+
+/** 메가스톤은 기본 유니크, 나머지는 일반. */
+export function defaultItemGrade(
+  kind: 'held' | 'berry' | 'megaStone' | 'egg' | 'consumable' | 'tm',
+): ItemGrade {
+  return kind === 'megaStone' ? 'unique' : 'normal';
+}
+
+export async function loadItemGrades(): Promise<ItemGrades> {
+  try {
+    const response = await fetch(`${ASSET_BASE}data/item_grades.json?t=${Date.now()}`, { cache: 'no-store' });
+    if (!response.ok) return {};
+    const parsed = (await response.json()) as Partial<ItemGrades>;
+    const grades: ItemGrades = {};
+    for (const [id, value] of Object.entries(parsed)) {
+      if (value === 'normal' || value === 'rare' || value === 'unique') grades[id] = value;
+    }
+    return grades;
+  } catch {
+    return {};
+  }
+}
+
+/** 상점 판매가 (0 = 판매 안 함). 개발자 모드 '아이템' 탭에서 저장한다. */
+export async function loadItemPrices(): Promise<ItemPrices> {
+  try {
+    const response = await fetch(`${ASSET_BASE}data/item_prices.json?t=${Date.now()}`, { cache: 'no-store' });
+    if (!response.ok) return {};
+    const parsed = (await response.json()) as Partial<ItemPrices>;
+    const prices: ItemPrices = {};
+    for (const [id, value] of Object.entries(parsed)) {
+      const price = Number(value);
+      if (Number.isFinite(price) && price >= 0 && price <= 10_000_000) prices[id] = Math.round(price);
+    }
+    return prices;
+  } catch {
+    return {};
+  }
+}
+
+/** 가격 표시 (0/없음 = 판매 안 함) */
+export function itemPriceLabel(price: number | undefined): string {
+  return price && price > 0 ? `${price.toLocaleString('ko-KR')}G` : '판매 안 함';
+}

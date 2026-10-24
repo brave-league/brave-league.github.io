@@ -104,7 +104,6 @@ export class BattleHub {
             intermediate: battleLevel(this.career, 'intermediate'),
             advanced: battleLevel(this.career, 'advanced'),
             exp: battleLevel(this.career, 'exp'),
-            stamina: battleLevel(this.career, 'stamina'),
           },
           money: this.career.player.money,
           busy: this.busy,

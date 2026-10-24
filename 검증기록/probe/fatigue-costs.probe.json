@@ -1,0 +1,11 @@
+{
+  "checks": {
+    "constants": true,
+    "battle": true,
+    "partTime": true,
+    "exploration": true,
+    "center": true,
+    "noStamina": true
+  },
+  "failed": []
+}

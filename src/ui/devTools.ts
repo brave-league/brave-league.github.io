@@ -41,16 +41,18 @@ import { AilmentFxPanel } from './ailmentFxPanel';
 import { UiThemePanel } from './uiThemePanel';
 import { DurationPanel } from './durationPanel';
 import { MapPanel } from './mapPanel';
+import { FreeBattleMapPanel } from './freeBattleMapPanel';
 import { LeagueEditor } from './leagueEditor';
 import { TitleMatchEditor } from './titleMatchEditor';
 import { NewsDevPanel } from './newsDevPanel';
 import { UiImageDevPanel } from './uiImageDevPanel';
 import { SoundDevPanel } from './soundDevPanel';
+import { ItemDevPanel } from './itemDevPanel';
 import type { RosterEntry } from '../assets/roster';
 import { typeBadge } from './selectScreen';
 
 /** 개발자 모드의 탭 */
-type DevTab = 'move' | 'map' | 'duration' | 'ailment' | 'theme' | 'league' | 'title' | 'news' | 'center' | 'battle' | 'bgm' | 'sfx' | 'move-sfx';
+type DevTab = 'move' | 'map' | 'free-map' | 'duration' | 'ailment' | 'theme' | 'league' | 'title' | 'news' | 'center' | 'battle' | 'bgm' | 'sfx' | 'move-sfx' | 'items';
 
 const SAVE_URL = '/__dev/move-settings';
 const SAVE_DELAY_MS = 400;
@@ -258,6 +260,8 @@ export class DevTools {
   private readonly moveBody = el('div', 'dev-body');
   /** '맵' 탭 화면 (맵마다 이동 범위(벽)와 카메라 기본 배율) */
   private readonly mapPanel: MapPanel;
+  /** '프리배틀' 탭 (프리배틀에 쓸 맵 여러 개, 2026-10-24) */
+  private readonly freeMapPanel: FreeBattleMapPanel;
   /** '지속시간' 탭 화면 (날씨·필드·설치기·상태이상 등의 유지 시간과 피해량) */
   private readonly durationPanel: DurationPanel;
   /** '상태연출' 탭 화면 (걸려 있는 동안 도는 상태이상 연출) */
@@ -275,6 +279,8 @@ export class DevTools {
   readonly bgmPanel: SoundDevPanel;
   readonly sfxPanel: SoundDevPanel;
   readonly moveSfxPanel: SoundDevPanel;
+  /** 아이템 상점 판매가 (2026-10-24) */
+  readonly itemPanel: ItemDevPanel;
   /** 지금 보고 있는 탭 */
   private mode: DevTab = 'move';
   private tabButtons: Array<[DevTab, HTMLButtonElement]> = [];
@@ -305,6 +311,7 @@ export class DevTools {
 
     this.moveBody.append(this.buildMoveColumn(), this.detail, this.buildGalleryColumn());
     this.mapPanel = new MapPanel({ onPickMap: options.onPickMap });
+    this.freeMapPanel = new FreeBattleMapPanel();
     this.durationPanel = new DurationPanel();
     this.ailmentPanel = new AilmentFxPanel();
     this.themePanel = new UiThemePanel();
@@ -327,6 +334,7 @@ export class DevTools {
     this.bgmPanel = new SoundDevPanel('bgm');
     this.sfxPanel = new SoundDevPanel('sfx');
     this.moveSfxPanel = new SoundDevPanel('move');
+    this.itemPanel = new ItemDevPanel();
     this.battleImages = new UiImageDevPanel({
       title: '배틀 그림',
       hint: '프리배틀·타이틀매치 카드 그림을 끌어다 놓거나 칸을 클릭하세요. PNG로 변환해 public/assets/ui/battle에 저장합니다.',
@@ -344,6 +352,7 @@ export class DevTools {
       header,
       this.moveBody,
       this.mapPanel.root,
+      this.freeMapPanel.root,
       this.durationPanel.root,
       this.ailmentPanel.root,
       this.themePanel.root,
@@ -355,6 +364,7 @@ export class DevTools {
       this.bgmPanel.root,
       this.sfxPanel.root,
       this.moveSfxPanel.root,
+      this.itemPanel.root,
     );
     this.root.hidden = true;
     document.body.append(this.root);
@@ -370,6 +380,7 @@ export class DevTools {
     const options: Array<[DevTab, string, string]> = [
       ['move', '기술', '기술마다 이펙트와 사거리·수치를 지정합니다'],
       ['map', '맵', '맵마다 이동 범위(벽)와 카메라 기본 배율을 정합니다'],
+      ['free-map', '프리배틀', '프리배틀에 쓸 맵을 여러 개 고릅니다. 2개 이상이면 시작할 때마다 무작위로 고릅니다'],
       [
         'duration',
         '지속시간',
@@ -389,6 +400,7 @@ export class DevTools {
       ['bgm', '배경음', '로그인·홈·배틀 등 배경음 파일을 여러 개 올리고 볼륨을 조절합니다'],
       ['sfx', '효과음', '회복·레벨업·성공/실패 등 효과음 파일을 여러 개 올리고 볼륨을 조절합니다'],
       ['move-sfx', '기술효과음', '18타입 기술이 실제로 발동할 때 재생할 효과음을 타입별로 올립니다'],
+      ['items', '아이템', '상점에서 팔 도구·나무열매·메가스톤의 판매가를 정합니다'],
     ];
     for (const [mode, label, hint] of options) {
       const button = el('button', 'segment', label);
@@ -409,6 +421,7 @@ export class DevTools {
     }
     this.moveBody.hidden = mode !== 'move';
     this.mapPanel.root.hidden = mode !== 'map';
+    this.freeMapPanel.root.hidden = mode !== 'free-map';
     this.durationPanel.root.hidden = mode !== 'duration';
     this.ailmentPanel.root.hidden = mode !== 'ailment';
     this.themePanel.root.hidden = mode !== 'theme';
@@ -420,7 +433,9 @@ export class DevTools {
     this.bgmPanel.root.hidden = mode !== 'bgm';
     this.sfxPanel.root.hidden = mode !== 'sfx';
     this.moveSfxPanel.root.hidden = mode !== 'move-sfx';
+    this.itemPanel.root.hidden = mode !== 'items';
     if (mode === 'map') this.mapPanel.refresh();
+    if (mode === 'free-map') this.freeMapPanel.refresh();
     if (mode === 'duration') this.durationPanel.refresh();
     if (mode === 'ailment') this.ailmentPanel.refresh();
     if (mode === 'theme') this.themePanel.refresh();
@@ -432,6 +447,7 @@ export class DevTools {
     if (mode === 'bgm') void this.bgmPanel.refresh();
     if (mode === 'sfx') void this.sfxPanel.refresh();
     if (mode === 'move-sfx') void this.moveSfxPanel.refresh();
+    if (mode === 'items') void this.itemPanel.refresh();
     // 리그 설정·타이틀 매치는 자동 저장이 아니라 [저장] 버튼으로 쓴다
     this.setStatus(
       mode === 'league'
@@ -444,6 +460,8 @@ export class DevTools {
               ? '그림을 끌어다 놓거나 칸을 클릭해 올립니다'
               : mode === 'bgm' || mode === 'sfx' || mode === 'move-sfx'
                 ? '음원을 끌어다 놓거나 카드를 클릭해 올립니다 (여러 개면 랜덤 재생)'
+                : mode === 'items'
+                  ? '아이템 가격을 입력하고 저장합니다 (0 = 판매 안 함)'
               : '바꾸면 자동으로 저장됩니다',
     );
   }

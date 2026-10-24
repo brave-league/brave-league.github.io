@@ -1,0 +1,37 @@
+{
+  "checks": {
+    "sfxTab": true,
+    "cards": true,
+    "explorationReturn": true,
+    "discharge": true,
+    "eggHatch": true,
+    "volumes": true,
+    "drops": true
+  },
+  "failed": [],
+  "cards": 22,
+  "names": [
+    "승급 팝업창",
+    "버튼 클릭",
+    "포켓몬센터 회복",
+    "탐험 복귀",
+    "퇴원",
+    "알 부화",
+    "레벨업",
+    "성공",
+    "대성공",
+    "실패",
+    "패배",
+    "구매",
+    "포획 성공",
+    "볼 던지기",
+    "도망",
+    "이로치",
+    "부상",
+    "턴 진행",
+    "볼 흔들림",
+    "볼 멈춤",
+    "볼에서 나올 때",
+    "볼로 들어갈 때"
+  ]
+}

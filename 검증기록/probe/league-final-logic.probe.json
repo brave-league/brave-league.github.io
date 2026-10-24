@@ -1,0 +1,18 @@
+{
+  "final": {
+    "league": "junior",
+    "season": 2,
+    "home": "player",
+    "away": "trainer-1",
+    "playerIn": true,
+    "played": false
+  },
+  "ready": {
+    "league": "junior",
+    "season": 2,
+    "home": "player",
+    "away": "trainer-1",
+    "playerIn": true,
+    "played": false
+  }
+}

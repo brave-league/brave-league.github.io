@@ -1,0 +1,14 @@
+{
+  "desc": "알 부화장 둥지에 올리면 부화한다.",
+  "checks": {
+    "tab": true,
+    "row": true,
+    "qty": true,
+    "hint": true,
+    "noHold": true,
+    "noSell": true,
+    "noGrade": true,
+    "icon": true
+  },
+  "failed": []
+}

@@ -48,7 +48,7 @@
     },
     "sfx:center-heal": {
       "files": [
-        "20. Pokémon Healed.mp3"
+        "12. Level Up_.mp3"
       ]
     },
     "sfx:level-up": {
@@ -211,6 +211,41 @@
     "bgm:title-tab": {
       "files": [
         "61. Battle_ _Gym Leader _ Switching Pokémon_.mp3"
+      ]
+    },
+    "bgm:award": {
+      "files": [
+        "25. Victory_ _Trainer_.mp3"
+      ]
+    },
+    "sfx:promotion": {
+      "files": [
+        "12. Level Up_.mp3"
+      ]
+    },
+    "sfx:exploration-return": {
+      "files": [
+        "18. Obtained a Key Item_.mp3"
+      ]
+    },
+    "sfx:discharge": {
+      "files": [
+        "18. Obtained a Key Item_.mp3"
+      ]
+    },
+    "sfx:egg-hatch": {
+      "files": [
+        "18. Obtained a Key Item_.mp3"
+      ]
+    },
+    "sfx:ball-throw": {
+      "files": [
+        "evasion.wav"
+      ]
+    },
+    "sfx:capture": {
+      "files": [
+        "12. Level Up_.mp3"
       ]
     }
   }

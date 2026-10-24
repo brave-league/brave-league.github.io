@@ -13,6 +13,8 @@ export interface SoundCategory {
 }
 
 export const SOUND_CATEGORIES: SoundCategory[] = [
+  { id: 'award', kind: 'bgm', ko: '시상식', desc: '리그 시상식에서 반복 재생' },
+  { id: 'promotion', kind: 'sfx', ko: '승급 팝업창', desc: '트레이너 승급 팝업이 열릴 때' },
   { id: 'login', kind: 'bgm', ko: '로그인창', desc: '시작·로그인 화면에서 반복 재생' },
   { id: 'home', kind: 'bgm', ko: '홈 UI', desc: '목장(홈)에서 반복 재생' },
   { id: 'center', kind: 'bgm', ko: '포켓몬센터', desc: '센터 팝업에서 반복 재생' },
@@ -33,6 +35,9 @@ export const SOUND_CATEGORIES: SoundCategory[] = [
   { id: 'victory', kind: 'bgm', ko: '승리', desc: '승리 결과 화면에서 재생' },
   { id: 'click', kind: 'sfx', ko: '버튼 클릭', desc: '일반 버튼을 누를 때' },
   { id: 'center-heal', kind: 'sfx', ko: '포켓몬센터 회복', desc: '회복이 끝났을 때' },
+  { id: 'exploration-return', kind: 'sfx', ko: '탐험 복귀', desc: '탐험에서 돌아온 팝업이 열릴 때' },
+  { id: 'discharge', kind: 'sfx', ko: '퇴원', desc: '조기 퇴원 팝업이 열릴 때' },
+  { id: 'egg-hatch', kind: 'sfx', ko: '알 부화', desc: '알 부화 결과 팝업이 열릴 때' },
   { id: 'level-up', kind: 'sfx', ko: '레벨업', desc: '경험치로 레벨이 올랐을 때' },
   { id: 'success', kind: 'sfx', ko: '성공', desc: '아르바이트·포획 등 성공' },
   { id: 'great-success', kind: 'sfx', ko: '대성공', desc: '아르바이트 대성공' },
