@@ -134,7 +134,7 @@
     },
     "move:normal": {
       "files": [
-        "Slash.mp3"
+        "attack3.mp3"
       ]
     },
     "move:dark": {
@@ -256,6 +256,11 @@
     "bgm:safari": {
       "files": [
         "70 - Wild Area _North_.mp3"
+      ]
+    },
+    "sfx:status": {
+      "files": [
+        "Stat Rise Up.mp3"
       ]
     }
   }
