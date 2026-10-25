@@ -1,6 +1,8 @@
 // 운영 > 목장 / 알 부화장 (2026-10-24, 2026-10-25 분리, 자료/계획/알 시스템.txt).
 // - 둥지 그림은 자료/ui/부화장/egg in.png·empty.png (변환 없이 복사).
 // - 알은 가방의 '알' 분류에서 하나씩 소모한다. 부화는 날짜가 바뀔 때만 진행된다.
+import { itemIconEl } from '../assets/itemIcon';
+import { DATA } from '../game/data';
 import { ASSET_BASE, type RosterEntry } from '../assets/roster';
 import { loadSpriteSet, type Anim } from '../assets/spriteSet';
 import { seasonNameOf } from '../app/gameTime';
@@ -281,11 +283,18 @@ export class HatcheryScreen {
     }
     const head = el('div', 'hatchery-ranch-head');
     head.append(el('h3', 'hatchery-ranch-name', def.ko), el('span', 'hatchery-ranch-count', `${count}/${RANCH_MAX_PER_KIND}`));
-    const product = el(
-      'p',
-      'hatchery-ranch-product',
-      `${def.productKo}${pending > 0 ? ` · 생산 대기 ${pending}개` : ''}`,
+    // 생산물: 아이콘 + 이름(+대기) 밑에 설명 (2026-10-26 사용자 지시)
+    const product = el('div', 'hatchery-ranch-product');
+    const productLine = el('p', 'hatchery-ranch-product-line');
+    const productIcon = el('span', 'hatchery-ranch-product-icon');
+    productIcon.append(itemIconEl(def.productId));
+    productLine.append(
+      productIcon,
+      el('span', 'hatchery-ranch-product-name', `${def.productKo}${pending > 0 ? ` · 생산 대기 ${pending}개` : ''}`),
     );
+    product.append(productLine);
+    const productDesc = DATA.items[def.productId]?.koDesc;
+    if (productDesc) product.append(el('p', 'hatchery-ranch-product-desc', productDesc));
     const price = el(
       'p',
       'hatchery-ranch-price',

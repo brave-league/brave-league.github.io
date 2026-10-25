@@ -82,6 +82,8 @@
   await until(dialog, 25000);
   const first = await store.load(0);
   checks.tutorialStartedFlag = first?.flags.tutorialStarted === true && Boolean(first?.flags.starterId);
+  // 대사창이 뜬 직후엔 글자가 아직 비어 있을 수 있다 — 첫 줄이 찍힐 때까지 잠깐 기다린다 (2026-10-26)
+  await until(() => (dialog()?.querySelector('.tutorial-dialog-lines')?.textContent ?? '') !== '', 3000);
   checks.examFirstLine = (dialog()?.querySelector('.tutorial-dialog-lines')?.textContent ?? '') !== '' && (dialog()?.querySelector('.story-dialog-tag')?.textContent ?? '') === '시험관';
   checks.examBackdrop = (document.querySelector('.story-backdrop')?.style.backgroundImage ?? '').includes(encodeURIComponent('기본'));
   const vs = await advanceUntil(() => document.querySelector('.friendly-screen'));

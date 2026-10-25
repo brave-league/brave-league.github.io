@@ -181,6 +181,8 @@ export class BattleResultScreen {
           ? `Lv.${row.afterLevel} (${row.afterLevel >= EXP_LEVEL_MAX ? '최대' : '제한'})`
           : `Lv.${row.afterLevel}`;
     nameLine.append(el('span', 'sky-result-level', levelText));
+    // 레벨이 올랐으면 눈에 띄게 '레벨 업!' (2026-10-26 사용자 지시)
+    if (row.afterLevel > row.beforeLevel) nameLine.append(el('span', 'sky-result-levelup', '레벨 업!'));
     if (row.newMoves.length > 0) {
       const names = row.newMoves.map((id) => DATA.moves[id]?.ko ?? id).join(', ');
       nameLine.append(el('span', 'sky-result-new', `새 기술: ${names}`));

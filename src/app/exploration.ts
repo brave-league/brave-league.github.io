@@ -3,11 +3,13 @@
 // - 보낸 날을 1일로 세고, 날짜가 바뀔 때마다 하루씩. 예: 2일에 어려운 탐험 → 5일 귀환.
 // - 피로도 기본 +20 (수분 보충 업그레이드로 감소), 한 번에 하나만. 탐험중인 포켓몬은 canParticipate가 막는다.
 // - 귀환하면 등급 확률로 아이템 1개를 가방에 넣는다.
+// - 확정 보상 (2026-10-26): 간단 경험사탕XS ×3 · 보통 경험사탕S ×1 · 어려운 경험사탕M ×1.
 import type { RosterEntry } from '../assets/roster';
 import type { CareerSaveV1, ExplorationKind, ExplorationState } from '../shared/types';
 import { DATA } from '../game/data';
 import { withUpdatedAt } from './career';
 import { explorationEggBonus, explorationFatigueCost, explorationRateBonus } from './explorationUpgrades';
+import { isExpCandy, type ExpCandyId } from './consumables';
 import { addInventory } from './inventory';
 import { isMonsterBallItem, type ItemGrade, type ItemGrades } from './itemPrices';
 
@@ -20,6 +22,8 @@ export interface ExplorationDef {
   rates: { normal: number; rare: number; unique: number };
   /** 알을 함께 가져올 기본 확률 */
   eggRate: number;
+  /** 귀환하면 반드시 받는 경험사탕 */
+  candy: { id: ExpCandyId; qty: number };
 }
 
 export const EXPLORATIONS: ExplorationDef[] = [
@@ -31,6 +35,7 @@ export const EXPLORATIONS: ExplorationDef[] = [
     days: 1,
     rates: { normal: 0.85, rare: 0.12, unique: 0.03 },
     eggRate: 0.05,
+    candy: { id: 'expcandyxs', qty: 3 },
   },
   {
     id: 'normal',
@@ -40,6 +45,7 @@ export const EXPLORATIONS: ExplorationDef[] = [
     days: 2,
     rates: { normal: 0.7, rare: 0.22, unique: 0.08 },
     eggRate: 0.1,
+    candy: { id: 'expcandys', qty: 1 },
   },
   {
     id: 'hard',
@@ -49,6 +55,7 @@ export const EXPLORATIONS: ExplorationDef[] = [
     days: 3,
     rates: { normal: 0.56, rare: 0.32, unique: 0.12 },
     eggRate: 0.15,
+    candy: { id: 'expcandym', qty: 1 },
   },
 ];
 
@@ -79,7 +86,8 @@ export function explorationEggChance(career: CareerSaveV1, kind: ExplorationKind
 
 export function explorationRateText(career: CareerSaveV1, kind: ExplorationKind): string {
   const rates = explorationRates(career, kind);
-  return `일반 ${Math.round(rates.normal * 100)}% · 레어 ${Math.round(rates.rare * 100)}% · 유니크 ${Math.round(rates.unique * 100)}% · 알 ${Math.round(explorationEggChance(career, kind) * 100)}%`;
+  const candy = explorationDef(kind).candy;
+  return `확정: ${DATA.items[candy.id]?.ko ?? candy.id} ${candy.qty}개 · 일반 ${Math.round(rates.normal * 100)}% · 레어 ${Math.round(rates.rare * 100)}% · 유니크 ${Math.round(rates.unique * 100)}% · 알 ${Math.round(explorationEggChance(career, kind) * 100)}%`;
 }
 
 export function isExploring(career: CareerSaveV1, monId: string): boolean {
@@ -124,6 +132,9 @@ export interface ExplorationReturn {
   kind: ExplorationKind;
   itemId: string;
   grade: ItemGrade;
+  /** 확정 보상 경험사탕 */
+  candyId: ExpCandyId;
+  candyQty: number;
   /** 함께 가져온 포켓몬 알 */
   egg: boolean;
   /** 빠른 발걸음으로 귀환일 전에 돌아왔다 */
@@ -164,10 +175,11 @@ export function resolveExploration(
       ([id, info]) =>
         id !== 'egg' &&
         !isMonsterBallItem(id) &&
+        !isExpCandy(id) &&
         (grades[id] ?? (info.kind === 'megaStone' ? 'unique' : 'normal')) === grade,
     )
     .map(([id]) => id);
-  if (candidates.length === 0) candidates = Object.keys(DATA.items).filter((id) => id !== 'egg' && !isMonsterBallItem(id));
+  if (candidates.length === 0) candidates = Object.keys(DATA.items).filter((id) => id !== 'egg' && !isMonsterBallItem(id) && !isExpCandy(id));
   if (candidates.length === 0) return null;
   const itemId = candidates[Math.min(candidates.length - 1, Math.floor(rng() * candidates.length))];
   const gotEgg = rng() < explorationEggChance(career, state.kind);
@@ -182,10 +194,12 @@ export function resolveExploration(
     exploration: undefined,
   };
   next = addInventory(next, itemId);
+  const { candy } = explorationDef(state.kind);
+  next = addInventory(next, candy.id, candy.qty);
   if (gotEgg) next = addInventory(next, 'egg');
   next = withUpdatedAt(next);
   return {
     career: next,
-    result: { monId: state.monId, monName, kind: state.kind, itemId, grade, egg: gotEgg, early },
+    result: { monId: state.monId, monName, kind: state.kind, itemId, grade, candyId: candy.id, candyQty: candy.qty, egg: gotEgg, early },
   };
 }

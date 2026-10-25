@@ -15,6 +15,9 @@ export interface ExplorationReturnPopupOptions {
   kind: ExplorationKind;
   itemId: string;
   grade: ItemGrade;
+  /** 확정 보상 경험사탕 (2026-10-26) */
+  candyId?: string;
+  candyQty?: number;
   /** 함께 가져온 알 */
   egg: boolean;
   /** 빠른 발걸음으로 조기 귀환 */
@@ -130,6 +133,19 @@ export class ExplorationReturnPopup {
     copy.append(itemGradeBadge(this.options.grade), el('strong', '', itemName));
     reward.append(icon, copy);
     body.append(reward, el('p', 'explore-return-tail', `${josa(itemName, '을', '를')} 가지고 왔다.`));
+    if (this.options.candyId && (this.options.candyQty ?? 0) > 0) {
+      const candyName = DATA.items[this.options.candyId]?.ko ?? this.options.candyId;
+      const candyRow = el('div', 'explore-return-candy');
+      const candyIcon = el('span', 'explore-return-candy-icon');
+      candyIcon.append(itemIconEl(this.options.candyId));
+      const candyCopy = el('span', 'explore-return-candy-copy');
+      candyCopy.append(
+        el('strong', '', `${candyName} ×${this.options.candyQty}`),
+        el('span', '', '확정 보상 · 가방에서 포켓몬에게 사용하면 경험치를 얻는다.'),
+      );
+      candyRow.append(candyIcon, candyCopy);
+      body.append(candyRow);
+    }
     if (this.options.egg) {
       const eggRow = el('div', 'explore-return-egg');
       const eggIcon = el('span', 'explore-return-egg-icon');

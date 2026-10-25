@@ -3214,5 +3214,32 @@
     "desc": "A machine that teaches one compatible move.",
     "champions": false,
     "sv": false
+  },
+  "expcandyxs": {
+    "ko": "경험사탕XS",
+    "name": "Exp. Candy XS",
+    "kind": "consumable",
+    "koDesc": "포켓몬에게 사용하면 경험치 100을 얻을 수 있다.",
+    "desc": "A candy packed with energy. Gives 100 Exp. Points to a Pokémon.",
+    "champions": false,
+    "sv": false
+  },
+  "expcandys": {
+    "ko": "경험사탕S",
+    "name": "Exp. Candy S",
+    "kind": "consumable",
+    "koDesc": "포켓몬에게 사용하면 경험치 800을 얻을 수 있다.",
+    "desc": "A candy packed with energy. Gives 800 Exp. Points to a Pokémon.",
+    "champions": false,
+    "sv": false
+  },
+  "expcandym": {
+    "ko": "경험사탕M",
+    "name": "Exp. Candy M",
+    "kind": "consumable",
+    "koDesc": "포켓몬에게 사용하면 경험치 3,000을 얻을 수 있다.",
+    "desc": "A candy packed with energy. Gives 3000 Exp. Points to a Pokémon.",
+    "champions": false,
+    "sv": false
   }
 }

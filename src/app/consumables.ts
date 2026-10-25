@@ -2,17 +2,35 @@
 // - 튼튼밀크: 피로도 -20
 // - 푹신한털: 친밀도 +20
 // - 기술머신: 그 종이 배울 수 있는 기술 1개 (이미 배운 기술 제외, 4개면 교체)
+// - 경험사탕 XS/S/M: 경험치 100/800/3000 (탐험 확정 보상, 2026-10-26). 등급 성장 제한까지만 오른다.
 import type { RosterEntry } from '../assets/roster';
 import type { CareerSaveV1, OwnedPokemon } from '../shared/types';
 import { DATA } from '../game/data';
+import { EXP_LEVEL_MAX, expForLevel } from '../game/exp';
 import { normalizeOwned, withUpdatedAt } from './career';
+import { grantExp } from './freeBattle';
+import { levelCapOf, rankOf } from './ranks';
 import { clampFriendship, FRIENDSHIP_ITEM } from './friendship';
 import { inventoryOf, removeInventory } from './inventory';
 
-export type ConsumableId = 'milk' | 'pluffyfur' | 'movemc';
+export type ExpCandyId = 'expcandyxs' | 'expcandys' | 'expcandym';
+export type ConsumableId = 'milk' | 'pluffyfur' | 'movemc' | ExpCandyId;
+
+/** 경험사탕 하나가 주는 경험치 */
+export const EXP_CANDY: Record<ExpCandyId, number> = { expcandyxs: 100, expcandys: 800, expcandym: 3000 };
+
+export function isExpCandy(id: string): id is ExpCandyId {
+  return id in EXP_CANDY;
+}
 
 export function isConsumable(id: string): id is ConsumableId {
-  return id === 'milk' || id === 'pluffyfur' || id === 'movemc';
+  return id === 'milk' || id === 'pluffyfur' || id === 'movemc' || isExpCandy(id);
+}
+
+/** 등급 성장 제한에 닿아 경험치를 더 받을 수 없는지 */
+export function atExpCap(career: CareerSaveV1, entry: RosterEntry, mon: OwnedPokemon): boolean {
+  const cap = Math.min(levelCapOf(rankOf(career.player.rank)), EXP_LEVEL_MAX);
+  return normalizeOwned(mon, entry).exp >= expForLevel(entry.no, cap);
 }
 
 export function isTm(id: string): boolean {
@@ -52,6 +70,12 @@ export function useConsumable(
         row.id === monId ? { ...row, fatigue: Math.max(0, fatigue - 20) } : row,
       ),
     });
+  }
+  if (isExpCandy(itemId)) {
+    // 제한에 닿아 하나도 못 받으면 쓰지 않는다 (사탕을 버리지 않게)
+    const granted = grantExp(career, byKey, monId, EXP_CANDY[itemId]);
+    if (!granted || granted.row.gain <= 0) return null;
+    return withUpdatedAt(removeInventory(granted.career, itemId));
   }
   if (itemId === 'pluffyfur') {
     const before = clampFriendship(mon.friendship ?? 0);

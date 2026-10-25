@@ -1,8 +1,8 @@
-// 가방 소모품 사용 창 (2026-10-24): 튼튼밀크·푹신한털·기술머신.
+// 가방 소모품 사용 창 (2026-10-24): 튼튼밀크·푹신한털·기술머신·경험사탕(2026-10-26).
 // 대상 선택 → (기술머신이면) 기술 선택 → 4칸이면 교체 기술 선택.
 import { itemIconEl } from '../assets/itemIcon';
 import { portraitUrl, type RosterEntry } from '../assets/roster';
-import { tmMovesFor, type ConsumableId } from '../app/consumables';
+import { atExpCap, EXP_CANDY, isExpCandy, tmMovesFor, type ConsumableId } from '../app/consumables';
 import { DATA } from '../game/data';
 import type { CareerSaveV1, OwnedPokemon } from '../shared/types';
 import { el } from './dom';
@@ -146,6 +146,10 @@ export class ConsumablePanel {
         const friendship = Math.max(0, Math.min(255, Math.floor(mon.friendship ?? 0)));
         text.append(el('span', '', `친밀도 ${friendship}`));
         row.disabled = friendship >= 255;
+      } else if (isExpCandy(this.options.itemId)) {
+        const capped = atExpCap(this.options.career, entry, mon);
+        text.append(el('span', '', capped ? `Lv.${mon.level} · 레벨 제한` : `Lv.${mon.level}`));
+        row.disabled = capped;
       } else {
         const moves = tmMovesFor(entry, mon);
         text.append(el('span', '', `기술 ${mon.moves.length}/4 · 가르칠 수 있는 기술 ${moves.length}`));
@@ -231,10 +235,14 @@ export class ConsumablePanel {
     this.notice = '';
     this.render();
     try {
+      const before = this.target;
       const next = await this.options.use(this.options.itemId, this.target.id, moveId, replaceIndex);
       this.busy = false;
-      const text =
-        this.options.itemId === 'milk'
+      const after = next.owned.find((mon) => mon.id === before.id);
+      const itemId = this.options.itemId;
+      const text = isExpCandy(itemId)
+        ? candyMessage(this.itemName, EXP_CANDY[itemId], before, after)
+        : itemId === 'milk'
           ? '튼튼밀크를 사용해 피로도를 20 줄였습니다.'
           : this.options.itemId === 'pluffyfur'
             ? '푹신한털을 사용해 친밀도를 20 올렸습니다.'
@@ -247,4 +255,15 @@ export class ConsumablePanel {
       if (this.root.isConnected) this.render();
     }
   }
+}
+
+/** 경험사탕 결과 문구: 받은 경험치(제한에 닿으면 실제 오른 만큼)와 레벨 업 */
+function candyMessage(name: string, amount: number, before: OwnedPokemon, after: OwnedPokemon | undefined): string {
+  const gained = after ? Math.max(0, after.exp - before.exp) : amount;
+  const capped = gained < amount ? ' (레벨 제한까지)' : '';
+  const level = after && after.level > before.level ? ` Lv.${before.level} → Lv.${after.level} 레벨 업!` : '';
+  // 영문 끝 글자 받침: M(엠)·L(엘)·N(엔)·R(알)만 받침이 있다 → 경험사탕M을 / 경험사탕S를
+  const last = name.slice(-1);
+  const object = /[가-힣]/.test(last) ? ((last.charCodeAt(0) - 0xac00) % 28 > 0 ? '을' : '를') : /[LMNR]/i.test(last) ? '을' : '를';
+  return `${name}${object} 사용해 경험치 ${gained.toLocaleString()}을 얻었습니다${capped}.${level}`;
 }

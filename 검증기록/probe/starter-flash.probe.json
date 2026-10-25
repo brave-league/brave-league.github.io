@@ -1,0 +1,87 @@
+{
+  "checks": {
+    "reachedPick": true,
+    "noDevSimulatorBeforePick": true,
+    "battleStartedAfterPick": true
+  },
+  "info": {
+    "timeline": [
+      {
+        "t": 12,
+        "c": "img.starter-reveal-portrait < div.starter-reveal-stage < div.starter-reveal < div.starter-screen | v0.00"
+      },
+      {
+        "t": 213,
+        "c": "img.starter-reveal-portrait < div.starter-reveal-stage < div.starter-reveal < div.starter-screen | v0.36"
+      },
+      {
+        "t": 249,
+        "c": "img.starter-reveal-portrait < div.starter-reveal-stage < div.starter-reveal < div.starter-screen | v0.65"
+      },
+      {
+        "t": 299,
+        "c": "img.starter-reveal-portrait < div.starter-reveal-stage < div.starter-reveal < div.starter-screen | v0.89"
+      },
+      {
+        "t": 362,
+        "c": "img.starter-reveal-portrait < div.starter-reveal-stage < div.starter-reveal < div.starter-screen | v0.96"
+      },
+      {
+        "t": 407,
+        "c": "span.map-card-label < button.map-card < div.select-center < div.select-body | v1.00"
+      },
+      {
+        "t": 985,
+        "c": "div.story-veil.is-on | v1.00"
+      },
+      {
+        "t": 1239,
+        "c": "div.story-veil | v1.00"
+      },
+      {
+        "t": 1353,
+        "c": "div.story-veil | v0.96"
+      },
+      {
+        "t": 1408,
+        "c": "div.story-veil | v0.53"
+      },
+      {
+        "t": 1468,
+        "c": "div.story-veil | v0.20"
+      },
+      {
+        "t": 1530,
+        "c": "div.story-veil | v0.05"
+      },
+      {
+        "t": 1587,
+        "c": "div.story-veil | v0.01"
+      },
+      {
+        "t": 1649,
+        "c": "div.story-backdrop | v0.00"
+      },
+      {
+        "t": 1774,
+        "c": "div.tutorial-dialog-overlay.story-dialog-overlay.has-backdrop | v0.00"
+      },
+      {
+        "t": 3346,
+        "c": "div.story-backdrop | v0.00"
+      },
+      {
+        "t": 4401,
+        "c": "div.friendly-meta < div.friendly-center < div.friendly-board < div.friendly-content | v0.00"
+      },
+      {
+        "t": 7032,
+        "c": "canvas#game < div#field < div#stage | v0.00"
+      }
+    ],
+    "frames": 4947,
+    "leakCount": 1516,
+    "devShown": []
+  },
+  "failed": []
+}

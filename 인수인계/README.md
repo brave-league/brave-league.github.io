@@ -29,6 +29,15 @@
 - 함께 고친 것: 가이드는 대상이 화면에 뜰 때까지 먼저 기다린다(화면을 불러오는 사이 '사라짐' 조건이 바로 참이 되던 문제). 모든 곳을 허용한 기다리기(배틀 자유 진행)에서는 숫자키를 막지 않는다(교체·쓰러진 뒤 대체 투입이 키로 안 되던 문제).
 - 검증: probe `tutorial2-flow` **52검사 통과**(시험 대여 미저장·VS 6마리·교체 가능 시점 설명·추천 벤치 강조·교체 실습·배속 안내 위치·자동 진행·숫자키 대체 투입·결과·튜토리얼2 전체). `typecheck` 통과.
 
+## 최근 작업 (2026-10-26 오후): 스타터→시험 화면 비침 수정 · 경험사탕 · 레벨 업! · 목장 생산물
+
+- **스타터 → 배틀 튜토리얼 사이 개발 배틀 시뮬레이터가 잠깐 보이던 문제**: 원인은 검은 막 `.tutorial-fade`의 CSS(`src/ui/tutorialDialog.css`)가 옛 `tutorialDialog.ts` 삭제 뒤 스토리 모듈(동적 import)과 함께 **늦게** 불려, 스타터 화면을 닫는 순간 막이 투명했던 것. `main.ts`에서 CSS를 정적으로 불러오고, 막은 `blackVeil()`로 만들어 **CSS 없이도 인라인으로 검게 덮이게** 했다. 바꾸기 직전 불투명도 1을 강제. probe `starter-flash` (프레임마다 맨 위 요소 기록, 막이 0.98 미만일 때 선택 화면·#stage가 보이면 실패) 통과.
+- **결과창 '레벨 업!'**: 레벨이 오른 줄에만 주황 배지(`.sky-result-levelup`, `src/ui/battleResultScreen.ts`).
+- **경험사탕** XS/S/M = 경험치 100/800/3000 (`expcandyxs/expcandys/expcandym`, `src/app/consumables.ts` `EXP_CANDY`). 가방 소모품 탭에서 사용, 등급 성장 제한까지만 오르고 제한에 닿은 포켓몬은 고를 수 없다(사탕 낭비 방지). 레벨업 사이 기술 대기열·목장 알림은 배틀과 같은 `gainExp`(`src/app/freeBattle.ts`, `grantExp`)를 쓴다. 그림은 `자료/item/item_images/expcandy*.webp` → `public/assets/item/expcandy*.png`. `items.json`(자료·public 둘 다) 항목 추가.
+- **탐험 확정 보상**: 간단 경험사탕XS 3개 · 보통 S 1개 · 어려운 M 1개 (`EXPLORATIONS[].candy`). 무작위 보상 후보에서는 경험사탕을 뺐다. ? 보상 정보 맨 앞에 "확정: …", 귀환 팝업에 사탕 줄.
+- **목장 탭 카드**: 생산물 이름 왼쪽에 아이템 아이콘, 밑에 아이템 설명(`koDesc`, 두 줄 높이 확보로 카드 정렬 유지).
+- 검증: probe `exp-candy` 21검사, `starter-flash` 3검사, `tutorial2-flow` 52검사(첫 대사 검사는 글자가 찍힐 때까지 기다리게 보완) 통과. `typecheck`·`build` 통과.
+
 ## 최근 작업 (2026-10-26): 사파리 볼 바로 들기 · 미니게임 범위 · 승급 뒤 N일 예시
 
 - **사파리 몬스터볼 버튼**: 누르면 볼 목록을 펼치지 않고 **바로 지금 볼을 마우스에 든다**(다시 누르면 내려놓음). `src/ui/safariCatchUi.ts` ballToggle 클릭. 볼이 0개거나 던지는 중이면 무시.

@@ -1,0 +1,54 @@
+{
+  "checks": {
+    "itemsLoaded": true,
+    "descText": true,
+    "bagRows": true,
+    "bagIcon": true,
+    "candyUsed": true,
+    "expGained": true,
+    "leveled": true,
+    "messageLevelUp": true,
+    "saved": true,
+    "explore_simple": true,
+    "tip_simple": true,
+    "explore_normal": true,
+    "tip_normal": true,
+    "explore_hard": true,
+    "tip_hard": true,
+    "popupCandy": true,
+    "levelUpBadgeOnlyOnLeveled": true,
+    "ranchIcons": true,
+    "ranchIconLeftOfText": true,
+    "ranchDescBelow": true,
+    "ranchButtonInside": true
+  },
+  "info": {
+    "desc": "포켓몬에게 사용하면 경험치 800을 얻을 수 있다.",
+    "candy": {
+      "beforeLv": 5,
+      "afterLv": 11,
+      "beforeExp": 135,
+      "afterExp": 935
+    },
+    "message": "경험사탕S를 사용해 경험치 800을 얻었습니다. Lv.5 → Lv.11 레벨 업!",
+    "tip": "확정: 경험사탕XS 3개 · 일반 85% · 레어 12% · 유니크 3% · 알 5%",
+    "ranch": [
+      {
+        "name": "튼튼밀크",
+        "icon": "http://127.0.0.1:5174/assets/item/milk.png",
+        "desc": "포켓몬에게 사용하면 피로도를 20 줄인다."
+      },
+      {
+        "name": "푹신한털",
+        "icon": "http://127.0.0.1:5174/assets/item/pluffyfur.png",
+        "desc": "포켓몬에게 사용하면 친밀도가 20 오른다."
+      },
+      {
+        "name": "기술머신",
+        "icon": "http://127.0.0.1:5174/assets/item/movemc.png",
+        "desc": "포켓몬에게 사용하면 배울 수 있는 기술 하나를 가르친다."
+      }
+    ]
+  },
+  "failed": []
+}

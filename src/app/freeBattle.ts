@@ -122,6 +122,77 @@ export interface AppliedBattleResult {
 }
 
 /**
+ * 한 마리에게 경험치를 준다 (배틀 결과·경험사탕 공용, 2026-10-26).
+ * 등급 성장 제한을 넘는 몫은 버리고, 레벨업 사이 기술은 대기열에, 목장 알림(새 기술·진화)을 붙인다.
+ */
+function gainExp(
+  source: OwnedPokemon,
+  entry: RosterEntry,
+  byKey: Map<string, RosterEntry>,
+  gain: number,
+  levelCap: number,
+  capRank: string,
+  now: number,
+): { mon: OwnedPokemon; row: BattleRewardRow } {
+  const mon = normalizeOwned(source, entry);
+  const beforeLevel = mon.level;
+  const beforeExp = mon.exp;
+  const maxExp = expForLevel(entry.no, levelCap);
+  const afterExp = Math.max(beforeExp, Math.min(maxExp, beforeExp + gain));
+  const afterLevel = levelForExp(entry.no, afterExp);
+  const pending = [...(mon.pendingMoves ?? [])];
+  const newMoves = levelUpMovesBetween(entry.dataId, beforeLevel, afterLevel).filter(
+    (id) => !mon.moves.includes(id) && !pending.includes(id),
+  );
+  pending.push(...newMoves);
+  let next: OwnedPokemon = {
+    ...mon,
+    level: afterLevel,
+    exp: afterExp,
+    pendingMoves: pending,
+  };
+  // 목장 알림: 새 기술이 생겼으면 전구, 이번 레벨업으로 처음 진화할 수 있게 되었으면 별.
+  if (newMoves.length > 0) next = withNotice(next, 'learn', now);
+  if (afterLevel > beforeLevel && !evolutionTarget(entry, mon, byKey) && evolutionTarget(entry, next, byKey)) {
+    next = withNotice(next, 'evolve', now + 1);
+  }
+  return {
+    mon: next,
+    row: {
+      id: next.id,
+      speciesKey: next.speciesKey,
+      name: next.nickname || entry.ko,
+      shiny: next.shiny,
+      gender: next.gender,
+      beforeLevel,
+      afterLevel,
+      beforeExp,
+      afterExp,
+      gain: Math.max(0, afterExp - beforeExp),
+      levelCap,
+      capRank,
+      newMoves,
+      pendingMoves: pending,
+    },
+  };
+}
+
+/** 경험사탕 등으로 한 마리에게만 경험치를 준다 (회복·친밀도 변화 없음). 그 개체가 없으면 null. */
+export function grantExp(
+  career: CareerSaveV1,
+  byKey: Map<string, RosterEntry>,
+  monId: string,
+  gain: number,
+): { career: CareerSaveV1; row: BattleRewardRow } | null {
+  const source = career.owned.find((mon) => mon.id === monId);
+  const entry = source ? byKey.get(source.speciesKey) : undefined;
+  if (!source || !entry) return null;
+  const capRank = rankOf(career.player.rank);
+  const { mon, row } = gainExp(source, entry, byKey, Math.max(0, Math.floor(gain)), levelCapOf(capRank), capRank, Date.now());
+  return { career: { ...career, owned: career.owned.map((row) => (row.id === monId ? mon : row)) }, row };
+}
+
+/**
  * 배틀 결과를 세이브에 반영한다.
  * - 이겼을 때만 야생들의 경험치 합을 출전 마리 수로 나눠 한 마리씩 받는다.
  *   나눠떨어지지 않는 나머지는 출전 순서가 빠른 포켓몬부터 1씩 더 받는다.
@@ -160,46 +231,9 @@ export function applyBattleResult(
   const owned = career.owned.map((source) => {
     const entry = byKey.get(source.speciesKey);
     if (!entry || !selected.has(source.id)) return source;
-    const gain = shareById.get(source.id) ?? 0;
-    const mon = normalizeOwned(source, entry);
-    const beforeLevel = mon.level;
-    const beforeExp = mon.exp;
-    const maxExp = expForLevel(entry.no, levelCap);
-    const afterExp = Math.max(beforeExp, Math.min(maxExp, beforeExp + gain));
-    const afterLevel = levelForExp(entry.no, afterExp);
-    const pending = [...(mon.pendingMoves ?? [])];
-    const newMoves = levelUpMovesBetween(entry.dataId, beforeLevel, afterLevel).filter(
-      (id) => !mon.moves.includes(id) && !pending.includes(id),
-    );
-    pending.push(...newMoves);
-    let next: OwnedPokemon = {
-      ...mon,
-      level: afterLevel,
-      exp: afterExp,
-      pendingMoves: pending,
-    };
-    // 목장 알림: 새 기술이 생겼으면 전구, 이번 레벨업으로 처음 진화할 수 있게 되었으면 별.
-    if (newMoves.length > 0) next = withNotice(next, 'learn', now);
-    if (afterLevel > beforeLevel && !evolutionTarget(entry, mon, byKey) && evolutionTarget(entry, next, byKey)) {
-      next = withNotice(next, 'evolve', now + 1);
-    }
-    rows.push({
-      id: next.id,
-      speciesKey: next.speciesKey,
-      name: next.nickname || entry.ko,
-      shiny: next.shiny,
-      gender: next.gender,
-      beforeLevel,
-      afterLevel,
-      beforeExp,
-      afterExp,
-      gain: Math.max(0, afterExp - beforeExp),
-      levelCap,
-      capRank,
-      newMoves,
-      pendingMoves: pending,
-    });
-    return next;
+    const { mon, row } = gainExp(source, entry, byKey, shareById.get(source.id) ?? 0, levelCap, capRank, now);
+    rows.push(row);
+    return mon;
   });
   // 결과 창은 출전 순서대로 보여 준다.
   rows.sort((a, b) => selectedIds.indexOf(a.id) - selectedIds.indexOf(b.id));

@@ -140,7 +140,11 @@
 .hatchery-ranch-head { display: flex; align-items: baseline; gap: 8px; }
 .hatchery-ranch-name { margin: 0; color: #1b2447; font-size: 23px; }
 .hatchery-ranch-count { color: #2f7b5c; font-family: var(--font-ui); font-size: 15px; font-weight: 800; }
-.hatchery-ranch-product { margin: 0; color: #6f6047; font-family: var(--font-text); font-size: 14px; text-align: center; }
+.hatchery-ranch-product { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.hatchery-ranch-product-line { margin: 0; display: flex; align-items: center; gap: 6px; color: #6f6047; font-family: var(--font-text); font-size: 15px; font-weight: 700; }
+.hatchery-ranch-product-icon { width: 26px; height: 26px; flex: none; display: grid; place-items: center; }
+.hatchery-ranch-product-icon img { width: 26px; height: 26px; object-fit: contain; }
+.hatchery-ranch-product-desc { min-height: 2.7em; margin: 0; color: #8a7a60; font-family: var(--font-text); font-size: 12.5px; line-height: 1.35; text-align: center; word-break: keep-all; }
 .hatchery-ranch-price { margin: 0; color: #8a5a00; font-family: var(--font-ui); font-size: 18px; font-weight: 800; }
 .hatchery-ranch-buy { min-width: 130px; height: 38px; border: 0; border-radius: 999px; background: #2f7b5c; color: #fff; font-family: var(--font-ui); font-size: 17px; font-weight: 800; cursor: pointer; box-shadow: 0 5px 12px rgba(47,123,92,.24); }
 .hatchery-ranch-buy:hover:not(:disabled) { background: #3a9270; }

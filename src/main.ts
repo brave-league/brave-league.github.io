@@ -1,4 +1,6 @@
 import './ui/fontScale.css';
+// 검은 막(.tutorial-fade)은 스토리 모듈보다 먼저 쓰인다 — 늦게 불러오면 막이 투명해 아래 화면이 비친다 (2026-10-26)
+import './ui/tutorialDialog.css';
 import { preloadItemIcons } from './assets/itemIcon';
 import { preloadMegaFx } from './assets/megaFx';
 import { preloadSwapFx } from './assets/releaseFx';
@@ -2398,6 +2400,8 @@ async function main(): Promise<void> {
           kind: result.kind,
           itemId: result.itemId,
           grade: result.grade,
+          candyId: result.candyId,
+          candyQty: result.candyQty,
           egg: result.egg,
           early: result.early,
           onClose: () => {
@@ -3824,9 +3828,7 @@ async function main(): Promise<void> {
         rosterByKey = new Map(roster.map((entry) => [entry.key, entry]));
         activeCareer = save;
         activeStore = store;
-        const veil = document.createElement('div');
-        veil.className = 'tutorial-fade is-on';
-        document.body.append(veil);
+        const veil = blackVeil('is-on');
         login?.dismiss();
         await startExamStory(roster, store, veil);
         return;
@@ -3839,9 +3841,7 @@ async function main(): Promise<void> {
         let preVeil: HTMLElement | null = null;
         if (active && resume) {
           storyRunning = true;
-          preVeil = document.createElement('div');
-          preVeil.className = 'tutorial-fade is-on';
-          document.body.append(preVeil);
+          preVeil = blackVeil('is-on');
         }
         // ① 로그인 → 목장: 로딩 막 뒤에서 (로그인과 같은 배경이라 이음매 없이 넘어간다)
         await switchScreen(() => openFarm(roster, save!, store));
@@ -3890,12 +3890,13 @@ async function main(): Promise<void> {
                 await store.save(next);
                 // 스타터 화면을 닫고, 목장은 열지 않은 채 전투 튜토리얼로 넘어간다 (2026-10-25 사용자 지시).
                 // 페이드아웃으로 덮은 짧은 사이에 화면을 바꿔 잡다한 화면(선택 화면 등)이 비치지 않게 한다.
-                const veil = document.createElement('div');
-                veil.className = 'tutorial-fade is-fast';
-                document.body.append(veil);
+                const veil = blackVeil('is-fast');
                 await new Promise((resolve) => setTimeout(resolve, 80));
                 veil.classList.add('is-on');
                 await new Promise((resolve) => setTimeout(resolve, 240));
+                // 페이드가 덜 끝났어도 화면을 바꾸기 전에 완전히 검게 한다
+                veil.style.transition = 'none';
+                veil.style.opacity = '1';
                 rosterByKey = new Map(roster.map((entry) => [entry.key, entry]));
                 activeCareer = next;
                 activeStore = store;
@@ -3911,6 +3912,18 @@ async function main(): Promise<void> {
       entering = false;
       console.error('게임에 들어가지 못했습니다', error);
     }
+  }
+
+  /**
+   * 화면을 바꾸는 동안 덮는 검은 막. CSS 를 못 읽었어도 덮이도록 꼭 필요한 모양은 인라인으로 준다
+   * (2026-10-26: 스타터 → 시험 사이에 막이 투명해 개발 배틀 시뮬레이터 화면이 비치던 문제).
+   */
+  function blackVeil(state: 'is-on' | 'is-fast'): HTMLElement {
+    const veil = document.createElement('div');
+    veil.className = `tutorial-fade ${state}`;
+    Object.assign(veil.style, { position: 'fixed', inset: '0', zIndex: '1600', background: '#000', pointerEvents: 'none' });
+    document.body.append(veil);
+    return veil;
   }
 
   /** 스토리 목록에서 id 로 찾기 (이어하기) */
