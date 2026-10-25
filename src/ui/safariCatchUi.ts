@@ -150,6 +150,19 @@ export class SafariCatchUi {
     return this.held?.item ?? null;
   }
 
+  /** 다음 볼 하나는 반드시 잡힌다 (스토리 예외 규칙 '첫 포획 확정', 2026-10-25). 한 번 쓰면 꺼진다 */
+  forceNextCatch = false;
+
+  /** 남은 볼 수 */
+  get ballsRemaining(): number {
+    return this.ballsLeft;
+  }
+
+  /** 던지기·흔들림 등 상호작용 중인지 */
+  get isBusy(): boolean {
+    return this.busy;
+  }
+
   /** 맵에 새로 들어갈 때: 마리마다의 경계도·보정과 진행 상태를 비운다 */
   reset(): void {
     this.ballsLeft = this.ballLimit;
@@ -297,7 +310,10 @@ export class SafariCatchUi {
     // 3) 볼이 날아가 포켓몬이 볼로 바뀐다
     this.phase = 'throw';
     const state = this.stateOf(id);
-    const outcome = throwBall(target.entry, state, ball, timing, this.rng);
+    const rolled = throwBall(target.entry, state, ball, timing, this.rng);
+    // 튜토리얼 첫 포획 확정: 판정만 성공으로 바꾸고 흔들림은 3번 보여 준다
+    const outcome = this.forceNextCatch ? { ...rolled, caught: true, shakes: 3 } : rolled;
+    this.forceNextCatch = false;
     this.states.set(id, outcome.state);
     this.last!.caught = outcome.caught;
     this.last!.shakes = outcome.shakes;

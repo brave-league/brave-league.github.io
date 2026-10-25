@@ -24,7 +24,7 @@ import { isPermanentTicks } from '../game/durations';
 import { FIELD, SIDE_FIELD_KO } from '../game/field';
 import { DATA, isMelee } from '../game/data';
 import { STAGE_LABELS, type Game } from '../game/game';
-import { currentMap, fieldBox, type MapDef } from '../game/maps';
+import { fieldBox, type MapDef } from '../game/maps';
 import { megaFrame, megaPokemonVisible, type MegaFxState } from '../game/megaFx';
 import { HAZARD_MOVES, type StageKey } from '../game/moveParser';
 import { dirFromVector, type Pokemon } from '../game/pokemon';
@@ -46,8 +46,6 @@ const FONT = '"Galmuri11B", "Malgun Gothic", sans-serif';
 const SIDE_COLORS = ['#4aa3ff', '#ff6b5e'];
 /** 날씨·필드 표시의 위쪽 y (캔버스 px). 위 HUD 의 타이머 판(2/3배: 화면 80u ≈ 캔버스 114px) 아래 */
 const CLIMATE_Y = 122;
-/** 조작 안내 첫 줄의 y (캔버스 px). 날씨·필드 표시(CLIMATE_Y + 28) 아래 */
-const HELP_Y = 170;
 const SIDE_LABELS = ['왼쪽', '오른쪽'];
 
 /** 오른 랭크와 내린 랭크의 색 (떠오르는 글자와 같은 색) */
@@ -295,29 +293,9 @@ export class Renderer {
     if (camera) this.drawOffscreenMarks(game, camera);
     // 남은 시간은 위 HUD 가운데 타이머 판(ui/battleHud.ts)이 보여 준다.
     this.drawClimateHud();
-    // 팀은 화면 양옆의 줄(ui/teamBar.ts)에, 기술 패널은 화면 아래(ui/movePanel.ts)에 보인다. 여기서는 고르는 동안의 안내만 띄운다.
-    const teamed = this.hasTeams(game);
-    if (teamed) this.drawReplacePrompt(game);
+    // 팀은 화면 양옆의 줄(ui/teamBar.ts)에, 기술 패널은 화면 아래(ui/movePanel.ts)에 보인다.
+    if (this.hasTeams(game)) this.drawReplacePrompt(game);
     if (game.over) this.drawBanner(game);
-
-    // 아래쪽은 기술 패널이 쓰고, 위쪽 좌/우는 배틀 HUD(ui/battleHud.ts)가 쓴다.
-    // 그래서 조작 안내는 타이머·날씨 표시 아래, 양쪽 판 아래 몬스터볼 줄 사이(캔버스 약 360px 폭)에 넣는다.
-    // 폭(약 300px)과 줄 수를 넘기면 몬스터볼 줄과 겹치니 주의.
-    ctx.font = `15px ${FONT}`;
-    ctx.textAlign = 'center';
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = 'rgba(15, 30, 80, 0.75)';
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-    const lines = teamed
-      ? ['교체: 옆줄 아이콘을 필드로', '끌어다 놓기 · 오른쪽 Shift+1~6', 'R 다시 시작 · Esc 선택 · F1 디버그']
-      : ['R 다시 시작 · Esc 포켓몬 선택', 'F1 디버그'];
-    lines.forEach((line, i) => {
-      const y = HELP_Y + i * 19;
-      ctx.strokeText(line, VIEW_W / 2, y);
-      ctx.fillText(line, VIEW_W / 2, y);
-    });
-    // 개발용: 카메라가 어디를 얼마나 확대해 보는지 (F1 을 켰을 때만, 안내 줄 아래에).
-    if (game.debug && camera) this.drawCameraInfo(camera, HELP_Y + lines.length * 19 + 4);
   }
 
   /**
@@ -355,27 +333,6 @@ export class Renderer {
       ctx.stroke();
       ctx.restore();
     });
-  }
-
-  /** 개발용(F1): 카메라 자리·배율과 지금 화면에 담기는 월드 크기. 화면 고정이라 늘 같은 자리다. */
-  private drawCameraInfo(camera: Camera, y: number): void {
-    const ctx = this.ctx;
-    // 줌은 캔버스 논리 크기 기준이라, 화면 크기로 나눠 보이는 월드 크기를 구한다.
-    const winW = VIEW_W / camera.zoom;
-    const winH = VIEW_H / camera.zoom;
-    const map = currentMap();
-    const text =
-      `카메라 ${Math.round(camera.x)}, ${Math.round(camera.y)} · 줌 ${camera.zoom.toFixed(2)}` +
-      ` · 보이는 월드 ${Math.round(winW)}×${Math.round(winH)}` +
-      ` · 맵 ${map.key} ${map.width}×${map.height}` +
-      ` · 자동 줌아웃 ${camera.autoZoomOut === false ? '끔 (F3)' : '켬'}`;
-    ctx.font = `15px ${FONT}`;
-    ctx.textAlign = 'center';
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = 'rgba(15, 30, 80, 0.75)';
-    ctx.fillStyle = 'rgba(255, 220, 140, 0.95)';
-    ctx.strokeText(text, VIEW_W / 2, y);
-    ctx.fillText(text, VIEW_W / 2, y);
   }
 
   private drawShadow(p: Pokemon): void {

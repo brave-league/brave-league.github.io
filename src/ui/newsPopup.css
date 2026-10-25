@@ -335,9 +335,14 @@
 }
 .news-figure.is-portrait {
   align-self: start;
+  width: 100%;
   height: auto;
   aspect-ratio: 1 / 1;
+  border-radius: 16px;
 }
 .news-figure.is-portrait img {
-  object-fit: contain;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
 }

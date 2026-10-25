@@ -8,7 +8,8 @@ const reducedMotion = (): boolean => Boolean(window.matchMedia?.('(prefers-reduc
 
 export async function runDayTransition(
   season: string,
-  day: number,
+  /** 날 (숫자면 'n일', 글자면 그대로 — 스토리 '튜토리얼' 등) */
+  day: number | string,
   work: () => Promise<void> | void,
 ): Promise<void> {
   const calm = reducedMotion();
@@ -27,7 +28,7 @@ export async function runDayTransition(
   seasonLine.textContent = season;
   const dayLine = document.createElement('span');
   dayLine.className = 'day-transition-day';
-  dayLine.textContent = `${day}일`;
+  dayLine.textContent = typeof day === 'number' ? `${day}일` : day;
   text.append(seasonLine, dayLine);
   overlay.append(text);
   document.body.append(overlay);

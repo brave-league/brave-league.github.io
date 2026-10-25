@@ -15,6 +15,16 @@ export interface SoundCategory {
 export const SOUND_CATEGORIES: SoundCategory[] = [
   { id: 'award', kind: 'bgm', ko: '시상식', desc: '리그 시상식에서 반복 재생' },
   { id: 'promotion', kind: 'sfx', ko: '승급 팝업창', desc: '트레이너 승급 팝업이 열릴 때' },
+  // 스토리 (2026-10-25): 스토리 생성기에서 고르는 배경음·효과음. 파일을 올리기 전까지 무음.
+  { id: 'story-village', kind: 'bgm', ko: '스토리: 마을', desc: '마을 장면 (튜토리얼 친구들)' },
+  { id: 'story-calm', kind: 'bgm', ko: '스토리: 잔잔', desc: '평온한 대화 장면' },
+  { id: 'story-cheerful', kind: 'bgm', ko: '스토리: 경쾌', desc: '밝고 즐거운 장면' },
+  { id: 'story-tense', kind: 'bgm', ko: '스토리: 긴장', desc: '긴장되는 장면' },
+  { id: 'story-sad', kind: 'bgm', ko: '스토리: 슬픔', desc: '슬픈 장면' },
+  { id: 'story-tutorial', kind: 'bgm', ko: '스토리: 목장 튜토리얼', desc: '목장 안내 튜토리얼 동안' },
+  { id: 'item-get', kind: 'sfx', ko: '아이템 획득', desc: '스토리 보상 팝업이 열릴 때' },
+  { id: 'story-surprise', kind: 'sfx', ko: '스토리: 놀람', desc: '대사에서 놀랄 때' },
+  { id: 'story-laugh', kind: 'sfx', ko: '스토리: 웃음', desc: '대사에서 웃을 때' },
   { id: 'login', kind: 'bgm', ko: '로그인창', desc: '시작·로그인 화면에서 반복 재생' },
   { id: 'home', kind: 'bgm', ko: '홈 UI', desc: '목장(홈)에서 반복 재생' },
   { id: 'center', kind: 'bgm', ko: '포켓몬센터', desc: '센터 팝업에서 반복 재생' },
@@ -54,6 +64,8 @@ export const SOUND_CATEGORIES: SoundCategory[] = [
   { id: 'ball-stop', kind: 'sfx', ko: '볼 멈춤', desc: '사파리 볼이 흔들림을 멈췄을 때' },
   { id: 'ball-open', kind: 'sfx', ko: '볼에서 나올 때', desc: '배틀에서 포켓몬이 볼에서 나올 때' },
   { id: 'ball-return', kind: 'sfx', ko: '볼로 들어갈 때', desc: '배틀에서 포켓몬이 볼로 들어갈 때' },
+  // 변화기는 타입과 무관하게 이 효과음 하나로 통일한다. 기본은 파일이 없어 무음 (2026-10-25).
+  { id: 'status', kind: 'sfx', ko: '변화기', desc: '변화기(상태 변화 기술)가 발동할 때. 기본은 소리 없음' },
   { id: 'normal', kind: 'move', ko: '노말', desc: '노말 타입 기술이 발동할 때' },
   { id: 'fire', kind: 'move', ko: '불꽃', desc: '불꽃 타입 기술이 발동할 때' },
   { id: 'water', kind: 'move', ko: '물', desc: '물 타입 기술이 발동할 때' },
@@ -146,6 +158,8 @@ export class SoundManager {
   private mix = loadMix();
   private bgm: HTMLAudioElement | null = null;
   private bgmCategory = '';
+  /** 배경음 요청 세대. 늦게 도착한 이전 요청이 새 곡을 덮어쓰지 않게 한다 (2026-10-25). */
+  private bgmToken = 0;
   private suspended = false;
   private bgmWasPlaying = false;
   private readonly activeAudios = new Set<HTMLAudioElement>();
@@ -208,15 +222,25 @@ export class SoundManager {
   async playBgm(id: string): Promise<void> {
     if (this.suspended) return;
     if (this.bgmCategory === id && this.bgm && !this.bgm.paused) return;
+    // 새 배경음 요청이 오면 이전 곡은 **무조건** 즉시 멈춘다. 새 곡 파일이 없으면 그냥 침묵한다.
+    // (홈 복귀·프리배틀에서 이전 BGM이 계속 나던 문제, 2026-10-25 — 배경음은 하나만 존재)
+    this.bgmToken += 1;
+    const token = this.bgmToken;
+    const previous = this.bgm;
+    this.bgm = null;
+    this.bgmCategory = '';
+    previous?.pause();
     const file = await this.pickFile('bgm', id);
-    if (!file) return;
-    this.bgm?.pause();
-    this.bgm = new Audio(file);
-    this.trackAudio(this.bgm);
-    this.bgm.loop = true;
+    if (!file || token !== this.bgmToken) return; // 더 새로운 요청이 이겼다
+    const audio = new Audio(file);
+    this.trackAudio(audio);
+    audio.loop = true;
+    audio.volume = this.volumeFor('bgm', id);
+    this.bgm = audio;
     this.bgmCategory = id;
-    this.applyBgmVolume();
-    await this.bgm.play().catch(() => undefined);
+    await audio.play().catch(() => undefined);
+    // 재생을 기다리는 사이 새 요청이 왔으면 이 곡은 즉시 멈춘다.
+    if (token !== this.bgmToken) audio.pause();
   }
 
   /** PokemonCries 자동 매칭 파일. 한 번 받아 캐시하고, 울음소리는 겹치지 않게 순서대로 재생한다. */
@@ -291,8 +315,13 @@ export class SoundManager {
     void audio.play().catch(next);
   }
 
-  async playMoveSfx(type: string): Promise<void> {
+  async playMoveSfx(type: string, category?: string): Promise<void> {
     if (this.suspended) return;
+    // 변화기는 타입 상관없이 '변화기' 효과음 하나로 통일한다 (2026-10-25). 기본은 파일이 없어 무음.
+    if (category === 'Status') {
+      await this.playSfx('status');
+      return;
+    }
     const id = type.toLowerCase();
     const file = await this.pickFile('move', id);
     if (!file) return;
@@ -322,6 +351,7 @@ export class SoundManager {
   }
 
   stopBgm(): void {
+    this.bgmToken += 1;
     this.bgm?.pause();
     this.bgm = null;
     this.bgmCategory = '';

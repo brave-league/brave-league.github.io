@@ -1,0 +1,14 @@
+{
+  "checks": {
+    "normalQueued": true,
+    "notEarly": true,
+    "cleared": true,
+    "popup": true,
+    "kind": true,
+    "kicker": true,
+    "title": true,
+    "name": true,
+    "pendingSaved": true
+  },
+  "failed": []
+}

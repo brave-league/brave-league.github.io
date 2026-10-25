@@ -172,6 +172,21 @@ export const TACTIC_TUNING = {
   carefulHealThreshold: 0.4,
 };
 
+/** 세이브에서 읽은 작전을 안전하게 다듬는다. 없는 값·모르는 값은 기본값으로 돌린다. */
+export function normalizeTactics(value: Partial<Tactics> | null | undefined): Tactics {
+  return {
+    range: pickTactic('range', value?.range),
+    moves: pickTactic('moves', value?.moves),
+    stance: pickTactic('stance', value?.stance),
+  };
+}
+
+/** 축의 선택지에 있는 값이면 그대로, 아니면 기본값 */
+function pickTactic<A extends keyof typeof TACTIC_AXES>(axis: A, id: string | undefined): Tactics[A] {
+  const options = TACTIC_AXES[axis].options as Array<{ id: string }>;
+  return (options.some((option) => option.id === id) ? id : DEFAULT_TACTICS[axis]) as Tactics[A];
+}
+
 /** 기본값이 아닌 작전만 짧게 이어 붙인다 (예: "붙어서 · 큰 기술 · 신중"). 전부 기본이면 빈 문자열 */
 export function tacticsLabel(tactics: Tactics): string {
   const parts = [

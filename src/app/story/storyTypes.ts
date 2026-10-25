@@ -1,0 +1,343 @@
+// 스토리 데이터 형식 (2026-10-25, 자료/계획/튜토리얼2.txt).
+// 스토리 하나 = 발동 조건 + 단계(스텝) 목록. 개발자 모드 '스토리 생성기'가 public/assets/data/stories.json 에 저장하고,
+// 게임은 src/app/story/storyRunner.ts 가 단계를 하나씩 재생한다.
+// 단계는 모두 kind 로 구분한다. 새 단계를 넣으면 STEP_KINDS(이 파일)와 storyRunner·storyEditor 를 함께 고친다.
+
+/** 하루의 때 */
+export type StoryPeriod = '낮' | '황혼' | '밤';
+export type StorySeason = '봄' | '여름' | '가을' | '겨울';
+export type StoryRank = '주니어' | '슈퍼' | '하이퍼' | '마스터' | '브레이브' | '챔피언';
+
+/**
+ * 발동 시점.
+ * - home: 목장이 보이고 다른 창·팝업이 없을 때 (조건을 만족하면 바로)
+ * - dayStart: 날짜가 바뀐 직후 목장에 돌아왔을 때 (그날 처음 한 번)
+ * - event: 게임 코드가 이름으로 부를 때만 (예: 'tutorial-battle-done' — 전투 튜토리얼 직후)
+ * - manual: 자동으로 발동하지 않는다 (생성기 미리보기·다른 스토리에서만)
+ */
+export type StoryTiming = 'home' | 'dayStart' | 'event' | 'manual';
+
+export interface StoryTrigger {
+  timing: StoryTiming;
+  /** timing 이 event 일 때 이름 */
+  event?: string;
+  /** 이 등급들 중 하나일 때 (비우면 모두) */
+  ranks?: StoryRank[];
+  /** 이 계절들 중 하나일 때 (비우면 모두) */
+  seasons?: StorySeason[];
+  /** 년차 범위 (비우면 모두) */
+  yearMin?: number | null;
+  yearMax?: number | null;
+  /** 날 범위 (계절 안의 날, 비우면 모두) */
+  dayMin?: number | null;
+  dayMax?: number | null;
+  /** 요일들 중 하나일 때 ('월'…'일', 비우면 모두) */
+  weekdays?: string[];
+  /** 때들 중 하나일 때 (비우면 모두) */
+  periods?: StoryPeriod[];
+  /** 마지막 승급 뒤 이만큼 날이 지난 뒤 (0 = 승급한 날부터) */
+  daysAfterPromotion?: number | null;
+  /** 다른 스토리를 끝낸 뒤 이만큼 날이 지난 뒤 */
+  afterStory?: { id: string; days: number } | null;
+  /** 가진 돈 이상 */
+  moneyMin?: number | null;
+  /** 목장 포켓몬 수 이상 */
+  partyMin?: number | null;
+  /** 세이브 flags 조건 (key 가 value 와 같을 때). value 를 비우면 '켜져 있을 때' */
+  flag?: { key: string; value?: string } | null;
+  /** 이 스토리를 모두 끝냈어야 한다 */
+  requires?: string[];
+}
+
+/** 대사 한 줄에서 쓸 수 있는 글자 치환 (storyData.ts renderText)
+ *  {플레이어} {스타터} {상대} {아이템} {var:이름} 그리고 조사 (이)가 (을)를 (은)는 (과)와 (으)로 (아)야 */
+export interface StoryMon {
+  /** roster key (예: '0129') */
+  species: string;
+  level: number;
+  /** 성격 id (adamant 등). 비우면 무작위 */
+  nature: string;
+  /** 특성 id. 비우면 첫 특성 */
+  ability: string;
+  /** 기술 id 목록. 비우면 그 레벨 기술 */
+  moves: string[];
+  /** 지닌 도구 id */
+  item: string | null;
+  /** 개체값: 숫자 하나(0~31)면 6칸 모두 그 값 */
+  iv: number;
+  gender: 'male' | 'female' | null;
+  shiny: boolean;
+}
+
+export type StoryUntil =
+  /** 가이드 대상 버튼을 누르면 */
+  | { kind: 'click' }
+  /** 이 선택자가 화면에 생기면 */
+  | { kind: 'appear'; selector: string }
+  /** 이 선택자가 사라지면 */
+  | { kind: 'gone'; selector: string }
+  /** 이 선택자가 화면 안(1280×720)에 들어오면 (목장 지도 끌기 등) */
+  | { kind: 'inView'; selector: string }
+  /** 게임이 이 이름의 사건을 알리면 (storyRunner STORY_EVENTS) */
+  | { kind: 'event'; event: string }
+  /** 목장이 보이고 다른 창·팝업이 모두 닫히면 */
+  | { kind: 'home' };
+
+/** 스토리가 켜 두는 예외 규칙 (스토리가 끝나면 모두 꺼진다) */
+export interface StoryRules {
+  /** 배틀·아르바이트 부상 판정 없음 */
+  noInjury: boolean;
+  /** 포켓몬센터 회복이 턴을 쓰지 않음 */
+  healNoTurn: boolean;
+  /** 사파리존에서 들어갈 수 있는 맵 id (비우면 제한 없음) */
+  safariMap: string;
+  /** 사파리 출현 포켓몬 고정 (roster key, 비우면 기본) */
+  safariSpecies: string[];
+  /** 사파리 첫 포획 확정 */
+  safariFirstCatch: boolean;
+  /** 사파리 퇴장 버튼 잠금 (볼을 다 쓰면 스토리가 데리고 나온다) */
+  safariExitLocked: boolean;
+  /** 카지노 판돈을 대신 내 준다 (G, 0 = 없음). 지면 잃지 않고 이기면 배당을 받는다 */
+  arenaSponsor: number;
+  /** 판돈을 내 주는 사람 이름 (결과창에 '판돈은 ○○의 돈') */
+  arenaSponsorName: string;
+  /** 프리배틀에서 고를 수 있는 단계 id (비우면 제한 없음) */
+  freeBattleTier: string;
+  /** 배틀 항복 버튼 숨김 */
+  noSurrender: boolean;
+}
+
+export type StoryRewardKind = 'item' | 'money' | 'pokemon' | 'egg' | 'exp' | 'friendship' | 'fatigue';
+
+export interface StoryReward {
+  kind: StoryRewardKind;
+  /** item: 도구 id 또는 '@스타터타입도구' (스타터 첫 타입의 1.2배 도구) */
+  item?: string;
+  /** item·money·exp·friendship·fatigue 의 양 (fatigue 는 음수면 회복) */
+  amount?: number;
+  /** pokemon: 받을 포켓몬 */
+  mon?: StoryMon | null;
+  /** exp·friendship·fatigue: 누구에게 ('starter' = 첫 파트너, 'party' = 목장 전원) */
+  target?: 'starter' | 'party';
+}
+
+export interface StoryChoiceOption {
+  /** 변수에 저장될 값 */
+  value: string;
+  label: string;
+  /** 카드 아래 작은 글씨 (예: 난이도: 쉬움) */
+  sub?: string;
+  /** 카드 그림: 캐릭터 id (표정은 expression) */
+  character?: string;
+  expression?: string;
+  /** 카드에 함께 보일 포켓몬 (정면 도트) */
+  mon?: string;
+  /** 고른 뒤 예/아니오로 한 번 더 묻는 글 (비우면 바로 확정) */
+  confirm?: string;
+}
+
+/** 스텝 공통 */
+interface StepBase {
+  /** 고유 id (생성기가 붙인다) */
+  id: string;
+  /** 생성기 메모 (재생에는 쓰지 않는다) */
+  note?: string;
+}
+
+export type StoryStep = StepBase &
+  (
+    /** 대사: 캐릭터(표정)·이름표·글. 클릭(Enter)으로 넘긴다 */
+    | {
+        kind: 'say';
+        /** 캐릭터 id. '' 이면 그림 없이 이름표만, 'player' 면 플레이어 초상화 */
+        speaker: string;
+        expression?: string;
+        /** 이름표를 바꿔 쓸 때 (비우면 캐릭터 이름) */
+        name?: string;
+        text: string;
+        /** 대사가 뜰 때 함께 울릴 효과음 */
+        sfx?: string;
+        /** 대사가 뜰 때 바꿀 배경음 ('' = 그대로, 'stop' = 멈춤) */
+        bgm?: string;
+        /** 캐릭터가 화면을 흔들며 등장 등 */
+        effect?: '' | 'shake' | 'jump' | 'flash';
+      }
+    /** 시스템 안내 상자 (그림 없음). 클릭으로 넘긴다 */
+    | { kind: 'system'; text: string }
+    /** 선택지 (cards = 탐험 UI 형식 카드, list = 버튼 목록). 고른 값은 variable 에 */
+    | { kind: 'choice'; title: string; style: 'cards' | 'list'; variable: string; options: StoryChoiceOption[] }
+    /** 이동 표지 */
+    | { kind: 'label'; name: string }
+    /** 표지로 이동 */
+    | { kind: 'goto'; label: string }
+    /** 변수 값에 따라 이동 (같은 값이 없으면 otherwise, 그것도 비면 다음 스텝) */
+    | { kind: 'branch'; variable: string; cases: { value: string; label: string }[]; otherwise?: string }
+    /** 스토리 변수 */
+    | { kind: 'setVar'; variable: string; value: string }
+    /** 세이브 flags (스토리 밖에서도 남는 값) */
+    | { kind: 'flag'; key: string; value: string }
+    /** 배경음 바꾸기 (bgm = 카테고리 id, 'stop' = 멈춤, 'home' = 목장) */
+    | { kind: 'bgm'; bgm: string }
+    /** 효과음 */
+    | { kind: 'sfx'; sfx: string }
+    /** 기다리기 */
+    | { kind: 'wait'; ms: number }
+    /** 암전(out)·밝아짐(in) */
+    | { kind: 'fade'; mode: 'out' | 'in'; ms: number }
+    /** 화면 효과 */
+    | { kind: 'effect'; effect: 'shake' | 'flash' | 'flashWhite' }
+    /**
+     * 배경: map = 배틀 맵 그림(public/assets/map/<이름>.png), image = assets 기준 그림,
+     * home = 목장(스토리 배경을 걷는다), none = 검은 화면. dim 은 어둡게(0~1)
+     */
+    | { kind: 'scene'; scene: 'map' | 'image' | 'home' | 'none'; value?: string; dim?: number }
+    /** 날짜 전환 연출 (검은 화면에 큰 글자 두 줄). day 를 비우면 지금 날 */
+    | { kind: 'dateBanner'; season?: string; text: string }
+    /** 날짜 바꾸기 (비운 칸은 그대로). label 은 요일 대신 보일 글자 ('' = 지우기) */
+    | {
+        kind: 'setDate';
+        day?: number | null;
+        period?: StoryPeriod | null;
+        label?: string | null;
+      }
+    /** 다음 날 낮으로 넘기기 (날짜 전환 연출·리그 시뮬·뉴스 준비까지 평소처럼) */
+    | { kind: 'nextDay' }
+    /** 턴(때) 하나 넘기기 */
+    | { kind: 'advanceTurn' }
+    /**
+     * 배틀. 상대 팀과 플레이어 출전(starter = 첫 파트너만, party = 목장 앞에서부터 count 마리).
+     * 결과(win/lose/draw)는 variable 에. 결과창을 보여 주고 확인을 누르면 다음 스텝.
+     */
+    | {
+        kind: 'battle';
+        opponent: string;
+        /** VS·결과에 보일 상대 그림 (캐릭터 id) */
+        opponentCharacter?: string;
+        team: StoryMon[];
+        player: 'starter' | 'party';
+        count: number;
+        /** 배틀 맵 키 (비우면 지금 맵) */
+        map?: string;
+        /** 배틀 중 배경음 (비우면 리그 배틀) */
+        bgm?: string;
+        /** 이기면 경험치 */
+        exp: boolean;
+        /** 피로도·부상 없음 */
+        noFatigue: boolean;
+        /** 친밀도 변화 (승 +10 / 패 -5) */
+        friendship: boolean;
+        variable: string;
+      }
+    /** 보상 지급 (popup 이면 '아이템 ○○을 획득했다!' 팝업) */
+    | { kind: 'give'; reward: StoryReward; popup: boolean }
+    /** 승급 팝업 (rank 로 실제 승급까지, promote 가 false 면 팝업만) */
+    | { kind: 'promotion'; rank: StoryRank; promote: boolean }
+    /**
+     * 가이드: target 만 누를 수 있게 강조하고 나머지 입력은 막는다. text 는 화면 아래 안내.
+     * until 을 비우면 target 을 누를 때까지. allow 는 더 눌러도 되는 곳, deny 는 막을 곳.
+     */
+    | {
+        kind: 'guide';
+        text: string;
+        target: string;
+        allow?: string[];
+        deny?: string[];
+        until?: StoryUntil | null;
+        /** 강조 테두리 (기본 켬) */
+        spotlight?: boolean;
+      }
+    /** 기다리기: until 이 될 때까지. allow 로 정한 곳만 누를 수 있다 (비우면 모두) */
+    | { kind: 'waitFor'; text?: string; until: StoryUntil; allow?: string[]; deny?: string[] }
+    /** 예외 규칙 켜기/끄기 (스토리가 끝나면 모두 꺼진다) */
+    | { kind: 'rule'; rules: Partial<StoryRules> }
+    /** 목장 동물 생산품을 바로 준비 (튼튼밀크 등) */
+    | { kind: 'ranchReady'; animal: 'miltank' | 'mareep' | 'porygon' }
+    /** 체크포인트: 앱을 껐다 켜면 여기서 다시 시작. restore 는 그때 깔 화면 */
+    | { kind: 'checkpoint'; name: string; restore: 'home' | 'scene' }
+    /** 열린 창을 모두 닫고 목장으로 */
+    | { kind: 'closeScreens' }
+    /** 끝 (뒤의 스텝은 재생하지 않는다) */
+    | { kind: 'end' }
+  );
+
+export type StoryStepKind = StoryStep['kind'];
+
+export interface StoryDef {
+  id: string;
+  title: string;
+  /** 꺼 두면 발동하지 않는다 (생성기 미리보기는 된다) */
+  enabled: boolean;
+  /** 높을수록 먼저 (같은 때 조건이 겹칠 때) */
+  priority: number;
+  /** once = 한 번만, repeat = 조건이 맞을 때마다 (하루 한 번) */
+  repeat: 'once' | 'repeat';
+  trigger: StoryTrigger;
+  steps: StoryStep[];
+}
+
+export interface StoryFile {
+  version: 1;
+  stories: StoryDef[];
+}
+
+/** 캐릭터 목록 (public/assets/data/story_characters.json, 개발 서버가 폴더를 훑어 만든다) */
+export interface StoryCharacter {
+  /** 폴더 이름 = id (예: '오로라') */
+  id: string;
+  /** 이름표 (비우면 id) */
+  name: string;
+  /** 이름표 색 */
+  color: string;
+  /** 표정 이름 → 파일 이름 (public/assets/ui/story/characters/<id>/<파일>) */
+  expressions: Record<string, string>;
+}
+
+export interface StoryCharacterFile {
+  version: 1;
+  characters: StoryCharacter[];
+}
+
+export const DEFAULT_RULES: StoryRules = {
+  noInjury: false,
+  healNoTurn: false,
+  safariMap: '',
+  safariSpecies: [],
+  safariFirstCatch: false,
+  safariExitLocked: false,
+  arenaSponsor: 0,
+  arenaSponsorName: '',
+  freeBattleTier: '',
+  noSurrender: false,
+};
+
+/** 생성기 목록·검증에 쓰는 스텝 종류 이름 (한국어) */
+export const STEP_KINDS: { kind: StoryStepKind; ko: string; group: string }[] = [
+  { kind: 'say', ko: '대사', group: '대화' },
+  { kind: 'system', ko: '시스템 안내', group: '대화' },
+  { kind: 'choice', ko: '선택지', group: '대화' },
+  { kind: 'scene', ko: '배경', group: '연출' },
+  { kind: 'fade', ko: '암전/밝아짐', group: '연출' },
+  { kind: 'effect', ko: '화면 효과', group: '연출' },
+  { kind: 'dateBanner', ko: '날짜 연출', group: '연출' },
+  { kind: 'wait', ko: '기다리기', group: '연출' },
+  { kind: 'bgm', ko: '배경음', group: '소리' },
+  { kind: 'sfx', ko: '효과음', group: '소리' },
+  { kind: 'battle', ko: '배틀', group: '게임' },
+  { kind: 'give', ko: '보상', group: '게임' },
+  { kind: 'promotion', ko: '승급 팝업', group: '게임' },
+  { kind: 'setDate', ko: '날짜 바꾸기', group: '게임' },
+  { kind: 'advanceTurn', ko: '턴 넘기기', group: '게임' },
+  { kind: 'nextDay', ko: '다음 날로', group: '게임' },
+  { kind: 'ranchReady', ko: '목장 생산품 준비', group: '게임' },
+  { kind: 'guide', ko: '가이드(버튼 강조)', group: '안내' },
+  { kind: 'waitFor', ko: '조건 기다리기', group: '안내' },
+  { kind: 'rule', ko: '예외 규칙', group: '안내' },
+  { kind: 'closeScreens', ko: '창 닫고 목장으로', group: '안내' },
+  { kind: 'label', ko: '표지', group: '흐름' },
+  { kind: 'goto', ko: '표지로 이동', group: '흐름' },
+  { kind: 'branch', ko: '변수로 분기', group: '흐름' },
+  { kind: 'setVar', ko: '변수 넣기', group: '흐름' },
+  { kind: 'flag', ko: '세이브 플래그', group: '흐름' },
+  { kind: 'checkpoint', ko: '체크포인트', group: '흐름' },
+  { kind: 'end', ko: '끝', group: '흐름' },
+];

@@ -33,8 +33,11 @@
   const menu = farm.querySelector('.home-menu');
   menu.querySelector('.home-menu-item[data-menu="manage"] .home-menu-button').click();
   await wait(60);
-  const entry = menu.querySelector('.home-menu-item[data-menu="manage"] .home-menu-panel:not([hidden]) .home-menu-row[data-item="목장"]');
+  const panel = menu.querySelector('.home-menu-item[data-menu="manage"] .home-menu-panel:not([hidden])');
+  const entry = panel.querySelector('.home-menu-row[data-item="목장"]');
   checks.menu = Boolean(entry);
+  checks.hatcheryMenu = Boolean(panel.querySelector('.home-menu-row[data-item="알 부화장"]'));
+  checks.sixRows = panel.querySelectorAll('.home-menu-row').length === 6;
   entry?.click();
   await until(() => document.querySelector('.hatchery-panel'));
   await wait(250);
@@ -59,12 +62,19 @@
   checks.money = window.__pbl.career.player.money === 95000;
   checks.saved = (await store.load(0))?.ranch?.animals.filter((a) => a.kind === 'mareep').length === 1;
 
-  document.querySelector('.hatchery-tab[data-tab="eggs"]')?.click();
-  await wait(180);
-  checks.eggsTab = document.querySelector('.hatchery-title')?.textContent === '알 부화장';
-  document.querySelector('.hatchery-tab[data-tab="ranch"]')?.click();
-  await wait(180);
-  checks.backToRanch = document.querySelector('.hatchery-title')?.textContent === '목장';
+  document.querySelector('[data-action="hatchery-close"]')?.click();
+  await wait(250);
+  menu.querySelector('.home-menu-item[data-menu="manage"] .home-menu-button').click();
+  await wait(60);
+  menu
+    .querySelector('.home-menu-item[data-menu="manage"] .home-menu-panel:not([hidden]) .home-menu-row[data-item="알 부화장"]')
+    ?.click();
+  await until(() => document.querySelector('.hatchery-panel'));
+  await wait(220);
+  checks.eggsScreen = document.querySelector('.hatchery-title')?.textContent === '알 부화장';
+  checks.noTabs = !document.querySelector('.hatchery-tabs');
+  document.querySelector('[data-action="hatchery-close"]')?.click();
+  await wait(250);
 
   const day1 = tickRanchProducts({ ...window.__pbl.career, player: { ...window.__pbl.career.player, day: 1 } });
   const ready = (day1.ranch?.animals ?? []).filter((a) => a.ready).length;

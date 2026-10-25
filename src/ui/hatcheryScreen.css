@@ -129,20 +129,6 @@
 }
 .hatchery-notice { margin: 4px 0 0; color: #1d7a43; font-family: var(--font-text); font-size: 15px; }
 
-/* 목장 동물 탭 (2026-10-24) */
-.hatchery-tabs { display: flex; gap: 6px; padding: 8px 0 2px; }
-.hatchery-tab {
-  height: 32px;
-  padding: 0 16px;
-  border: 1px solid #d6c6aa;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, .75);
-  color: #6d5d45;
-  font-family: var(--font-ui);
-  font-size: 15px;
-  cursor: pointer;
-}
-.hatchery-tab.is-active { border-color: #2f7b5c; background: #e7f5ec; color: #1d6048; font-weight: 800; }
 .hatchery-ranch { height: 100%; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
 .hatchery-ranch-lead { margin: 0; padding: 9px 12px; border: 1px solid #eadfcd; border-radius: 12px; background: rgba(255,255,255,.62); color: #6f6047; font-family: var(--font-text); font-size: 14px; }
 .hatchery-ranch-grid { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 2px 6px 0; }

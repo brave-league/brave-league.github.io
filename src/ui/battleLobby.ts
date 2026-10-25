@@ -7,10 +7,12 @@ import { ASSET_BASE, portraitUrl } from '../assets/roster';
 import { ownedStats } from '../app/career';
 import { canParticipate, participationBlockReason } from '../app/fatigue';
 import { FREE_BATTLE_TIERS, type FreeBattleTier, type FreeBattleTierGroup } from '../app/freeBattle';
+import type { Tactics } from '../game/tactics';
 import type { OwnedPokemon } from '../shared/types';
 import { el } from './dom';
 import { hoverPopup } from './touchInput';
 import { skyButton, useSkyArt } from './skyDialog';
+import { tacticsButtonFor } from './tacticsDialog';
 import './battleLobby.css';
 
 type Screen = 'tiers' | 'team';
@@ -41,6 +43,8 @@ export interface BattleLobbyOptions {
   byKey: Map<string, RosterEntry>;
   /** 해금된 난이도 묶음. 없으면 전부 해금 (업그레이드 없이 여는 probe 호환) */
   unlockedGroups?: FreeBattleTierGroup[];
+  /** 카드의 [작전] 저장. 실패하면 던진다. */
+  onChangeTactics: (monId: string, tactics: Tactics) => Promise<void>;
   /** 출전을 누르면 실제 배틀을 시작한다. 끝나면 로비가 닫힌다. 오류를 던지면 로비에 보여 준다. */
   onStart: (tier: FreeBattleTier, ids: string[]) => Promise<void>;
   /** 뒤로가기로 로비를 닫았을 때 (목장 입력 재개) */
@@ -205,14 +209,14 @@ export class BattleLobby {
       const order = this.selected.indexOf(mon.id);
       const blocked = canParticipate(mon) ? null : (participationBlockReason(mon) ?? '행동불가');
       const maxHp = ownedStats(entry, mon).hp;
-      const card = document.createElement('button');
-      card.type = 'button';
-      card.className = 'sky-mon-card';
+      // [작전] 버튼을 카드 안에 넣어야 해서 <button> 대신 role=button 으로 만든다 (2026-10-25).
+      const card = el('div', 'sky-mon-card');
       card.dataset.id = mon.id;
+      card.tabIndex = 0;
+      card.setAttribute('role', 'button');
       card.classList.toggle('is-selected', order >= 0 && !blocked);
       card.setAttribute('aria-pressed', String(order >= 0 && !blocked));
       if (blocked) {
-        card.disabled = true;
         card.classList.add('is-blocked');
         card.setAttribute('aria-disabled', 'true');
       }
@@ -232,8 +236,18 @@ export class BattleLobby {
       info.append(el('span', 'sky-mon-level', `Lv.${mon.level}`));
       info.append(el('span', 'sky-mon-hp', `HP ${Math.max(0, Math.min(maxHp, mon.hp))} / ${maxHp}`));
       if (blocked) info.append(el('span', 'sky-mon-block', blocked));
-      card.append(face, info);
-      card.addEventListener('click', () => { if (!blocked) this.toggle(mon.id); });
+      // [작전]은 카드 안 오른쪽 끝에 둔다 — 글자 영역은 info 가 줄어들며 말줄임된다.
+      card.append(face, info, tacticsButtonFor(mon, entry.ko, this.options.onChangeTactics));
+      card.addEventListener('click', (event) => {
+        if ((event.target as HTMLElement).closest('.tactics-open')) return;
+        if (!blocked) this.toggle(mon.id);
+      });
+      card.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        if ((event.target as HTMLElement).closest('.tactics-open')) return;
+        event.preventDefault();
+        if (!blocked) this.toggle(mon.id);
+      });
       grid.append(card);
     }
     wrap.append(grid);

@@ -39,6 +39,10 @@ export class CenterScreen {
   private notice = '';
   private busy = false;
   private selectedHeal = new Set<string>();
+  private healScene: HTMLElement | null = null;
+  private healTimer = 0;
+  private healReady = false;
+  private pendingHeal: { ids: string[]; next: CareerSaveV1 } | null = null;
 
   constructor(private readonly options: CenterScreenOptions) {
     this.career = options.career;
@@ -62,6 +66,12 @@ export class CenterScreen {
 
   close(): void {
     if (!this.root.isConnected) return;
+    if (this.healScene) {
+      window.clearTimeout(this.healTimer);
+      this.healTimer = 0;
+      this.healScene.remove();
+      this.healScene = null;
+    }
     window.removeEventListener('keydown', this.onKey, true);
     this.root.remove();
     this.options.onClose();
@@ -71,6 +81,10 @@ export class CenterScreen {
     if (event.key !== 'Escape') return;
     event.preventDefault();
     event.stopPropagation();
+    if (this.healScene) {
+      if (this.healReady) void this.finishHealScene();
+      return;
+    }
     this.close();
   };
 
@@ -322,17 +336,15 @@ export class CenterScreen {
     const ids = [...this.selectedHeal];
     const next = healAtCenterMany(this.career, ids);
     if (!next) return;
+    if (this.options.onHealTurn) {
+      this.busy = true;
+      this.pendingHeal = { ids, next };
+      this.selectedHeal.clear();
+      this.showHealScene(ids);
+      return;
+    }
     this.busy = true;
     try {
-      if (this.options.onHealTurn) {
-        const advanced = await this.options.onHealTurn(next);
-        if (!advanced) return;
-        this.career = advanced;
-        this.selectedHeal.clear();
-        void sound.playSfx('center-heal');
-        this.notice = `${ids.length}마리의 피로도를 회복했습니다. (1턴)`;
-        return;
-      }
       await this.options.onSave(next);
       this.career = next;
       this.selectedHeal.clear();
@@ -341,6 +353,87 @@ export class CenterScreen {
     } catch (error) {
       this.notice = `저장하지 못했습니다: ${(error as Error).message}`;
     } finally {
+      this.busy = false;
+      this.render();
+    }
+  }
+
+  /** 회복 연출: 센터 배경 위에서 3초 진행한 뒤 닫기 → 턴 넘김 (훈련 결과창과 같은 방식). */
+  private showHealScene(ids: readonly string[]): void {
+    const scene = el('div', 'center-heal-scene');
+    scene.style.setProperty('--center-heal-art', `url("${ASSET_BASE}ui/center/hospital.png")`);
+    scene.addEventListener('pointerdown', (event) => event.stopPropagation());
+    const panel = el('section', 'center-heal-panel');
+    useSkyArt(panel);
+    const kicker = el('p', 'center-heal-kicker', '포켓몬센터');
+    const title = el('h2', 'center-heal-title', '포켓몬을 회복하는 중...');
+    const portraits = el('div', 'center-heal-portraits');
+    for (const id of ids) {
+      const mon = this.career.owned.find((row) => row.id === id);
+      if (!mon) continue;
+      const entry = this.options.byKey.get(mon.speciesKey);
+      const figure = el('figure', 'center-heal-mon');
+      const frame = el('div', 'center-heal-portrait');
+      if (entry) {
+        const image = document.createElement('img');
+        image.src = portraitUrl(entry, mon.shiny, mon.gender === 'female');
+        image.alt = '';
+        image.draggable = false;
+        frame.append(image);
+      }
+      figure.append(frame, el('figcaption', '', mon.nickname || entry?.ko || '포켓몬'));
+      portraits.append(figure);
+    }
+    const bar = el('div', 'center-heal-bar');
+    bar.append(el('span', ''));
+    const status = el('p', 'center-heal-status', '회복하는 중...');
+    const done = skyButton('닫기', 'is-primary');
+    done.type = 'button';
+    done.dataset.action = 'center-heal-done';
+    done.disabled = true;
+    done.addEventListener('click', () => void this.finishHealScene());
+    panel.append(kicker, title, portraits, bar, status, done);
+    scene.append(panel);
+    document.body.append(scene);
+    this.healScene = scene;
+    this.healReady = false;
+
+    this.healTimer = window.setTimeout(() => {
+      this.healTimer = 0;
+      if (!this.healScene?.isConnected) return;
+      this.healReady = true;
+      scene.classList.add('is-ready');
+      title.textContent = '회복 완료!';
+      status.textContent = `${ids.length}마리의 피로도를 회복했습니다.`;
+      done.disabled = false;
+      done.focus({ preventScroll: true });
+      void sound.playSfx('center-heal');
+    }, 3000);
+  }
+
+  private async finishHealScene(): Promise<void> {
+    const scene = this.healScene;
+    const pending = this.pendingHeal;
+    if (!scene || !pending || !this.healReady) return;
+    this.healReady = false;
+    if (this.healTimer) window.clearTimeout(this.healTimer);
+    this.healTimer = 0;
+    scene.remove();
+    this.healScene = null;
+    this.pendingHeal = null;
+    this.busy = true;
+    try {
+      const before = this.career.player;
+      const advanced = await this.options.onHealTurn?.(pending.next);
+      if (!advanced) return;
+      this.career = advanced;
+      // 스토리 예외 규칙(튜토리얼 회복은 턴을 쓰지 않음)이면 '(1턴)'을 붙이지 않는다
+      const turnUsed = advanced.player.period !== before.period || advanced.player.day !== before.day;
+      this.notice = `${pending.ids.length}마리의 피로도를 회복했습니다.${turnUsed ? ' (1턴)' : ''}`;
+      this.busy = false;
+      this.render();
+    } catch (error) {
+      this.notice = `저장하지 못했습니다: ${(error as Error).message}`;
       this.busy = false;
       this.render();
     }

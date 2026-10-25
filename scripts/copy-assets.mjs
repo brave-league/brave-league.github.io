@@ -2292,6 +2292,21 @@ for (const season of ['spring', 'summer', 'autumn', 'winter']) {
     }
   }
 }
+// 홈 화면 우측 상단 HUD 옆 바로가기 아이콘 (자료/ui, 2026-10-25): 가방·일정.
+// 가방은 HUD 설정 톱니바퀴 아래, 일정은 HUD 왼쪽에 두고 클릭하면 해당 화면을 연다 (src/ui/devHomeScreen.ts).
+copy(
+  path.join(SRC, 'ui', 'backpack2.webp'),
+  path.join(OUT, 'ui', 'home', 'backpack2.webp'),
+);
+copy(
+  path.join(SRC, 'ui', 'calander.webp'),
+  path.join(OUT, 'ui', 'home', 'calander.webp'),
+);
+// 전투 튜토리얼 시험관 캐릭터 (자료/캐릭터, 2026-10-25)
+copy(
+  path.join(SRC, '캐릭터', 'elete.webp'),
+  path.join(OUT, 'ui', 'tutorial', 'elete.webp'),
+);
 // 홈 화면 우측 상단 HUD (자료/ui/pobre_ui_v2): 글자 없는 크림색 패널과 낮/황혼/밤 원형 아이콘.
 // 배치·글자 자리는 자료의 layout.json 을 src/ui/pobreHud.ts 가 옮겨 적어 쓴다.
 for (const name of ['panel', 'day', 'dusk', 'night']) {

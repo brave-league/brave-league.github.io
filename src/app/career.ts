@@ -9,6 +9,7 @@ import { calcStats, defaultBuild, LEVEL_MAX, NATURES, STAT_KEYS, toStatBlock, ty
 import { DATA, levelUpMovesAt } from '../game/data';
 import { expForLevel, levelForExp } from '../game/exp';
 import { rollGender } from '../game/gender';
+import { normalizeTactics } from '../game/tactics';
 import type { CareerSaveV1, OwnedPokemon, StatSpread } from '../shared/types';
 import { nowIso } from './save';
 import { favoritesFirst } from './favorites';
@@ -62,6 +63,7 @@ export function createCareer(options: CreateCareerOptions): CareerSaveV1 {
     battleUpgrades: { intermediate: false, advanced: false, exp: 0 },
     explorationUpgrades: { device: 0, quick: 0, water: 0, smell: 0 },
     pendingEarlyDischarges: [],
+    pendingNormalDischarges: [],
     hatchery: { eggs: [] },
     hatcheryUpgrades: { temperature: 0, nest: 0, environment: 0 },
     ranch: {
@@ -100,7 +102,7 @@ function sample<T>(list: readonly T[], n: number): T[] {
 
 const spread = (value: (key: string) => number): StatSpread => toStatBlock(STAT_KEYS.map((key) => value(key))) as StatSpread;
 
-/** 소유 포켓몬을 능력치 계산용 Build 로 (기술·작전 등 배틀 설정은 기본값) */
+/** 소유 포켓몬을 배틀용 Build 로 (기술은 세이브 값, 작전은 개체별 저장값 — 없으면 기본값) */
 export function buildOfOwned(entry: RosterEntry, mon: OwnedPokemon): Build {
   const base = defaultBuild(entry);
   return {
@@ -111,6 +113,7 @@ export function buildOfOwned(entry: RosterEntry, mon: OwnedPokemon): Build {
     iv: (mon.ivs as StatBlock | undefined) ?? toStatBlock(STAT_KEYS.map(() => IV_MAX)),
     ability: mon.ability || base.ability,
     moves: [...mon.moves],
+    tactics: normalizeTactics(mon.tactics),
     friendship: mon.friendship,
     item: mon.item,
   };
@@ -284,6 +287,8 @@ export function normalizeOwned(mon: OwnedPokemon, entry?: RosterEntry): OwnedPok
     pp,
     pendingMoves: pending,
     learnedMoves,
+    // 옛 세이브에는 없던 값이라 기본 작전으로 채운다 (선택 화면의 '맡김·맡김·보통').
+    tactics: normalizeTactics(mon.tactics),
   };
 }
 

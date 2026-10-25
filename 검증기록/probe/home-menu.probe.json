@@ -18,23 +18,27 @@
     59
   ],
   "pokemonRows": [
-    "박스"
+    "박스",
+    "가방",
+    "포켓몬 목록"
   ],
-  "panelWidth": 163,
+  "panelWidth": 238,
   "noopElements": [
-    12431,
-    12431
+    12803,
+    12803
   ],
   "manageRows": [
-    "일정",
     "순위표",
     "뉴스",
-    "포켓몬센터"
+    "포켓몬센터",
+    "목장",
+    "알 부화장"
   ],
   "outingRows": [
     "사파리존",
     "아르바이트",
-    "카지노"
+    "카지노",
+    "탐험"
   ],
   "checks": {
     "sixButtons": true,
@@ -52,10 +56,10 @@
     "firstRowWhite": true,
     "boxTrainingNoop": true,
     "trainingRows": true,
-    "othersShowSoon": true,
+    "othersRows": true,
     "battleDirect": true,
     "battleBetween": true,
-    "outingBattle": true,
+    "outingRows": true,
     "outingNoop": true,
     "toggleCloses": true,
     "escCloses": true,

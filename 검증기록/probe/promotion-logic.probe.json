@@ -5,6 +5,7 @@
     "superUnlock": true,
     "hyperUnlock": true,
     "masterUnlock": true,
+    "noGroupUpgrades": true,
     "sounds": true
   },
   "failed": []

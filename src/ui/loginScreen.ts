@@ -18,6 +18,8 @@ export interface LoginDevOptions {
   onBattle: () => void;
   /** 홈 UI 개발용 지도 편집 화면으로 들어간다. */
   onHome: () => void;
+  /** 스토리 생성기 (2026-10-25). 로그인 화면 위에 편집기를 띄운다 */
+  onStory?: () => void;
 }
 
 export interface LoginScreenOptions {
@@ -217,6 +219,10 @@ export class LoginScreen {
             <span class="login-dev-option-name">홈 UI 개발중</span>
             <span class="login-dev-option-desc">지도에 포켓몬을 풀어 놓는 편집 화면</span>
           </button>
+          <button class="login-dev-option" type="button" data-dev="story">
+            <span class="login-dev-option-name">스토리 생성기</span>
+            <span class="login-dev-option-desc">대사·이벤트·튜토리얼을 만들고 미리 봅니다</span>
+          </button>
         </div>
         <button class="login-dev-toggle" type="button" data-dev-toggle aria-expanded="false" aria-haspopup="true">DEV</button>
       </div>
@@ -246,6 +252,11 @@ export class LoginScreen {
     };
     battle.addEventListener('click', () => choose('battle'));
     home.addEventListener('click', () => choose('home'));
+    // 스토리 생성기는 로그인 화면을 걷지 않고 그 위에 편집기를 띄운다 (닫으면 새로고침)
+    this.root.querySelector<HTMLButtonElement>('[data-dev="story"]')?.addEventListener('click', () => {
+      this.closeDevMenu();
+      dev.onStory?.();
+    });
   }
 
   private closeDevMenu(): void {

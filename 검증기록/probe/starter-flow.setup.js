@@ -1,5 +1,5 @@
 // 첫 시작 흐름 검증: 게스트로 플레이 → '어떤 파트너를 고를까?' → (스타터 확인창 NO) → 운명의 포켓몬 YES
-// → 받기 연출 → '목장으로' → 플레이어 목장. 시작 전에 게스트 세이브를 지운다.
+// → 받기 연출 → '다음으로' → 전투 튜토리얼 인트로 (2026-10-25: 목장이 아니라 시험관 대화부터). 시작 전에 게스트 세이브를 지운다.
 // 끝 상태(캡처): 플레이어 목장. 중간 화면을 찍으려면 맨 앞에 window.__starterStop = 'list' | 'dialog' | 'reveal' 을 붙인다.
 // 실행: $env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/starter-flow.png 1280 760 검증기록/probe/starter-flow.setup.js 800
 // 이어서 (세이브가 남은 채) starter-return.setup.js 로 '다음부터는 바로 목장'과 '세이브 초기화 후 타이틀로'를 본다.
@@ -40,9 +40,22 @@
   checks.poolHasUnevolved = ['0001', '0004', '0172', '0133', '0010'].every((k) => data.randomPool.includes(k));
   checks.poolNoEvolved = ['0002', '0003', '0005', '0025', '0134'].every((k) => !data.randomPool.includes(k));
 
-  // 1) 게스트로 플레이 → 파트너 화면
+  // 1) 게스트로 플레이 → 캐릭터·이름 → 파트너 화면 (2026-10-23 캐릭터 선택 추가 반영)
   document.querySelector('[data-action="guest"]').click();
-  const screen = await until(() => document.querySelector('.starter-screen'));
+  await until(() => document.querySelector('.character-select'), 10000);
+  document.querySelector('.character-choice.is-male')?.click();
+  await wait(150);
+  document.querySelector('.character-answer.is-yes')?.click();
+  await wait(150);
+  const nameInput = await until(() => document.querySelector('.character-name-input'), 10000);
+  if (nameInput) {
+    nameInput.value = '테스터';
+    nameInput.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  document.querySelector('.character-name-next')?.click();
+  await wait(150);
+  document.querySelector('.character-answer.is-yes')?.click();
+  const screen = await until(() => document.querySelector('.starter-screen'), 10000);
   checks.starterShown = Boolean(screen);
   if (!screen) return done();
   checks.title = screen.querySelector('.starter-title')?.textContent === '어떤 파트너를 고를까?';
@@ -125,35 +138,22 @@
   const go = reveal.querySelector('.starter-go');
   const goRect = go.getBoundingClientRect();
   const sr = screen.getBoundingClientRect();
-  checks.goBottomRight = go.textContent === '목장으로' && goRect.right > sr.right - 60 && goRect.bottom > sr.bottom - 60;
+  checks.goBottomRight = go.textContent === '다음으로' && goRect.right > sr.right - 60 && goRect.bottom > sr.bottom - 60;
   if (STOP === 'reveal') return done();
 
-  // 4) 목장으로 → 플레이어 목장 (받은 포켓몬 한 마리, 개발용 UI 없음, 초기화 버튼)
+  // 4) 다음으로 → 전투 튜토리얼 인트로 (목장이 아니라 시험관 대화부터, 2026-10-25)
   go.click();
-  const farm = await until(() => {
-    const home = document.querySelector('#dev-home-screen.is-player');
-    return home && !home.hidden ? home : null;
-  });
-  checks.farmShown = Boolean(farm);
-  if (!farm) return done();
-  await wait(600);
+  const overlay = await until(() => document.querySelector('.tutorial-dialog-overlay'), 15000);
+  checks.tutorialShown = Boolean(overlay);
+  if (!overlay) return done();
+  await wait(400);
   checks.starterClosed = !document.querySelector('.starter-screen') && !document.querySelector('.login-screen');
-  const mons = [...farm.querySelectorAll('.dev-home-mon')];
-  result.farmMons = mons.map((m) => m.dataset.key);
-  checks.onlyPartner = mons.length === 1 && mons[0].dataset.key === key;
-  const shown = (sel) => {
-    const node = farm.querySelector(sel);
-    return Boolean(node) && getComputedStyle(node).display !== 'none' && !node.hidden;
-  };
-  checks.devUiHidden =
-    !shown('.dev-home-bar') && !shown('.dev-home-picker') && !shown('.home-build') && !shown('.dev-home-trash') && !farm.querySelector('.pobre-gear');
-  checks.playerUiShown = shown('.pobre-hud') && shown('.home-menu');
-  const reset = farm.querySelector('[data-home-reset]');
-  const rr = reset?.getBoundingClientRect();
-  const fr = farm.getBoundingClientRect();
-  checks.resetBottomRight = reset?.textContent === '세이브 초기화 후 타이틀로' && rr.right > fr.right - 40 && rr.bottom > fr.bottom - 40;
+  checks.tutorialTag = overlay.querySelector('.tutorial-dialog-tag')?.textContent === '시험관';
+  checks.tutorialBackdrop = Boolean(document.querySelector('.tutorial-backdrop'));
+  checks.noFarmYet = !document.querySelector('#dev-home-screen');
   const save = await new LocalCareerStore(guestDbName()).load(0);
   result.save = save && { flags: save.flags, owned: save.owned.map((m) => [m.speciesKey, m.level, m.moves.length, m.hp]), party: save.party.length };
+  // 대여 포켓몬은 세이브에 쓰지 않는다 (2026-10-25 버그 수정) — 튜토리얼 도중이어도 스타터 1마리만 저장
   checks.saved = Boolean(save?.flags.starterChosen) && save.owned.length === 1 && save.owned[0].speciesKey === key && save.party.length === 1;
   return done();
 })();

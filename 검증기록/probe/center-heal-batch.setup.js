@@ -44,6 +44,9 @@
   checks.selected = document.querySelectorAll('.center-row.is-selected').length === 3;
   checks.count = document.querySelector('.center-heal-count')?.textContent;
   document.querySelector('[data-action="center-heal-selected"]')?.click();
+  await wait(3250);
+  document.querySelector('[data-action="center-heal-done"]')?.click();
+  await wait(1200);
   await wait(1800);
   const after = window.__pbl.career;
   checks.fatigue = [after.owned.find((m) => m.id === a.id)?.fatigue, after.owned.find((m) => m.id === b.id)?.fatigue, after.owned.find((m) => m.id === c.id)?.fatigue];

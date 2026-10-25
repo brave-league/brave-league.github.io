@@ -161,6 +161,8 @@
 }
 .friendly-card:not(.is-picked) { opacity: 0.82; }
 .friendly-card:not(.is-picked):hover { opacity: 1; border-color: #b7c7ff; }
+.friendly-card:focus-visible { outline: 2px solid #ffe680; outline-offset: 2px; }
+.friendly-card.is-blocked { filter: grayscale(1); opacity: 0.5; cursor: default; }
 .friendly-card.is-picked {
   border-color: #eaffb0;
   background: linear-gradient(90deg, #d6ff5e, #8bdc2a);
@@ -195,7 +197,20 @@
   background: rgba(255, 255, 255, 0.35);
   color: #16220a;
 }
-.friendly-main { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+/* 초상화 왼쪽 [작전] 자리만큼 글자를 비운다 (2026-10-25) */
+.friendly-main { min-width: 0; display: flex; flex-direction: column; gap: 3px; padding-right: 46px; }
+.friendly-tactics {
+  position: absolute;
+  right: 90px;
+  bottom: 4px;
+  z-index: 3;
+  width: 40px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 6px;
+  font-size: 11px;
+  line-height: 22px;
+}
 .friendly-name { font-size: 19px; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .friendly-lv { font-family: var(--font-text); font-size: 11px; color: #ffd84a; margin-left: 6px; font-style: normal; }
 .friendly-card.is-picked .friendly-lv { color: #3d520f; }
@@ -376,41 +391,48 @@
   color: #9fb4d4;
   white-space: nowrap;
 }
+/* 프로필 아이콘은 화면 끝, 이름은 아이콘 옆 (2026-10-25 사용자 지시) */
 .friendly-trainer {
   min-width: 0;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  gap: 3px;
+  gap: 10px;
 }
+.friendly-trainer.is-player { justify-self: start; }
+.friendly-trainer.is-opponent { justify-self: end; flex-direction: row-reverse; }
 .friendly-trainer-face {
-  width: 46px;
-  height: 46px;
+  width: 84px;
+  height: 84px;
   display: grid;
   place-items: center;
   overflow: hidden;
   border: 2px solid #4c8fe8;
-  border-radius: 10px;
+  border-radius: 14px;
   background: rgba(0, 0, 0, 0.35);
-  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
 }
 .friendly-trainer.is-opponent .friendly-trainer-face { border-color: var(--foe-color, #ff6aa8); }
 .friendly-trainer-face img { width: 100%; height: 100%; object-fit: cover; }
 .friendly-trainer-face.is-empty {
   font-family: var(--font-ui);
-  font-size: 19px;
+  font-size: 32px;
   color: #fff;
   background: linear-gradient(180deg, #4c6fd8, #26336b);
 }
 .friendly-trainer-name {
-  max-width: 132px;
+  max-width: 240px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 11px;
+  font-size: 30px;
+  line-height: 1;
   color: #fff;
   text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5);
 }
+/* fontScale.css 의 최소 12px !important 를 이 화면에서만 이긴다 (2026-10-25 2배 지시). */
+.friendly-screen .friendly-trainer-name { font-size: 30px !important; }
+.friendly-screen .friendly-progress span { font-size: 12px !important; }
 
 /* ---- 하단 ---- */
 .friendly-foot {
@@ -430,27 +452,31 @@
 .friendly-foot-center { display: flex; align-items: center; gap: 10px; }
 .friendly-foot-right { justify-content: flex-end; }
 .friendly-foot-center { justify-content: center; }
+/* 왼쪽 카드 목록(400px)과 같은 폭에 게이지+스쿼드 바꾸기를 맞춘다 (2026-10-25) */
+.friendly-foot-left { width: 400px; justify-self: start; }
 .friendly-progress {
+  flex: 1 1 auto;
   display: flex;
   align-items: center;
-  gap: 10px;
-  height: 40px;
-  padding: 0 14px;
+  gap: 8px;
+  height: 36px;
+  padding: 0 10px;
   border: 1px solid rgba(143, 156, 255, 0.35);
   background: rgba(8, 12, 24, 0.72);
   border-radius: 8px;
 }
-.friendly-progress span { font-family: var(--font-text); font-size: 10px; color: #cfe4ff; white-space: nowrap; }
-.friendly-progress .friendly-bar { width: 120px; }
+.friendly-progress span { font-family: var(--font-text); font-size: 12px; color: #cfe4ff; white-space: nowrap; }
+.friendly-progress .friendly-bar { flex: 1 1 auto; width: auto; min-width: 80px; }
 .friendly-progress .friendly-bar i.is-purple { background: #8f6cff; box-shadow: 0 0 8px rgba(143, 108, 255, 0.5); }
 .friendly-ghost {
-  height: 34px;
+  flex: 0 0 auto;
+  height: 36px;
   padding: 0 12px;
   border: 1px solid rgba(143, 156, 255, 0.3);
   background: rgba(8, 12, 24, 0.62);
   color: #cfe4ff;
   font-family: var(--font-ui);
-  font-size: 11px;
+  font-size: 12px;
   cursor: pointer;
 }
 .friendly-ghost:hover { border-color: #a88cff; color: #fff; }

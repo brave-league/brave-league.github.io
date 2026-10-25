@@ -13,10 +13,19 @@ const INDEX = new URL('index.html', SCOPE).href;
 const PRECACHE = [
   'index.html',
   ...['tl', 't', 'tr', 'l', 'c', 'r', 'bl', 'b', 'br'].map((p) => `assets/ui/home/sky/button-${p}.png`),
-  ...[1, 2, 3, 4, 5].flatMap((n) => ['l', 'm', 'r'].map((p) => `assets/ui/home/sky/expanded_${n}-${p}.png`)),
+  ...[1, 2, 3, 4, 5, 6].flatMap((n) => ['l', 'm', 'r'].map((p) => `assets/ui/home/sky/expanded_${n}-${p}.png`)),
   'assets/ui/brave/login.png',
   'assets/ui/title-logo.png',
   'assets/ui/home/gear.png',
+  'assets/ui/home/backpack2.webp',
+  'assets/ui/home/calander.webp',
+  'assets/ui/tutorial/elete.webp',
+  // 스토리 (2026-10-25): 첫 실행 튜토리얼2 를 오프라인에서도 재생할 수 있게
+  'assets/data/stories.json',
+  'assets/data/story_characters.json',
+  ...['오로라/기본.webp', '오로라/기본2.webp', '유리/기본.webp', '카일/기본.webp'].map(
+    (file) => `assets/ui/story/characters/${file}`,
+  ),
   'assets/ui/icons/timer-icon.png',
   'assets/ui/center/heal.png',
   'assets/ui/center/hospital.png',

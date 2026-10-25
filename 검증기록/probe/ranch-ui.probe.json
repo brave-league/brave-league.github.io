@@ -1,6 +1,8 @@
 {
   "checks": {
     "menu": true,
+    "hatcheryMenu": true,
+    "sixRows": true,
     "title": true,
     "cards": true,
     "cardIdleAnimation": true,
@@ -10,8 +12,8 @@
     "bought": true,
     "money": true,
     "saved": true,
-    "eggsTab": true,
-    "backToRanch": true,
+    "eggsScreen": true,
+    "noTabs": true,
     "oddDay": true,
     "evenDay": true,
     "collect": true

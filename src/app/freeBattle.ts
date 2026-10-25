@@ -139,8 +139,11 @@ export function applyBattleResult(
   expMultiplier = 1,
   /** 친밀도 변화 (기본: 승리 +10 / 패배 -5, 무승부는 호출하는 쪽이 0을 넘긴다) */
   friendshipDelta = won ? FRIENDSHIP_WIN : -FRIENDSHIP_LOSS,
+  /** 스토리 보상처럼 정해진 경험치를 줄 때 (상대 계산 대신, 2026-10-25) */
+  fixedGain: number | null = null,
 ): AppliedBattleResult {
-  const totalGain = won ? Math.round(battleExpReward(wilds) * Math.max(1, expMultiplier)) : 0;
+  const totalGain =
+    fixedGain !== null ? Math.max(0, Math.floor(fixedGain)) : won ? Math.round(battleExpReward(wilds) * Math.max(1, expMultiplier)) : 0;
   // 등급별 성장 레벨 제한 (주니어 20 … 챔피언 100). 제한 레벨의 시작 경험치를 넘게는 쌓이지 않는다(버려진다).
   const capRank = rankOf(career.player.rank);
   const levelCap = levelCapOf(capRank);

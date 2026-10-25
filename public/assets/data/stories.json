@@ -1,0 +1,1091 @@
+{
+  "version": 1,
+  "stories": [
+    {
+      "id": "tutorial-village",
+      "title": "튜토리얼2 · 마을과 목장 안내",
+      "enabled": true,
+      "priority": 100,
+      "repeat": "once",
+      "trigger": {
+        "timing": "event",
+        "event": "tutorial-battle-done"
+      },
+      "steps": [
+        {
+          "id": "t2-001",
+          "kind": "scene",
+          "scene": "map",
+          "value": "마을",
+          "dim": 0
+        },
+        {
+          "id": "t2-002",
+          "kind": "bgm",
+          "bgm": "story-village"
+        },
+        {
+          "id": "t2-003",
+          "kind": "fade",
+          "mode": "in",
+          "ms": 700
+        },
+        {
+          "id": "t2-004",
+          "kind": "promotion",
+          "rank": "주니어",
+          "promote": true
+        },
+        {
+          "id": "t2-005",
+          "kind": "checkpoint",
+          "name": "마을",
+          "restore": "scene"
+        },
+        {
+          "id": "t2-006",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "{플레이어}, 축하해! 리그 트레이너가 됐다며!",
+          "effect": "jump"
+        },
+        {
+          "id": "t2-007",
+          "kind": "say",
+          "speaker": "유리",
+          "text": "...뭐, 목장 출신 치고는 제법이네."
+        },
+        {
+          "id": "t2-008",
+          "kind": "say",
+          "speaker": "카일",
+          "text": "너라면 붙을 줄 알았어, {플레이어}."
+        },
+        {
+          "id": "t2-009",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "{플레이어}(이)가 승격한 기념으로 오랜만에 배틀하자!"
+        },
+        {
+          "id": "t2-010",
+          "kind": "say",
+          "speaker": "유리",
+          "text": "우린 세 명인데? 누구랑?"
+        },
+        {
+          "id": "t2-011",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "그건 {플레이어}(이)가 골라야지! 누구랑 할래?"
+        },
+        {
+          "id": "t2-012",
+          "kind": "choice",
+          "title": "누구와 배틀할까?",
+          "style": "cards",
+          "variable": "friend",
+          "options": [
+            {
+              "value": "aurora",
+              "label": "오로라",
+              "sub": "난이도: 쉬움",
+              "character": "오로라",
+              "mon": "0129",
+              "confirm": "오로라와 배틀하시겠습니까?"
+            },
+            {
+              "value": "kyle",
+              "label": "카일",
+              "sub": "난이도: 보통",
+              "character": "카일",
+              "mon": "0361",
+              "confirm": "카일과 배틀하시겠습니까?"
+            },
+            {
+              "value": "yuri",
+              "label": "유리",
+              "sub": "난이도: 어려움",
+              "character": "유리",
+              "mon": "0133",
+              "confirm": "유리와 배틀하시겠습니까?"
+            }
+          ]
+        },
+        {
+          "id": "t2-013",
+          "kind": "branch",
+          "variable": "friend",
+          "cases": [
+            {
+              "value": "aurora",
+              "label": "오로라전"
+            },
+            {
+              "value": "kyle",
+              "label": "카일전"
+            },
+            {
+              "value": "yuri",
+              "label": "유리전"
+            }
+          ],
+          "otherwise": "오로라전"
+        },
+        {
+          "id": "t2-014",
+          "kind": "label",
+          "name": "오로라전"
+        },
+        {
+          "id": "t2-015",
+          "kind": "battle",
+          "opponent": "오로라",
+          "opponentCharacter": "오로라",
+          "team": [
+            {
+              "species": "0129",
+              "level": 5,
+              "nature": "adamant",
+              "ability": "swiftswim",
+              "moves": [
+                "splash"
+              ],
+              "item": null,
+              "iv": 0,
+              "gender": "male",
+              "shiny": false
+            }
+          ],
+          "player": "starter",
+          "count": 1,
+          "map": "마을",
+          "bgm": "league-battle",
+          "exp": true,
+          "noFatigue": true,
+          "friendship": true,
+          "variable": "friendBattle"
+        },
+        {
+          "id": "t2-016",
+          "kind": "bgm",
+          "bgm": "story-village"
+        },
+        {
+          "id": "t2-017",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "대단한데! 배틀이란 거 이렇게 재밌는거구나!"
+        },
+        {
+          "id": "t2-018",
+          "kind": "say",
+          "speaker": "유리",
+          "text": "...오로라, 네 잉어킹은 튀어오르기밖에 안 썼잖아."
+        },
+        {
+          "id": "t2-019",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "{플레이어}, 이건 놀아 준 보답이야!"
+        },
+        {
+          "id": "t2-020",
+          "kind": "give",
+          "reward": {
+            "kind": "item",
+            "item": "@스타터타입도구",
+            "amount": 1
+          },
+          "popup": true
+        },
+        {
+          "id": "t2-021",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "장착하면 포켓몬의 기술을 강화시키는 도구라나 뭐라나! 난 필요없으니까 너 가져!"
+        },
+        {
+          "id": "t2-022",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "음... 그럼 이제 슬슬 목장으로 가볼까?"
+        },
+        {
+          "id": "t2-023",
+          "kind": "goto",
+          "label": "마을끝"
+        },
+        {
+          "id": "t2-024",
+          "kind": "label",
+          "name": "카일전"
+        },
+        {
+          "id": "t2-025",
+          "kind": "battle",
+          "opponent": "카일",
+          "opponentCharacter": "카일",
+          "team": [
+            {
+              "species": "0361",
+              "level": 5,
+              "nature": "adamant",
+              "ability": "innerfocus",
+              "moves": [
+                "powdersnow",
+                "leer"
+              ],
+              "item": null,
+              "iv": 0,
+              "gender": "male",
+              "shiny": false
+            }
+          ],
+          "player": "starter",
+          "count": 1,
+          "map": "마을",
+          "bgm": "league-battle",
+          "exp": true,
+          "noFatigue": true,
+          "friendship": true,
+          "variable": "friendBattle"
+        },
+        {
+          "id": "t2-026",
+          "kind": "bgm",
+          "bgm": "story-village"
+        },
+        {
+          "id": "t2-027",
+          "kind": "say",
+          "speaker": "카일",
+          "text": "{플레이어}(과)와 배틀하다니, 두근두근했어."
+        },
+        {
+          "id": "t2-028",
+          "kind": "say",
+          "speaker": "카일",
+          "text": "다음 주에 있을 내 리그 등록전도 열심히 할게...!"
+        },
+        {
+          "id": "t2-029",
+          "kind": "say",
+          "speaker": "카일",
+          "text": "기다려, 트레이너. 리그 결승에서 널 만날거야."
+        },
+        {
+          "id": "t2-030",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "물론 그건 카일이 승급전을 붙었을 때 이야기지만!"
+        },
+        {
+          "id": "t2-031",
+          "kind": "say",
+          "speaker": "유리",
+          "text": "...오로라, 뇌를 거치고 말하는 습관을 길러."
+        },
+        {
+          "id": "t2-032",
+          "kind": "say",
+          "speaker": "카일",
+          "text": "아, 참. {플레이어}에게 줄 게 있어."
+        },
+        {
+          "id": "t2-033",
+          "kind": "give",
+          "reward": {
+            "kind": "item",
+            "item": "@스타터타입도구",
+            "amount": 1
+          },
+          "popup": true
+        },
+        {
+          "id": "t2-034",
+          "kind": "say",
+          "speaker": "카일",
+          "text": "장착시키면 포켓몬의 기술 위력을 올려주는 도구야. 나보다는 {플레이어}(이)가 쓰는 게 더 나을 것 같아서."
+        },
+        {
+          "id": "t2-035",
+          "kind": "say",
+          "speaker": "카일",
+          "text": "그럼 다음에 보자! 내 승급전 응원해줘, 트레이너!"
+        },
+        {
+          "id": "t2-036",
+          "kind": "goto",
+          "label": "마을끝"
+        },
+        {
+          "id": "t2-037",
+          "kind": "label",
+          "name": "유리전"
+        },
+        {
+          "id": "t2-038",
+          "kind": "battle",
+          "opponent": "유리",
+          "opponentCharacter": "유리",
+          "team": [
+            {
+              "species": "0133",
+              "level": 5,
+              "nature": "careful",
+              "ability": "adaptability",
+              "moves": [
+                "tackle",
+                "growl"
+              ],
+              "item": null,
+              "iv": 31,
+              "gender": "female",
+              "shiny": false
+            }
+          ],
+          "player": "starter",
+          "count": 1,
+          "map": "마을",
+          "bgm": "league-battle",
+          "exp": true,
+          "noFatigue": true,
+          "friendship": true,
+          "variable": "friendBattle"
+        },
+        {
+          "id": "t2-039",
+          "kind": "bgm",
+          "bgm": "story-village"
+        },
+        {
+          "id": "t2-040",
+          "kind": "say",
+          "speaker": "유리",
+          "text": "제법인걸. 괜히 리그 트레이너가 된 게 아니네."
+        },
+        {
+          "id": "t2-041",
+          "kind": "say",
+          "speaker": "유리",
+          "text": "우선 다친 포켓몬의 치료부터 하자. 그리고 이걸 받아."
+        },
+        {
+          "id": "t2-042",
+          "kind": "give",
+          "reward": {
+            "kind": "item",
+            "item": "@스타터타입도구",
+            "amount": 1
+          },
+          "popup": true
+        },
+        {
+          "id": "t2-043",
+          "kind": "say",
+          "speaker": "유리",
+          "text": "장착시키면 포켓몬의 기술 위력을 올려주는 도구야."
+        },
+        {
+          "id": "t2-044",
+          "kind": "say",
+          "speaker": "유리",
+          "text": "사양 말고 그냥 받아. 아버지가 체육관 관장이라 도구는 남아돌거든."
+        },
+        {
+          "id": "t2-045",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "저건 그냥 유리가 부끄러워서 하는 말이야, {플레이어}!"
+        },
+        {
+          "id": "t2-046",
+          "kind": "say",
+          "speaker": "유리",
+          "text": "입 다물어, 오로라."
+        },
+        {
+          "id": "t2-047",
+          "kind": "say",
+          "speaker": "유리",
+          "text": "그럼 다음에 보자. 적어도 지금보단 나은 전술을 갖춰오길 바랄게."
+        },
+        {
+          "id": "t2-048",
+          "kind": "label",
+          "name": "마을끝"
+        },
+        {
+          "id": "t2-049",
+          "kind": "fade",
+          "mode": "out",
+          "ms": 800
+        },
+        {
+          "id": "t2-050",
+          "kind": "setDate",
+          "day": 0,
+          "period": "낮",
+          "label": "튜토리얼"
+        },
+        {
+          "id": "t2-051",
+          "kind": "scene",
+          "scene": "home"
+        },
+        {
+          "id": "t2-052",
+          "kind": "bgm",
+          "bgm": "home"
+        },
+        {
+          "id": "t2-053",
+          "kind": "dateBanner",
+          "season": "",
+          "text": "튜토리얼"
+        },
+        {
+          "id": "t2-054",
+          "kind": "rule",
+          "rules": {
+            "noInjury": true,
+            "healNoTurn": true
+          }
+        },
+        {
+          "id": "t2-055",
+          "kind": "checkpoint",
+          "name": "목장",
+          "restore": "home"
+        },
+        {
+          "id": "t2-056",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "{플레이어}!",
+          "effect": "jump"
+        },
+        {
+          "id": "t2-057",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "목장을 이용하는 법에 대해 소개해줄게!"
+        },
+        {
+          "id": "t2-058",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "{플레이어}네 집 목장이지만, 2년 간 여기서 알바를 뛰었던 내가 더 잘 알지!"
+        },
+        {
+          "id": "t2-059",
+          "kind": "ranchReady",
+          "animal": "miltank"
+        },
+        {
+          "id": "t2-060",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "가장 먼저 밀탱크에게서 튼튼밀크를 짜는 법을 알려줄게."
+        },
+        {
+          "id": "t2-061",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "맵을 클릭하고 끌어서 왼쪽에 있는 울타리 쪽으로 가봐."
+        },
+        {
+          "id": "t2-062",
+          "kind": "waitFor",
+          "text": "화면을 누른 채 끌어서 왼쪽 울타리(밀탱크) 쪽으로 이동하세요.",
+          "until": {
+            "kind": "event",
+            "event": "home-pan"
+          },
+          "allow": [
+            "#dev-home-screen .dev-home-world"
+          ],
+          "deny": [
+            ".dev-home-mon",
+            ".home-bubbles"
+          ]
+        },
+        {
+          "id": "t2-063",
+          "kind": "guide",
+          "text": "밀탱크 위의 말풍선을 클릭하세요.",
+          "target": ".home-ranch-bubbles [data-product=\"milk\"]",
+          "allow": [
+            "#dev-home-screen .dev-home-world",
+            ".home-ranch-dock [data-product=\"milk\"]"
+          ],
+          "deny": [
+            ".dev-home-mon"
+          ],
+          "until": {
+            "kind": "event",
+            "event": "ranch-collect"
+          }
+        },
+        {
+          "id": "t2-064",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "어때, 간단하지? 튼튼밀크를 포켓몬에게 먹이면 피로도를 줄여줘."
+        },
+        {
+          "id": "t2-065",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "밀탱크는 홀수 일에만 우유를 생산하니까 잘 알아둬."
+        },
+        {
+          "id": "t2-066",
+          "kind": "checkpoint",
+          "name": "사파리",
+          "restore": "home"
+        },
+        {
+          "id": "t2-067",
+          "kind": "rule",
+          "rules": {
+            "safariMap": "map_01",
+            "safariSpecies": [
+              "0133",
+              "0417",
+              "0401",
+              "0194",
+              "0223"
+            ],
+            "safariFirstCatch": true,
+            "safariExitLocked": true
+          }
+        },
+        {
+          "id": "t2-068",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "다음은 사파리존으로 가볼까!"
+        },
+        {
+          "id": "t2-069",
+          "kind": "guide",
+          "text": "외출 탭을 클릭하세요.",
+          "target": ".home-menu-item[data-menu=\"outing\"] > .home-menu-button"
+        },
+        {
+          "id": "t2-070",
+          "kind": "guide",
+          "text": "사파리존을 누르세요.",
+          "target": ".home-menu-row[data-item=\"사파리존\"]"
+        },
+        {
+          "id": "t2-071",
+          "kind": "guide",
+          "text": "현재 갈 수 있는 장소는 야생의 들판 뿐입니다. [입장]을 누르세요.",
+          "target": "[data-map=\"map_01\"] [data-action=\"enter\"]",
+          "until": {
+            "kind": "appear",
+            "selector": ".safari-catch-menu"
+          }
+        },
+        {
+          "id": "t2-072",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "정말 넓은 장소지? 아니라고? 한번 둘러 봐!"
+        },
+        {
+          "id": "t2-073",
+          "kind": "system",
+          "text": "화면을 클릭하거나 터치한 채 끌어서 이동할 수 있습니다."
+        },
+        {
+          "id": "t2-074",
+          "kind": "system",
+          "text": "맵을 확대하거나 축소하려면 스크롤하세요."
+        },
+        {
+          "id": "t2-075",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "여기에는 5마리가 있는 것 같네. 괜찮아 보이는 친구 있어?"
+        },
+        {
+          "id": "t2-076",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "먹이를 쓰면 도망갈 확률이 줄어들고, 돌을 쓰면 잡기 쉬워지지만 도망갈 수도 있어!"
+        },
+        {
+          "id": "t2-077",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "포획을 시도할때는 몬스터볼을 클릭한 뒤 해당 포켓몬을 클릭해."
+        },
+        {
+          "id": "t2-078",
+          "kind": "waitFor",
+          "text": "자유롭게 포획을 시도해보세요.",
+          "until": {
+            "kind": "event",
+            "event": "safari-done"
+          },
+          "allow": [
+            "#safari-screen"
+          ],
+          "deny": [
+            "[data-safari-exit]"
+          ]
+        },
+        {
+          "id": "t2-079",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "볼을 다 썼네. 아쉬워라."
+        },
+        {
+          "id": "t2-080",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "일단 목장으로 돌아가자."
+        },
+        {
+          "id": "t2-081",
+          "kind": "rule",
+          "rules": {
+            "safariMap": "",
+            "safariSpecies": [],
+            "safariFirstCatch": false,
+            "safariExitLocked": false
+          }
+        },
+        {
+          "id": "t2-082",
+          "kind": "closeScreens"
+        },
+        {
+          "id": "t2-083",
+          "kind": "checkpoint",
+          "name": "배틀",
+          "restore": "home"
+        },
+        {
+          "id": "t2-084",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "하늘이 조금 어두워졌어. 보여?"
+        },
+        {
+          "id": "t2-085",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "목장은 낮, 황혼, 밤 이렇게 총 3턴으로 이루어져 있어."
+        },
+        {
+          "id": "t2-086",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "대부분의 행동은 턴을 소모하니까 잘 알아 둬."
+        },
+        {
+          "id": "t2-087",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "이번엔 배틀을 해보자."
+        },
+        {
+          "id": "t2-088",
+          "kind": "guide",
+          "text": "배틀 탭을 클릭하세요.",
+          "target": ".home-menu-item[data-menu=\"battle\"] > .home-menu-button"
+        },
+        {
+          "id": "t2-089",
+          "kind": "guide",
+          "text": "프리배틀을 클릭하세요.",
+          "target": ".battle-hub-overlay [data-action=\"free\"]"
+        },
+        {
+          "id": "t2-090",
+          "kind": "guide",
+          "text": "가장 첫 번째에 있는 초급 배틀 1단계를 클릭하세요.",
+          "target": "[data-tier=\"beginner-1\"]"
+        },
+        {
+          "id": "t2-091",
+          "kind": "system",
+          "text": "프리배틀은 한번에 3마리까지 포켓몬을 출전시킬 수 있습니다."
+        },
+        {
+          "id": "t2-092",
+          "kind": "system",
+          "text": "출전시킨 포켓몬의 수 만큼 야생 포켓몬의 수가 정해집니다."
+        },
+        {
+          "id": "t2-093",
+          "kind": "guide",
+          "text": "출전할 포켓몬을 고르고 [출전]을 누르세요.",
+          "target": ".sky-scene-backdrop [data-action=\"start\"]",
+          "allow": [
+            ".sky-mon-card",
+            ".tactics-dialog"
+          ]
+        },
+        {
+          "id": "t2-094",
+          "kind": "waitFor",
+          "until": {
+            "kind": "event",
+            "event": "free-battle-done"
+          },
+          "allow": [],
+          "deny": [
+            ".home-menu",
+            "[data-home-settings]",
+            "[data-home-hud-bag]",
+            "[data-home-hud-calendar]",
+            ".home-match"
+          ]
+        },
+        {
+          "id": "t2-095",
+          "kind": "checkpoint",
+          "name": "카지노",
+          "restore": "home"
+        },
+        {
+          "id": "t2-096",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "굉장했어! 야생 포켓몬은 엄청나게 난폭하구나."
+        },
+        {
+          "id": "t2-097",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "벌써 밤이 됐네."
+        },
+        {
+          "id": "t2-098",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "{플레이어}, 너 돈 필요하지?"
+        },
+        {
+          "id": "t2-099",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "아르바이트를 해서 돈을 벌 수도 있지만, 그건 좀 시시하잖아?"
+        },
+        {
+          "id": "t2-100",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "우리 카지노 가자!",
+          "effect": "jump"
+        },
+        {
+          "id": "t2-101",
+          "kind": "rule",
+          "rules": {
+            "arenaSponsor": 1000,
+            "arenaSponsorName": "오로라"
+          }
+        },
+        {
+          "id": "t2-102",
+          "kind": "guide",
+          "text": "외출 탭을 눌러 카지노를 클릭하세요.",
+          "target": ".home-menu-item[data-menu=\"outing\"] > .home-menu-button"
+        },
+        {
+          "id": "t2-103",
+          "kind": "guide",
+          "text": "카지노를 클릭하세요.",
+          "target": ".home-menu-row[data-item=\"카지노\"]"
+        },
+        {
+          "id": "t2-104",
+          "kind": "guide",
+          "text": "지하 투기장을 클릭하세요.",
+          "target": "[data-casino=\"arena\"]",
+          "until": {
+            "kind": "appear",
+            "selector": ".arena-screen .arena-start"
+          }
+        },
+        {
+          "id": "t2-105",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "야호! 나 여기 너무 좋아!",
+          "effect": "jump"
+        },
+        {
+          "id": "t2-106",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "두 포켓몬 중 이길 것 같은 포켓몬에 돈을 걸고, 이기면 돈을 받는거야. 간단하지?"
+        },
+        {
+          "id": "t2-107",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "특별히 오늘 판돈은 내가 내줄게. 너의 운을 시험해보라고, {플레이어}."
+        },
+        {
+          "id": "t2-108",
+          "kind": "waitFor",
+          "text": "레드팀과 블루팀 중 한쪽을 선택하세요.",
+          "until": {
+            "kind": "appear",
+            "selector": ".arena-card.is-picked"
+          },
+          "allow": [
+            ".arena-pick",
+            ".arena-info"
+          ]
+        },
+        {
+          "id": "t2-109",
+          "kind": "guide",
+          "text": "[예측 시작]을 누르세요.",
+          "target": ".arena-start",
+          "allow": [
+            ".arena-pick",
+            ".arena-step",
+            ".arena-info"
+          ]
+        },
+        {
+          "id": "t2-110",
+          "kind": "waitFor",
+          "until": {
+            "kind": "event",
+            "event": "arena-done"
+          },
+          "allow": [],
+          "deny": [
+            ".home-menu",
+            "[data-home-settings]",
+            "[data-home-hud-bag]",
+            "[data-home-hud-calendar]",
+            ".home-match"
+          ]
+        },
+        {
+          "id": "t2-111",
+          "kind": "branch",
+          "variable": "@arena-done",
+          "cases": [
+            {
+              "value": "win",
+              "label": "카지노승"
+            },
+            {
+              "value": "draw",
+              "label": "카지노무"
+            }
+          ],
+          "otherwise": "카지노패"
+        },
+        {
+          "id": "t2-112",
+          "kind": "label",
+          "name": "카지노패"
+        },
+        {
+          "id": "t2-113",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "완전 대박이었다! 짱 재밌었어!"
+        },
+        {
+          "id": "t2-114",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "돈은 다 잃었지만."
+        },
+        {
+          "id": "t2-115",
+          "kind": "goto",
+          "label": "카지노끝"
+        },
+        {
+          "id": "t2-116",
+          "kind": "label",
+          "name": "카지노승"
+        },
+        {
+          "id": "t2-117",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "완전 대박이었다! 짱 재밌었어!",
+          "effect": "jump"
+        },
+        {
+          "id": "t2-118",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "게다가 돈까지 땄잖아! {플레이어}, 너 운 좋은데?"
+        },
+        {
+          "id": "t2-119",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "딴 돈은 전부 네 거야. 오늘만 특별히!"
+        },
+        {
+          "id": "t2-120",
+          "kind": "goto",
+          "label": "카지노끝"
+        },
+        {
+          "id": "t2-121",
+          "kind": "label",
+          "name": "카지노무"
+        },
+        {
+          "id": "t2-122",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "무승부라니, 이런 것도 있구나!"
+        },
+        {
+          "id": "t2-123",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "돈은 그대로지만 짱 재밌었어!"
+        },
+        {
+          "id": "t2-124",
+          "kind": "label",
+          "name": "카지노끝"
+        },
+        {
+          "id": "t2-125",
+          "kind": "rule",
+          "rules": {
+            "arenaSponsor": 0,
+            "arenaSponsorName": ""
+          }
+        },
+        {
+          "id": "t2-126",
+          "kind": "checkpoint",
+          "name": "센터",
+          "restore": "home"
+        },
+        {
+          "id": "t2-127",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "카지노는 턴을 소모하지 않는 대신 하루에 한번만 올 수 있으니까, 자주 놀러 와."
+        },
+        {
+          "id": "t2-128",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "밤도 늦었으니 슬슬 마지막 안내를 해야겠네."
+        },
+        {
+          "id": "t2-129",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "포켓몬들이 잔뜩 지쳐있을테니 회복을 시켜주자."
+        },
+        {
+          "id": "t2-130",
+          "kind": "guide",
+          "text": "운영 탭을 누르고 포켓몬센터를 클릭하세요.",
+          "target": ".home-menu-item[data-menu=\"manage\"] > .home-menu-button"
+        },
+        {
+          "id": "t2-131",
+          "kind": "guide",
+          "text": "포켓몬센터를 클릭하세요.",
+          "target": ".home-menu-row[data-item=\"포켓몬센터\"]"
+        },
+        {
+          "id": "t2-132",
+          "kind": "guide",
+          "text": "회복 탭을 클릭하세요.",
+          "target": "[data-action=\"center-heal\"]"
+        },
+        {
+          "id": "t2-133",
+          "kind": "waitFor",
+          "text": "회복할 포켓몬을 고르고 [회복하기]를 누르세요.",
+          "until": {
+            "kind": "event",
+            "event": "heal-done"
+          },
+          "allow": [
+            ".center-panel",
+            ".center-heal-scene"
+          ],
+          "deny": [
+            "[data-action=\"center-close\"]",
+            "[data-action=\"center-back\"]",
+            "[data-action=\"center-upgrade\"]",
+            "[data-action=\"center-hospital\"]",
+            "[data-action=\"hospital\"]"
+          ]
+        },
+        {
+          "id": "t2-134",
+          "kind": "closeScreens"
+        },
+        {
+          "id": "t2-135",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "포켓몬에게 피로도가 많이 쌓일수록 부상 위험이 올라가."
+        },
+        {
+          "id": "t2-136",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "부상을 당하면 3턴 동안 입원을 해야하니까, 그럴 일이 없도록 제때 회복시켜주자."
+        },
+        {
+          "id": "t2-137",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "목장 소개는 여기까지야."
+        },
+        {
+          "id": "t2-138",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "너라면 챔피언도 노려볼 수 있을 거라고 생각해. 아마도?"
+        },
+        {
+          "id": "t2-139",
+          "kind": "say",
+          "speaker": "오로라",
+          "text": "그럼 열심히 해 봐, {플레이어}!",
+          "effect": "jump"
+        },
+        {
+          "id": "t2-140",
+          "kind": "rule",
+          "rules": {
+            "noInjury": false,
+            "healNoTurn": false
+          }
+        },
+        {
+          "id": "t2-141",
+          "kind": "nextDay"
+        },
+        {
+          "id": "t2-142",
+          "kind": "end"
+        }
+      ]
+    }
+  ]
+}

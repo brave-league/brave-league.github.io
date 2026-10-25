@@ -40,6 +40,9 @@
   document.querySelector('.center-row.is-heal')?.click();
   await wait(120);
   document.querySelector('[data-action="center-heal-selected"]')?.click();
+  await wait(3250);
+  document.querySelector('[data-action="center-heal-done"]')?.click();
+  await wait(1200);
   await wait(2000);
   const after = window.__pbl.career;
   const checks = {

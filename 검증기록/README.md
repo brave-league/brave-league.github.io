@@ -5,6 +5,87 @@
 
 루트에 흩어져 있던 것을 2026-10-17 에 모았다 (루트에는 `index.html`·`package.json`·`package-lock.json`·`tsconfig.json`·`vite.config.ts`·`.gitignore` 만 남긴다).
 
+## 2026-10-25 스토리 시스템 · 튜토리얼2 · 스토리 생성기
+
+- **전체 흐름 probe** `probe/tutorial2-flow.setup.js` — 새 세이브 → 시험(배속 저장 누수 `speedDoesNotSaveRentals`) → 마을(`promotionBeforeVillage`·`villageBackdrop`·`firstLine`·`threeCards`·`cardSprites`) → 카일 1:1 배틀(`friendBattle1v1`·`friendMap`) → 목탄(`starterTypeItem`) → 봄 0일(`tutorialDay`·`hudLabel`·`noNewsOnTutorialDay`·`milkReady`) → 가이드 차단(`guardBlocksMenu`) → 지도 끌기(`dragAdvances`) → 튼튼밀크(`milkCollected`) → 사파리(`safariFixed`·`safariExitLocked`·`firstCatchForced`·`safariTurn`) → 프리배틀(`titleBlocked`·`freeBattleNight`·`noInjury`) → 카지노(`sponsorNoDeduct`·`casinoBranch`·`casinoMoney`) → 센터(`centerCloseBlocked`·`healNoTurn`·`centerClosedByStory`) → 봄 1일(`day1`·`storyDone`·`rulesReset`·`newsAfterStory`). 배틀은 `game.step()`을 직접 돌려 빨리 끝낸다.
+  - 실행: `PBL_SHOW_LOGIN=1 npx electron scripts/shot-main.cjs 검증기록/probe/tutorial2-flow.png 1280 720 검증기록/probe/tutorial2-flow.setup.js 1500` (게스트 세이브를 지우고 시작한다. 3~5분).
+- 인앱 브라우저 수동 확인(같은 흐름 + 이어하기·시험 재시작·카지노 승리 분기·스토리 생성기 편집/검사/미리보기/캐릭터 올리기, 'home' 발동 스토리가 뉴스보다 먼저)은 `인수인계/README.md` 맨 위 절에 적었다.
+
+## 2026-10-25 전투 튜토리얼 (새 세이브 1회)
+
+- **흐름**: 스타터 선택 직후 **짧은 페이드아웃/페이드인**(0.22s)으로 잡다한 화면이 비치지 않게 전환 → **목장을 열지 않고** 어두운 `기본.png` 맵 배경 위에서 시험관 대화와 `league-battle` 브금으로 시작(대사 3페이지: 인사 → 시험 안내 → **"배틀은 포켓몬들에게 맡기는 식으로 진행되며, 트레이너는 교체에만 관여할 수 있습니다."**) → 대여 6마리 VS(친선전 재사용, 튜토리얼 모드)에서 **3마리 선택(작전은 선택 사항 안내만)** → 3v3 단판(**기본 맵**, 끝나면 원래 맵 복원) → 교체 쿨타임 링 설명(시간 정지) → **상성 교체 실습**(멈춘 채 벤치 카운터로 교체) → 자유 진행 → 결과 대화(**71점 합격 고정**) → 암전 → 목장 → 주니어 승급 팝업.
+- **대여 저장 안 함 (2026-10-25 버그 수정)**: 대여 6마리는 `activeCareer` 메모리에만 두고 **세이브에 쓰지 않는다**. 튜토리얼 도중 앱을 끄고 다시 접속해도 대여 5마리가 목장에 남지 않고 스타터 1마리만 남는다. 완료 시점에 스타터만 남긴 최종 세이브를 쓴다. probe `rentalsNotSaved`·`starter-flow saved`로 확인.
+- **대사창 (2026-10-25)**: 스타터의 `목장으로`는 **`다음으로`**로 바뀌었고(튜토리얼로 진행), 대사창 UI는 **1.3배**(`transform: scale(1.3)`, 폭 980→실효 1274px). **높이는 고정 150px(실효 195px)**이라 텍스트 줄 수가 달라져도 크기가 같고, 화면 아래(16px)에 붙인다. 대사 텍스트는 **24px Galmuri9(얇게)**, `시험관` 이름표는 왼쪽 위 **26px(2배)**. elete 캐릭터는 **테두리·틀 없이** 대사창과 안 겹치게 창 위에 올리고(하단만 창 테두리에 닿음, `object-fit: contain`) 실측 **504px**. 오른쪽 아래 노란 삼각형이 위아래로 둥실.
+- **무한 로딩 수정 (2026-10-25)**: 출전을 `switchScreen` 로딩 막으로 감싸서 설명 창이 막에 가려지던 문제를 없앴다. 튜토리얼 배틀은 막 없이 시작하고, VS 화면이 팀 로딩을 가린 뒤 바로 닫힌다. probe `noLoadingCurtain`으로 확인.
+- **대여 반납**: 시험 후 스타터만 남는다(`owned=1`). `flags.tutorialDone` 저장, 도중 종료 시 다음 접속엔 목장에서 시작(스킵).
+- **시험관 3마리**: 파이리/꼬부기/이상해씨로 고정하고, **플레이어가 1번으로 고른 포켓몬에게 가장 유리한 타입**을 리드로 낸다(`typeAdvantageScore`). 리드는 변화기만 써서 실습이 안전하고, 교체 안내는 플레이어가 고른 팀에서 시험관 리드에게 가장 유리한 벤치를 계산해 추천한다.
+- **배틀 시작 (2026-10-25 수정)**: 시작 직후에는 아무것도 막지 않고 배틀을 그대로 보여 준다. **교체 쿨타임이 끝나 교체 가능해질 때** 시간을 멈추고 링 설명 → 교체 실습을 띄운다. 교체하지 않으면 20초 뒤 풀어 주고, 그 전에 배틀이 끝나면 설명을 건너뛴다.
+- **가이드 배너 레이어**: `z-index`를 1350(작전 팝업 1400보다 아래)로 낮추고, 작전 팝업이 열려 있으면 배너를 숨겨 팝업을 가리지 않는다.
+- **화면 노출 방지 (2026-10-25)**: 인트로 대화가 끝나도 VS 화면을 붙일 때까지 어두운 `기본` 맵 backdrop을 유지하고, `screen.show()` 직후 같은 작업에서 걷는다. 모듈 로딩·화면 생성 사이에 dev 배틀시뮬레이터가 0.몇 초 비치던 문제를 없앴다(probe `noUncoveredFrame`).
+- **시간 정지**: 프레임 루프가 `tutorialHold` 동안 `accumulator`를 버려 게임 틱이 멈춘다. 교체는 `requestSwitch`가 즉시 처리되므로 멈춘 채 실습이 된다. 항복 버튼은 튜토리얼 배틀에서 숨긴다.
+- 코드: `src/app/tutorial.ts`, `src/ui/tutorialDialog.ts`·`.css`(대화창·배너·`tutorial-backdrop`), `src/ui/friendlyScreen.ts`(`tutorial` 옵션), `src/main.ts`(`runTutorial`·`runTutorialBattle`·`tutorialHold`, 맵은 `기본`으로 바꿨다 복원).
+- 검증: `tutorial-intro` 25 · `tutorial-pick` 17 · `tutorial-battle` 22 · `starter-flow` 34(다음으로→튜토리얼 진입·튜토리얼 중 세이브 1마리), `typecheck`·`build`. 캡처 `tutorial-intro.png`·`tutorial-pick.png`·`tutorial-explain.png`·`tutorial-practice.png`·`tutorial-battle.png`·`starter-flow.png`.
+
+## 2026-10-25 전투 HUD 정리 · BGM 단일 재생
+
+- **조작 안내 제거**: 배틀 화면 타이머 아래에 그리던 흰색 안내 문구(`교체: 옆줄 아이콘을…`, `R 다시 시작…`, F1 카메라 정보)를 `renderer.ts`에서 전부 삭제했다. 해당 그리기 코드·`HELP_Y`·`drawCameraInfo`도 없앴다.
+- **교체 실습 안내**: "N번 벤치의 ㅇㅇ을/를 **맵(필드)에 끌어다 놓아** 교체하세요."로 바꿨다. 교체가 감지되면 **3초 대기 없이 즉시** 전투를 재개한다(`tutorialHold = false`, 성공 배너 제거). probe `resumedAfterSwitch`·`noTutorialHint`.
+- **교체 링 가시성**: 링 위 시간초/문구에 `-webkit-text-stroke: 3u #000` + `paint-order: stroke fill`로 검정 테두리를 둘렀다(`#stage .strip-cd-text`).
+- **작전명 표시 제거**: 기술 패널 윗줄에서 `〔붙어서〕`처럼 특성 옆에 붙던 작전명을 없앴다(`movePanel`의 `headKey`·`tail`). 발버둥 안내(`PP 없음 (발버둥)`)만 남는다.
+- **VS 승리 보상 제거**: 친선전 VS 하단 오른쪽의 `승리 보상 1,000 G` 표시를 삭제했다. `FriendlyScreen` 공용이라 **튜토리얼·친선전·리그·결승** 모두 적용된다(가운데 출전 버튼 자리는 빈 칸으로 유지).
+- **항복 버튼**: 오른쪽 사이드바 위쪽 빈 자리(`top:132px`, 오른쪽 끝)로 올리고 **100×44px·18px**로 키웠다. 튜토리얼 배틀에서는 기존대로 숨긴다.
+- **일요일 잠금**: `HOLIDAY_BLOCKED_MENUS`에 `battle`을 추가해 일요일에는 **배틀·외출 탭이 모두 흑백 잠금**된다. 눌렀을 때 팝업 제목·본문을 `일요일에는 배틀과 외출을 할 수 없습니다!`로 바꿨다.
+- **BGM 단일 재생**: `sound.playBgm`이 새 요청 때 이전 곡을 **무조건 즉시 pause**하고, `bgmToken`으로 늦게 도착한 이전 요청이 새 곡을 덮지 않게 했다. 새 카테고리에 파일이 없으면 이전 곡을 멈춘 채 **침묵**한다(이전 BGM이 계속 나던 홈/프리배틀 버그 수정). `stopBgm`도 토큰을 올린다.
+- 검증: `tutorial-battle` 23(끌어다 놓기 안내·즉시 재개·검정 테두리 포함) · `tutorial-pick` 18(승리 보상 없음) · `find-tactics-label` 5(작전명 없음·항복 위치/크기) · `holiday-block` 7(배틀·외출 잠금·문구) · `bgm-single` 5(동시 재생 ≤1·이전 곡 pause·새 요청·파일 없음이면 침묵) · `typecheck`·`build`. 캡처 `tutorial-practice.png`(안내문 제거·검정 테두리)·`tutorial-pick.png`(보상 제거)·`holiday-block.png`·`bgm-single.png`.
+
+## 2026-10-25 변화기 효과음 통일
+
+- `SOUND_CATEGORIES`에 SFX **`변화기`**(id `status`)를 신설했다. 개발자 모드 `효과음 (SFX)` 탭에 카드가 생기고, 기본은 파일이 없어 **무음**이다(manifest에 `sfx:status` 없음).
+- `sound.playMoveSfx(type, category)`가 `category === 'Status'`면 **타입과 무관하게 `playSfx('status')` 하나**만 쓴다. 배틀 시작 콜백이 기술의 `category`를 넘긴다.
+- 검증: `status-sfx` 5(카테고리 존재·기술효과음 탭에 없음·기본 무음·상태 기술 단일 사운드·타입 기술 비변화기), `typecheck`·`build`.
+
+## 2026-10-25 배틀 교체 쿨타임 링형
+
+- 기존 사이드바 맨 아래의 `교체` 10px + 6px 바 + 12px 초를 **58px 원형 링**으로 바꿨다. 사이드바 폭 100px 안에서 링은 84px 칸 가운데, 아래쪽에 놓인다.
+- 남은 초(`4.6초`)는 **링 위에 19px**로 표시한다. `교체 가능`이면 같은 자리에 **15px 금색 텍스트**, 링은 초록으로 가득 찬다. `교체 불가`는 빨간 링·빨간 텍스트, `고르세요`는 기존처럼 표시한다.
+- `src/ui/teamBar.ts`가 채움 비율을 `--cd`(0~100)로도 넘기고, `index.html`의 `#stage .strip-cooldown` 규칙이 `conic-gradient` 링을 그린다. 기존 `strip-cd-fill` 높이 바는 링 모드에서 숨긴다.
+- 검증: 왼쪽 4.6초·오른쪽 교체 가능 상태를 한 화면에 캡처. 링 58×58, 텍스트 19px, 텍스트가 링 위, 사이드바(100px) 안, 준비 텍스트 금색(`rgb(245,196,81)`) 확인. `typecheck`·`build` 통과.
+- 캡처: `switch-hud-ring.png`(최종), `switch-hud-b.png`(링 후보), `switch-hud-c.png`(배너 후보). 후보 스크립트 `switch-hud-ring.setup.js`.
+
+## 2026-10-25 개체별 작전 (커리어) · 선택 화면 [작전] 버튼
+
+- **세이브**: `OwnedPokemon.tactics?: Tactics` 추가. `normalizeOwned()`가 없거나 잘못된 값을 `맡김·맡김·보통`으로 보정하므로 옛 세이브도 그대로 열린다. `src/shared/types.ts`·`src/game/tactics.ts`·`src/app/career.ts`.
+- **포켓몬 목록**: 상세 버튼 줄에 `작전` 추가 → `TacticsForm`(3축 버튼·선택지 설명·기본값·저장) 모달. 저장은 `setOwnedTactics()`가 `OwnedPokemon.tactics`에 남기고, 상세에 `작전: 붙어서 · 큰 기술 · 신중` 요약을 보여 준다. `src/app/tacticsEdit.ts`·`src/ui/tacticsForm.ts`·`src/ui/pokemonListScreen.ts`·`src/main.ts`.
+- **모든 배틀 적용**: `buildOfOwned()`가 `mon.tactics`를 `Build.tactics`로 넘기고, 커리어 배틀은 `main.ts`의 `pickOf()` 한 곳을 거치므로 프리배틀·친선전·타이틀매치·리그 결승에 자동 적용된다. 기본값이면 예전 AI와 똑같이 움직인다.
+- **개발 선택 화면**: `pick-card` 오른쪽 끝에 `[작전]` 버튼(`.pick-tactics-button`)을 추가했다. 누르면 아래 작전 탭으로 이동한다. 작전은 그 팀원의 `Build.tactics`에 남아 **탭·포켓몬을 바꿔도, 배틀을 시작해도 유지**된다. `src/ui/selectScreen.ts`·`index.html`.
+- **프리배틀·타이틀매치·친선전/리그 출전 화면**: 각 포켓몬 카드 안 오른쪽 끝에 `[작전]`을 넣었다(카드가 `<div role=button>`). 누르면 공용 `.tactics-dialog` 팝업이 열리고, 저장하면 `OwnedPokemon.tactics`에 남아 다음에도 유지된다. 텍스트 영역은 버튼 폭만큼 줄어들며 말줄임되어 겹치지 않는다. `src/ui/tacticsDialog.ts`·`battleLobby.ts`·`titleMatchScreen.ts`·`friendlyScreen.ts`.
+- **친선전/리그 화면 레이아웃 (2026-10-25)**: 트레이너 프로필을 화면 끝(왼쪽 20px·오른쪽 20px)에 88px로 키우고 이름을 아이콘 옆에 30px로 표시. 카드의 `[작전]`은 초상화 왼쪽 아래. 하단은 `나가기`를 빼고 게이지+`스쿼드 바꾸기`를 왼쪽 400px 카드 폭에 맞췄다(게이지 글자 12px). `오늘 출전할 수 있습니다` 성공 문구는 숨기고, 리그 이름 중복(`주니어 리그 리그`)을 고쳤다.
+- 검증: `career-tactics` 11 · `select-tactics-button` 13 · `free-battle-tactics` 14 · `title-tactics` 11 · `friendly-screen` 39 · `typecheck`·`build`. 캡처 `career-tactics.png`, `select-tactics-button.png`, `free-battle-tactics.png`, `title-tactics.png`, `friendly-screen.png`.
+
+## 2026-10-25 HUD 바로가기 · 운영 메뉴에서 일정 제거
+
+- **가방 바로가기**: 왼쪽 위 설정 톱니바퀴(54px) 아래 10px, 가운데 맞춤으로 `backpack2.webp` 48px 아이콘을 두고, 누르면 가방(`.bag-overlay`)이 열린다. `src/ui/devHomeScreen.ts` `createHudShortcuts`.
+- **일정 아이콘**: HUD 왼쪽에 `calander.webp`를 두고 달력의 흰 부분에 `일정` 글자(17px)를 얹었다. 누르면 기존 21일 달력(`ScheduleScreen`)이 열린다.
+- **운영 메뉴**: `일정`을 빼서 5칸(순위표·뉴스·포켓몬센터·목장·알 부화장)이 됐고 패널은 `expanded_5`를 쓴다. `src/ui/homeMenu.ts`.
+- 두 아이콘은 **플레이어 목장에만** 만든다(개발 홈은 커리어 세이브가 없어 열 대상이 없다).
+- 검증: `hud-shortcuts` 13 · `home-menu` 23 · `manage-hatchery-split` 8(5칸·일정 없음·`expanded_5`), `typecheck`·`build`. 캡처 `hud-shortcuts.png`, `home-menu.png`, `manage-hatchery-split.png`.
+
+## 2026-10-25 버그 수정
+
+- **탐험 정보창**: 카드의 `overflow:hidden`에 물음표 툴팁이 잘리던 문제를 고쳤다. 카드를 넘쳐 표시하고, 클릭·Enter로 고정/해제, 바깥 클릭·Esc·포커스 이동 시 닫힌다. `exploration-tooltip-final.png`.
+- **목장 생산 말풍선**: 말풍선을 가축 DOM 밖 전용 레이어(`z-index:100000`)로 옮겨 울타리·다른 포켓몬 위에 보이게 했다. `pointerdown preventDefault`를 제거해 실제 클릭으로 수령된다. `ranch-home-final.png`.
+- **가방**: 1200×690으로 확대하고 설명을 14px 줄바꿈(말줄임 제거)으로 표시. 상단 카테고리 탭은 40px 높이·17px 글자로 키웠다. 기본 탭을 `모두`, 정렬을 `최신순`으로 두어 최근에 들어온 아이템부터 바로 보인다. `bag-all-recent-final.png`.
+- **포켓몬 정보**: `hospitalTurns > 0`이면 이름 옆에 분홍 `입원중` 태그. `mon-info-hospital-final.png`.
+- **사파리 초상화**: 스프라이트 로드 실패 Promise가 `artCache`에 null로 남아 이후에도 초상화로 굳던 경로를 고쳤다. 실패 시 캐시를 지우고 3회(짧은 간격) + 2회(0.9/1.8초) 재시도하며, 끝까지 실패할 때만 초상화를 쓴다. 치코리타·지그제구리 포함 예시 로드는 정상, 현재 사파리 5마리 화면 fallback 0. `safari-sprite-fallback-final.png`.
+- **친선전 잠금**: 일요일→월요일처럼 턴이 넘어간 직후 `refreshMatchDay()`를 호출해, 다른 탭에 다녀오지 않아도 외출 잠금이 즉시 풀린다. `friendly-monday-unlock-final.png`.
+- **배틀 업그레이드**: 중급·고급 배틀 해금 업그레이드 카드를 삭제했다. 중급/고급은 슈퍼/하이퍼 승급으로만 열리고, 업그레이드에는 `효율적인 싸움`만 남는다.
+- **정상 퇴원**: `pendingNormalDischarges` 대기열을 추가해 입원 기간이 끝나면 `퇴원했습니다!` 팝업을 띄운다(조기 퇴원은 기존 문구 유지). `normal-discharge-final.png`.
+- **회복 연출**: 회복 선택 후 `hospital.png` 센터 배경 위에서 3초 진행 바를 보여 주고, 닫기를 눌러야 1턴이 넘어간다. 훈련 결과창과 같은 전체 화면 방식이며, 같은 날이면 센터로 돌아오고 날짜가 바뀌면 목장으로 돌아온다. `center-heal-scene-final.png`.
+- **홈 포지션**: 드래그로 정한 플레이어 목장 위치를 개체 id별 `localStorage(pbl-player-home-positions-v1)`에 저장한다. 배틀·사파리·상자에 다녀와 `refreshPartners`가 다시 그려도 위치가 유지된다. `home-position-persist-final.png`.
+- **운영 메뉴 분리**: `알 부화장`을 `목장` 화면의 탭에서 빼고 운영 하위 메뉴의 별도 항목으로 옮겼다. 목장 화면은 목장 동물만, 알 부화장 화면은 둥지·업그레이드만 보여 주며 안쪽 탭 바는 없앴다. 당시 운영 메뉴가 6칸이 되어 `expanded_6` 패널을 기존 그림의 흰 줄을 복제해 만들고(늘리기 없음) `skyArt.ts`·서비스워커 캐시에 추가했다. **2026-10-25에 일정을 빼 5칸이 됐다**(위 HUD 바로가기 절). `manage-hatchery-split-final.png`.
+- **뉴스 초상화**: 뉴스의 주인공 초상화를 300×300 정사각 프레임 + `object-fit: cover`(상단 기준)로 잘라 순위표 프로필처럼 표시한다. `news-portrait-square-final.png`.
+- 최근 검증: `exploration-tooltip-fix` 6, `bag-all-recent` 9, `mon-info-hospital` 5, `news-portrait-square` 5, `friendly-monday-unlock` 6, `normal-discharge` 11, `center-heal-scene` 14, `home-position-persist` 5, `safari-sprite-fallback` 전 항목(300마리 규칙·fallback 0), `center-ui` 19, `center-turn` 5, `center-heal-batch` 6, `early-discharge` 13, `egg-hatch` 8, `exploration-return` 15, `battle-hub-ui` 12, `fatigue-costs` 7, `promotion-logic` 7, `ranch-home` 12, `ranch-ui` 17, `hatchery-ui` 27, `manage-hatchery-split` 7, `typecheck`·`build`.
+
 ## 2026-10-24 변경 요약
 
 - **탐험**: 숲·동굴·화산 카드(그림/1·2·3일/알 확률), 탐사 장치(레어 4:유니크 1), 빠른 발걸음(날짜 전환 판정), 수분 보충(피로도 20→15/10/5), 냄새 탐지(+3/6/9%p). 귀환 팝업에 알 카드.

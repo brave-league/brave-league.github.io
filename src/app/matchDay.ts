@@ -24,8 +24,8 @@ export interface MatchDayInfo {
 
 /** 경기일 낮/황혼에 잠기는 스카이 메뉴 (턴을 쓰는 행동들) */
 export const MATCH_BLOCKED_MENUS = ['training', 'battle', 'outing'] as const;
-/** 일요일 휴일에는 외출만 잠근다 */
-export const HOLIDAY_BLOCKED_MENUS = ['outing'] as const;
+/** 일요일 휴일에는 배틀과 외출을 잠근다 (2026-10-25) */
+export const HOLIDAY_BLOCKED_MENUS = ['battle', 'outing'] as const;
 
 export function friendlyDoneKey(season: number, week: number): string {
   return `friendlyDone:${season}:${week}`;
@@ -84,6 +84,8 @@ export function matchDayBlocked(career: CareerSaveV1): boolean {
 
 /** 일요일 휴일인가 (외출 잠금) */
 export function isHoliday(career: CareerSaveV1): boolean {
+  // 요일 대신 글자를 붙인 특별한 날(튜토리얼 날 '봄 0일' 등, 2026-10-25 스토리)은 일요일 잠금이 없다.
+  if (career.player.dayLabel) return false;
   return weekdayOf(career.player.day) === '일';
 }
 

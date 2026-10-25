@@ -58,6 +58,7 @@
   document.querySelector('[data-action="battle-upgrade"]').click();
   await wait(100);
   checks.upgradeOpens = Boolean(document.querySelector('.upgrade-panel')) && document.querySelector('.battle-hub-title')?.textContent === '배틀 업그레이드';
+  checks.upgradeOnlyExp = document.querySelectorAll('.upgrade-cat').length === 1 && document.querySelector('.upgrade-cat strong')?.textContent === '효율적인 싸움';
   document.querySelector('[data-action="battle-back"]').click();
   await wait(100);
   checks.backToCards = document.querySelectorAll('.art-choice-card').length === 2;

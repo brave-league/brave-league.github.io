@@ -13,7 +13,6 @@ import { DATA } from '../game/data';
 import type { Game } from '../game/game';
 import { GENDER_SYMBOLS } from '../game/gender';
 import type { Pokemon, Side } from '../game/pokemon';
-import { tacticsLabel } from '../game/tactics';
 import { el } from './dom';
 
 /** 양쪽. index.html 의 .move-panel--left / --right 와 같은 순서 */
@@ -83,7 +82,7 @@ function slotsOf(p: Pokemon): SlotValue[] {
   }));
 }
 
-/** 윗줄에 얹을 글자 (이름·특성·도구·작전). 값이 같으면 다시 만들지 않는다. */
+/** 윗줄에 얹을 글자 (이름·특성·도구). 값이 같으면 다시 만들지 않는다. 작전명은 표시하지 않는다. */
 function headKey(p: Pokemon): string {
   return [
     p.name,
@@ -94,7 +93,6 @@ function headKey(p: Pokemon): string {
     p.item ?? '',
     p.usedItem ?? '',
     p.itemOff ? '1' : '0',
-    tacticsLabel(p.tactics) ?? '',
     p.spentMoves ? '1' : '0',
   ].join('|');
 }
@@ -170,14 +168,13 @@ export class MovePanel {
     this.refreshBoxes(panel, slots);
   }
 
-  /** 윗줄: 진영 색 막대 + 이름(성별) + 특성 + 지닌 도구 + 작전 지시 (캔버스 판과 같은 차례) */
+  /** 윗줄: 진영 색 막대 + 이름(성별) + 특성 + 지닌 도구 (캔버스 판과 같은 차례, 작전명은 표시하지 않는다) */
   private rebuildHead(panel: Panel, p: Pokemon): void {
     const spent = p.spentMoves !== null;
     const ability = p.ability ? DATA.abilities[p.ability]?.ko : null;
     // 일루전 중에는 흉내 내는 포켓몬의 이름만 보이고 특성은 감춘다.
     const name = p.disguise ? p.shownName : p.name;
     const held = p.item ?? p.usedItem;
-    const tactics = tacticsLabel(p.tactics);
 
     panel.head.replaceChildren(
       el('span', 'move-side'),
@@ -201,8 +198,8 @@ export class MovePanel {
       }
       panel.head.append(mark, label);
     }
-    // 기본값이 아닌 작전 지시와 발버둥 안내를 덧붙인다.
-    const tail = `${tactics ? `〔${tactics}〕` : ''}${spent ? `${tactics ? ' · ' : ''}PP 없음 (발버둥)` : ''}`;
+    // 발버둥 안내만 덧붙인다 (작전명은 특성 옆에 표시하지 않는다, 2026-10-25 사용자 지시).
+    const tail = spent ? 'PP 없음 (발버둥)' : '';
     if (tail) panel.head.append(el('span', 'move-tail', tail));
     panel.root.classList.toggle('spent', spent);
   }

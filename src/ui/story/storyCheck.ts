@@ -1,0 +1,242 @@
+// 스토리 검사 (2026-10-25, 스토리 생성기 '검사' 탭·저장 전 확인).
+// 없는 표지·체크포인트·캐릭터·표정·소리·맵·포켓몬·도구, 잘못된 선택자, 겹치는 id 를 찾는다.
+// error = 재생 중 멈추거나 엉뚱하게 흘러갈 것, warn = 재생은 되지만 의도와 다를 수 있는 것.
+import type { StoryCharacter, StoryDef, StoryStep, StoryUntil } from '../../app/story/storyTypes';
+
+export interface StoryIssue {
+  level: 'error' | 'warn';
+  storyId: string;
+  /** 스텝 번호 (0부터). 스토리 전체 문제면 null */
+  step: number | null;
+  message: string;
+}
+
+export interface StoryCheckContext {
+  stories: readonly StoryDef[];
+  characters: readonly StoryCharacter[];
+  bgm: ReadonlySet<string>;
+  sfx: ReadonlySet<string>;
+  maps: ReadonlySet<string>;
+  species: ReadonlySet<string>;
+  items: ReadonlySet<string>;
+}
+
+/** 게임이 알리는 사건 이름 (기다리기·가이드 '사건' 조건) */
+export const STORY_EVENTS: { id: string; ko: string }[] = [
+  { id: 'home-pan', ko: '목장 지도를 끌었다' },
+  { id: 'ranch-collect', ko: '목장 생산품을 받았다' },
+  { id: 'safari-done', ko: '사파리: 볼을 다 썼다 / 야생이 없다' },
+  { id: 'free-battle-done', ko: '프리배틀 결과를 닫았다 (win/lose/draw)' },
+  { id: 'arena-done', ko: '지하 투기장 결과를 닫았다 (win/lose/draw)' },
+  { id: 'heal-done', ko: '포켓몬센터 회복을 마쳤다' },
+];
+
+/** CSS 선택자가 문법상 맞는지 */
+export function validSelector(selector: string): boolean {
+  if (!selector.trim()) return false;
+  try {
+    document.createDocumentFragment().querySelector(selector);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function untilIssue(until: StoryUntil | null | undefined): string | null {
+  if (!until) return null;
+  switch (until.kind) {
+    case 'appear':
+    case 'gone':
+    case 'inView':
+      return validSelector(until.selector) ? null : `조건의 선택자가 잘못됐습니다: ${until.selector || '(비었음)'}`;
+    case 'event':
+      if (!until.event) return '조건의 사건 이름이 비었습니다.';
+      return STORY_EVENTS.some((entry) => entry.id === until.event) ? null : `알 수 없는 사건 이름: ${until.event}`;
+    default:
+      return null;
+  }
+}
+
+export function checkStory(story: StoryDef, context: StoryCheckContext): StoryIssue[] {
+  const issues: StoryIssue[] = [];
+  const add = (level: StoryIssue['level'], step: number | null, message: string): void => {
+    issues.push({ level, storyId: story.id, step, message });
+  };
+  if (!story.id.trim()) add('error', null, '스토리 id 가 비었습니다.');
+  if (context.stories.filter((entry) => entry.id === story.id).length > 1) add('error', null, `스토리 id 가 겹칩니다: ${story.id}`);
+  if (!story.title.trim()) add('warn', null, '제목이 비었습니다.');
+  const trigger = story.trigger;
+  if (trigger.timing === 'event' && !trigger.event) add('error', null, '발동 사건 이름이 비었습니다.');
+  for (const id of trigger.requires ?? []) {
+    if (!context.stories.some((entry) => entry.id === id)) add('error', null, `먼저 끝내야 하는 스토리가 없습니다: ${id}`);
+  }
+  if (trigger.afterStory?.id && !context.stories.some((entry) => entry.id === trigger.afterStory?.id)) {
+    add('error', null, `'다른 스토리 뒤' 조건의 스토리가 없습니다: ${trigger.afterStory.id}`);
+  }
+  if (
+    trigger.timing === 'home' &&
+    story.enabled &&
+    !trigger.ranks?.length &&
+    !trigger.seasons?.length &&
+    trigger.dayMin == null &&
+    trigger.dayMax == null &&
+    trigger.daysAfterPromotion == null &&
+    !trigger.afterStory?.id &&
+    !trigger.flag?.key &&
+    !trigger.requires?.length &&
+    !trigger.weekdays?.length &&
+    !trigger.periods?.length
+  ) {
+    add('warn', null, '조건이 하나도 없어 목장에 처음 들어가자마자 재생됩니다.');
+  }
+  if (story.steps.length === 0) add('warn', null, '스텝이 없습니다.');
+
+  const ids = new Map<string, number>();
+  const labels = new Map<string, number>();
+  const checkpoints = new Map<string, number>();
+  story.steps.forEach((step, index) => {
+    if (ids.has(step.id)) add('error', index, `스텝 id 가 겹칩니다: ${step.id} (${(ids.get(step.id) ?? 0) + 1}번과)`);
+    ids.set(step.id, index);
+    if (step.kind === 'label') {
+      if (!step.name) add('error', index, '표지 이름이 비었습니다.');
+      else if (labels.has(step.name)) add('error', index, `표지 이름이 겹칩니다: ${step.name}`);
+      labels.set(step.name, index);
+    }
+    if (step.kind === 'checkpoint') {
+      if (!step.name) add('error', index, '체크포인트 이름이 비었습니다.');
+      else if (checkpoints.has(step.name)) add('error', index, `체크포인트 이름이 겹칩니다: ${step.name}`);
+      checkpoints.set(step.name, index);
+    }
+  });
+
+  const character = (id: string | undefined) => context.characters.find((entry) => entry.id === id);
+  const checkCharacter = (index: number, id: string | undefined, expression: string | undefined, where: string): void => {
+    if (!id) return;
+    const found = character(id);
+    if (!found) {
+      add('error', index, `${where}: 캐릭터 '${id}' 가 없습니다.`);
+      return;
+    }
+    if (expression && !found.expressions[expression]) add('warn', index, `${where}: '${id}' 에 표정 '${expression}' 이(가) 없어 기본 표정으로 보입니다.`);
+  };
+  const checkSelectors = (index: number, list: readonly string[] | undefined, what: string): void => {
+    for (const selector of list ?? []) {
+      if (!validSelector(selector)) add('error', index, `${what} 선택자가 잘못됐습니다: ${selector}`);
+    }
+  };
+  let sawScene = false;
+
+  story.steps.forEach((step: StoryStep, index) => {
+    switch (step.kind) {
+      case 'say':
+        if (!step.text.trim()) add('warn', index, '대사가 비었습니다.');
+        if (step.speaker && step.speaker !== 'player') checkCharacter(index, step.speaker, step.expression, '대사');
+        if (step.sfx && !context.sfx.has(step.sfx)) add('error', index, `없는 효과음: ${step.sfx}`);
+        if (step.bgm && step.bgm !== 'stop' && !context.bgm.has(step.bgm)) add('error', index, `없는 배경음: ${step.bgm}`);
+        break;
+      case 'system':
+        if (!step.text.trim()) add('warn', index, '안내 글이 비었습니다.');
+        break;
+      case 'choice': {
+        if (!step.variable) add('error', index, '선택 결과를 담을 변수 이름이 비었습니다.');
+        if (step.options.length === 0) add('error', index, '선택지가 없습니다.');
+        const values = new Set<string>();
+        for (const option of step.options) {
+          if (!option.value) add('error', index, '선택지 값이 비었습니다.');
+          if (values.has(option.value)) add('error', index, `선택지 값이 겹칩니다: ${option.value}`);
+          values.add(option.value);
+          if (!option.label.trim()) add('warn', index, '선택지 글이 비었습니다.');
+          checkCharacter(index, option.character, option.expression, '선택지');
+          if (option.mon && !context.species.has(option.mon)) add('error', index, `선택지 포켓몬이 없습니다: ${option.mon}`);
+        }
+        break;
+      }
+      case 'goto':
+        if (!labels.has(step.label)) add('error', index, `표지 '${step.label}' 가 없습니다.`);
+        break;
+      case 'branch':
+        if (!step.variable) add('error', index, '분기할 변수 이름이 비었습니다.');
+        for (const entry of step.cases) {
+          if (!labels.has(entry.label)) add('error', index, `분기 표지 '${entry.label}' 가 없습니다.`);
+        }
+        if (step.otherwise && !labels.has(step.otherwise)) add('error', index, `그 밖의 표지 '${step.otherwise}' 가 없습니다.`);
+        break;
+      case 'setVar':
+        if (!step.variable) add('error', index, '변수 이름이 비었습니다.');
+        break;
+      case 'flag':
+        if (!step.key) add('error', index, '플래그 이름이 비었습니다.');
+        break;
+      case 'bgm':
+        if (step.bgm !== 'stop' && step.bgm !== 'home' && !context.bgm.has(step.bgm)) add('error', index, `없는 배경음: ${step.bgm}`);
+        break;
+      case 'sfx':
+        if (!context.sfx.has(step.sfx)) add('error', index, `없는 효과음: ${step.sfx}`);
+        break;
+      case 'scene':
+        if (step.scene === 'map') {
+          if (!step.value || !context.maps.has(step.value)) add('error', index, `없는 맵: ${step.value || '(비었음)'}`);
+          sawScene = true;
+        }
+        if (step.scene === 'image') {
+          if (!step.value) add('error', index, '배경 그림 경로가 비었습니다.');
+          sawScene = true;
+        }
+        break;
+      case 'battle':
+        if (step.team.length === 0) add('error', index, '상대 포켓몬이 없습니다.');
+        for (const mon of step.team) {
+          if (!context.species.has(mon.species)) add('error', index, `상대 포켓몬이 없습니다: ${mon.species}`);
+          if (mon.item && !context.items.has(mon.item)) add('error', index, `없는 도구: ${mon.item}`);
+        }
+        if (step.map && !context.maps.has(step.map)) add('error', index, `없는 맵: ${step.map}`);
+        if (step.bgm && !context.bgm.has(step.bgm)) add('error', index, `없는 배경음: ${step.bgm}`);
+        checkCharacter(index, step.opponentCharacter, '', '배틀 상대');
+        if (!step.variable) add('warn', index, '배틀 결과 변수가 비어 @battle 에 담깁니다.');
+        break;
+      case 'give': {
+        const reward = step.reward;
+        if (reward.kind === 'item' && reward.item !== '@스타터타입도구' && !context.items.has(reward.item ?? '')) {
+          add('error', index, `없는 도구: ${reward.item || '(비었음)'}`);
+        }
+        if (reward.kind === 'pokemon' && (!reward.mon || !context.species.has(reward.mon.species))) add('error', index, '줄 포켓몬이 없습니다.');
+        if ((reward.kind === 'money' || reward.kind === 'exp') && !reward.amount) add('warn', index, '양이 0 입니다.');
+        break;
+      }
+      case 'guide': {
+        if (!validSelector(step.target)) add('error', index, `가이드 대상 선택자가 잘못됐습니다: ${step.target || '(비었음)'}`);
+        checkSelectors(index, step.allow, '허용');
+        checkSelectors(index, step.deny, '차단');
+        const problem = untilIssue(step.until);
+        if (problem) add('error', index, problem);
+        if (!step.text.trim()) add('warn', index, '가이드 안내 글이 비었습니다.');
+        break;
+      }
+      case 'waitFor': {
+        checkSelectors(index, step.allow, '허용');
+        checkSelectors(index, step.deny, '차단');
+        const problem = untilIssue(step.until);
+        if (problem) add('error', index, problem);
+        if (step.until.kind === 'event' && (step.allow ?? []).length === 0 && (step.deny ?? []).length === 0) {
+          add('warn', index, '허용·차단이 비어 있어 기다리는 동안 모든 곳을 누를 수 있습니다.');
+        }
+        break;
+      }
+      case 'checkpoint':
+        if (step.restore === 'scene' && !sawScene) add('warn', index, "'배경 되살리기' 체크포인트인데 앞에 배경(맵·그림) 스텝이 없습니다.");
+        break;
+      case 'dateBanner':
+        if (!step.text.trim()) add('warn', index, '날짜 연출 글이 비었습니다.');
+        break;
+      default:
+        break;
+    }
+  });
+  const usesGuides = story.steps.some((step) => step.kind === 'guide' || step.kind === 'waitFor');
+  if (usesGuides && checkpoints.size === 0) add('warn', null, '체크포인트가 없어 도중에 끄면 처음부터 다시 재생합니다.');
+  return issues;
+}
+
+export function checkAll(context: StoryCheckContext): StoryIssue[] {
+  return context.stories.flatMap((story) => checkStory(story, context));
+}

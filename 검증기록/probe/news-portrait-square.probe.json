@@ -1,0 +1,14 @@
+{
+  "checks": {
+    "class": true,
+    "square": true,
+    "cover": true,
+    "imageLoaded": true,
+    "clipped": true
+  },
+  "failed": [],
+  "box": {
+    "width": 300,
+    "height": 300
+  }
+}

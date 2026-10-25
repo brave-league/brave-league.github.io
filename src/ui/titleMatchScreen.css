@@ -380,11 +380,24 @@
   text-align: center;
 }
 .title-mon-text {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   min-width: 0;
   font-size: 14px;
   line-height: 1.25;
+}
+/* 카드 안 오른쪽 끝 [작전] (2026-10-25) */
+.title-mon .tactics-open {
+  height: 28px;
+  padding: 0 7px;
+  border-radius: 6px;
+  font-size: 11px;
+}
+.title-screen[data-theme='light'] .title-mon .tactics-open {
+  border-color: #7aa7c8;
+  background: #eaf4ff;
+  color: #10308a;
 }
 .title-mon-text strong {
   overflow: hidden;

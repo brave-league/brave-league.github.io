@@ -1,0 +1,19 @@
+{
+  "checks": {
+    "defaultAll": true,
+    "tabs": true,
+    "recent": true,
+    "latestFirst": true,
+    "panelWide": true,
+    "descFull": true,
+    "descText": true,
+    "noHorizontalClip": true,
+    "allItems": true
+  },
+  "failed": [],
+  "panel": {
+    "width": 1200,
+    "height": 690
+  },
+  "first": "tatsugirinite"
+}

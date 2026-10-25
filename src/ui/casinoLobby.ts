@@ -99,6 +99,8 @@ export interface ArenaResultOptions {
   /** 받은 돈 (적중 = 판돈 × 배당, 무승부 = 판돈, 빗나감 = 0) */
   paid: number;
   saveError?: string;
+  /** 판돈을 대신 내 준 사람 이름 (스토리 예외 규칙 arenaSponsor). 있으면 지거나 비겨도 잃은 돈이 없다 */
+  sponsor?: string;
   onConfirm: () => Promise<void>;
 }
 
@@ -123,9 +125,12 @@ export function showArenaResult(options: ArenaResultOptions): HTMLElement {
   money.dataset.delta = String(options.paid - options.bet);
   money.textContent = hit
     ? `+${options.paid.toLocaleString('ko-KR')} G`
-    : draw
-      ? `판돈 반환 ${options.bet.toLocaleString('ko-KR')} G`
-      : `−${options.bet.toLocaleString('ko-KR')} G`;
+    : options.sponsor
+      ? // 스토리에서 판돈을 대신 내 준 판 (2026-10-25): 잃은 돈이 없다
+        `잃은 돈 없음 (판돈은 ${options.sponsor}의 돈)`
+      : draw
+        ? `판돈 반환 ${options.bet.toLocaleString('ko-KR')} G`
+        : `−${options.bet.toLocaleString('ko-KR')} G`;
   body.append(money);
   if (options.saveError) body.append(el('p', 'sky-scene-error', `저장하지 못했습니다: ${options.saveError}`));
   const foot = el('footer', 'sky-scene-foot');

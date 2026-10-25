@@ -9,6 +9,7 @@
     "panelFits": true,
     "upgradeButton": true,
     "upgradeOpens": true,
+    "upgradeOnlyExp": true,
     "backToCards": true,
     "closed": true
   },

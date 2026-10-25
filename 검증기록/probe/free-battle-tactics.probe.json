@@ -1,0 +1,64 @@
+{
+  "checks": {
+    "battleHub": true,
+    "freeCard": true,
+    "tier": true,
+    "teamScreen": true,
+    "buttons": true,
+    "insideCard": true,
+    "rightEnd": true,
+    "noTextOverlap": true,
+    "cardStillSelects": true,
+    "dialogOpens": true,
+    "saved": true,
+    "buttonId": true,
+    "cardTextIntact": true,
+    "noBleed": true
+  },
+  "failed": [],
+  "boxes": [
+    {
+      "cardRight": 471.88818359375,
+      "infoRight": 412.7882080078125,
+      "buttonLeft": 422.63818359375,
+      "buttonRight": 460.0682067871094
+    },
+    {
+      "cardRight": 790.3663940429688,
+      "infoRight": 731.2664184570312,
+      "buttonLeft": 741.1163940429688,
+      "buttonRight": 778.54638671875
+    },
+    {
+      "cardRight": 1108.8599853515625,
+      "infoRight": 1049.760009765625,
+      "buttonLeft": 1059.6099853515625,
+      "buttonRight": 1097.0400390625
+    }
+  ],
+  "tier": "beginner-1",
+  "firstCard": "이상해씨",
+  "firstId": "11c982df-4ef5-4983-95b9-bf5d60020a4f",
+  "savedOwned": [
+    {
+      "id": "11c982df-4ef5-4983-95b9-bf5d60020a4f",
+      "tactics": {
+        "range": "far",
+        "moves": "quick",
+        "stance": "careful"
+      }
+    },
+    {
+      "id": "3b53ea51-6c74-48d5-8125-98d1eff0589d"
+    },
+    {
+      "id": "8d189017-d858-4fe5-8908-c8b9db584aa5"
+    }
+  ],
+  "titles": [
+    "작전: 벌려서 · 빠른 공격 · 신중 (클릭해서 변경)",
+    "",
+    ""
+  ],
+  "firstTitle": "작전: 벌려서 · 빠른 공격 · 신중 (클릭해서 변경)"
+}

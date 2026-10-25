@@ -46,7 +46,9 @@
     () => 0,
   );
   checks.notEarlyOnFinalTurn =
-    lastTurn.pendingEarlyDischarges?.length === 0 && lastTurn.owned[0]?.hospitalTurns === 0;
+    lastTurn.pendingEarlyDischarges?.length === 0 &&
+    lastTurn.pendingNormalDischarges?.length === 1 &&
+    lastTurn.owned[0]?.hospitalTurns === 0;
 
   const originalRandom = Math.random;
   Math.random = () => 0;
@@ -63,6 +65,9 @@
   document.querySelector(`.center-row[data-mon="${helper.id}"]`)?.click();
   await wait(120);
   document.querySelector('[data-action="center-heal-selected"]')?.click();
+  await wait(3250);
+  document.querySelector('[data-action="center-heal-done"]')?.click();
+  await wait(1200);
 
   const popup = await until(() => document.querySelector('.early-discharge-overlay'));
   Math.random = originalRandom;

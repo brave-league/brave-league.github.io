@@ -63,6 +63,9 @@
   document.querySelector(`.center-row[data-mon="${helper.id}"]`)?.click();
   await wait(120);
   document.querySelector('[data-action="center-heal-selected"]')?.click();
+  await wait(3250);
+  document.querySelector('[data-action="center-heal-done"]')?.click();
+  await wait(1200);
 
   const popup = await until(() => document.querySelector('.early-discharge-overlay'));
   Math.random = originalRandom;

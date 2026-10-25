@@ -72,9 +72,12 @@
   checks.farmShown = Boolean(farmEl);
   if (!farmEl) return done();
   await wait(400);
+  document.querySelector('[data-news="close"]')?.click();
+  await wait(120);
   const openTitle = async () => {
     farmEl.querySelector('.home-menu-item[data-menu="battle"] .home-menu-button').click();
-    (await until(() => farmEl.querySelector('.home-menu-panel:not([hidden]) .home-menu-row[data-item="타이틀 매치"]'))).click();
+    const hub = await until(() => document.querySelector('.battle-hub-overlay'));
+    hub?.querySelector('.art-choice-card[data-action="title"]')?.click();
     return until(() => document.querySelector('.title-screen .title-card'));
   };
 

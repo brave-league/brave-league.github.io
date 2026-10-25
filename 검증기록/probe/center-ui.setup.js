@@ -79,6 +79,9 @@
   document.querySelector(`.center-row[data-mon="${career.owned[0].id}"]`).click();
   await wait(150);
   document.querySelector('[data-action="center-heal-selected"]').click();
+  await wait(3250);
+  document.querySelector('[data-action="center-heal-done"]')?.click();
+  await wait(900);
   await wait(500);
   checks.healFatigue = window.__pbl.career.owned[0].fatigue === 0;
   checks.homeFatigue = window.__pbl.farm?.mons?.find((mon) => mon.owned.id === career.owned[0].id)?.owned.fatigue === 0;

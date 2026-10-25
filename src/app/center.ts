@@ -127,18 +127,26 @@ export function tickHospital(career: CareerSaveV1, rng: () => number = Math.rand
   const chance = nurseDischargeChance(career);
   let changed = false;
   const early: string[] = [];
+  const normal: string[] = [];
   const owned = career.owned.map((mon) => {
     const turns = Math.max(0, Math.floor(mon.hospitalTurns ?? 0));
     if (turns <= 0) return mon;
     changed = true;
     if (chance > 0 && rng() < chance) {
       if (turns > 1) early.push(mon.id);
+      else normal.push(mon.id);
       return { ...mon, hospitalTurns: 0 };
     }
+    if (turns === 1) normal.push(mon.id);
     return { ...mon, hospitalTurns: Math.max(0, turns - 1) };
   });
   if (!changed) return career;
-  if (early.length === 0) return { ...career, owned };
-  const pendingEarlyDischarges = [...new Set([...(career.pendingEarlyDischarges ?? []), ...early])];
-  return { ...career, owned, pendingEarlyDischarges };
+  const next: CareerSaveV1 = { ...career, owned };
+  if (early.length > 0) {
+    next.pendingEarlyDischarges = [...new Set([...(career.pendingEarlyDischarges ?? []), ...early])];
+  }
+  if (normal.length > 0) {
+    next.pendingNormalDischarges = [...new Set([...(career.pendingNormalDischarges ?? []), ...normal])];
+  }
+  return next;
 }

@@ -9,6 +9,7 @@ import { LEAGUE_KO, rosterFor } from './league';
 import { buildStandings, playerLeague, STANDINGS_PLAYER_KEY, type StandingsTeam } from './standings';
 import { rankOf } from './ranks';
 import { withUpdatedAt } from './career';
+import { absoluteDay } from './gameTime';
 
 export type FinalGameResult = 'W' | 'L' | 'D';
 export interface FinalSeries {
@@ -284,9 +285,11 @@ export function promotePlayerRank(
   champion: boolean,
 ): CareerSaveV1 {
   const current = rankOf(career.player.rank);
+  // 승급한 날을 남긴다 (스토리 '승급 뒤 N일' 조건, 2026-10-25)
+  const promotedAt = absoluteDay(career);
   if (league === 'brave') {
     return champion && current !== '챔피언'
-      ? withUpdatedAt({ ...career, player: { ...career.player, rank: '챔피언' } })
+      ? withUpdatedAt({ ...career, player: { ...career.player, rank: '챔피언', promotedAt } })
       : career;
   }
   const order = ['주니어', '슈퍼', '하이퍼', '마스터', '브레이브', '챔피언'];
@@ -294,5 +297,5 @@ export function promotePlayerRank(
   const next = order[Math.min(order.length - 1, index + 1)];
   return next === current
     ? career
-    : withUpdatedAt({ ...career, player: { ...career.player, rank: next } });
+    : withUpdatedAt({ ...career, player: { ...career.player, rank: next, promotedAt } });
 }

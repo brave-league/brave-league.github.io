@@ -1,0 +1,22 @@
+{
+  "checks": {
+    "moved": true,
+    "stored": true,
+    "restored": true,
+    "exactAfterRefresh": true,
+    "twoMons": true
+  },
+  "failed": [],
+  "before": {
+    "x": 1223.4,
+    "y": 892.341
+  },
+  "storedAfterDrag": {
+    "x": 1348,
+    "y": 934
+  },
+  "after": {
+    "x": 1348,
+    "y": 934
+  }
+}

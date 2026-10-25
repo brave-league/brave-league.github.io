@@ -1,0 +1,13 @@
+{
+  "checks": {
+    "opened": true,
+    "ariaExpanded": true,
+    "cardOverflow": true,
+    "content": true,
+    "visible": true,
+    "noClipping": true
+  },
+  "failed": [],
+  "tip": "일반 85% · 레어 12% · 유니크 3% · 알 5%",
+  "cardOverflow": "visible"
+}

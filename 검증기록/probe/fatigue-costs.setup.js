@@ -13,7 +13,8 @@
     partTime: partTimeFatigueCost(career) === 10,
     exploration: explorationFatigueCost(career) === 20,
     center: centerHealAmount(career) === 50,
-    noStamina: !BATTLE_UPGRADE_CATEGORIES.some((c) => c.id === 'stamina') && BATTLE_UPGRADE_CATEGORIES.length === 3,
+    noStamina: !BATTLE_UPGRADE_CATEGORIES.some((c) => c.id === 'stamina') && BATTLE_UPGRADE_CATEGORIES.length === 1,
+    noGroupUpgrades: !BATTLE_UPGRADE_CATEGORIES.some((c) => c.id === 'intermediate' || c.id === 'advanced'),
   };
   return { checks, failed: Object.entries(checks).filter(([, v]) => !v).map(([k]) => k) };
 })();

@@ -1,0 +1,74 @@
+{
+  "checks": {
+    "tutorialStartedFlag": true,
+    "speedDoesNotSaveRentals": true,
+    "promotionBeforeVillage": true,
+    "villageBackdrop": true,
+    "firstLine": true,
+    "auroraImage": true,
+    "threeCards": true,
+    "cardSprites": true,
+    "friendBattle1v1": true,
+    "friendMap": true,
+    "starterTypeItem": true,
+    "expOnWin": true,
+    "tutorialDay": true,
+    "hudLabel": true,
+    "noNewsOnTutorialDay": true,
+    "milkReady": true,
+    "guardBlocksMenu": true,
+    "dragAdvances": true,
+    "milkCollected": true,
+    "safariFixed": true,
+    "safariExitLocked": true,
+    "firstCatchForced": true,
+    "safariTurn": true,
+    "titleBlocked": true,
+    "freeBattleNight": true,
+    "noInjury": true,
+    "sponsorNoDeduct": true,
+    "casinoBranch": true,
+    "casinoMoney": true,
+    "centerCloseBlocked": true,
+    "healNoTurn": true,
+    "centerClosedByStory": true,
+    "day1": true,
+    "storyDone": true,
+    "rulesReset": true,
+    "newsAfterStory": true
+  },
+  "info": {
+    "lines": [
+      "완전 대박이었다! 짱 재밌었어!",
+      "게다가 돈까지 땄잖아! 테스터, 너 운 좋은데?",
+      "딴 돈은 전부 네 거야. 오늘만 특별히!",
+      "카지노는 턴을 소모하지 않는 대신 하루에 한번만 올 수 있으니까, 자주 놀러 와.",
+      "밤도 늦었으니 슬슬 마지막 안내를 해야겠네.",
+      "포켓몬들이 잔뜩 지쳐있을테니 회복을 시켜주자.",
+      "포켓몬에게 피로도가 많이 쌓일수록 부상 위험이 올라가.",
+      "부상을 당하면 3턴 동안 입원을 해야하니까, 그럴 일이 없도록 제때 회복시켜주자.",
+      "목장 소개는 여기까지야.",
+      "너라면 챔피언도 노려볼 수 있을 거라고 생각해. 아마도?",
+      "그럼 열심히 해 봐, 테스터!"
+    ],
+    "cards": [
+      "오로라난이도: 쉬움",
+      "카일난이도: 보통",
+      "유리난이도: 어려움"
+    ],
+    "friendWinner": 0,
+    "safari": [
+      "이브이",
+      "파치리스",
+      "귀뚤뚜기",
+      "우파",
+      "총어"
+    ],
+    "arena": "+550 G",
+    "inventory": {
+      "charcoal": 1,
+      "milk": 1
+    }
+  },
+  "failed": []
+}

@@ -1,0 +1,73 @@
+{
+  "results": [
+    {
+      "key": "0152",
+      "ko": "치코리타",
+      "female": false,
+      "available": true,
+      "ok": true,
+      "dir": "0152",
+      "anims": [
+        "Walk",
+        "Idle",
+        "Attack",
+        "Hurt",
+        "Faint",
+        "Shoot",
+        "Charge"
+      ]
+    },
+    {
+      "key": "0152",
+      "ko": "치코리타",
+      "female": true,
+      "available": true,
+      "ok": true,
+      "dir": "0152",
+      "anims": [
+        "Walk",
+        "Idle",
+        "Attack",
+        "Hurt",
+        "Faint",
+        "Shoot",
+        "Charge"
+      ]
+    },
+    {
+      "key": "0263",
+      "ko": "지그제구리",
+      "female": false,
+      "available": true,
+      "ok": true,
+      "dir": "0263",
+      "anims": [
+        "Walk",
+        "Idle",
+        "Attack",
+        "Hurt",
+        "Faint",
+        "Shoot",
+        "Charge"
+      ]
+    },
+    {
+      "key": "0263",
+      "ko": "지그제구리",
+      "female": true,
+      "available": true,
+      "ok": true,
+      "dir": "0263",
+      "anims": [
+        "Walk",
+        "Idle",
+        "Attack",
+        "Hurt",
+        "Faint",
+        "Shoot",
+        "Charge"
+      ]
+    }
+  ],
+  "failed": []
+}

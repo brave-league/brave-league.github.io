@@ -4,7 +4,9 @@
 //   하위 항목이 N개면 위쪽 N칸 + 아래 테두리만 미리 잘라 둔 expanded_<N>.png(scripts/brave-ui.mjs)를 쓴다.
 //   버튼과 펼친 판 모두 미리 잘라 둔 조각(skyArt.ts)을 겹쳐 깔아, 양 끝 장식은 두고 가로를 글자 길이에 맞춘다.
 // - '배틀 > 프리배틀'은 프리배틀 로비(난이도부터), '배틀 > 타이틀 매치'는 타이틀 매치 화면(src/ui/titleMatchScreen.ts),
-//   '운영 > 일정'은 21일 달력(src/ui/scheduleScreen.ts), '운영 > 순위표'는 5개 리그 순위표(src/ui/standingsScreen.ts),
+//   '운영 > 목장'과 '운영 > 알 부화장'은 각각 따로 연다 (2026-10-25).
+//   '운영 > 순위표'는 5개 리그 순위표(src/ui/standingsScreen.ts),
+//   일정(21일 달력, src/ui/scheduleScreen.ts)은 2026-10-25부터 운영 메뉴가 아니라 HUD 왼쪽의 달력 아이콘으로 연다.
 //   친선전은 경기일 농장 버튼으로만 연다(src/ui/friendlyScreen.ts),
 //   '외출 > 사파리존'은 사파리 맵 목록, '외출 > 아르바이트'는 아르바이트, '훈련 > 트레이닝'은 훈련 창을 연다 (onSelect, 플레이어 목장). 나머지 준비중 칸은 무반응.
 // - 다른 버튼을 누르거나, 메뉴 밖을 누르거나, Esc 를 누르면 접힌다.
@@ -23,7 +25,7 @@ interface MenuEntry {
 const ENTRIES: MenuEntry[] = [
   { id: 'pokemon', label: '포켓몬', items: ['박스', '가방', '포켓몬 목록'] },
   { id: 'training', label: '훈련', items: ['트레이닝'] },
-  { id: 'manage', label: '운영', items: ['일정', '순위표', '뉴스', '포켓몬센터', '목장'] },
+  { id: 'manage', label: '운영', items: ['순위표', '뉴스', '포켓몬센터', '목장', '알 부화장'] },
   { id: 'shop', label: '상점', items: ['도구'] },
   // 2026-10-21: 상점과 외출 사이에 배틀 (외출 > 배틀을 옮김, 사용자 지시)
   { id: 'battle', label: '배틀', items: [], direct: true },
@@ -31,11 +33,11 @@ const ENTRIES: MenuEntry[] = [
 ];
 
 /** 펼친 메뉴 그림에서 칸 N+1 이 시작하는 y (원본 px) = expanded_<N>.png 에서 아래 테두리가 붙는 자리 */
-const ROW_CUT = [33, 89, 149, 208, 268, 323];
+const ROW_CUT = [33, 89, 149, 208, 268, 323, 382];
 /** 펼친 메뉴 그림 칸 수 */
-const MAX_ROWS = 5;
+const MAX_ROWS = 6;
 /** 지금 기능이 연결된 하위 항목. 나머지(준비중)는 눌러도 메뉴를 그대로 둔다. */
-const ACTIONABLE = new Set(['박스', '가방', '포켓몬 목록', '트레이닝', '일정', '순위표', '뉴스', '포켓몬센터', '목장', '프리배틀', '타이틀 매치', '사파리존', '아르바이트', '카지노', '탐험', '도구']);
+const ACTIONABLE = new Set(['박스', '가방', '포켓몬 목록', '트레이닝', '순위표', '뉴스', '포켓몬센터', '목장', '알 부화장', '프리배틀', '타이틀 매치', '사파리존', '아르바이트', '카지노', '탐험', '도구']);
 /** 아직 준비 중인 칸 (화살표 커서, 무반응) */
 const SOON = new Set(['준비중']);
 

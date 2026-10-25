@@ -3,7 +3,7 @@
 //   넘치면 목록이 세로로 스크롤된다. 맨 밑에는 '운명의 포켓몬'(물음표) 칸.
 // - 스타팅 포켓몬을 누르면 스카이 확인창으로 한 번 묻고, '운명의 포켓몬'은 경고창을 띄운 뒤
 //   진화 전·전설/환상/울트라비스트 제외 후보(data/starters.json randomPool)에서 무작위로 한 마리를 준다.
-// - 받으면 초상화를 2배로 띄우고 후광과 'ㅇㅇ을(를) 받았다!'를 보여 준다. 오른쪽 아래 '목장으로'를 누르면 onDone.
+// - 받으면 초상화를 2배로 띄우고 후광과 'ㅇㅇ을(를) 받았다!'를 보여 준다. 오른쪽 아래 '다음으로'를 누르면 onDone (전투 튜토리얼로).
 import { ASSET_BASE, portraitUrl, type RosterEntry } from '../assets/roster';
 import type { StarterData } from '../assets/starters';
 import { el } from './dom';
@@ -24,7 +24,7 @@ export function josa(word: string, withFinal: string, withoutFinal: string): str
 export interface StarterScreenOptions {
   starters: StarterData;
   roster: RosterEntry[];
-  /** '목장으로'를 눌렀을 때 (받은 포켓몬) */
+  /** '다음으로'를 눌렀을 때 (받은 포켓몬) */
   onDone: (partner: RosterEntry) => void | Promise<void>;
 }
 
@@ -106,7 +106,7 @@ export class StarterScreen {
     if (entry) this.showReveal(entry);
   }
 
-  /** 받기 연출: 목록을 걷고 초상화 2배 + 후광 + 'ㅇㅇ을(를) 받았다!' + '목장으로' */
+  /** 받기 연출: 목록을 걷고 초상화 2배 + 후광 + 'ㅇㅇ을(를) 받았다!' + '다음으로' */
   private showReveal(entry: RosterEntry): void {
     this.pick.hidden = true;
     this.reveal.dataset.key = entry.key;
@@ -120,7 +120,7 @@ export class StarterScreen {
     portrait.decoding = 'async';
     stage.append(halo, portrait);
     const message = el('p', 'starter-reveal-message', `${josa(entry.ko, '을', '를')} 받았다!`);
-    const go = skyButton('목장으로', 'starter-go');
+    const go = skyButton('다음으로', 'starter-go');
     go.addEventListener('click', async () => {
       if (this.busy) return;
       this.busy = true;

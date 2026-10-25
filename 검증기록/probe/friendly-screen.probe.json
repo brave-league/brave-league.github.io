@@ -13,9 +13,68 @@
     "selected": 3,
     "trainers": [
       "게스트",
-      "반바지 꼬마"
+      "곤충채집소년"
     ],
     "start": "출전 (3 / 3)"
+  },
+  "debugTop": [
+    {
+      "cls": "friendly-trainer is-player",
+      "text": "게게스트",
+      "box": [
+        20,
+        12,
+        188,
+        88
+      ],
+      "face": [
+        20,
+        12,
+        88,
+        88
+      ]
+    },
+    {
+      "cls": "friendly-trainer is-opponent",
+      "text": "곤충채집소년",
+      "box": [
+        982,
+        12,
+        278,
+        88
+      ],
+      "face": [
+        1172,
+        12,
+        88,
+        88
+      ]
+    }
+  ],
+  "fonts": {
+    "trainer": "30px",
+    "progress": "12px",
+    "progressText": "3 / 3 선택 완료"
+  },
+  "debugHome": {
+    "gear": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "gearText": "",
+    "settingsVisible": false,
+    "at40": [
+      "friendly-trainer-face is-empty",
+      "friendly-trainer is-player",
+      "friendly-top"
+    ],
+    "at220": [
+      "friendly-top",
+      "friendly-content",
+      "friendly-screen"
+    ]
   },
   "checks": {
     "farmShown": true,
@@ -37,13 +96,26 @@
     "noRule": true,
     "foeNamesOnly": true,
     "foeDropped": true,
-    "status": true,
+    "statusHiddenWhenToday": true,
     "tabBlocked": true,
     "seriesStrip": true,
     "seriesScore": true,
     "seriesCells": true,
     "itemTextSize": true,
-    "levelScale": true
+    "levelScale": true,
+    "tacticsButtons": true,
+    "tacticsLeftOfPortrait": true,
+    "tacticsInsideCard": true,
+    "noExitButton": true,
+    "footAligned": true,
+    "progressTextSize": true,
+    "trainerIconSize": true,
+    "trainerNameSize": true,
+    "trainerAtEdge": true,
+    "leagueNameOnce": true,
+    "tacticsDialog": true,
+    "tacticsSaved": true,
+    "tacticsDoNotToggle": true
   },
   "failed": []
 }

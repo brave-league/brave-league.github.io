@@ -1,0 +1,12 @@
+{
+  "checks": {
+    "sundayBlocked": true,
+    "scene": true,
+    "monday": true,
+    "outingUnlocked": true,
+    "noMatchButton": true,
+    "centerClosed": true
+  },
+  "failed": [],
+  "day": 8
+}

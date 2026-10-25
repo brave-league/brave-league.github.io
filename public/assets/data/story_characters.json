@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "characters": [
+    {
+      "id": "오로라",
+      "name": "오로라",
+      "color": "#d6a8ff",
+      "expressions": {
+        "기본": "기본.webp",
+        "기본2": "기본2.webp"
+      }
+    },
+    {
+      "id": "유리",
+      "name": "유리",
+      "color": "#9fd6ff",
+      "expressions": {
+        "기본": "기본.webp"
+      }
+    },
+    {
+      "id": "카일",
+      "name": "카일",
+      "color": "#ffc27a",
+      "expressions": {
+        "기본": "기본.webp"
+      }
+    },
+    {
+      "id": "시험관",
+      "name": "시험관",
+      "color": "#f5c451",
+      "expressions": {
+        "기본": "기본.webp"
+      }
+    }
+  ]
+}

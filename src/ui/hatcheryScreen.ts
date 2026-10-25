@@ -1,4 +1,4 @@
-// 운영 > 알 부화장 (2026-10-24, 자료/계획/알 시스템.txt).
+// 운영 > 목장 / 알 부화장 (2026-10-24, 2026-10-25 분리, 자료/계획/알 시스템.txt).
 // - 둥지 그림은 자료/ui/부화장/egg in.png·empty.png (변환 없이 복사).
 // - 알은 가방의 '알' 분류에서 하나씩 소모한다. 부화는 날짜가 바뀔 때만 진행된다.
 import { ASSET_BASE, type RosterEntry } from '../assets/roster';
@@ -36,6 +36,8 @@ import './hatcheryScreen.css';
 export interface HatcheryScreenOptions {
   career: CareerSaveV1;
   byKey: Map<string, RosterEntry>;
+  /** 목장과 알 부화장을 운영 메뉴에서 따로 연다 (2026-10-25). 기본은 목장. */
+  tab?: 'ranch' | 'eggs';
   onSave: (career: CareerSaveV1) => Promise<void>;
   onClose: () => void;
 }
@@ -52,7 +54,7 @@ export class HatcheryScreen {
   readonly root: HTMLElement;
   private career: CareerSaveV1;
   private phase: 'slots' | 'upgrade' = 'slots';
-  private tab: 'ranch' | 'eggs' = 'ranch';
+  private readonly tab: 'ranch' | 'eggs';
   private upgradeCategory: HatcheryUpgradeId = 'temperature';
   private notice = '';
   private busy = false;
@@ -62,11 +64,12 @@ export class HatcheryScreen {
 
   constructor(private readonly options: HatcheryScreenOptions) {
     this.career = options.career;
+    this.tab = options.tab ?? 'ranch';
     this.root = el('div', 'hatchery-overlay');
     useSkyArt(this.root);
     this.root.setAttribute('role', 'dialog');
     this.root.setAttribute('aria-modal', 'true');
-    this.root.setAttribute('aria-label', '알 부화장');
+    this.root.setAttribute('aria-label', this.tab === 'eggs' ? '알 부화장' : '목장');
     this.root.addEventListener('pointerdown', (event) => event.stopPropagation());
     this.root.addEventListener('click', (event) => {
       if (event.target === this.root) this.close();
@@ -120,7 +123,7 @@ export class HatcheryScreen {
           ? `동물 ${ranchCount}마리 · 생산 대기 ${pending}개 · 보유 알 ${inventoryOf(this.career).egg ?? 0}개`
           : `보유 알 ${inventoryOf(this.career).egg ?? 0}개 · 부화 ${hatcheryDays(this.career)}일 · 둥지 ${hatcherySlotCount(this.career)}칸`;
     titles.append(
-      el('p', 'hatchery-kicker', '운영 · 목장'),
+      el('p', 'hatchery-kicker', this.tab === 'eggs' ? '운영 · 알 부화장' : '운영 · 목장'),
       el('h2', 'hatchery-title', title),
       el('p', 'hatchery-sub', sub),
     );
@@ -150,24 +153,6 @@ export class HatcheryScreen {
     actions.append(close);
     head.append(titles, actions);
 
-    const tabs = el('div', 'hatchery-tabs');
-    if (this.phase === 'slots') {
-      for (const [tab, label] of [
-        ['ranch', '목장 동물'],
-        ['eggs', '알 부화장'],
-      ] as const) {
-        const button = el('button', `hatchery-tab${this.tab === tab ? ' is-active' : ''}`, label);
-        button.type = 'button';
-        button.dataset.tab = tab;
-        button.addEventListener('click', () => {
-          this.tab = tab;
-          this.notice = '';
-          this.render();
-        });
-        tabs.append(button);
-      }
-    }
-
     const body = el('div', `hatchery-body is-${this.phase}`);
     if (this.phase === 'slots' && this.tab === 'ranch') body.append(this.ranchView());
     else if (this.phase === 'slots') body.append(this.slots());
@@ -190,7 +175,7 @@ export class HatcheryScreen {
         }).root,
       );
     }
-    panel.append(head, tabs, body);
+    panel.append(head, body);
     if (this.notice) panel.append(el('p', 'hatchery-notice', this.notice));
     this.root.replaceChildren(panel);
   }

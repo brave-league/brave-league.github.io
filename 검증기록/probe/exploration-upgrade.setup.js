@@ -162,6 +162,9 @@
   document.querySelector(`.center-row[data-mon="${friend.id}"]`)?.click();
   await wait(120);
   document.querySelector('[data-action="center-heal-selected"]')?.click();
+  await wait(3250);
+  document.querySelector('[data-action="center-heal-done"]')?.click();
+  await wait(1200);
   const earlyPopup = await until(() => document.querySelector('.explore-return-overlay'), 20000);
   Math.random = originalRandom;
   checks.earlyReturnOnDayChange = Boolean(earlyPopup);

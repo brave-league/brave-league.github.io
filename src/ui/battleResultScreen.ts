@@ -3,6 +3,7 @@ import { portraitUrl, type RosterEntry } from '../assets/roster';
 import type { BattleRewardRow, WildOpponent } from '../app/freeBattle';
 import { DATA } from '../game/data';
 import { EXP_LEVEL_MAX, expProgress } from '../game/exp';
+import { josa } from './starterScreen';
 import { el } from './dom';
 import { skyButton, useSkyArt } from './skyDialog';
 import './battleLobby.css';
@@ -20,6 +21,8 @@ export interface BattleResultOptions {
   title?: { name: string; gold: number; practice: boolean };
   /** 친선전 결과면 (2026-10-21): 상대 트레이너 이름·승리 보상 (패배·무승부는 0) */
   friendly?: { name: string; gold: number };
+  /** 스토리 배틀 결과면 (2026-10-25): 상대 이름. 골드 보상 줄 없이 경험치만 보인다 */
+  story?: { name: string };
   onConfirm: () => Promise<void> | void;
 }
 
@@ -71,7 +74,8 @@ export class BattleResultScreen {
     const head = el('header', 'sky-scene-head');
     const titleMatch = this.options.title;
     const friendly = this.options.friendly;
-    const kicker = el('p', 'sky-scene-kicker', friendly ? '친선전 결과' : titleMatch ? '타이틀 매치 결과' : '프리배틀 결과');
+    const story = this.options.story;
+    const kicker = el('p', 'sky-scene-kicker', story ? '배틀 결과' : friendly ? '친선전 결과' : titleMatch ? '타이틀 매치 결과' : '프리배틀 결과');
     // 타이틀 매치에서 이기면 '<매치 이름> 클리어!' (2026-10-21)
     const titleText = this.options.draw
       ? '무승부'
@@ -88,8 +92,12 @@ export class BattleResultScreen {
     const lead = el(
       'p',
       'sky-scene-lead',
-      // 친선전: 승리 보상만. 타이틀 매치: 보상 정보만. 프리배틀: 경험치.
-      friendly
+      // 친선전: 승리 보상만. 타이틀 매치: 보상 정보만. 프리배틀·스토리: 경험치.
+      story
+        ? this.options.win && this.options.totalGain > 0
+          ? `경험치 ${this.options.totalGain.toLocaleString()} EXP 를 얻었습니다.`
+          : ''
+        : friendly
         ? this.options.win
           ? `승리 보상 ${friendly.gold.toLocaleString('ko-KR')} G`
           : '보상 없음 — 이겨야 1,000 G를 받습니다.'
@@ -105,6 +113,7 @@ export class BattleResultScreen {
               : '이미 최대 레벨입니다.'
             : '이기면 경험치를 얻습니다.',
     );
+    lead.hidden = !lead.textContent;
     lead.dataset.reward = friendly
       ? this.options.win
         ? String(friendly.gold)
@@ -113,7 +122,10 @@ export class BattleResultScreen {
         ? String(titleMatch.gold)
         : '0';
     head.append(kicker, title, lead);
-    if (friendly) {
+    if (story) {
+      const names = this.options.wilds.map((wild) => `${wild.entry.ko} Lv.${wild.level}`).join(' · ');
+      head.append(el('p', 'sky-scene-sub', `${josa(story.name, '과', '와')}의 배틀: ${names}`));
+    } else if (friendly) {
       const names = this.options.wilds.map((wild) => `${wild.entry.ko} Lv.${wild.level}`).join(' · ');
       head.append(el('p', 'sky-scene-sub', `${friendly.name}와의 친선전: ${names}`));
     } else if (titleMatch) {

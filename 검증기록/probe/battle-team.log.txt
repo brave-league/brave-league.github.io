@@ -2,3 +2,4 @@ undefined
 undefined
 undefined
 undefined
+[error] Error: Cannot read properties of null (reading 'click')

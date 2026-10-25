@@ -1,0 +1,173 @@
+/* 전투 튜토리얼: 시험관 대화창 + 가이드 배너 (2026-10-25) */
+
+.tutorial-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 16px;
+  background: rgba(4, 8, 18, 0.45);
+}
+.tutorial-dialog-overlay.is-dark {
+  background: rgba(2, 4, 10, 0.82);
+}
+.tutorial-dialog-window {
+  position: relative;
+  box-sizing: border-box;
+  width: min(980px, 94vw);
+  /* 텍스트 줄 수와 무관하게 항상 같은 높이 (2026-10-25) */
+  height: 150px;
+  /* 이름표를 2배로 키운 만큼 위쪽 여백을 늘린다 (2026-10-25) */
+  padding: 30px 30px 24px;
+  border: 2px solid #f5c451;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #1a2032, #0d1120);
+  color: #fff;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  cursor: pointer;
+  /* 대화창 UI 1.3배 (2026-10-25 사용자 지시) */
+  transform: scale(1.3);
+  transform-origin: 50% 100%;
+}
+.tutorial-dialog-tag {
+  position: absolute;
+  top: 4px;
+  left: 16px;
+  margin: 0;
+  color: #f5c451;
+  font-family: var(--font-ui);
+  /* 시험관 이름 2배 (2026-10-25) */
+  font-size: 26px;
+  line-height: 1;
+  letter-spacing: 0.1em;
+}
+.tutorial-dialog-image {
+  position: absolute;
+  /* 대사창과 겹치지 않게 창 위에 올리고, 하단만 창 테두리에 딱 붙인다 (2026-10-25) */
+  bottom: 100%;
+  right: 40px;
+  width: 504px;
+  height: 504px;
+  object-fit: contain;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  /* 창의 1.3배 transform 을 상쇄해 인물은 실측 504px 로 보이게 한다 */
+  transform: scale(calc(1 / 1.3));
+  transform-origin: 50% 100%;
+}
+.tutorial-dialog-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  padding-right: 24px;
+  height: 100%;
+  overflow: hidden;
+}
+.tutorial-dialog-line {
+  margin: 0;
+  /* 두꺼운 Galmuri11B 대신 얇은 Galmuri9 로 대사 두께를 낮춘다 (2026-10-25) */
+  font-family: var(--font-text);
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 1.2;
+  color: #f2f5ff;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+}
+/* 아래를 보는 노란 삼각형 (위아래로 둥실) */
+.tutorial-dialog-next {
+  position: absolute;
+  right: 22px;
+  bottom: 12px;
+  width: 0;
+  height: 0;
+  border-left: 9px solid transparent;
+  border-right: 9px solid transparent;
+  border-top: 13px solid #f5c451;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.4));
+  animation: tutorial-next-bob 1.1s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes tutorial-next-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(5px); }
+}
+
+/* 비차단 가이드 배너 */
+.tutorial-hint {
+  position: fixed;
+  left: 50%;
+  bottom: 150px;
+  transform: translateX(-50%);
+  /* 작전 팝업(z-index 1400)보다 아래에 두어 팝업을 가리지 않게 한다 (2026-10-25) */
+  z-index: 1350;
+  pointer-events: none;
+  box-sizing: border-box;
+  max-width: 620px;
+  padding: 14px 22px;
+  border: 2px solid #f5c451;
+  border-radius: 14px;
+  background: rgba(10, 14, 28, 0.94);
+  color: #fff;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45);
+  text-align: center;
+}
+.tutorial-hint-text {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.45;
+  color: #ffe9b0;
+}
+.tutorial-hint-arrow {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+}
+.tutorial-hint[data-arrow='up'] .tutorial-hint-arrow {
+  top: -12px;
+  border-bottom: 12px solid #f5c451;
+}
+.tutorial-hint[data-arrow='down'] .tutorial-hint-arrow {
+  bottom: -12px;
+  border-top: 12px solid #f5c451;
+}
+
+/* 튜토리얼 종료 암전 */
+.tutorial-fade {
+  position: fixed;
+  inset: 0;
+  z-index: 1600;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+.tutorial-fade.is-on { opacity: 1; }
+/* 스타터 직후 짧은 페이드 (2026-10-25) */
+.tutorial-fade.is-fast { transition: opacity 0.22s ease; }
+
+/* 튜토리얼 인트로: 어두운 기본 맵 배경 (2026-10-25) */
+.tutorial-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  background-size: cover;
+  background-position: center;
+  filter: brightness(0.6);
+  pointer-events: none;
+}
+.tutorial-backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(2, 4, 14, 0.3);
+}

@@ -2,6 +2,8 @@
 // 배틀 엔진은 이 파일을 직접 읽지 않는다. 배틀과 커리어 사이는 BattleRequest/BattleResult로만 잇는다.
 // 세부 초안은 인수인계/리그게임.md 5장과 같다.
 
+import type { Tactics } from '../game/tactics';
+
 /** 노력치·개체값처럼 여섯 능력치에 하나씩 붙는 값 */
 export interface StatSpread {
   hp: number;
@@ -55,6 +57,8 @@ export interface OwnedPokemon {
   moves: string[];
   /** moves와 같은 순서의 남은 PP */
   pp: number[];
+  /** 전투 전에 내리는 작전 지시 (선택 화면의 작전 탭과 같은 값). 없으면 기본값 */
+  tactics?: Tactics;
   /**
    * 레벨업으로 배웠지만 아직 배우지/그만두지 않은 기술 (목장의 전구 말풍선).
    * 저장해 두었다가 목장에서 하나씩 처리한다.
@@ -175,6 +179,34 @@ export interface CareerPlayer {
   portrait?: 'male' | 'female';
   /** 카지노를 마지막으로 한 날 ("계절-날", src/app/casino.ts). 오늘과 같으면 하루 1회를 이미 썼다 */
   casinoDay?: string;
+  /**
+   * 요일 대신 HUD 에 보일 글자 (2026-10-25, 스토리). 튜토리얼 날(봄 0일)은 '튜토리얼'.
+   * 이 값이 있으면 일요일 잠금·경기일·주간 뉴스를 따지지 않는 특별한 날로 본다.
+   */
+  dayLabel?: string;
+  /** 마지막으로 승급한 날 (절대 일 = (계절 차례 - 1) × 21 + 날, src/app/story/storyData.ts absoluteDay) */
+  promotedAt?: number;
+}
+
+/** 스토리 진행 (2026-10-25, src/app/story). 세이브에 남아 앱을 꺼도 체크포인트부터 이어진다. */
+export interface StoryProgress {
+  /** 진행 중인 스토리. 다음 접속 때 checkpoint 부터 다시 재생한다. */
+  active?: StoryActive | null;
+  /** 끝낸 스토리 id → 마지막으로 끝낸 날(절대 일)·횟수 */
+  done?: Record<string, { at: number; count: number }>;
+}
+
+export interface StoryActive {
+  id: string;
+  /** 체크포인트 이름 (없으면 처음부터) */
+  checkpoint: string;
+  /** 스토리 변수 (선택지·배틀 결과 등) */
+  vars: Record<string, string>;
+  /**
+   * 이미 적용한 상태 변경 스텝 id (보상·배틀·날짜 등). 이어하기 때 다시 실행하지 않아
+   * 보상이 두 번 들어오거나 날짜가 두 번 넘어가지 않는다. 변경과 같은 저장에 함께 적는다.
+   */
+  doneSteps?: string[];
 }
 
 /** 첫 커리어 세이브. 필드를 바꾸면 version을 올리고 migrate 함수를 남긴다. */
@@ -376,11 +408,15 @@ export interface CareerSaveV1 {
   exploration?: ExplorationState;
   /** 간호순 조기 퇴원 팝업을 기다리는 포켓몬 id (2026-10-24) */
   pendingEarlyDischarges?: string[];
+  /** 입원 기간이 끝나 정상 퇴원한 포켓몬 id (2026-10-25) */
+  pendingNormalDischarges?: string[];
   /** 알 부화장 (2026-10-24) */
   hatchery?: HatcheryState;
   hatcheryUpgrades?: HatcheryUpgrades;
   /** 목장 동물 (2026-10-24) */
   ranch?: RanchState;
+  /** 스토리 진행 (2026-10-25) */
+  story?: StoryProgress;
 }
 
 export type ExplorationKind = 'simple' | 'normal' | 'hard';

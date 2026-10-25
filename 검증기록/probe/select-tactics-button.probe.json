@@ -1,0 +1,36 @@
+{
+  "checks": {
+    "buttonExists": true,
+    "buttonLabel": true,
+    "buttonInCard": true,
+    "buttonAtRight": true,
+    "buttonInsideVertically": true,
+    "opensTacticsTab": true,
+    "tacticsBodyVisible": true,
+    "farSelected": true,
+    "cardSummary": true,
+    "persistsTabSwitch": true,
+    "persistsMemberSwitch": true,
+    "reopenTacticsTab": true,
+    "stillSelected": true
+  },
+  "failed": [],
+  "boxes": {
+    "card": {
+      "left": 30,
+      "top": 239,
+      "right": 539,
+      "bottom": 347,
+      "width": 509,
+      "height": 108
+    },
+    "button": {
+      "left": 475,
+      "top": 251,
+      "right": 527,
+      "bottom": 278,
+      "width": 52,
+      "height": 27
+    }
+  }
+}

@@ -11,17 +11,22 @@ export interface EarlyDischargeMon {
 
 export interface EarlyDischargePopupOptions {
   mons: EarlyDischargeMon[];
+  /** early = 간호순 조기 퇴원, normal = 입원 기간이 끝난 정상 퇴원 */
+  kind?: 'early' | 'normal';
   onClose: () => void;
 }
 
 export class EarlyDischargePopup {
   readonly root: HTMLElement;
+  private readonly kind: 'early' | 'normal';
 
   constructor(private readonly options: EarlyDischargePopupOptions) {
+    this.kind = options.kind ?? 'early';
     this.root = el('div', 'early-discharge-overlay');
+    this.root.dataset.dischargeKind = this.kind;
     this.root.setAttribute('role', 'dialog');
     this.root.setAttribute('aria-modal', 'true');
-    this.root.setAttribute('aria-label', '조기 퇴원');
+    this.root.setAttribute('aria-label', this.kind === 'normal' ? '퇴원' : '조기 퇴원');
     this.root.addEventListener('pointerdown', (event) => event.stopPropagation());
     this.root.addEventListener('click', (event) => {
       if (event.target === this.root) this.close();
@@ -30,8 +35,12 @@ export class EarlyDischargePopup {
   }
 
   /** probe·디버그용 */
-  state(): { names: string[]; count: number } {
-    return { names: this.options.mons.map((mon) => mon.name), count: this.options.mons.length };
+  state(): { names: string[]; count: number; kind: 'early' | 'normal' } {
+    return {
+      names: this.options.mons.map((mon) => mon.name),
+      count: this.options.mons.length,
+      kind: this.kind,
+    };
   }
 
   show(): void {
@@ -59,7 +68,7 @@ export class EarlyDischargePopup {
     const panel = el('section', `early-discharge-panel${this.options.mons.length > 1 ? ' is-multi' : ''}`);
     const head = el('header', 'early-discharge-head');
     head.append(
-      el('span', 'early-discharge-kicker', '조기 퇴원'),
+      el('span', 'early-discharge-kicker', this.kind === 'normal' ? '퇴원' : '조기 퇴원'),
       el('span', 'early-discharge-place', '포켓몬센터'),
     );
     const close = el('button', 'early-discharge-close', '×');
@@ -89,9 +98,13 @@ export class EarlyDischargePopup {
     const title = el(
       'h2',
       'early-discharge-title',
-      this.options.mons.length > 1
-        ? `간호순의 빠른 처치로 ${this.options.mons.length}마리가 일찍 퇴원했습니다!`
-        : '간호순의 빠른 처치로 일찍 퇴원했습니다!',
+      this.kind === 'normal'
+        ? this.options.mons.length > 1
+          ? `${this.options.mons.length}마리가 퇴원했습니다!`
+          : '퇴원했습니다!'
+        : this.options.mons.length > 1
+          ? `간호순의 빠른 처치로 ${this.options.mons.length}마리가 일찍 퇴원했습니다!`
+          : '간호순의 빠른 처치로 일찍 퇴원했습니다!',
     );
     body.append(portraits, title, el('p', 'early-discharge-sub', '부상을 치료하고 병원에서 나왔습니다.'));
 

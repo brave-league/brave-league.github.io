@@ -23,13 +23,18 @@
   popup.show();
   await wait(400);
   const root = popup.root;
+  const figure = root.querySelector('.news-figure.is-portrait');
   const img = root.querySelector('.news-figure img');
+  const figureBox = figure?.getBoundingClientRect();
+  const imgStyle = img ? getComputedStyle(img) : null;
   const checks = {
     article: Boolean(league),
     title: league?.title?.includes('승리 노린다') === true,
     body: league?.lines?.some((line) => line.includes('승리를 노리고')) === true,
     playerPortrait: league?.image?.includes('ui/character/') === true,
     portraitShown: Boolean(img) && img.getAttribute('src')?.includes('ui/character/') === true,
+    portraitSquare: Boolean(figureBox && figureBox.width > 250 && Math.abs(figureBox.width - figureBox.height) < 1.5),
+    portraitCover: imgStyle?.objectFit === 'cover',
   };
   return { checks, failed: Object.entries(checks).filter(([, v]) => !v).map(([k]) => k), title: league?.title, lines: league?.lines, image: league?.image };
 })();

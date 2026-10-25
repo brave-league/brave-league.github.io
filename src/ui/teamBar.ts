@@ -187,6 +187,8 @@ export class TeamBar {
     strip.cooldown.classList.toggle('blocked', blocked && !choosing);
     strip.cdText.textContent = text;
     strip.cdFill.style.width = `${filled}%`;
+    // 링형 교체 게이지(B안, 2026-10-25): CSS conic-gradient 가 이 값을 쓴다.
+    strip.cooldown.style.setProperty('--cd', String(filled));
     strip.hazards.replaceChildren(
       ...game.hazardLabels(side).map((label) => el('span', 'strip-hazard', label)),
     );

@@ -1,0 +1,20 @@
+{
+  "checks": {
+    "scene": true,
+    "background": true,
+    "portraits": true,
+    "progress": true,
+    "closeDisabledEarly": true,
+    "noTurnYet": true,
+    "ready": true,
+    "closeEnabled": true,
+    "completeText": true,
+    "turnAdvanced": true,
+    "healed": true,
+    "sceneClosed": true,
+    "centerClosed": true,
+    "farmShown": true
+  },
+  "failed": [],
+  "day": 4
+}

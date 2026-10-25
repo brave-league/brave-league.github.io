@@ -1,0 +1,44 @@
+{
+  "checks": {
+    "bagExists": true,
+    "calendarExists": true,
+    "bagImage": true,
+    "calendarImage": true,
+    "calendarLabel": true,
+    "bagBelowGear": true,
+    "calendarLeftOfHud": true,
+    "calendarNearTop": true,
+    "noScheduleInManage": true,
+    "scheduleOpens": true,
+    "scheduleCloses": true,
+    "bagOpens": true,
+    "bagCloses": true
+  },
+  "failed": [],
+  "boxes": {
+    "hud": {
+      "left": 1000.47998046875,
+      "top": 4,
+      "right": 1276,
+      "bottom": 174.24000549316406
+    },
+    "gear": {
+      "left": 10,
+      "top": 8,
+      "right": 64,
+      "bottom": 62
+    },
+    "bag": {
+      "left": 13,
+      "top": 72,
+      "right": 61,
+      "bottom": 120
+    },
+    "calendar": {
+      "left": 932.484375,
+      "top": 10,
+      "right": 992.484375,
+      "bottom": 70
+    }
+  }
+}

@@ -52,6 +52,13 @@ export function yearOf(season: number): number {
   return Math.max(1, Math.floor((Math.max(1, Math.floor(season)) - 1) / 4) + 1);
 }
 
+/** 절대 일: 첫 봄 0일 = 0, 첫 봄 1일 = 1 … 여름 1일 = 22 (스토리 '승급 뒤 N일' 등, 2026-10-25) */
+export function absoluteDay(career: { player: Pick<CareerPlayer, 'season' | 'day'> }): number {
+  const season = Math.max(1, Math.floor(career.player.season) || 1);
+  const day = Math.max(0, Math.floor(career.player.day) || 0);
+  return (season - 1) * DAYS_PER_SEASON + day;
+}
+
 /** 행동 한 번만큼 시간을 보낸 플레이어 (때·날·계절) */
 export function advancePlayerTime(player: CareerPlayer): CareerPlayer {
   const period = periodOf(player);
@@ -60,8 +67,10 @@ export function advancePlayerTime(player: CareerPlayer): CareerPlayer {
   // 밤 → 다음 날 낮. 21일을 넘기면 다음 계절 1일.
   const day = Math.max(0, Math.floor(player.day) || 0);
   const season = Math.max(1, Math.floor(player.season) || 1);
-  if (day >= DAYS_PER_SEASON) return { ...player, period: '낮', day: 1, season: season + 1 };
-  return { ...player, period: '낮', day: day + 1, season };
+  // 날이 바뀌면 특별한 날 글자(튜토리얼 등)는 지운다 (2026-10-25)
+  const { dayLabel: _label, ...rest } = player;
+  if (day >= DAYS_PER_SEASON) return { ...rest, period: '낮', day: 1, season: season + 1 };
+  return { ...rest, period: '낮', day: day + 1, season };
 }
 
 /** 세이브에 행동 한 번을 적는다 (배틀이 끝날 때마다). */

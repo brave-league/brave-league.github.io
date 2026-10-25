@@ -201,6 +201,7 @@ export class MonInfoPanel {
       el('span', 'mi-level', `Lv.${mon.level}`),
     );
     if (mon.exploring) title.append(el('span', 'mi-exploring', '탐험중'));
+    if ((mon.hospitalTurns ?? 0) > 0) title.append(el('span', 'mi-hospital', '입원중'));
     // 개체값 31 인 능력치 수 (1V~6V). 6V 는 금색, 0V 면 붙이지 않는다.
     const perfect = perfectIvCount(mon);
     if (perfect > 0) {

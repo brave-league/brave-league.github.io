@@ -1,5 +1,5 @@
 // DEV 홈 UI 왼쪽 아래 스카이 메뉴 검증 (포켓몬 / 훈련 / 운영 / 상점 / 배틀 / 외출, 누르면 위로 펼쳐짐 — 2026-10-23 배틀은 팝업 직결).
-// 포켓몬: 박스, 훈련: 트레이닝, 운영: 일정·순위표·뉴스, 상점: 준비중, 배틀: 하위 메뉴 없이 바로 팝업, 외출: 사파리존·아르바이트·카지노.
+// 포켓몬: 박스·가방·포켓몬 목록, 훈련: 트레이닝, 운영: 순위표·뉴스·포켓몬센터·목장·알 부화장(일정은 HUD 달력으로 이동, 2026-10-25), 상점: 도구, 배틀: 하위 메뉴 없이 바로 팝업, 외출: 사파리존·아르바이트·카지노·탐험.
 // 캡처를 배틀 메뉴 펼침으로 하려면 맨 앞에 window.__menuOpen = 'battle'; 를 붙인다. 다른 버튼·메뉴 밖·Esc 로 접힘. 끝 상태는 포켓몬 메뉴 펼침(캡처용).
 // 실행: $env:PBL_SHOW_LOGIN='1'; npx electron scripts/shot-main.cjs 검증기록/probe/home-menu.png 1280 760 검증기록/probe/home-menu.setup.js 600
 (async () => {
@@ -30,7 +30,9 @@
   };
   const bar = local(menu);
   result.bar = Object.fromEntries(Object.entries(bar).map(([key, v]) => [key, Math.round(v)]));
-  checks.bottomLeft = Math.abs(bar.left - 16) < 1 && bar.bottom <= 720 && bar.bottom > 690;
+  // 메뉴 컨테이너는 화면 폭 전체를 잡고 버튼만 왼쪽에 붙는다 — 첫 버튼 자리로 본다.
+  const firstButton = local(button('pokemon'));
+  checks.bottomLeft = Math.abs(firstButton.left - 16) < 1 && firstButton.bottom <= 720 && firstButton.bottom > 690;
   const btn = local(button('pokemon'));
   result.buttonSize = [Math.round(btn.right - btn.left), Math.round((btn.bottom - btn.top) * 10) / 10];
   checks.buttonHeight15x = Math.abs(btn.bottom - btn.top - 72 * 0.825) < 0.6;
@@ -41,7 +43,7 @@
     buttonStyle.borderImageSource === 'none' &&
     ['tl', 't', 'tr', 'l', 'c', 'r', 'bl', 'b', 'br'].every((p) => buttonStyle.backgroundImage.includes(`/ui/home/sky/button-${p}.png`));
   const trash = local(root.querySelector('[data-dev-home-trash]'));
-  checks.clearOfTrash = bar.right < trash.left;
+  checks.clearOfTrash = local(button('outing')).right < trash.left;
 
   // 3) 포켓몬 → 박스가 버튼 위로 펼쳐짐
   button('pokemon').click();
@@ -49,17 +51,17 @@
   checks.pokemonOpens = JSON.stringify(openIds()) === JSON.stringify(['pokemon']);
   const rows = [...panel('pokemon').querySelectorAll('.home-menu-row')].map((r) => r.textContent);
   result.pokemonRows = rows;
-  checks.pokemonRows = JSON.stringify(rows) === JSON.stringify(['박스']);
+  checks.pokemonRows = JSON.stringify(rows) === JSON.stringify(['박스', '가방', '포켓몬 목록']);
   checks.panelAboveButton = local(panel('pokemon')).bottom <= local(button('pokemon')).top + 0.5;
   const panelStyle = getComputedStyle(panel('pokemon'));
   checks.panelArt =
     panelStyle.borderImageSource === 'none' &&
-    ['l', 'm', 'r'].every((p) => panelStyle.backgroundImage.includes(`/ui/home/sky/expanded_1-${p}.png`));
+    ['l', 'm', 'r'].every((p) => panelStyle.backgroundImage.includes(`/ui/home/sky/expanded_3-${p}.png`));
   // 펼친 판도 글자에 맞춘 폭: 버튼보다 좁지 않고, 원본 폭(360×0.825)보다는 좁다
   const pw = local(panel('pokemon')).right - local(panel('pokemon')).left;
   const bw = local(button('pokemon')).right - local(button('pokemon')).left;
   result.panelWidth = Math.round(pw);
-  checks.panelFitsText = pw >= bw - 0.5 && pw < 360 * 0.825 * 0.8;
+  checks.panelFitsText = pw >= bw - 0.5 && pw < 360 * 0.825 * 0.9;
   checks.firstRowWhite = getComputedStyle(panel('pokemon').querySelector('.home-menu-row')).color === 'rgb(255, 255, 255)';
 
   // 4) 박스는 무반응 (메뉴도 그대로, 다른 화면이 열리지 않음)
@@ -77,22 +79,21 @@
   checks.trainingRows = JSON.stringify(openIds()) === JSON.stringify(['training']) &&
     JSON.stringify([...panel('training').querySelectorAll('.home-menu-row')].map((r) => r.textContent)) === JSON.stringify(['트레이닝']);
 
-  // 5) 다른 버튼 → 바뀐다. 운영: 일정·순위표·뉴스(2026-10-22), 상점: 준비중.
-  let soonOk = true;
+  // 5) 다른 버튼 → 바뀐다. 운영: 순위표·뉴스·포켓몬센터·목장·알 부화장, 상점: 도구 (2026-10-25).
+  let othersOk = true;
   button('manage').click();
   await wait(30);
   const manageRows = [...panel('manage').querySelectorAll('.home-menu-row')];
   result.manageRows = manageRows.map((r) => r.textContent);
   if (JSON.stringify(openIds()) !== JSON.stringify(['manage']) ||
-    JSON.stringify(result.manageRows) !== JSON.stringify(['일정', '순위표', '뉴스', '포켓몬센터']) ||
-    manageRows[0].classList.contains('is-soon') ||
-    manageRows[1].classList.contains('is-soon') ||
-    manageRows[2].classList.contains('is-soon')) soonOk = false;
+    JSON.stringify(result.manageRows) !== JSON.stringify(['순위표', '뉴스', '포켓몬센터', '목장', '알 부화장']) ||
+    result.manageRows.includes('일정') ||
+    manageRows.some((row) => row.classList.contains('is-soon'))) othersOk = false;
   button('shop').click();
   await wait(30);
   const shopLabels = [...panel('shop').querySelectorAll('.home-menu-row')].map((r) => r.textContent);
-  if (JSON.stringify(openIds()) !== JSON.stringify(['shop']) || JSON.stringify(shopLabels) !== JSON.stringify(['준비중'])) soonOk = false;
-  checks.othersShowSoon = soonOk;
+  if (JSON.stringify(openIds()) !== JSON.stringify(['shop']) || JSON.stringify(shopLabels) !== JSON.stringify(['도구'])) othersOk = false;
+  checks.othersRows = othersOk;
   // 배틀: 2026-10-23부터 하위 메뉴 없이 누르면 팝업(플레이어 목장). 개발 홈은 콜백이 없어 아무 창도 열리지 않는다.
   button('battle').click();
   await wait(30);
@@ -101,7 +102,7 @@
   button('outing').click();
   await wait(30);
   result.outingRows = [...panel('outing').querySelectorAll('.home-menu-row')].map((r) => r.textContent);
-  checks.outingBattle = JSON.stringify(result.outingRows) === JSON.stringify(['사파리존', '아르바이트', '카지노']);
+  checks.outingRows = JSON.stringify(result.outingRows) === JSON.stringify(['사파리존', '아르바이트', '카지노', '탐험']);
   // 개발 홈에는 배틀 콜백이 없다: 눌러도 메뉴가 그대로 있고 새 씬은 열리지 않는다.
   panel('outing').querySelector('.home-menu-row').click();
   await wait(50);

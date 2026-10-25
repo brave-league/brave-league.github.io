@@ -116,6 +116,28 @@ const randomInt = (low: number, high: number): number => low + Math.floor(Math.r
  * 들어갈 때 나오는 야생: 마리마다 레벨을 범위에서 뽑고, 그 레벨의 후보에서 종을 고른다.
  * 그 레벨에 후보가 없으면(예: 높은 레벨에만 나오는 타입) 레벨을 다시 뽑는다.
  */
+/**
+ * 정해진 종으로 야생을 세운다 (스토리 예외 규칙 '사파리 출현 고정', 2026-10-25 튜토리얼).
+ * 레벨·개체값·성격·이로치는 기본 사파리와 똑같이 무작위다. 게임에 없는 종은 건너뛴다.
+ */
+export function rollSafariFixed(
+  byKey: Map<string, RosterEntry>,
+  keys: readonly string[],
+  rank: string | undefined,
+  shinyRate = SAFARI_SHINY_RATE,
+): { entry: RosterEntry; owned: OwnedPokemon }[] {
+  const [low, high] = safariLevelRange(rank);
+  const out: { entry: RosterEntry; owned: OwnedPokemon }[] = [];
+  for (const key of keys) {
+    const entry = byKey.get(key);
+    if (!entry) continue;
+    const owned = createWildOwned(entry, randomInt(low, high));
+    owned.shiny = Math.random() < shinyRate;
+    out.push({ entry, owned });
+  }
+  return out;
+}
+
 export function rollSafariMons(
   roster: RosterEntry[],
   map: SafariMap,

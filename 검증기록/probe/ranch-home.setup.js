@@ -35,11 +35,27 @@
   await store.save(career);
   document.querySelector('[data-action="guest"]')?.click();
   const farm = await until(() => document.querySelector('#dev-home-screen.is-player:not([hidden])'));
-  await wait(350);
+  await wait(950);
 
   checks.animals = document.querySelectorAll('.home-ranch-animal').length === 3;
   checks.miltankSpot = document.querySelector('.home-ranch-animal[data-kind="miltank"]')?.style.left !== '';
   checks.bubbles = document.querySelectorAll('.home-ranch-bubbles').length === 2;
+  const bubble = document.querySelector('.home-ranch-product-bubble');
+  const bubbleBox = bubble?.getBoundingClientRect();
+  const topElement = bubbleBox
+    ? document.elementFromPoint(bubbleBox.left + bubbleBox.width / 2, bubbleBox.top + bubbleBox.height / 2)
+    : null;
+  checks.bubbleOnTop = Boolean(bubble && (topElement === bubble || bubble.contains(topElement)));
+  result.bubbleDebug = {
+    rect: bubbleBox ? { x: Math.round(bubbleBox.x), y: Math.round(bubbleBox.y), w: Math.round(bubbleBox.width), h: Math.round(bubbleBox.height) } : null,
+    top: topElement ? `${topElement.tagName}.${topElement.className}` : null,
+    topText: topElement?.textContent?.slice(0, 30) ?? null,
+    bubbles: [...document.querySelectorAll('.home-ranch-product-bubble')].map((el) => {
+      const r = el.getBoundingClientRect();
+      return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) };
+    }),
+  };
+  checks.bubbleLayer = Boolean(document.querySelector('.home-ranch-bubbles-layer .home-ranch-bubbles'));
   checks.dock = document.querySelectorAll('.home-ranch-product').length === 2;
   checks.dockMilk = Boolean(document.querySelector('.home-ranch-product[data-product="milk"]'));
   const imagesReady = [...document.querySelectorAll('.home-ranch-animal img')].every((img) => img.complete && img.naturalWidth > 0);
@@ -48,7 +64,8 @@
   const frameBefore = sheet?.style.transform ?? '';
   await wait(700);
   checks.idleAnimation = Boolean(sheet) && sheet.style.transform !== frameBefore;
-  document.querySelector('.home-ranch-product[data-product="milk"]')?.click();
+  if (topElement) topElement.click();
+  else bubble?.click();
   await wait(500);
   checks.collected = (window.__pbl.career.inventory?.milk ?? 0) === 1;
   checks.dockMilkGone = !document.querySelector('.home-ranch-product[data-product="milk"]');

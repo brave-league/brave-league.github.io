@@ -41,7 +41,7 @@ export class BagScreen {
   readonly root: HTMLElement;
   private career: CareerSaveV1;
   private sort: BagSort = 'recent';
-  private tab: 'battle' | 'evolution' | 'berry' | 'megaStone' | 'egg' | 'consumable' = 'battle';
+  private tab: 'all' | 'battle' | 'evolution' | 'berry' | 'megaStone' | 'egg' | 'consumable' = 'all';
   private busy = false;
   private notice = '';
   private equipItem: string | null = null;
@@ -95,6 +95,7 @@ export class BagScreen {
 
     const subTabs = el('div', 'bag-tabs');
     for (const [id, label] of [
+      ['all', '모두'],
       ['battle', '배틀'],
       ['evolution', '진화'],
       ['berry', '나무열매'],
@@ -132,11 +133,13 @@ export class BagScreen {
       el(
         'span',
         'bag-hint',
-        this.tab === 'egg'
-          ? '알은 알 부화장에서 사용합니다.'
-          : this.tab === 'consumable'
-            ? '소모품은 포켓몬에게 바로 사용합니다.'
-            : '판매가는 상점가의 반값입니다.',
+        this.tab === 'all'
+          ? '최근에 들어온 아이템부터 보여 줍니다. · 판매가는 상점가의 반값입니다.'
+          : this.tab === 'egg'
+            ? '알은 알 부화장에서 사용합니다.'
+            : this.tab === 'consumable'
+              ? '소모품은 포켓몬에게 바로 사용합니다.'
+              : '판매가는 상점가의 반값입니다.',
       ),
     );
     const headRow = el('div', 'bag-tab-row');
@@ -190,6 +193,7 @@ export class BagScreen {
   private inTab(id: string): boolean {
     const info = DATA.items[id];
     if (!info || isMonsterBallItem(id)) return false;
+    if (this.tab === 'all') return true;
     if (this.tab === 'battle') return info.kind === 'held' && !isEvolutionItem(id);
     if (this.tab === 'evolution') return isEvolutionItem(id);
     if (this.tab === 'berry') return info.kind === 'berry';

@@ -257,11 +257,20 @@
   text-align: center;
 }
 .sky-mon-info {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   min-width: 0;
   gap: 1px;
 }
+/* 카드 안 오른쪽 끝 [작전] — 글자와 겹치지 않게 info 가 줄어든다 (2026-10-25) */
+.sky-mon-card .tactics-open {
+  height: 28px;
+  padding: 0 7px;
+  border-radius: 6px;
+  font-size: 11px;
+}
+.sky-mon-card.is-blocked { filter: grayscale(1); opacity: 0.55; cursor: default; }
 .sky-mon-name {
   overflow: hidden;
   font-size: 16px;

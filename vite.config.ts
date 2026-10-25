@@ -931,12 +931,154 @@ function leagueSettingsPlugin(): Plugin {
   };
 }
 
+
+// ---- 스토리 생성기 (2026-10-25, src/ui/story/storyEditor.ts) ----
+const STORIES_FILE = path.resolve(__dirname, 'public/assets/data/stories.json');
+const STORY_BACKUP_DIR = path.resolve(__dirname, 'scripts/story-backups');
+const STORY_CHARACTERS_FILE = path.resolve(__dirname, 'public/assets/data/story_characters.json');
+const STORY_CHARACTER_DIR = path.resolve(__dirname, 'public/assets/ui/story/characters');
+const STORY_IMAGE_EXT = /\.(webp|png|jpe?g)$/i;
+/** 폴더·표정 이름에 쓸 수 없는 글자 */
+const STORY_NAME_BAD = /[/\\:*?"<>|\u0000-\u001f]|^\.+$/;
+
+interface StoryCharacterJson {
+  id: string;
+  name: string;
+  color: string;
+  expressions: Record<string, string>;
+}
+
+/** 캐릭터 폴더를 훑어 표정 목록을 만든다. 이름·색은 기존 목록에서 이어받는다. 폴더에 그림을 넣기만 하면 표정이 생긴다. */
+function scanStoryCharacters(): { version: 1; characters: StoryCharacterJson[] } {
+  let previous: StoryCharacterJson[] = [];
+  try {
+    const raw = JSON.parse(fs.readFileSync(STORY_CHARACTERS_FILE, 'utf8')) as { characters?: StoryCharacterJson[] };
+    previous = Array.isArray(raw.characters) ? raw.characters : [];
+  } catch {
+    previous = [];
+  }
+  fs.mkdirSync(STORY_CHARACTER_DIR, { recursive: true });
+  const folders = fs
+    .readdirSync(STORY_CHARACTER_DIR, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name);
+  // 기존 순서를 지키고 새 폴더는 뒤에 붙인다
+  const order = [
+    ...previous.map((entry) => entry.id).filter((id) => folders.includes(id)),
+    ...folders.filter((id) => !previous.some((entry) => entry.id === id)).sort(),
+  ];
+  const characters = order.map((id) => {
+    const before = previous.find((entry) => entry.id === id);
+    const expressions: Record<string, string> = {};
+    const files = fs.readdirSync(path.join(STORY_CHARACTER_DIR, id)).filter((name) => STORY_IMAGE_EXT.test(name));
+    // '기본' 을 맨 앞에
+    files.sort((a, b) => (a.startsWith('기본.') ? -1 : b.startsWith('기본.') ? 1 : a.localeCompare(b, 'ko')));
+    for (const fileName of files) expressions[fileName.replace(STORY_IMAGE_EXT, '')] = fileName;
+    return { id, name: before?.name || id, color: before?.color || '#f3d27a', expressions };
+  });
+  const manifest = { version: 1 as const, characters };
+  fs.writeFileSync(STORY_CHARACTERS_FILE, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
+  return manifest;
+}
+
+function storyPlugin(): Plugin {
+  const readBody = (req: import('node:http').IncomingMessage): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const chunks: Buffer[] = [];
+      req.on('data', (chunk: Buffer) => chunks.push(chunk));
+      req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+      req.on('error', reject);
+    });
+  const reply = (res: import('node:http').ServerResponse, status: number, body: unknown): void => {
+    res.statusCode = status;
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify(body));
+  };
+  return {
+    name: 'pbl-story',
+    apply: 'serve',
+    configureServer(server) {
+      // 스토리 저장: 덮어쓰기 전에 이전 파일을 scripts/story-backups 에 남긴다 (최근 30개)
+      server.middlewares.use('/__dev/stories', async (req, res) => {
+        if (req.method !== 'POST') return reply(res, 405, { error: 'POST only' });
+        try {
+          const parsed = JSON.parse(await readBody(req)) as { stories?: unknown };
+          if (!Array.isArray(parsed.stories)) return reply(res, 400, { error: 'stories 배열이 없습니다' });
+          const ids = new Set<string>();
+          for (const story of parsed.stories as { id?: unknown; steps?: unknown }[]) {
+            if (!story || typeof story.id !== 'string' || !story.id) return reply(res, 400, { error: '스토리 id 가 비었습니다' });
+            if (ids.has(story.id)) return reply(res, 400, { error: `스토리 id 가 겹칩니다: ${story.id}` });
+            ids.add(story.id);
+            if (!Array.isArray(story.steps)) return reply(res, 400, { error: `${story.id}: steps 가 배열이 아닙니다` });
+          }
+          fs.mkdirSync(STORY_BACKUP_DIR, { recursive: true });
+          if (fs.existsSync(STORIES_FILE)) {
+            const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+            fs.copyFileSync(STORIES_FILE, path.join(STORY_BACKUP_DIR, `stories-${stamp}.json`));
+            const backups = fs.readdirSync(STORY_BACKUP_DIR).filter((name) => name.startsWith('stories-')).sort();
+            for (const old of backups.slice(0, Math.max(0, backups.length - 30))) fs.rmSync(path.join(STORY_BACKUP_DIR, old));
+          }
+          const text = JSON.stringify({ version: 1, stories: parsed.stories }, null, 2) + '\n';
+          fs.writeFileSync(STORIES_FILE, text, 'utf8');
+          reply(res, 200, { ok: true, count: ids.size });
+        } catch (error) {
+          reply(res, 400, { error: String(error) });
+        }
+      });
+      // 캐릭터 목록: GET = 폴더를 다시 훑기, POST = 이름·색·순서 저장 (표정은 언제나 폴더에서)
+      server.middlewares.use('/__dev/story-characters', async (req, res) => {
+        try {
+          if (req.method === 'POST') {
+            const parsed = JSON.parse(await readBody(req)) as { characters?: StoryCharacterJson[] };
+            const list = Array.isArray(parsed.characters) ? parsed.characters : [];
+            for (const entry of list) {
+              if (typeof entry.id !== 'string' || !entry.id || STORY_NAME_BAD.test(entry.id)) {
+                return reply(res, 400, { error: `캐릭터 이름을 쓸 수 없습니다: ${entry.id}` });
+              }
+              fs.mkdirSync(path.join(STORY_CHARACTER_DIR, entry.id), { recursive: true });
+            }
+            fs.writeFileSync(STORY_CHARACTERS_FILE, JSON.stringify({ version: 1, characters: list }, null, 2) + '\n', 'utf8');
+          }
+          reply(res, 200, scanStoryCharacters());
+        } catch (error) {
+          reply(res, 400, { error: String(error) });
+        }
+      });
+      // 표정 그림 올리기: { character, expression, data: <base64 webp> } → <캐릭터>/<표정>.webp (remove 면 지우기)
+      server.middlewares.use('/__dev/story-character-image', async (req, res) => {
+        if (req.method !== 'POST') return reply(res, 405, { error: 'POST only' });
+        try {
+          const parsed = JSON.parse(await readBody(req)) as { character?: string; expression?: string; data?: string; remove?: boolean };
+          const character = String(parsed.character ?? '').trim();
+          const expression = String(parsed.expression ?? '').trim();
+          if (!character || STORY_NAME_BAD.test(character)) return reply(res, 400, { error: '캐릭터 이름이 잘못됐습니다' });
+          if (!expression || STORY_NAME_BAD.test(expression)) return reply(res, 400, { error: '표정 이름이 잘못됐습니다' });
+          const dir = path.join(STORY_CHARACTER_DIR, character);
+          fs.mkdirSync(dir, { recursive: true });
+          // 같은 표정의 다른 확장자 파일은 지운다 (webp 하나만 남긴다)
+          for (const name of fs.readdirSync(dir)) {
+            if (STORY_IMAGE_EXT.test(name) && name.replace(STORY_IMAGE_EXT, '') === expression) fs.rmSync(path.join(dir, name));
+          }
+          if (!parsed.remove) {
+            const data = String(parsed.data ?? '').replace(/^data:image\/\w+;base64,/, '');
+            if (!data) return reply(res, 400, { error: '그림이 없습니다' });
+            fs.writeFileSync(path.join(dir, `${expression}.webp`), Buffer.from(data, 'base64'));
+          }
+          reply(res, 200, scanStoryCharacters());
+        } catch (error) {
+          reply(res, 400, { error: String(error) });
+        }
+      });
+    },
+  };
+}
+
 export default defineConfig({
   // 빌드마다 바뀌는 id: 그림 캐시 서비스워커(public/sw.js) 버전 (src/app/serviceWorker.ts)
   define: { __BUILD_ID__: JSON.stringify(Date.now().toString(36)) },
   // 상대 경로로 빌드해서 일렉트론(app://)과 웹 호스팅 하위 경로 모두에서 동작하게 한다.
   base: './',
-  plugins: [moveSettingsPlugin(), mapSettingsPlugin(), durationSettingsPlugin(), leagueSettingsPlugin(), newsImagesPlugin(), uiImagesPlugin(), audioDevPlugin(), itemPricesPlugin(), homeLayoutPlugin(), freeBattleMapsPlugin()],
+  plugins: [moveSettingsPlugin(), mapSettingsPlugin(), durationSettingsPlugin(), leagueSettingsPlugin(), newsImagesPlugin(), uiImagesPlugin(), audioDevPlugin(), itemPricesPlugin(), homeLayoutPlugin(), freeBattleMapsPlugin(), storyPlugin()],
   server: {
     host: '127.0.0.1',
     port: 5173,
@@ -954,6 +1096,7 @@ export default defineConfig({
         '**/public/assets/audio/**',
         '**/public/assets/data/home_layout.json',
         '**/public/assets/data/free_battle_maps.json',
+        '**/scripts/story-backups/**',
       ],
     },
   },

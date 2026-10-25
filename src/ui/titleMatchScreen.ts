@@ -17,9 +17,11 @@ import {
   ruleTexts,
 } from '../app/titleMatch';
 import type { TitleMatch } from '../app/titleMatchData';
+import type { Tactics } from '../game/tactics';
 import type { CareerSaveV1, OwnedPokemon } from '../shared/types';
 import { turnCostIcon } from './battleLobby';
 import { el } from './dom';
+import { tacticsButtonFor } from './tacticsDialog';
 import './titleMatchScreen.css';
 
 export interface TitleMatchScreenOptions {
@@ -30,6 +32,8 @@ export interface TitleMatchScreenOptions {
   /** 목장 포켓몬 (출전 후보, 목장 순서) */
   party: OwnedPokemon[];
   byKey: Map<string, RosterEntry>;
+  /** 카드의 [작전] 저장. 실패하면 던진다. */
+  onChangeTactics: (monId: string, tactics: Tactics) => Promise<void>;
   /** [출전]: 배틀을 시작한다. 오류를 던지면 화면에 보여 준다. */
   onStart: (match: TitleMatch, ids: string[]) => Promise<void>;
   /** [나가기]·Esc (턴은 쓰지 않는다) */
@@ -244,9 +248,11 @@ export class TitleMatchScreen {
       const fatigueReason = canParticipate(mon) ? null : participationBlockReason(mon);
       const reason = [ruleReason, fatigueReason].filter(Boolean).join(' · ') || null;
       const order = this.selected.indexOf(mon.id);
-      const card = el('button', `title-mon${order >= 0 ? ' is-selected' : ''}${reason ? ' is-blocked' : ''}`);
-      card.type = 'button';
+      // [작전] 버튼을 카드 안에 넣어야 해서 <button> 대신 role=button 으로 만든다 (2026-10-25).
+      const card = el('div', `title-mon${order >= 0 ? ' is-selected' : ''}${reason ? ' is-blocked' : ''}`);
       card.dataset.id = mon.id;
+      card.tabIndex = 0;
+      card.setAttribute('role', 'button');
       if (reason) card.setAttribute('aria-disabled', 'true');
       const face = el('span', 'title-mon-face');
       const img = document.createElement('img');
@@ -262,8 +268,18 @@ export class TitleMatchScreen {
         el('span', '', level !== mon.level ? `Lv.${mon.level} → ${level}` : `Lv.${mon.level}`),
         el('span', reason ? 'title-mon-reason' : 'title-mon-hp', reason ?? `HP ${ownedStats(entry, { ...mon, level }).hp}`),
       );
-      card.append(face, text);
-      card.addEventListener('click', () => this.toggle(mon.id, reason, match));
+      // [작전]은 카드 안 오른쪽 끝에 둔다 — 이름/HP 는 text 가 줄어들며 말줄임된다.
+      card.append(face, text, tacticsButtonFor(mon, mon.nickname || entry.ko, this.options.onChangeTactics));
+      card.addEventListener('click', (event) => {
+        if ((event.target as HTMLElement).closest('.tactics-open')) return;
+        this.toggle(mon.id, reason, match);
+      });
+      card.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        if ((event.target as HTMLElement).closest('.tactics-open')) return;
+        event.preventDefault();
+        this.toggle(mon.id, reason, match);
+      });
       grid.append(card);
     }
     if (grid.childElementCount === 0) grid.append(el('p', 'title-empty', '목장에 포켓몬이 없습니다.'));

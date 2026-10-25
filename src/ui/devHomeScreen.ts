@@ -53,7 +53,7 @@ import {
   type FacilityParts,
 } from './homeFacilities';
 import { SEASON_MAP_IMAGE, seasonMapUrl } from './mapBackground';
-import { PobreHud, type PobreHudState, type PobrePeriod, type PobreSeason } from './pobreHud';
+import { POBRE_SIZE, PobreHud, type PobreHudState, type PobrePeriod, type PobreSeason } from './pobreHud';
 import { createDevOwned } from '../app/career';
 import type { OwnedPokemon, PokemonNoticeKind, RanchAnimal, RanchAnimalKind } from '../shared/types';
 import { MonInfoPanel } from './monInfoPanel';
@@ -118,6 +118,9 @@ interface MonMotion {
   dragging: boolean;
   /** 이번 산책을 시작할 때 있던 목장 (안쪽에서만 걷는다). 밖이면 null */
   walkHome: Facility | null;
+  /** 스프라이트 로드가 일시적으로 실패했을 때 다시 시도한 횟수 */
+  spriteRetries: number;
+  spriteRetryTimer: number;
 }
 
 /**
@@ -131,6 +134,8 @@ const LEGACY_STORAGE_KEY = 'pbl-dev-home-v1';
 const V2_OFFSET = { x: FARM_LAYOUT.field.left, y: FARM_LAYOUT.field.top };
 /** 마지막으로 보던 시점 (지도 크기가 바뀌어 v2 부터 새로 잡는다) */
 const VIEW_KEY = 'pbl-dev-home-view-v2';
+/** 플레이어 목장에서 드래그해 정한 포켓몬 위치 (개체 id 별, 기기 로컬). */
+const PLAYER_POSITION_KEY = 'pbl-player-home-positions-v1';
 /** 게임 화면 크기 (index.html 의 body) */
 const SCREEN_W = 1280;
 const SCREEN_H = 720;
@@ -232,6 +237,10 @@ export interface DevHomeOptions {
   onReset?: () => void | Promise<void>;
   /** 홈 스카이 메뉴의 하위 항목을 골랐을 때 ('외출' → '배틀' 등) */
   onMenuSelect?: (menuId: string, label: string) => void;
+  /** player: 설정 톱니바퀴 아래 가방 아이콘을 눌렀을 때 */
+  onOpenBag?: () => void;
+  /** player: HUD 왼쪽 일정 아이콘을 눌렀을 때 */
+  onOpenSchedule?: () => void;
   /** 경기일 낮/황혼에 잠긴 탭을 눌렀을 때 (친선전 안내 팝업) */
   onMenuBlocked?: (menuId: string) => void;
   /** 목장이 다시 보일 때마다 (경기일 버튼·메뉴 잠금 갱신) */
@@ -244,6 +253,8 @@ export interface DevHomeOptions {
   onInjury?: (mon: OwnedPokemon) => void;
   /** safari: [퇴장]을 눌렀을 때 */
   onExit?: () => void;
+  /** 지도를 끌어 시점을 옮겼을 때 (스토리 '맵을 끌어 보세요' 안내, 2026-10-25) */
+  onPan?: () => void;
   /** safari: 볼 종류·개수·도주 확률 보정 (사파리 업그레이드) */
   safariConfig?: SafariCatchConfig;
   /** safari: 포켓몬을 잡았을 때 (세이브에 넣고 목장/박스 중 어디로 갔는지 돌려준다) */
@@ -363,9 +374,13 @@ export class DevHomeScreen {
   /** 로비·결과·기술 배우기 창이 떠 있는 동안 목장 입력을 막는다 (배경 산책은 그대로). */
   private paused = false;
   private readonly onMenuSelect?: (menuId: string, label: string) => void;
+  private readonly onOpenBag?: () => void;
+  private readonly onOpenSchedule?: () => void;
   private readonly onMenuBlocked?: (menuId: string) => void;
   private readonly onShown?: () => void;
   private readonly menu?: HomeMenu;
+  /** player: HUD 왼쪽 일정 바로가기 (가방은 CSS 고정 자리) */
+  private hudCalendar: HTMLButtonElement | null = null;
   private matchButton: HTMLButtonElement | null = null;
   private matchLabel: HTMLElement | null = null;
   private matchSub: HTMLElement | null = null;
@@ -376,6 +391,7 @@ export class DevHomeScreen {
   private readonly onLearnMoves?: (mon: OwnedPokemon) => void;
   private readonly onEvolve?: (mon: OwnedPokemon) => void;
   private readonly onInjury?: (mon: OwnedPokemon) => void;
+  private readonly onPan?: () => void;
   /** 정보창 (포켓몬 클릭 → 오른쪽 아래) */
   private readonly info: MonInfoPanel;
   /** 우측 상단 HUD (계절·년차·날·때·등급·돈) */
@@ -393,6 +409,8 @@ export class DevHomeScreen {
   private ranchAnimals: RanchAnimal[] = [];
   private ranchLayer: HTMLElement | null = null;
   private ranchDock: HTMLElement | null = null;
+  private ranchBubbleLayer: HTMLElement | null = null;
+  private readonly ranchBubbleObservers: ResizeObserver[] = [];
   private ranchBusy = false;
   private ranchAnims: RanchAnimState[] = [];
   private readonly onCollectRanchProduct?: (productId: string) => Promise<RanchAnimal[] | null>;
@@ -423,11 +441,14 @@ export class DevHomeScreen {
     this.player = options.mode === 'player' || this.safari;
     this.pendingPartners = this.player ? [...(options.partners ?? [])] : [];
     this.onMenuSelect = options.onMenuSelect;
+    this.onOpenBag = options.onOpenBag;
+    this.onOpenSchedule = options.onOpenSchedule;
     this.onMenuBlocked = options.onMenuBlocked;
     this.onShown = options.onShown;
     this.onLearnMoves = options.onLearnMoves;
     this.onEvolve = options.onEvolve;
     this.onInjury = options.onInjury;
+    this.onPan = options.onPan;
     this.ranchAnimals = [...(options.ranchAnimals ?? [])];
     this.onCollectRanchProduct = options.onCollectRanchProduct;
     this.root = document.createElement('div');
@@ -461,6 +482,7 @@ export class DevHomeScreen {
         <div class="home-facilities" data-home-facilities></div>
         <div class="home-ranch-animals" data-home-ranch-animals></div>
         <div class="dev-home-layer" data-dev-home-layer></div>
+        <div class="home-ranch-bubbles-layer" data-home-ranch-bubbles></div>
         <div class="home-facility-ghost" data-home-ghost hidden>
           <img class="home-ghost-floor" alt="" draggable="false" />
           <img class="home-ghost-fence" alt="" draggable="false" />
@@ -560,6 +582,11 @@ export class DevHomeScreen {
     this.root.append(hud.el);
     // HUD 수치 조절 톱니는 개발용이라 플레이어 목장에는 만들지 않는다.
     if (!this.player) new PobreHudSettings(hud, this.root);
+    // 플레이어 목장: 설정 톱니바퀴 아래 가방, HUD 왼쪽 일정 바로가기.
+    // 개발 홈은 커리어 세이브가 없어 열 대상이 없으므로 콜백이 있을 때만 만든다.
+    if (this.player && !this.safari && (this.onOpenBag || this.onOpenSchedule)) {
+      this.createHudShortcuts();
+    }
     // 플레이어 목장: HUD 는 세이브 값 (첫 시작은 봄 0일 · 낮 · 주니어 · 500G)
     if (this.player && options.hudState) hud.setState(options.hudState);
     // 왼쪽 아래 스카이 메뉴 (포켓몬 / 운영 / 일정 / 상점 / 외출). 사파리에는 없다.
@@ -576,6 +603,7 @@ export class DevHomeScreen {
     };
     this.facilityLayer = q('[data-home-facilities]');
     this.ranchLayer = q('[data-home-ranch-animals]');
+    this.ranchBubbleLayer = q('[data-home-ranch-bubbles]');
     this.ranchDock = q('[data-home-ranch-dock]');
     this.rangeBox = q('[data-home-edit-range]');
     this.editMarkers = q('[data-home-edit-markers]');
@@ -855,11 +883,11 @@ export class DevHomeScreen {
     kicker.textContent = holiday ? 'HOLIDAY' : 'MATCH DAY';
     const title = document.createElement('h2');
     title.className = 'home-match-notice-title';
-    title.textContent = holiday ? '휴일에는 외출을 할 수 없습니다!' : '경기를 먼저 진행해야 합니다!';
+    title.textContent = holiday ? '일요일에는 배틀과 외출을 할 수 없습니다!' : '경기를 먼저 진행해야 합니다!';
     const text = document.createElement('p');
     text.className = 'home-match-notice-text';
     text.textContent = holiday
-      ? '일요일에는 외출할 수 없습니다. 다른 날 이용해 주십시오.'
+      ? '일요일에는 배틀과 외출을 할 수 없습니다. 다른 날 이용해 주십시오.'
       : '오른쪽 아래 친선전 버튼을 눌러 오늘 경기를 먼저 끝내 주십시오.';
     const ok = document.createElement('button');
     ok.type = 'button';
@@ -926,6 +954,7 @@ export class DevHomeScreen {
   refreshPartners(partners: OwnedPokemon[]): void {
     if (!this.player) return;
     this.closeInfo();
+    if (!this.safari) this.savePlayerPositions();
     this.mons = [];
     this.motions.clear();
     this.layer.replaceChildren();
@@ -961,6 +990,67 @@ export class DevHomeScreen {
     }
   }
 
+  /** 홈 바로가기 아이콘 (2026-10-25, 사용자 지시).
+   *  - 가방: 왼쪽 위 설정 톱니바퀴 아래 10px (CSS .home-hud-bag).
+   *  - 일정: HUD 왼쪽에 두고, 달력의 흰 부분에 '일정'을 얹는다.
+   */
+  private createHudShortcuts(): void {
+    if (this.onOpenBag) {
+      const bag = document.createElement('button');
+      bag.type = 'button';
+      bag.className = 'home-hud-bag';
+      bag.dataset.homeHudBag = '';
+      bag.setAttribute('aria-label', '가방 열기');
+      const image = document.createElement('img');
+      image.src = `${ASSET_BASE}ui/home/backpack2.webp`;
+      image.alt = '';
+      image.draggable = false;
+      bag.append(image);
+      // 지도 드래그·포켓몬 클릭으로 번지지 않게 막는다.
+      bag.addEventListener('pointerdown', (event) => event.stopPropagation());
+      bag.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        this.onOpenBag?.();
+      });
+      this.root.append(bag);
+    }
+    if (this.onOpenSchedule) {
+      const calendar = document.createElement('button');
+      calendar.type = 'button';
+      calendar.className = 'home-hud-calendar';
+      calendar.dataset.homeHudCalendar = '';
+      calendar.setAttribute('aria-label', '일정 열기');
+      const image = document.createElement('img');
+      image.src = `${ASSET_BASE}ui/home/calander.webp`;
+      image.alt = '';
+      image.draggable = false;
+      const label = document.createElement('span');
+      label.className = 'home-hud-calendar-label';
+      label.textContent = '일정';
+      calendar.append(image, label);
+      calendar.addEventListener('pointerdown', (event) => event.stopPropagation());
+      calendar.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        this.onOpenSchedule?.();
+      });
+      this.hudCalendar = calendar;
+      this.root.append(calendar);
+    }
+    this.placeHudCalendar();
+  }
+
+  /** HUD 의 자리·배율이 바뀌어도 달력 아이콘이 따라가게 한다 (플레이어 목장은 기본 배치 고정). */
+  private placeHudCalendar(): void {
+    const { right, top, scale } = this.hud.getLayout();
+    if (this.hudCalendar) {
+      // HUD 왼쪽: HUD 오른쪽 여백 + HUD 폭 + 8px
+      this.hudCalendar.style.right = `${right + POBRE_SIZE.width * scale + 8}px`;
+      this.hudCalendar.style.top = `${top + 6}px`;
+    }
+  }
+
   /** 세이브가 바뀐 뒤(배틀로 시간이 흐른 뒤 등) HUD 값을 고친다. 계절·때가 바뀌면 지도 그림·조명도 따라간다. */
   setHudState(patch: Partial<PobreHudState>): void {
     this.hud.setState(patch);
@@ -980,11 +1070,29 @@ export class DevHomeScreen {
    * 말풍선·HUD·메뉴는 조명을 받지 않는다.
    */
   private setSafariExitBlocked(blocked: boolean): void {
+    this.safariExitBusy = blocked;
     const button = this.safariExitButton;
     if (!button) return;
-    button.disabled = blocked;
-    button.classList.toggle('is-blocked', blocked);
-    button.setAttribute('aria-disabled', String(blocked));
+    const off = blocked || this.safariExitLocked;
+    button.disabled = off;
+    button.classList.toggle('is-blocked', off);
+    button.setAttribute('aria-disabled', String(off));
+  }
+
+  /** 포획 중이라 [퇴장]을 잠갔는지 */
+  private safariExitBusy = false;
+  /** 스토리가 [퇴장]을 잠갔는지 (튜토리얼: 볼을 다 쓸 때까지, 2026-10-25) */
+  private safariExitLocked = false;
+
+  /** 스토리 예외 규칙: [퇴장]을 흑백으로 잠근다 */
+  setSafariExitLocked(locked: boolean): void {
+    this.safariExitLocked = locked;
+    this.setSafariExitBlocked(this.safariExitBusy);
+  }
+
+  /** 사파리에 남은 야생 수 (스토리가 '포획이 끝났는지' 볼 때) */
+  safariMonCount(): number {
+    return this.safari ? this.mons.length : 0;
   }
 
   private setPeriodLight(period: PobrePeriod): void {
@@ -1168,7 +1276,11 @@ export class DevHomeScreen {
   private addMon(key: string, owned?: OwnedPokemon, at?: Point): void {
     const entry = this.byKey.get(key);
     if (!entry) return;
-    const spot = at ?? this.nextSpot();
+    const saved = this.player && !this.safari && owned ? this.savedPlayerPosition(owned.id) : null;
+    const savedSpot = saved
+      ? { x: this.clampX(saved.x), y: this.clampY(saved.y) }
+      : null;
+    const spot = at ?? savedSpot ?? this.nextSpot();
     this.seq += 1;
     const mon: DevHomeMon = {
       id: owned?.id ?? `${Date.now().toString(36)}-${this.seq.toString(36)}`,
@@ -1178,6 +1290,11 @@ export class DevHomeScreen {
       // 개발 홈에서 불러오는 포켓몬: Lv.50 · 나머지 랜덤 (app/career.ts createDevOwned)
       owned: owned ?? createDevOwned(entry),
     };
+    if (savedSpot) {
+      const settled = settle(mon, this.facilities);
+      mon.x = settled.x;
+      mon.y = settled.y;
+    }
     this.mons.push(mon);
     this.mountMon(mon, entry);
     this.save();
@@ -1251,6 +1368,8 @@ export class DevHomeScreen {
       idleUntil: performance.now() + 400 + Math.random() * 2400,
       dragging: false,
       walkHome: null,
+      spriteRetries: 0,
+      spriteRetryTimer: 0,
     };
     this.motions.set(mon.id, motion);
     this.updateBubble(motion);
@@ -1266,17 +1385,28 @@ export class DevHomeScreen {
     const cached = this.artCache.get(cacheKey);
     if (cached) return cached;
     const task = (async (): Promise<MonSpriteData | null> => {
-      try {
-        const set = await loadSpriteSet(entry, shiny, female);
-        const idle = set.anims.Idle;
-        // 종족마다 다른 배율을 고르지 않는다. 배틀과 같은 배율이어야 큰 포켓몬은 크게, 작은 포켓몬은 작게 보인다.
-        // 세계 px 로 그리므로 WORLD_PER_SCREEN 을 곱해, 기본 시점에서 화면에 보이는 크기가 배틀과 같게 한다.
-        return { set, scale: battleSpriteScreenScale() * (idle.meta.scale || 1) * WORLD_PER_SCREEN };
-      } catch {
-        return null;
+      let lastError: unknown = null;
+      // 사파리처럼 여러 마리를 한꺼번에 세울 때 이미지 요청이 일시적으로 끊기는 경우가 있다.
+      // 한 번 실패를 영구 초상화로 굳히지 않고 잠깐 쉬었다 다시 읽는다 (2026-10-25).
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          const set = await loadSpriteSet(entry, shiny, female);
+          const idle = set.anims.Idle;
+          // 종족마다 다른 배율을 고르지 않는다. 배틀과 같은 배율이어야 큰 포켓몬은 크게, 작은 포켓몬은 작게 보인다.
+          // 세계 px 로 그리므로 WORLD_PER_SCREEN 을 곱해, 기본 시점에서 화면에 보이는 크기가 배틀과 같게 한다.
+          return { set, scale: battleSpriteScreenScale() * (idle.meta.scale || 1) * WORLD_PER_SCREEN };
+        } catch (error) {
+          lastError = error;
+          if (attempt < 2) await new Promise((resolve) => window.setTimeout(resolve, 220 + attempt * 280));
+        }
       }
+      console.warn(`스프라이트를 불러오지 못해 초상화로 표시합니다: ${entry.key}`, lastError);
+      return null;
     })();
     this.artCache.set(cacheKey, task);
+    void task.then((data) => {
+      if (!data) this.artCache.delete(cacheKey);
+    });
     return task;
   }
 
@@ -1300,7 +1430,18 @@ export class DevHomeScreen {
     if (!data) {
       this.applyPortraitFallback(motion.artEl, entry, shiny, female);
       this.updateBubble(motion);
+      if (motion.spriteRetries < 2) {
+        motion.spriteRetries += 1;
+        motion.spriteRetryTimer = window.setTimeout(() => {
+          motion.spriteRetryTimer = 0;
+          if (motion.el.isConnected && !motion.data) void this.attachArt(motion, entry);
+        }, 900 * motion.spriteRetries);
+      }
       return;
+    }
+    if (motion.spriteRetryTimer) {
+      window.clearTimeout(motion.spriteRetryTimer);
+      motion.spriteRetryTimer = 0;
     }
     motion.data = data;
     const idleImg = this.makeAnimImage(data.set.anims.Idle);
@@ -1726,8 +1867,12 @@ export class DevHomeScreen {
   private renderRanch(): void {
     const layer = this.ranchLayer;
     const dock = this.ranchDock;
-    if (!layer || !dock) return;
+    const bubbleLayer = this.ranchBubbleLayer;
+    if (!layer || !dock || !bubbleLayer) return;
     layer.replaceChildren();
+    bubbleLayer.replaceChildren();
+    for (const observer of this.ranchBubbleObservers) observer.disconnect();
+    this.ranchBubbleObservers.length = 0;
     this.ranchAnims = [];
     for (const animal of this.ranchAnimals) {
       const def = ranchKindOf(animal.kind);
@@ -1766,8 +1911,23 @@ export class DevHomeScreen {
       } else {
         node.prepend(this.ranchFallback(def.no));
       }
-      if (animal.ready) node.append(this.ranchProductBubble(def));
       layer.append(node);
+      if (animal.ready) {
+        const bubble = this.ranchProductBubble(def);
+        bubble.classList.add('is-ranch-portal');
+        const place = (): void => {
+          if (!bubble.isConnected) return;
+          const height = node.offsetHeight || 104;
+          bubble.style.left = `${spot.x}px`;
+          bubble.style.top = `${spot.y - height + 26}px`;
+          bubble.style.bottom = 'auto';
+        };
+        bubbleLayer.append(bubble);
+        place();
+        const observer = new ResizeObserver(place);
+        observer.observe(node);
+        this.ranchBubbleObservers.push(observer);
+      }
     }
     this.renderRanchDock(dock);
   }
@@ -1776,10 +1936,7 @@ export class DevHomeScreen {
     const group = el('div', 'home-bubbles home-ranch-bubbles');
     group.style.setProperty('--bubble-frame', `url("${ASSET_BASE}ui/icons/speech-bubble.webp")`);
     group.style.bottom = 'calc(100% - 26px)';
-    group.addEventListener('pointerdown', (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-    });
+    group.addEventListener('pointerdown', (event) => event.stopPropagation());
     const bubble = el('button', 'home-bubble home-ranch-product-bubble');
     bubble.type = 'button';
     bubble.dataset.product = def.productId;
@@ -2126,12 +2283,47 @@ export class DevHomeScreen {
 
   private save(): void {
     // 플레이어 목장은 개발용 배치에 쓰지 않는다 (포켓몬은 세이브 파티에서 온다).
-    if (this.player) return;
+    // 다만 드래그로 정한 위치는 다른 화면에 다녀와도 유지되도록 기기 로컬에 남긴다.
+    if (this.player) {
+      if (!this.safari) this.savePlayerPositions();
+      return;
+    }
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(this.mons));
       window.localStorage.setItem(VIEW_KEY, JSON.stringify(this.camera.view()));
     } catch {
       // 개발용 배치 저장 실패는 화면 동작을 막지 않는다 (사생활 보호 모드 등).
+    }
+  }
+
+  private savedPlayerPosition(id: string): Point | null {
+    try {
+      const raw = window.localStorage.getItem(PLAYER_POSITION_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw) as Record<string, unknown>;
+      const value = parsed[id];
+      if (!value || typeof value !== 'object') return null;
+      const point = value as { x?: unknown; y?: unknown };
+      if (typeof point.x !== 'number' || typeof point.y !== 'number') return null;
+      if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) return null;
+      return { x: point.x, y: point.y };
+    } catch {
+      return null;
+    }
+  }
+
+  private savePlayerPositions(): void {
+    try {
+      const raw = window.localStorage.getItem(PLAYER_POSITION_KEY);
+      const parsed: unknown = raw ? JSON.parse(raw) : {};
+      const stored =
+        parsed && typeof parsed === 'object' ? (parsed as Record<string, { x: number; y: number }>) : {};
+      for (const mon of this.mons) {
+        stored[mon.id] = { x: Math.round(mon.x), y: Math.round(mon.y) };
+      }
+      window.localStorage.setItem(PLAYER_POSITION_KEY, JSON.stringify(stored));
+    } catch {
+      // 사생활 보호 모드 등 저장할 수 없는 환경에서는 이번 화면 위치만 쓴다.
     }
   }
 
@@ -2276,6 +2468,7 @@ export class DevHomeScreen {
     if (pan?.moved && performance.now() - pan.lastTime < 80) this.camera.fling(pan.vx, pan.vy);
     // 움직이지 않은 왼쪽 클릭 = 설치/철거 (드래그는 시점 이동).
     if (pan && !pan.moved && pan.button === 0 && this.buildMode !== 'none') this.buildClick(pan.start);
+    if (pan?.moved) this.onPan?.();
     this.save();
   }
 

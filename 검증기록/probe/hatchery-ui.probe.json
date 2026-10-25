@@ -4,8 +4,10 @@
   "money": 80000,
   "checks": {
     "ranchDefault": true,
-    "ranchTabs": true,
+    "noRanchTabs": true,
     "ranchCards": true,
+    "hatcheryTitle": true,
+    "noHatcheryTabs": true,
     "title": true,
     "threeSlots": true,
     "oneUnlocked": true,

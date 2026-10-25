@@ -987,9 +987,20 @@ class SidePanel {
     // 기본값이 아닌 작전만 한 줄로 보여 준다.
     const tactics = tacticsLabel(this.build.tactics);
     if (tactics) info.append(el('div', 'pick-tactics', `작전: ${tactics}`));
+    // 카드 오른쪽 끝의 [작전] — 아래 탭까지 내려가지 않고 바로 작전 탭을 연다.
+    // 고른 작전은 이 팀원의 Build.tactics 에 남아 탭·포켓몬을 바꿔도 유지된다.
+    const tacticsButton = el('button', 'btn-small pick-tactics-button', '작전');
+    tacticsButton.type = 'button';
+    tacticsButton.dataset.tactics = entry.key;
+    tacticsButton.title = '이 포켓몬의 작전을 고칩니다 (아래 작전 탭으로 이동)';
+    tacticsButton.addEventListener('click', () => {
+      this.showTab('tactics');
+      this.tabBodies.get('tactics')?.scrollIntoView({ block: 'nearest' });
+      this.tacticButtons.get(`range:${this.build.tactics.range}`)?.focus({ preventScroll: true });
+    });
     this.cardFace = portrait(entry, false, this.shiny, this.gender === 'female');
     this.card.classList.toggle('shiny', this.shiny);
-    this.card.replaceChildren(this.cardFace, info);
+    this.card.replaceChildren(this.cardFace, info, tacticsButton);
   }
 
   /**

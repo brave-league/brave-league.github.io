@@ -181,11 +181,18 @@ export function copyBraveUi(src, out) {
     // 펼친 메뉴를 칸 수별로 잘라 둔다: 위쪽 N칸 + 아래 테두리(25px) → expanded_<N>.png.
     // 한 장으로 만들어 두어야 게임이 가로로만 9-slice 해서 글자 길이에 맞춰 줄일 수 있다 (src/ui/homeMenu.ts).
     const expanded = PNG.sync.read(fs.readFileSync(path.join(sky, 'home_sky', 'expanded.png')));
-    for (let rows = 1; rows <= 5; rows++) {
-      const cut = SKY_ROW_TOP[rows];
+    // 홈 메뉴 운영 칸이 6개가 되어 5칸 원본에서 흰 칸 한 줄(264~323)을 복제해 6칸 판을 만든다.
+    // 그림을 늘리지 않고 같은 픽셀 줄을 반복하므로 계단/번짐이 없다 (2026-10-25).
+    for (let rows = 1; rows <= 6; rows++) {
+      const cut = rows === 6 ? 382 : SKY_ROW_TOP[rows];
       const height = cut + SKY_BOTTOM_EDGE;
       const piece = new PNG({ width: expanded.width, height });
-      PNG.bitblt(expanded, piece, 0, 0, expanded.width, cut, 0, 0);
+      if (rows === 6) {
+        PNG.bitblt(expanded, piece, 0, 0, expanded.width, 323, 0, 0);
+        PNG.bitblt(expanded, piece, 0, 264, expanded.width, 59, 0, 323);
+      } else {
+        PNG.bitblt(expanded, piece, 0, 0, expanded.width, cut, 0, 0);
+      }
       PNG.bitblt(expanded, piece, 0, expanded.height - SKY_BOTTOM_EDGE, expanded.width, SKY_BOTTOM_EDGE, 0, cut);
       fs.writeFileSync(path.join(out, 'ui', 'home', 'sky', `expanded_${rows}.png`), PNG.sync.write(piece));
       count++;

@@ -1,0 +1,10 @@
+{
+  "checks": {
+    "open": true,
+    "tag": true,
+    "text": true,
+    "titleHasTag": true,
+    "visible": true
+  },
+  "failed": []
+}

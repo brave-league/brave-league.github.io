@@ -1,0 +1,28 @@
+{
+  "editorAtEnd": true,
+  "pressedAtEnd": [
+    "range:close",
+    "moves:big",
+    "stance:careful"
+  ],
+  "checks": {
+    "listOpen": true,
+    "tacticsButton": true,
+    "summaryDefault": true,
+    "editorOpen": true,
+    "buttonsPressed": true,
+    "summarySaved": true,
+    "savedToCareer": true,
+    "buildTactics": true,
+    "legacyDefault": true,
+    "resetButton": true,
+    "cancelKeepsSaved": true
+  },
+  "failed": [],
+  "summary": "작전: 붙어서 · 큰 기술 · 신중",
+  "tactics": {
+    "range": "close",
+    "moves": "big",
+    "stance": "careful"
+  }
+}

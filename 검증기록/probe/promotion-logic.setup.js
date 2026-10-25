@@ -1,6 +1,6 @@
 (async () => {
   const { createStarterCareer } = await import('/src/app/career.ts');
-  const { battleGroupUnlocked } = await import('/src/app/battleUpgrades.ts');
+  const { battleGroupUnlocked, BATTLE_UPGRADE_CATEGORIES } = await import('/src/app/battleUpgrades.ts');
   const { RANK_TABLE } = await import('/src/app/ranks.ts');
   const { SOUND_CATEGORIES } = await import('/src/app/sound.ts');
   const byKey = new Map(window.__pbl.roster.map((e) => [e.key, e]));
@@ -12,6 +12,7 @@
     superUnlock: battleGroupUnlocked(at('슈퍼'), 'intermediate') && !battleGroupUnlocked(at('슈퍼'), 'advanced'),
     hyperUnlock: battleGroupUnlocked(at('하이퍼'), 'intermediate') && battleGroupUnlocked(at('하이퍼'), 'advanced'),
     masterUnlock: battleGroupUnlocked(at('마스터'), 'advanced'),
+    noGroupUpgrades: !BATTLE_UPGRADE_CATEGORIES.some((c) => c.id === 'intermediate' || c.id === 'advanced'),
     sounds: SOUND_CATEGORIES.some((c) => c.id === 'award' && c.kind === 'bgm') && SOUND_CATEGORIES.some((c) => c.id === 'promotion' && c.kind === 'sfx'),
   };
   return { checks, failed: Object.entries(checks).filter(([, v]) => !v).map(([k]) => k) };

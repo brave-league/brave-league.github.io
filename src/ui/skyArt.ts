@@ -11,7 +11,7 @@ const PANEL_PIECES = ['l', 'm', 'r'] as const;
 /** 스카이 UI 조각 그림 전부 (버튼 9조각 + 펼친 메뉴 1~5칸 × 3조각). 처음 시작할 때 미리 받는다 (main.ts, preload.ts) */
 export function skyArtUrls(): string[] {
   const urls = BUTTON_PIECES.map((piece) => `${ASSET_BASE}ui/home/sky/button-${piece}.png`);
-  for (let rows = 1; rows <= 5; rows++) {
+  for (let rows = 1; rows <= 6; rows++) {
     for (const piece of PANEL_PIECES) urls.push(`${ASSET_BASE}ui/home/sky/expanded_${rows}-${piece}.png`);
   }
   return urls;

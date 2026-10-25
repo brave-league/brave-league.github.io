@@ -1,0 +1,21 @@
+{
+  "checks": {
+    "open": true,
+    "fiveRows": true,
+    "noSchedule": true,
+    "ranch": true,
+    "hatchery": true,
+    "order": true,
+    "fiveRowArt": true,
+    "height": true
+  },
+  "failed": [],
+  "labels": [
+    "순위표",
+    "뉴스",
+    "포켓몬센터",
+    "목장",
+    "알 부화장"
+  ],
+  "height": 287
+}

@@ -32,12 +32,12 @@
   document.querySelector('[data-action="guest"]')?.click();
   const farm = await until(() => document.querySelector('#dev-home-screen.is-player:not([hidden])'));
   await wait(200);
-  const open = async () => {
+  const open = async (label = '목장') => {
     const menu = farm.querySelector('.home-menu');
     menu.querySelector('.home-menu-item[data-menu="manage"] .home-menu-button').click();
     await wait(50);
     menu
-      .querySelector('.home-menu-item[data-menu="manage"] .home-menu-panel:not([hidden]) .home-menu-row[data-item="목장"]')
+      .querySelector(`.home-menu-item[data-menu="manage"] .home-menu-panel:not([hidden]) .home-menu-row[data-item="${label}"]`)
       .click();
     await until(() => document.querySelector('.hatchery-panel'));
     await wait(250);
@@ -45,10 +45,13 @@
   await open();
 
   checks.ranchDefault = document.querySelector('.hatchery-title')?.textContent === '목장';
-  checks.ranchTabs = [...document.querySelectorAll('.hatchery-tab')].map((el) => el.textContent).join() === '목장 동물,알 부화장';
+  checks.noRanchTabs = !document.querySelector('.hatchery-tabs');
   checks.ranchCards = document.querySelectorAll('.hatchery-ranch-card').length === 3;
-  document.querySelector('.hatchery-tab[data-tab="eggs"]')?.click();
-  await wait(200);
+  document.querySelector('[data-action="hatchery-close"]')?.click();
+  await wait(250);
+  await open('알 부화장');
+  checks.hatcheryTitle = document.querySelector('.hatchery-title')?.textContent === '알 부화장';
+  checks.noHatcheryTabs = !document.querySelector('.hatchery-tabs');
   checks.title = document.querySelector('.hatchery-title')?.textContent === '알 부화장';
   checks.threeSlots = document.querySelectorAll('.hatchery-slot').length === 3;
   checks.oneUnlocked = document.querySelectorAll('.hatchery-slot:not(.is-locked)').length === 1;

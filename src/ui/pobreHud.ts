@@ -28,6 +28,8 @@ export interface PobreHudState {
   rank: PobreRank;
   /** 0 이상 정수 */
   money: number;
+  /** 요일 대신 보일 글자 (튜토리얼 날 '튜토리얼', 2026-10-25 스토리). 비우면 요일 */
+  dayLabel?: string;
 }
 
 /** 화면(1280×720) 위 자리와 크기. 오른쪽 위 모서리에 붙여 놓는다. */
@@ -118,6 +120,7 @@ export function normalizePobreState(value: Partial<PobreHudState> | null | undef
     period: POBRE_PERIODS.includes(v.period as PobrePeriod) ? (v.period as PobrePeriod) : base.period,
     rank: POBRE_RANKS.includes(v.rank as PobreRank) ? (v.rank as PobreRank) : base.rank,
     money: clampInt(Number(v.money), 0, Number.MAX_SAFE_INTEGER, base.money),
+    dayLabel: typeof v.dayLabel === 'string' && v.dayLabel ? v.dayLabel.slice(0, 8) : undefined,
   };
 }
 
@@ -222,14 +225,14 @@ export class PobreHud {
     const s = this.state;
     for (const [period, icon] of this.icons) icon.hidden = period !== s.period;
     this.setSeasonText(s.season, `${s.year}년차 · ${weekOf(s.day)}주`);
-    this.setDayText(s.day);
+    this.setDayText(s.day, s.dayLabel);
     this.setText('period', s.period);
     // 챔피언은 '챔피언'만, 나머지는 'n 트레이너' (사용자 지시)
     this.setText('rank', rankLabel(s.rank));
     this.setText('money', `${s.money.toLocaleString('ko-KR')} G`);
     this.el.setAttribute(
       'aria-label',
-      `${s.year}년차 ${s.season} ${weekOf(s.day)}주차 ${weekdayOf(s.day)}요일 ${s.day}일, ${s.period}, ${rankLabel(s.rank)}, ${s.money.toLocaleString('ko-KR')} 골드`,
+      `${s.year}년차 ${s.season} ${weekOf(s.day)}주차 ${s.dayLabel ?? `${weekdayOf(s.day)}요일`} ${s.day}일, ${s.period}, ${rankLabel(s.rank)}, ${s.money.toLocaleString('ko-KR')} 골드`,
     );
   }
 
@@ -253,16 +256,17 @@ export class PobreHud {
   }
 
   /** 날 칸: 큰 'n일' + 작은 '(요일)' 한 줄 (사용자 결정 C3안). 일요일만 빨강 */
-  private setDayText(day: number): void {
+  private setDayText(day: number, label?: string): void {
     const el = this.texts.get('day');
     if (!el) return;
-    const weekend = isWeekend(day);
+    // 요일 대신 글자를 쓰는 날(튜토리얼 등)은 일요일 빨강도 쓰지 않는다
+    const weekend = !label && isWeekend(day);
     const big = document.createElement('span');
     big.className = 'pobre-hud-daynum';
     big.textContent = `${day}일`;
     const weekday = document.createElement('span');
-    weekday.className = `pobre-hud-weekday${weekend ? ' is-weekend' : ''}`;
-    weekday.textContent = weekdayOf(day);
+    weekday.className = `pobre-hud-weekday${weekend ? ' is-weekend' : ''}${label ? ' is-label' : ''}`;
+    weekday.textContent = label || weekdayOf(day);
     const small = document.createElement('span');
     small.className = 'pobre-hud-daysmall';
     small.style.fontSize = `${DAY_SMALL_FONT}px`;

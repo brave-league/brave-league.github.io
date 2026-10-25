@@ -10,20 +10,6 @@ export interface BattleCategory { id: BattleUpgradeId; ko: string; desc: string;
 
 export const BATTLE_UPGRADE_CATEGORIES: BattleCategory[] = [
   {
-    id: 'intermediate', ko: '중급 배틀 해금', desc: '중급 프리배틀을 열어 줍니다.',
-    levels: [
-      { level: 0, effect: '잠김', price: 0 },
-      { level: 1, effect: '중급 배틀 해금', price: 10000 },
-    ],
-  },
-  {
-    id: 'advanced', ko: '고급 배틀 해금', desc: '고급 프리배틀을 열어 줍니다.',
-    levels: [
-      { level: 0, effect: '잠김', price: 0 },
-      { level: 1, effect: '고급 배틀 해금', price: 20000 },
-    ],
-  },
-  {
     id: 'exp', ko: '효율적인 싸움', desc: '배틀 획득 경험치를 늘립니다.',
     levels: [
       { level: 0, effect: '기본 경험치', price: 0 },
@@ -46,7 +32,8 @@ export function battleLevel(career: CareerSaveV1, id: BattleUpgradeId): number {
 }
 
 export function battleNextLevel(career: CareerSaveV1, id: BattleUpgradeId): BattleLevel | null {
-  const category = BATTLE_UPGRADE_CATEGORIES.find((item) => item.id === id)!;
+  const category = BATTLE_UPGRADE_CATEGORIES.find((item) => item.id === id);
+  if (!category) return null;
   return category.levels[battleLevel(career, id) + 1] ?? null;
 }
 
@@ -72,9 +59,9 @@ export function battleGroupUnlocked(career: CareerSaveV1, group: FreeBattleTierG
   const rank = rankOf(career.player.rank);
   const order = ['주니어', '슈퍼', '하이퍼', '마스터', '브레이브', '챔피언'];
   const index = Math.max(0, order.indexOf(rank));
-  // 슈퍼 승급은 중급, 하이퍼 승급은 고급을 해금한다 (구매 업그레이드도 유지).
-  if (group === 'intermediate') return battleUpgradesOf(career).intermediate || index >= 1;
-  return battleUpgradesOf(career).advanced || index >= 2;
+  // 중급·고급은 승급으로만 열린다 (별도 업그레이드 판매 없음, 2026-10-25).
+  if (group === 'intermediate') return index >= 1;
+  return index >= 2;
 }
 
 export function battleExpMultiplier(career: CareerSaveV1): number {

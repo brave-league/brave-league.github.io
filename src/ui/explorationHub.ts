@@ -42,7 +42,10 @@ export class ExplorationHub {
     this.root.setAttribute('role', 'dialog');
     this.root.setAttribute('aria-modal', 'true');
     this.root.setAttribute('aria-label', '탐험');
-    this.root.addEventListener('pointerdown', (event) => event.stopPropagation());
+    this.root.addEventListener('pointerdown', (event) => {
+      event.stopPropagation();
+      if (!(event.target as Element | null)?.closest('.explore-help')) this.closeTips();
+    });
     this.root.addEventListener('click', (event) => {
       if (event.target === this.root) this.close();
     });
@@ -61,10 +64,22 @@ export class ExplorationHub {
     this.options.onClose();
   }
 
+  private closeTips(): void {
+    for (const help of this.root.querySelectorAll<HTMLElement>('.explore-help.is-open')) {
+      help.classList.remove('is-open');
+      help.setAttribute('aria-expanded', 'false');
+    }
+  }
+
   private onKey = (event: KeyboardEvent): void => {
     if (event.key !== 'Escape') return;
     event.preventDefault();
     event.stopPropagation();
+    const openTip = this.root.querySelector('.explore-help.is-open');
+    if (openTip) {
+      this.closeTips();
+      return;
+    }
     if (this.phase === 'team' || this.phase === 'upgrade') {
       this.phase = 'choose';
       this.notice = '';
@@ -166,8 +181,28 @@ export class ExplorationHub {
     const rateText = explorationRateText(this.career, entry.id);
     help.dataset.tip = rateText;
     help.setAttribute('aria-label', rateText);
-    help.setAttribute('role', 'img');
-    help.addEventListener('click', (event) => event.stopPropagation());
+    help.setAttribute('role', 'button');
+    help.setAttribute('aria-expanded', 'false');
+    help.tabIndex = 0;
+    const toggleTip = (): void => {
+      const open = !help.classList.contains('is-open');
+      help.classList.toggle('is-open', open);
+      help.setAttribute('aria-expanded', String(open));
+    };
+    help.addEventListener('click', (event) => {
+      event.stopPropagation();
+      toggleTip();
+    });
+    help.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      event.stopPropagation();
+      toggleTip();
+    });
+    help.addEventListener('blur', () => {
+      help.classList.remove('is-open');
+      help.setAttribute('aria-expanded', 'false');
+    });
     top.append(heading, help);
     const foot = el('div', 'explore-card-foot');
     foot.append(

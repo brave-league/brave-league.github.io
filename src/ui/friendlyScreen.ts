@@ -11,7 +11,6 @@ import {
   FRIENDLY_SQUAD_MIN,
   FRIENDLY_SQUAD_SIZE,
   FRIENDLY_TEAM_SIZE,
-  FRIENDLY_WIN_GOLD,
   friendlyStatusText,
   type FriendlyGameResult,
   type FriendlyStatus,
@@ -19,9 +18,11 @@ import {
 } from '../app/friendly';
 import { LEAGUE_KO, type LeagueMember } from '../app/league';
 import { DATA } from '../game/data';
+import type { Tactics } from '../game/tactics';
 import type { CareerSaveV1, OwnedPokemon } from '../shared/types';
 import { createBraveMotion, type BraveMotion } from './braveMotion';
 import { el } from './dom';
+import { tacticsButtonFor } from './tacticsDialog';
 import './friendlyScreen.css';
 
 export interface FriendlyTrainerInfo {
@@ -55,10 +56,14 @@ export interface FriendlyScreenOptions {
   byKey: Map<string, RosterEntry>;
   /** 6마리 스쿼드 저장. 실패하면 던진다. */
   onSquadChange: (ids: string[]) => Promise<void>;
+  /** 카드의 [작전] 저장. 실패하면 던진다. */
+  onChangeTactics: (monId: string, tactics: Tactics) => Promise<void>;
   /** 3마리 출전. 실패하면 던진다. */
   onStart: (ids: string[]) => Promise<void>;
   /** [나가기]·Esc (턴을 쓰지 않는다) */
   onExit: () => void;
+  /** 튜토리얼 모드 (2026-10-25): 시리즈 칸·스쿼드 바꾸기·Esc 나가기를 숨기고 단판 전용으로 쓴다 */
+  tutorial?: boolean;
 }
 
 type Mode = 'battle' | 'squad';
@@ -123,6 +128,7 @@ export class FriendlyScreen {
     if (event.code !== 'Escape' || this.busy) return;
     event.preventDefault();
     event.stopPropagation();
+    if (this.options.tutorial) return;
     if (this.mode === 'squad' && this.squad.length >= FRIENDLY_SQUAD_MIN) {
       this.mode = 'battle';
       this.error = '';
@@ -186,7 +192,7 @@ export class FriendlyScreen {
     const date = el(
       'p',
       'friendly-top-date',
-      this.options.dateLabel ?? `${status.seasonName} ${plan.week}주차 토요일 · ${LEAGUE_KO[plan.league]} 리그`,
+      this.options.dateLabel ?? `${status.seasonName} ${plan.week}주차 토요일 · ${LEAGUE_KO[plan.league]}`,
     );
     center.append(tabs, vs, date);
 
@@ -238,9 +244,12 @@ export class FriendlyScreen {
       el('b', '', '3마리'),
       document.createTextNode(' 선택해 주십시오.'),
     );
+    // 2026-10-25 사용자 지시: 출전 가능하다는 성공 문구는 뺀다. 못 하는 이유는 그대로 보여 준다.
     const status = el('p', `friendly-status is-${this.options.status.kind}`, friendlyStatusText(this.options.status));
     // 안내문은 예전 상대 초상화가 있던 가운데 아래로, VS 는 위 트레이너 초상화 사이로 (2026-10-22).
-    center.append(status, this.buildSeries(), this.buildSlots(), this.buildMeta(), instruction);
+    if (!this.options.tutorial) center.append(this.buildSeries());
+    center.append(this.buildSlots(), this.buildMeta(), instruction);
+    if (this.options.status.kind !== 'today') center.prepend(status);
     if (this.options.notice) center.append(el('p', 'friendly-series-notice', this.options.notice));
 
     const right = el('div', 'friendly-right');
@@ -276,16 +285,17 @@ export class FriendlyScreen {
     return img;
   }
 
-  private playerCard(mon: OwnedPokemon, slot: number): HTMLButtonElement {
+  private playerCard(mon: OwnedPokemon, slot: number): HTMLElement {
     const entry = this.options.byKey.get(mon.speciesKey);
     const order = this.selected.indexOf(mon.id);
     const blocked = canParticipate(mon) ? null : (participationBlockReason(mon) ?? '행동불가');
     const picked = order >= 0 && !blocked;
-    const card = el('button', `friendly-card${picked ? ' is-picked' : ''}${this.focus === mon.id ? ' is-focus' : ''}`);
-    card.type = 'button';
+    // 카드 안에 [작전] 버튼을 넣어야 해서 <button> 대신 role=button 으로 만든다 (2026-10-25).
+    const card = el('div', `friendly-card${picked ? ' is-picked' : ''}${this.focus === mon.id ? ' is-focus' : ''}`);
     card.dataset.id = mon.id;
+    card.tabIndex = 0;
+    card.setAttribute('role', 'button');
     if (blocked) {
-      card.disabled = true;
       card.classList.add('is-blocked');
       card.setAttribute('aria-disabled', 'true');
     }
@@ -310,11 +320,21 @@ export class FriendlyScreen {
 
     const face = el('span', 'friendly-face');
     if (entry) face.append(this.portrait(entry, mon.shiny, mon.gender === 'female'));
-    card.append(main, face);
+    // [작전]은 초상화 바로 왼쪽(카드 오른쪽 아래)에 겹치지 않게 얹는다.
+    const tactics = tacticsButtonFor(mon, entry?.ko ?? mon.speciesKey, this.options.onChangeTactics);
+    tactics.classList.add('friendly-tactics');
+    card.append(main, face, tactics);
 
     if (picked) card.append(el('span', 'friendly-order', String(order + 1)));
-    card.addEventListener('click', () => {
-      if (!this.busy) this.toggle(mon.id);
+    card.addEventListener('click', (event) => {
+      if ((event.target as HTMLElement).closest('.friendly-tactics')) return;
+      if (!this.busy && !blocked) this.toggle(mon.id);
+    });
+    card.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      if ((event.target as HTMLElement).closest('.friendly-tactics')) return;
+      event.preventDefault();
+      if (!this.busy && !blocked) this.toggle(mon.id);
     });
     return card;
   }
@@ -423,12 +443,10 @@ export class FriendlyScreen {
       this.error = '';
       this.render();
     });
-    const exit = el('button', 'friendly-ghost', '나가기');
-    exit.type = 'button';
-    exit.addEventListener('click', () => {
-      if (!this.busy) this.options.onExit();
-    });
-    left.append(progress, squadBtn, exit);
+    // 2026-10-25 사용자 지시: 오른쪽 끝 [나가기]는 빼고, 왼쪽 카드 목록 폭(400px)에
+    // 게이지+스쿼드 바꾸기를 맞춘다 (Esc 로는 나갈 수 있다). 튜토리얼은 스쿼드 바꾸기도 숨긴다.
+    left.append(progress);
+    if (!this.options.tutorial) left.append(squadBtn);
 
     const center = el('div', 'friendly-foot-center');
     const start = el('button', 'friendly-start', this.busy ? '준비 중…' : `출전 (${this.selected.length} / ${FRIENDLY_TEAM_SIZE})`);
@@ -437,12 +455,9 @@ export class FriendlyScreen {
     start.addEventListener('click', () => void this.startBattle());
     center.append(start);
 
-    const right = el('div', 'friendly-foot-right');
-    const reward = el('span', 'friendly-reward');
-    reward.append(document.createTextNode('승리 보상 '), el('b', '', `${FRIENDLY_WIN_GOLD.toLocaleString('ko-KR')} G`));
-    right.append(reward);
-
-    foot.append(left, center, right);
+    // 오른쪽 승리 보상 표시는 뺐다 (2026-10-25 사용자 지시: 튜토리얼·친선전·리그·결승 전부).
+    // 가운데 출전 버튼의 자리를 지키려고 빈 칸만 남긴다.
+    foot.append(left, center, el('div', 'friendly-foot-right'));
     return foot;
   }
 

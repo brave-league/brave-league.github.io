@@ -4,10 +4,12 @@ import { portraitUrl, type RosterEntry } from '../assets/roster';
 import { partyMons } from '../app/career';
 import { inventoryEntries } from '../app/inventory';
 import { DATA } from '../game/data';
+import { normalizeTactics, tacticsLabel, type Tactics } from '../game/tactics';
 import type { CareerSaveV1, OwnedPokemon } from '../shared/types';
 import { el } from './dom';
 import { skyButton } from './skyDialog';
 import { MonInfoPanel } from './monInfoPanel';
+import { TacticsForm } from './tacticsForm';
 import './pokemonListScreen.css';
 
 export interface PokemonListOptions {
@@ -17,6 +19,8 @@ export interface PokemonListOptions {
   onToggleFavorite: (monId: string) => Promise<CareerSaveV1>;
   onEquip: (itemId: string, monId: string) => Promise<CareerSaveV1>;
   onChangeMoves: (monId: string, moves: string[], pp: number[]) => Promise<CareerSaveV1>;
+  /** 개체별 작전 지시 저장 (2026-10-25). 모든 배틀에 자동 적용된다. */
+  onChangeTactics: (monId: string, tactics: Tactics) => Promise<CareerSaveV1>;
   onClose: () => void;
 }
 
@@ -26,6 +30,7 @@ export class PokemonListScreen {
   private selectedId: string | null = null;
   private pickingItem = false;
   private moveEditor: { monId: string; slots: (string | null)[]; pp: number[]; active: number } | null = null;
+  private tacticsEditor: { monId: string; form: TacticsForm } | null = null;
   private busy = false;
   private notice = '';
 
@@ -70,6 +75,11 @@ export class PokemonListScreen {
       this.render();
       return;
     }
+    if (this.tacticsEditor) {
+      this.tacticsEditor = null;
+      this.render();
+      return;
+    }
     this.close();
   };
 
@@ -102,6 +112,7 @@ export class PokemonListScreen {
     this.root.replaceChildren(panel);
     if (this.pickingItem && selected) this.root.append(this.itemPicker(selected));
     if (this.moveEditor) this.root.append(this.moveEditorModal());
+    if (this.tacticsEditor) this.root.append(this.tacticsEditorModal());
   }
 
   private card(mon: OwnedPokemon): HTMLElement {
@@ -169,7 +180,22 @@ export class PokemonListScreen {
       this.notice = '';
       this.render();
     });
-    actions.append(changeMoves, equip);
+    const tactics = el('button', 'pl-tactics-change', '작전');
+    tactics.type = 'button';
+    tactics.dataset.tactics = mon.id;
+    tactics.title = '이 포켓몬이 배틀에서 어떻게 움직일지 정합니다';
+    tactics.addEventListener('click', () => {
+      this.tacticsEditor = { monId: mon.id, form: new TacticsForm(mon.tactics) };
+      this.notice = '';
+      this.render();
+    });
+    const current = tacticsLabel(normalizeTactics(mon.tactics));
+    actions.append(
+      changeMoves,
+      equip,
+      tactics,
+      el('p', 'pl-tactics-summary', current ? `작전: ${current}` : '작전: 기본'),
+    );
     new MonInfoPanel(info, {
       onMoveReorder: (from, to) => void this.reorderMoves(mon, from, to),
       moveActions: () => actions,
@@ -274,6 +300,56 @@ export class PokemonListScreen {
       this.notice = '기술을 바꿨습니다.';
     } catch (error) {
       this.notice = `기술을 바꾸지 못했습니다: ${(error as Error).message}`;
+    } finally {
+      this.busy = false;
+      this.render();
+    }
+  }
+
+  private tacticsEditorModal(): HTMLElement {
+    const editor = this.tacticsEditor!;
+    const mon = this.career.owned.find((entry) => entry.id === editor.monId);
+    const entry = mon ? this.options.byKey.get(mon.speciesKey) : undefined;
+    const name = mon?.nickname ?? entry?.ko ?? '포켓몬';
+    const overlay = el('div', 'pl-picker-overlay');
+    const panel = el('section', 'pl-tactics-editor');
+    const head = el('header', 'pl-picker-head');
+    const close = skyButton('취소');
+    close.addEventListener('click', () => {
+      this.tacticsEditor = null;
+      this.render();
+    });
+    head.append(el('h3', '', `작전 · ${name}`), close);
+
+    const foot = el('div', 'pl-tactics-foot');
+    const reset = el('button', 'pl-tactics-reset', '기본값으로');
+    reset.type = 'button';
+    reset.title = '세 축을 모두 기본값(맡김·맡김·보통)으로 되돌립니다';
+    reset.addEventListener('click', () => editor.form.reset());
+    const save = el('button', 'pl-tactics-save', '저장');
+    save.type = 'button';
+    save.addEventListener('click', () => void this.saveTactics(editor));
+    foot.append(reset, save);
+
+    panel.append(head, editor.form.root, foot);
+    overlay.append(panel);
+    overlay.addEventListener('click', (event) => {
+      if (event.target !== overlay) return;
+      this.tacticsEditor = null;
+      this.render();
+    });
+    return overlay;
+  }
+
+  private async saveTactics(editor: { monId: string; form: TacticsForm }): Promise<void> {
+    if (this.busy) return;
+    this.busy = true;
+    try {
+      this.career = await this.options.onChangeTactics(editor.monId, editor.form.value());
+      this.tacticsEditor = null;
+      this.notice = '작전을 저장했습니다.';
+    } catch (error) {
+      this.notice = `작전을 저장하지 못했습니다: ${(error as Error).message}`;
     } finally {
       this.busy = false;
       this.render();

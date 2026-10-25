@@ -1,0 +1,8 @@
+{
+  "checks": {
+    "scene": true,
+    "ready": true,
+    "closeEnabled": true,
+    "title": true
+  }
+}
