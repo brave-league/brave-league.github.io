@@ -32,25 +32,49 @@ function bust(): string {
 
 export function loadStories(force = false): Promise<StoryFile> {
   if (!storyTask || force) {
-    storyTask = fetch(`${ASSET_BASE}data/stories.json${bust()}`)
-      .then((response) => (response.ok ? response.json() : { version: 1, stories: [] }))
+    const task: Promise<StoryFile> = fetchJsonRetry(`${ASSET_BASE}data/stories.json`)
       .then((raw) => normalizeStoryFile(raw))
       .catch((error) => {
         console.warn('스토리 목록을 읽지 못했습니다.', error);
+        // 실패는 기억하지 않는다: 다음에 부를 때 다시 받는다 (2026-10-26)
+        if (storyTask === task) storyTask = null;
         return { version: 1, stories: [] } as StoryFile;
       });
+    storyTask = task;
   }
   return storyTask;
 }
 
 export function loadStoryCharacters(force = false): Promise<StoryCharacterFile> {
   if (!characterTask || force) {
-    characterTask = fetch(`${ASSET_BASE}data/story_characters.json${bust()}`)
-      .then((response) => (response.ok ? response.json() : { version: 1, characters: [] }))
+    // 2026-10-26: 한 번 실패하면 빈 목록이 세션 내내 남아 트레이너 그림이 전부 사라졌다 → 다시 시도 + 실패는 기억하지 않는다
+    const task: Promise<StoryCharacterFile> = fetchJsonRetry(`${ASSET_BASE}data/story_characters.json`)
       .then((raw) => normalizeCharacterFile(raw))
-      .catch(() => ({ version: 1, characters: [] }) as StoryCharacterFile);
+      .catch((error) => {
+        console.warn('스토리 캐릭터 목록을 읽지 못했습니다.', error);
+        if (characterTask === task) characterTask = null;
+        return { version: 1, characters: [] } as StoryCharacterFile;
+      });
+    characterTask = task;
   }
   return characterTask;
+}
+
+/** JSON 을 받는다. 실패하면 잠깐 쉬고 두 번 더 (마지막엔 캐시를 피해서) */
+async function fetchJsonRetry(url: string): Promise<unknown> {
+  let lastError: unknown = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const query = bust() || (attempt === 2 ? `?r=${Date.now()}` : '');
+      const response = await fetch(`${url}${query}`);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return await response.json();
+    } catch (error) {
+      lastError = error;
+      await new Promise((resolve) => setTimeout(resolve, 250 * (attempt + 1)));
+    }
+  }
+  throw lastError;
 }
 
 /** 생성기가 저장한 직후 다음 재생이 새 파일을 읽게 한다. */
@@ -65,12 +89,12 @@ export function characterImageUrl(
   id: string,
   expression = '',
 ): string | null {
+  if (!id) return null;
   const character = characters.find((entry) => entry.id === id);
-  if (!character) return null;
-  const files = character.expressions;
-  const file = files[expression] ?? files['기본'] ?? Object.values(files)[0];
-  if (!file) return null;
-  return `${ASSET_BASE}ui/story/characters/${encodeURIComponent(character.id)}/${encodeURIComponent(file)}`;
+  const files = character?.expressions ?? {};
+  // 목록에 없거나(목록을 못 읽었을 때 등) 표정이 비었으면 폴더 규칙대로 '<이름>/기본.webp' 를 쓴다 (2026-10-26)
+  const file = files[expression] ?? files['기본'] ?? Object.values(files)[0] ?? '기본.webp';
+  return `${ASSET_BASE}ui/story/characters/${encodeURIComponent(character?.id ?? id)}/${encodeURIComponent(file)}`;
 }
 
 export function characterName(characters: readonly StoryCharacter[], id: string): string {

@@ -164,6 +164,14 @@
   checks.threeCards = choice?.querySelectorAll('.story-choice-card').length === 3;
   checks.cardSprites = (choice?.querySelectorAll('.story-front-sheet').length ?? 0) === 3;
   info.cards = [...(choice?.querySelectorAll('.story-choice-card') ?? [])].map((card) => card.textContent);
+  // 친구 카드마다 트레이너 그림이 실제로 그려져야 한다 (2026-10-26 버그: 그림이 안 나옴)
+  await until(() => [...(choice?.querySelectorAll('.story-choice-character') ?? [])].every((img) => img.complete), 5000);
+  info.cardImages = [...(choice?.querySelectorAll('.story-choice-card') ?? [])].map((card) => {
+    const img = card.querySelector('.story-choice-character');
+    const box = img?.getBoundingClientRect();
+    return { src: img?.getAttribute('src') ?? null, natural: img?.naturalWidth ?? 0, w: Math.round(box?.width ?? 0), h: Math.round(box?.height ?? 0), opacity: img ? getComputedStyle(img).opacity : null };
+  });
+  checks.friendCardImages = info.cardImages.length === 3 && info.cardImages.every((row) => row.natural > 0 && row.w > 20 && row.h > 20 && row.opacity !== '0');
   choice?.querySelector('[data-value="kyle"]')?.click();
   (await until(() => document.querySelector('.story-choice-overlay [data-answer="yes"]')))?.click();
   const friend = await until(() => (window.__pbl?.game?.fighters ? window.__pbl.game : null), 25000);

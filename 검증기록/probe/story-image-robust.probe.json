@@ -1,0 +1,29 @@
+{
+  "checks": {
+    "retryLoadsCharacters": true,
+    "failureNotCached": true,
+    "fallbackUrl": true,
+    "overlayAttachedAtOnce": true,
+    "revealedWithImages": true,
+    "choiceResolves": true,
+    "brokenHidden": true
+  },
+  "info": {
+    "fails": 2,
+    "imgs": [
+      {
+        "nat": 1024,
+        "h": 388
+      },
+      {
+        "nat": 1024,
+        "h": 388
+      },
+      {
+        "nat": 1024,
+        "h": 388
+      }
+    ]
+  },
+  "failed": []
+}

@@ -62,6 +62,14 @@ export class StoryStage {
     this.image.alt = '';
     this.image.draggable = false;
     this.image.hidden = true;
+    // 대사창 초상화도 못 받으면 캐시를 피해 한 번 더 받는다 (2026-10-26)
+    this.image.addEventListener('error', () => {
+      const src = this.imageSrc;
+      if (!src || this.image.src.includes('r=')) return;
+      window.setTimeout(() => {
+        if (this.imageSrc === src) this.image.src = `${src}${src.includes('?') ? '&' : '?'}r=${Date.now()}`;
+      }, 300);
+    });
     this.dialogWindow.append(this.tag, this.image, this.lines, this.next);
     this.dialogOverlay.append(this.dialogWindow);
     this.dialogOverlay.hidden = true;
@@ -266,14 +274,7 @@ export class StoryStage {
         card.dataset.value = option.value;
         if (view.style === 'cards') {
           const art = el('div', 'story-choice-art');
-          if (option.image) {
-            const img = document.createElement('img');
-            img.className = 'story-choice-character';
-            img.src = option.image;
-            img.alt = '';
-            img.draggable = false;
-            art.append(img);
-          }
+          if (option.image) art.append(storyImage(option.image, 'story-choice-character'));
           // 아래 칸: 포켓몬 정면 도트(발판 위) + 이름·난이도
           const foot = el('div', 'story-choice-foot');
           if (option.mon) {
@@ -307,7 +308,13 @@ export class StoryStage {
       }
       panel.append(body);
       overlay.append(panel);
+      // 트레이너 그림을 먼저 받아 두고 보여 준다 (빈 카드가 보이지 않게, 오래 걸려도 2.5초 뒤엔 보인다).
+      // 겹은 바로 붙여 두어 무대 정리(clear)가 언제 와도 함께 지워진다.
+      overlay.style.visibility = 'hidden';
       document.body.append(overlay);
+      void preloadImages(view.options.map((option) => option.image ?? '').filter(Boolean), 2500).then(() => {
+        overlay.style.visibility = '';
+      });
     });
   }
 
@@ -422,4 +429,47 @@ export class StoryStage {
     this.veil = null;
     document.querySelectorAll('.story-choice-overlay, .story-item-overlay').forEach((node) => node.remove());
   }
+}
+
+/**
+ * 스토리 그림 (2026-10-26: 선택지 트레이너 그림이 안 나오던 문제 재발 방지).
+ * 못 받으면 캐시를 피해 두 번 더 받아 보고, 그래도 안 되면 깨진 그림 표시 대신 숨긴다.
+ */
+export function storyImage(src: string, className: string): HTMLImageElement {
+  const img = document.createElement('img');
+  img.className = className;
+  img.alt = '';
+  img.draggable = false;
+  let tries = 0;
+  img.addEventListener('error', () => {
+    if (tries >= 2) {
+      console.warn('스토리 그림을 불러오지 못했습니다:', src);
+      img.style.visibility = 'hidden';
+      return;
+    }
+    tries += 1;
+    window.setTimeout(() => {
+      img.src = `${src}${src.includes('?') ? '&' : '?'}r=${Date.now()}`;
+    }, 300 * tries);
+  });
+  img.src = src;
+  return img;
+}
+
+/** 그림들을 미리 받는다. 모두 끝나거나(실패 포함) timeoutMs 가 지나면 끝난다. */
+function preloadImages(urls: string[], timeoutMs: number): Promise<void> {
+  if (urls.length === 0) return Promise.resolve();
+  const loads = urls.map(
+    (url) =>
+      new Promise<void>((resolve) => {
+        const probe = new Image();
+        probe.onload = () => resolve();
+        probe.onerror = () => resolve();
+        probe.src = url;
+      }),
+  );
+  return Promise.race([
+    Promise.all(loads).then(() => undefined),
+    new Promise<void>((resolve) => setTimeout(resolve, timeoutMs)),
+  ]);
 }
