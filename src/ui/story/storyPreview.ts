@@ -69,6 +69,10 @@ export class StoryPreview {
       ['heal-done', '센터 회복 끝'],
       ['ranch-collect', '목장 생산품 받음'],
       ['home-pan', '목장 지도 끌기'],
+      ['battle-switch-ready', '배틀: 교체 가능'],
+      ['battle-switched', '배틀: 교체함'],
+      ['battle-done:win', '배틀 끝 (승리)'],
+      ['battle-done:lose', '배틀 끝 (패배)'],
     ]) {
       const option = document.createElement('option');
       option.value = value;
@@ -171,6 +175,10 @@ export class StoryPreview {
           ],
         })) as 'win' | 'lose' | 'draw';
         preview.career = decorate(preview.career, outcome);
+        request.setVar('@foeLead', preview.byKey.get(request.team[0]?.species ?? '')?.ko ?? '상대');
+        request.setVar('@counter', '벤치 포켓몬');
+        request.setVar('@counterSlot', '2');
+        // 기다리지 않는 배틀(배틀 중 대사)은 끝 사건을 [사건 보내기]로 보낸다. 기다리는 배틀은 여기서 끝
         return outcome;
       },
       async dayBanner(season, text, during) {

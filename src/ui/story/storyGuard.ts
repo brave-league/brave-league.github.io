@@ -134,6 +134,8 @@ export class StoryGuard {
 
   private onKey = (event: KeyboardEvent): void => {
     if (!this.policy) return;
+    // 모든 곳을 허용한 단계(배틀 자유 진행 등)는 키도 막지 않는다 — 숫자키 교체·대체 투입이 되게 (2026-10-26)
+    if (this.policy.allow.length === 0 && this.policy.deny.length === 0) return;
     // 대사창이 떠 있으면 대사창이 Enter·Space 를 처리한다
     if (document.querySelector('.story-dialog-overlay:not([hidden])')) return;
     const target = event.target;

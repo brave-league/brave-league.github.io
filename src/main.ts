@@ -11,6 +11,8 @@ import { SupabaseCareerStore, SyncedCareerStore } from './app/cloudSave';
 import {
   buildOfOwned,
   createStarterCareer,
+  createStarterOwned,
+  createWildOwned,
   hasChosenStarter,
   healParty,
   normalizeOwned,
@@ -41,7 +43,7 @@ import { ABILITIES } from './game/abilities';
 import { ABILITY_TEXT } from './game/abilityText';
 import { ailmentFxSetting, ailmentFxSettings } from './game/ailmentFx';
 import { defaultBuild } from './game/build';
-import { DATA, loadGameData } from './game/data';
+import { DATA, levelUpMovesAt, loadGameData } from './game/data';
 import { DAMAGE_DEFS, damageValue } from './game/damage';
 import {
   EXP,
@@ -293,14 +295,6 @@ async function main(): Promise<void> {
   let arenaResult: HTMLElement | null = null;
   /** 지금 프리배틀 중인지 (Esc·R 로 선택 화면에 돌아가거나 리셋하지 않게) */
   let careerBattle = false;
-  /** 전투 튜토리얼 진행 중 (항복 버튼 숨김 등) */
-  let tutorialBattle = false;
-  /** 전투 튜토리얼 설명·실습 동안 게임 틱을 멈춘다 */
-  let tutorialHold = false;
-  /** 튜토리얼 배틀이 시작됐는지 (가이드 폴링용) */
-  let tutorialInBattle = false;
-  /** 전투 튜토리얼의 대여 포켓몬이 메모리 세이브에 섞여 있다: 이 동안은 디스크에 쓰지 않는다 (배속 버튼 저장 누수 수정, 2026-10-25) */
-  let tutorialRentals = false;
   // ---- 스토리 (2026-10-25, src/ui/story) ----
   /** 스토리 재생 중: 뉴스·탐험 귀환·부화·퇴원 팝업과 경기일 버튼을 끝날 때까지 미룬다 */
   let storyRunning = false;
@@ -710,9 +704,8 @@ async function main(): Promise<void> {
     });
     activeCareer = next;
     const store = activeStore;
-    // 전투 튜토리얼 중에는 메모리 세이브에 대여 5마리가 섞여 있다 — 여기서 저장하면 대여가 세이브에 남는다 (2026-10-25 수정).
-    // 배속은 메모리에만 두고, 튜토리얼이 끝날 때의 최종 저장에 함께 들어간다.
-    if (!store || tutorialRentals) return;
+    // 대여 포켓몬은 스토리 배틀이 메모리에만 들고 세이브(activeCareer)에 넣지 않으므로 그대로 저장해도 된다 (2026-10-26).
+    if (!store) return;
     // 연속으로 눌러도 저장 순서가 뒤집히지 않게 앞 저장이 끝난 뒤에 쓴다.
     battleSpeedSave = battleSpeedSave
       .then(() => store.save(next))
@@ -892,6 +885,7 @@ async function main(): Promise<void> {
       saveError = error instanceof Error ? error.message : '타이틀 매치 결과를 저장하지 못했습니다.';
     }
     void sound.playSfx(result.rows.some((row) => row.afterLevel > row.beforeLevel) ? 'level-up' : won ? 'success' : 'defeat');
+    if (won) void sound.playBgm('victory');
     const screen = new BattleResultScreen({
       win: won,
       draw: winner === null,
@@ -1008,7 +1002,7 @@ async function main(): Promise<void> {
     friendlyScreen = screen;
     screen.show();
     farm?.hide();
-    void sound.playBgm('league-battle-select');
+    void sound.playBgm('league-select');
   }
 
   async function leaveFriendly(): Promise<void> {
@@ -1020,6 +1014,7 @@ async function main(): Promise<void> {
       friendlyScreen = null;
       home.show();
       home.setPaused(false);
+      void sound.playBgm('home');
     });
   }
 
@@ -1142,6 +1137,7 @@ async function main(): Promise<void> {
       saveError = error instanceof Error ? error.message : '친선전 결과를 저장하지 못했습니다.';
     }
     void sound.playSfx(won ? 'success' : 'defeat');
+    if (won) void sound.playBgm('victory');
     const screen = new BattleResultScreen({
       win: won,
       draw: seriesScore.winner === null,
@@ -1242,6 +1238,7 @@ async function main(): Promise<void> {
     home.setPaused(true);
     screen.show();
     home.hide();
+    void sound.playBgm('final-select');
   }
 
   function leaveLeagueFinal(): void {
@@ -1252,6 +1249,7 @@ async function main(): Promise<void> {
     home?.show();
     home?.setPaused(false);
     refreshMatchDay();
+    void sound.playBgm('home');
   }
 
   async function startLeagueFinal(
@@ -1291,6 +1289,7 @@ async function main(): Promise<void> {
       foes.push({ entry, owned, level: owned.level });
     }
     if (foes.length === 0) throw new Error('결승 상대 로스터가 비어 있습니다.');
+    void sound.playBgm('final-battle');
     const foeTeam: TeamPick = {
       members: foes.map((foe) => pickOf(foe.owned)),
       control: 'ai',
@@ -1601,7 +1600,7 @@ async function main(): Promise<void> {
     );
   }
 
-  /** 이 이름의 사건으로 발동하는 스토리 (예: 'tutorial-battle-done') */
+  /** 이 이름의 사건으로 발동하는 스토리 (예: 'new-game') */
   async function findEventStory(event: string, career: CareerSaveV1): Promise<StoryDef | null> {
     try {
       const data = await import('./app/story/storyData');
@@ -1615,7 +1614,7 @@ async function main(): Promise<void> {
 
   /** 목장이 보일 때: 조건이 맞는 스토리가 있으면 목장이 조용해지길 기다렸다가 시작한다. 시작했으면 true */
   async function maybeStartStory(): Promise<boolean> {
-    if (storyRunning || storyChecking || tutorialRentals || !activeCareer || !farm) return false;
+    if (storyRunning || storyChecking || !activeCareer || !farm) return false;
     storyChecking = true;
     let picked: StoryDef | null = null;
     try {
@@ -1651,6 +1650,7 @@ async function main(): Promise<void> {
 
   /** 스토리 재생 (발동·이어하기·튜토리얼2 공용). 끝나면 다음 스토리 또는 밀린 팝업으로 넘어간다. */
   async function runStory(story: StoryDef, options: StoryRunOptions = {}): Promise<void> {
+    let chain: { story: StoryDef; veil: HTMLElement | null } | null = null;
     storyRunning = true;
     storyChecking = false;
     refreshMatchDay();
@@ -1671,7 +1671,15 @@ async function main(): Promise<void> {
         activeCareer = done;
         await activeStore.save(done).catch((error) => console.warn('스토리 완료를 저장하지 못했습니다.', error));
       }
-      if (outcome === 'error' || !farm?.isVisible()) await showHomeForStory();
+      // chain 스텝: 다른 스토리로 이어서 (검은 화면으로 끝났으면 그 화면을 넘겨준다)
+      const next = outcome !== 'error' && runner.chainTo ? data.loadStories().then((file) => file.stories.find((entry) => entry.id === runner.chainTo) ?? null) : null;
+      const chainStory = next ? await next : null;
+      if (chainStory) {
+        chain = { story: chainStory, veil: runner.handoffVeil };
+      } else {
+        runner.handoffVeil?.remove();
+        if (outcome === 'error' || !farm?.isVisible()) await showHomeForStory();
+      }
     } catch (error) {
       console.error('스토리를 재생하지 못했습니다.', error);
       await showHomeForStory().catch(() => undefined);
@@ -1681,6 +1689,12 @@ async function main(): Promise<void> {
       storyFrozen = false;
       storyRules = { ...DEFAULT_RULES, safariSpecies: [] };
       safariScreen?.setSafariExitLocked(false);
+    }
+    if (chain) {
+      const { story: nextStory, veil } = chain;
+      await runStory(nextStory, { startVeiled: Boolean(veil), onReady: () => veil?.remove() });
+      veil?.remove();
+      return;
     }
     if (farm?.isVisible()) {
       if (!anyScreenOpen()) farm.setPaused(false);
@@ -1733,7 +1747,28 @@ async function main(): Promise<void> {
     farm?.setPaused(storyFrozen);
   }
 
-  /** 스토리 배틀: 첫 파트너(또는 목장 앞 n마리) vs 스토리가 정한 상대. 결과창 확인까지 기다린다. */
+  /** 스토리 배틀이 끝난 뒤 다음 배경을 깔 때 되돌릴 원래 맵 (결과창 없는 배틀) */
+  let storyBattleMapRestore: MapDef | null = null;
+
+  /** 끝난 스토리 배틀 화면을 치운다 (결과창 없이 끝난 배틀은 다음 배경 스텝까지 화면에 남겨 둔다) */
+  function clearStoryBattle(): void {
+    if (game && !game.over) return;
+    if (careerBattle || resultScreen) return;
+    game = null;
+    fx.reset();
+    if (storyBattleMapRestore) {
+      chooseMap(storyBattleMapRestore);
+      storyBattleMapRestore = null;
+    }
+  }
+
+  /**
+   * 스토리 배틀 (2026-10-25, 2026-10-26 전투 튜토리얼도 이것으로).
+   * - 출전: 첫 파트너 / 목장 앞 n마리 / 출전 선택 화면(VS, 대여 포켓몬 포함 — 대여는 메모리에만, 세이브에 절대 안 들어감)
+   * - 상대: 스토리가 정한 팀. counterLead 면 내 1번에게 가장 유리한 타입을 먼저, leadStatusOnly 면 그 첫 포켓몬은 변화기만
+   * - 배틀 중 사건: battle-switch-ready(처음 교체 가능) · battle-switched(내가 교체) · 끝나면 battle-done(win/lose/draw)
+   * - 변수: @foeLead · @counter · @counterSlot (교체 실습 안내에 쓴다)
+   */
   async function storyBattle(
     request: StoryBattleRequest,
     decorate: (career: CareerSaveV1, outcome: BattleOutcome) => CareerSaveV1,
@@ -1742,25 +1777,155 @@ async function main(): Promise<void> {
     const store = activeStore;
     if (!current || !store) throw new Error('세이브를 찾지 못했습니다.');
     await battleReady;
-    const { storyMonOwned } = await import('./ui/story/storyRunner');
+    const [{ storyMonOwned }, { typeAdvantageScore }] = await Promise.all([
+      import('./ui/story/storyRunner'),
+      import('./app/tutorial'),
+    ]);
     const starter = storyHost.starter(current);
-    const picks =
-      request.player === 'starter'
-        ? starter
-          ? [starter]
-          : []
-        : partyMons(current, rosterByKey)
-            .filter((mon) => canParticipate(mon))
-            .slice(0, request.count);
+    // 대여 포켓몬: 스타터와 같은 종은 빼고 앞에서부터. 세이브(activeCareer)에 넣지 않는다.
+    const rentals: OwnedPokemon[] = [];
+    const select = request.select;
+    if (select) {
+      const now = new Date();
+      for (const key of select.rentals) {
+        if (rentals.length >= select.rentalCount) break;
+        const entry = rosterByKey.get(key);
+        if (!entry || key === starter?.speciesKey || rentals.some((mon) => mon.speciesKey === key)) continue;
+        const level = Math.max(1, Math.floor(select.rentalLevel) || 5);
+        rentals.push(level === 5 ? createStarterOwned(entry, now) : createWildOwned(entry, level, now));
+      }
+    }
+    const rentalIds = new Set(rentals.map((mon) => mon.id));
+    // 상대 팀 (counterLead 면 내 1번이 정해진 뒤 순서를 다시 정한다)
+    const foeSpecs = request.team.filter((mon) => rosterByKey.has(mon.species));
+    if (foeSpecs.length === 0) throw new Error('상대 포켓몬이 없습니다.');
+    const arrangeFoes = (first: OwnedPokemon | undefined): WildOpponent[] => {
+      const specs = [...foeSpecs];
+      const firstEntry = first ? rosterByKey.get(first.speciesKey) : undefined;
+      if (request.counterLead && firstEntry) {
+        let best = 0;
+        let bestScore = Number.NEGATIVE_INFINITY;
+        specs.forEach((spec, index) => {
+          const score = typeAdvantageScore(rosterByKey.get(spec.species)!, firstEntry);
+          if (score > bestScore) {
+            bestScore = score;
+            best = index;
+          }
+        });
+        specs.unshift(...specs.splice(best, 1));
+      }
+      return specs.map((spec, index) => {
+        const entry = rosterByKey.get(spec.species)!;
+        let mon = spec;
+        if (index === 0 && request.leadStatusOnly) {
+          // 첫 포켓몬은 변화기만 (교체 실습이 안전하게) — 정해 둔 기술 중, 없으면 그 레벨에 배우는 변화기
+          const learned = spec.moves.length > 0 ? spec.moves : levelUpMovesAt(entry.dataId, spec.level);
+          const status = learned.filter((id) => DATA.moves[id]?.category === 'Status');
+          if (status.length > 0) mon = { ...spec, moves: status.slice(0, 4) };
+        }
+        const owned = storyMonOwned(mon, entry);
+        return { entry, owned, level: owned.level };
+      });
+    };
+    // 출전할 포켓몬 고르기
+    let picks: OwnedPokemon[];
+    let closePick: (() => void) | null = null;
+    if (select) {
+      const pool = [...(starter ? [starter] : []), ...rentals];
+      const previewFoes = arrangeFoes(pool[0]);
+      const { FriendlyScreen } = await import('./ui/friendlyScreen');
+      const opponentImage = request.opponentImage?.startsWith(ASSET_BASE)
+        ? request.opponentImage.slice(ASSET_BASE.length)
+        : request.opponentImage;
+      const chosen = await new Promise<{ ids: string[]; close: () => void }>((resolve) => {
+        const screen = new FriendlyScreen({
+          career: current,
+          playerTrainer: { name: current.player.name || '나', image: trainerImage(current) },
+          party: pool,
+          squad: pool,
+          plan: {
+            week: 1,
+            league: 'junior',
+            drop: 0,
+            trainer: {
+              id: 'story-opponent',
+              name: request.opponent,
+              image: opponentImage ?? null,
+              color: '#c9a25a',
+              startLeague: 'junior',
+              rosters: { junior: [], super: [], hyper: [], master: [], brave: [] },
+            },
+            members: previewFoes.map((foe) => ({
+              species: foe.entry.key,
+              level: foe.owned.level,
+              nature: foe.owned.nature ?? '',
+              ability: foe.owned.ability,
+              moves: [...foe.owned.moves],
+              item: foe.owned.item,
+              ivs: foe.owned.ivs ?? null,
+              evs: null,
+              shiny: foe.owned.shiny,
+              gender: foe.owned.gender === 'male' || foe.owned.gender === 'female' ? foe.owned.gender : null,
+            })),
+          },
+          status: { kind: 'today', week: 1, seasonName: select.title, weekday: '' },
+          series: [],
+          title: select.title,
+          subtitle: select.subtitle,
+          dateLabel: select.title,
+          byKey: rosterByKey,
+          onSquadChange: async () => undefined,
+          // 이 배틀에서만 쓰는 작전 (대여는 세이브가 없고, 스타터도 이 배틀에만)
+          onChangeTactics: async (monId, tactics) => {
+            const mon = pool.find((entry) => entry.id === monId);
+            if (mon) mon.tactics = tactics;
+          },
+          onStart: async (ids) => {
+            resolve({ ids, close: () => screen.close() });
+            // 배틀이 시작될 때까지 이 화면이 로딩을 가린다 (배틀이 서면 closePick 이 닫는다)
+            await new Promise<void>((done) => {
+              const timer = window.setInterval(() => {
+                if (!screen.root.isConnected || (game && !game.over)) {
+                  window.clearInterval(timer);
+                  done();
+                }
+              }, 50);
+            });
+          },
+          onExit: () => undefined,
+          tutorial: true,
+        });
+        screen.show();
+        void sound.playBgm('league-select');
+        request.onShown();
+      });
+      picks = chosen.ids.map((id) => pool.find((mon) => mon.id === id)).filter((mon): mon is OwnedPokemon => Boolean(mon));
+      closePick = chosen.close;
+    } else {
+      picks =
+        request.player === 'starter'
+          ? starter
+            ? [starter]
+            : []
+          : partyMons(current, rosterByKey)
+              .filter((mon) => canParticipate(mon))
+              .slice(0, request.count);
+    }
     if (picks.length === 0) throw new Error('출전할 포켓몬이 없습니다.');
     const ids = picks.map((mon) => mon.id);
-    const foes: WildOpponent[] = request.team.flatMap((mon) => {
-      const entry = rosterByKey.get(mon.species);
-      if (!entry) return [];
-      const owned = storyMonOwned(mon, entry);
-      return [{ entry, owned, level: owned.level }];
-    });
-    if (foes.length === 0) throw new Error('상대 포켓몬이 없습니다.');
+    const savedIds = ids.filter((id) => !rentalIds.has(id));
+    const foes = arrangeFoes(picks[0]);
+    // 교체 실습 안내용 변수: 상대 첫 포켓몬과, 그 상대에게 가장 유리한 내 벤치
+    const lead = foes[0];
+    request.setVar('@foeLead', lead.entry.ko);
+    const bench = picks
+      .map((mon, index) => ({ mon, index, entry: rosterByKey.get(mon.speciesKey) }))
+      .slice(1)
+      .filter((slot) => slot.entry)
+      .map((slot) => ({ ...slot, score: typeAdvantageScore(slot.entry!, lead.entry) }))
+      .sort((a, b) => b.score - a.score)[0];
+    request.setVar('@counter', bench ? bench.mon.nickname || bench.entry!.ko : '');
+    request.setVar('@counterSlot', bench ? String(bench.index + 1) : '');
     const playerTeam: TeamPick = { members: picks.map((mon) => pickOf(mon)), control: 'manual', autoSend: false, mega: 'select' };
     const foeTeam: TeamPick = { members: foes.map((foe) => pickOf(foe.owned)), control: 'ai', autoSend: true, mega: 'auto' };
     const mapBefore = currentMap();
@@ -1769,7 +1934,13 @@ async function main(): Promise<void> {
     void sound.playBgm(request.bgm || 'league-battle');
     careerBattle = true;
     return new Promise<BattleOutcome>((resolve, reject) => {
+      let watch = 0;
+      const settle = (outcome: BattleOutcome): void => {
+        emitStory('battle-done', outcome);
+        resolve(outcome);
+      };
       const finish = async (): Promise<void> => {
+        window.clearInterval(watch);
         if (resultScreen) return;
         const winner = game?.winnerSide ?? null;
         const won = winner === 0;
@@ -1779,7 +1950,7 @@ async function main(): Promise<void> {
         const result = applyBattleResult(
           base,
           rosterByKey,
-          ids,
+          savedIds,
           request.exp ? foes : [],
           won,
           battleExpMultiplier(base),
@@ -1788,7 +1959,7 @@ async function main(): Promise<void> {
         if (!request.noFatigue) {
           result.career = applyActionFatigue(
             result.career,
-            ids,
+            savedIds,
             battleFatigueCost(base),
             storyRules.noInjury ? () => 1 : Math.random,
           ).career;
@@ -1802,7 +1973,15 @@ async function main(): Promise<void> {
         } catch (error) {
           saveError = error instanceof Error ? error.message : String(error);
         }
+        if (!request.resultScreen) {
+          // 결과창 없이: 끝난 배틀 화면은 다음 배경 스텝까지 남겨 두고(clearStoryBattle) 바로 이어 간다
+          careerBattle = false;
+          storyBattleMapRestore = map && map.key !== mapBefore.key ? mapBefore : null;
+          settle(outcome);
+          return;
+        }
         void sound.playSfx(result.rows.some((row) => row.afterLevel > row.beforeLevel) ? 'level-up' : won ? 'success' : 'defeat');
+        if (won) void sound.playBgm('victory');
         const screen = new BattleResultScreen({
           win: won,
           draw,
@@ -1820,17 +1999,45 @@ async function main(): Promise<void> {
               resultScreen = null;
               if (currentMap().key !== mapBefore.key) chooseMap(mapBefore);
             });
-            resolve(outcome);
+            settle(outcome);
           },
         });
         resultScreen = screen;
         screen.show();
       };
-      void switchScreen(async () => {
+      const watchEvents = (): void => {
+        const g = game;
+        if (!g) return;
+        const initial = g.fighters[0];
+        let ready = false;
+        let switched = false;
+        watch = window.setInterval(() => {
+          if (!game || game !== g || g.over) {
+            window.clearInterval(watch);
+            return;
+          }
+          if (!ready && g.switchCooldown[0] <= 0) {
+            ready = true;
+            emitStory('battle-switch-ready');
+          }
+          if (!switched && g.fighters[0] !== initial) {
+            switched = true;
+            emitStory('battle-switched', g.fighters[0]?.entry.ko ?? '');
+          }
+        }, 80);
+      };
+      const begin = async (): Promise<void> => {
         await startBattle(playerTeam, foeTeam, () => void finish());
         farm?.hide();
-      }).catch((error) => {
+        watchEvents();
+      };
+      // 출전 선택 화면이 로딩을 가리고 있으면 로딩 막 없이 시작하고 화면을 닫는다
+      // (막이 대사창을 덮어 진행이 막히던 전투 튜토리얼 문제를 피한다)
+      const started = closePick ? begin().then(() => closePick?.()) : switchScreen(begin);
+      void started.catch((error) => {
+        window.clearInterval(watch);
         careerBattle = false;
+        closePick?.();
         if (currentMap().key !== mapBefore.key) chooseMap(mapBefore);
         reject(error);
       });
@@ -1890,6 +2097,7 @@ async function main(): Promise<void> {
       if (id) void sound.playSfx(id);
     },
     battle: (request, decorate) => storyBattle(request, decorate),
+    clearBattle: () => clearStoryBattle(),
     async dayBanner(season, text, during) {
       void sound.playSfx('turn');
       await runDayTransition(season, text, during);
@@ -1985,338 +2193,6 @@ async function main(): Promise<void> {
     },
     log: (message) => console.warn(`[스토리] ${message}`),
   };
-
-  /** 전투 튜토리얼 배틀 본체: 시험관 3마리 vs 고른 3마리. 끝나면 donePromise 로 이어진다. */
-  async function runTutorialBattle(
-    ids: string[],
-    starterKey: string,
-    closePick: () => void,
-  ): Promise<void> {
-    const title = await import('./app/titleMatch');
-    const tutorial = await import('./app/tutorial');
-    const { TutorialDialog, TutorialHint } = await import('./ui/tutorialDialog');
-    const current = activeCareer;
-    if (!current) return;
-    const selected = ids
-      .map((id) => current.owned.find((mon) => mon.id === id))
-      .filter((mon): mon is OwnedPokemon => Boolean(mon));
-    if (selected.length !== tutorial.TUTORIAL_TEAM_SIZE) throw new Error('출전할 포켓몬을 찾지 못했습니다.');
-    const playerTeam: TeamPick = {
-      members: selected.map((mon) => pickOf(mon)),
-      control: 'manual',
-      autoSend: false,
-      mega: 'select',
-    };
-    const foes = tutorial
-      .tutorialExaminerMembers(rosterByKey, selected[0]?.speciesKey ?? starterKey)
-      .map((member) => {
-        const entry = rosterByKey.get(member.species);
-        return entry ? title.enemyOwned(member, entry, {}) : null;
-      })
-      .filter((mon): mon is OwnedPokemon => Boolean(mon));
-    const foeTeam: TeamPick = {
-      members: foes.map((mon) => pickOf(mon)),
-      control: 'ai',
-      autoSend: true,
-      mega: 'auto',
-    };
-    tutorialBattle = true;
-    tutorialInBattle = true;
-    careerBattle = true;
-    try {
-      // 로딩 막 없이 배틀을 만든다. VS 화면이 덮고 있는 동안 팀을 불러오고, 곧바로 VS를 닫아
-      // 막이 설명 창을 가려 무한 로딩처럼 보이던 문제를 없앴다 (2026-10-25).
-      await startBattle(playerTeam, foeTeam, () => undefined);
-      const g = game;
-      closePick();
-      if (g) {
-        // 교체가 가능해질 때까지는 배틀을 그대로 보여 준다 (2026-10-25 사용자 지시).
-        // 처음부터 막고 설명을 띄우면 그래픽이 안 보이고 효과음만 들리기 때문.
-        await new Promise<void>((resolve) => {
-          const timer = setInterval(() => {
-            if (!game || game.over || game.switchCooldown[0] <= 0) {
-              clearInterval(timer);
-              resolve();
-            }
-          }, 100);
-        });
-        if (!g.over) {
-          tutorialHold = true;
-          await new Promise<void>((resolve) => {
-            new TutorialDialog({
-              pages: [
-                ['배틀 중에는 포켓몬을 교체할 수 있습니다.'],
-                ['단, 리그에서는 무분별한 교체를 막기 위해', '교체 시간에 제한을 두고 있습니다.'],
-                ['사이드바 아래 링이 가득 차면 교체할 수 있습니다.', '지금처럼 링이 차 있으면 교체할 수 있습니다.'],
-              ],
-              tag: tutorial.TUTORIAL_EXAMINER_NAME,
-              dark: true,
-              onDone: resolve,
-            });
-          });
-          // 교체 실습: 플레이어 팀에서 시험관 리드에게 가장 유리한 타입의 벤치를 찾아 안내한다.
-          const initial = g.fighters[0];
-          const foeLead = g.fighters[1];
-          const bench = g.teams[0]
-            .map((mon, index) => ({ mon, index }))
-            .filter(({ mon }) => mon !== initial);
-          const scored = foeLead
-            ? bench
-                .map((slot) => ({ ...slot, score: tutorial.typeAdvantageScore(slot.mon.entry, foeLead.entry) }))
-                .sort((a, b) => b.score - a.score)
-            : bench.map((slot) => ({ ...slot, score: 0 }));
-          const recommended = scored[0];
-          const leadName = foeLead?.entry.ko ?? '시험관의 포켓몬';
-          const counterName = recommended?.mon.entry.ko ?? '벤치의 포켓몬';
-          const benchIndex = recommended?.index ?? -1;
-          // 마지막 글자 받침 유무로 조사를 고른다 (꼬부기가 / 이상해씨로).
-          const endsWithBadchim = (word: string): boolean => {
-            const code = word.charCodeAt(word.length - 1) - 0xac00;
-            return code >= 0 && code <= 11171 && code % 28 !== 0;
-          };
-          const counterLabel =
-            benchIndex >= 0 ? `${benchIndex + 1}번 벤치의 ${counterName}` : '벤치의 다른 포켓몬';
-          const hint = new TutorialHint();
-          hint.show(
-            `시험관의 ${leadName}${endsWithBadchim(leadName) ? '이' : '가'} 상성상 유리합니다!\n${counterLabel}${
-              endsWithBadchim(counterLabel) ? '을' : '를'
-            } 맵(필드)에 끌어다 놓아 교체하세요.`,
-            'up',
-          );
-          await new Promise<boolean>((resolve) => {
-            const timer = setInterval(() => {
-              if (g.fighters[0] !== initial || g.over) {
-                clearInterval(timer);
-                resolve(true);
-              }
-            }, 100);
-            setTimeout(() => {
-              clearInterval(timer);
-              resolve(g.fighters[0] !== initial);
-            }, 20000);
-          });
-          hint.hide();
-          hint.remove();
-          // 교체가 끝나면 기다리지 않고 바로 전투를 재개한다 (2026-10-25 사용자 지시).
-          tutorialHold = false;
-        }
-      }
-      // 배틀이 끝날 때까지 기다린다 (끝나면 Game 이 onFinish 를 부른다).
-      await new Promise<void>((resolve) => {
-        const timer = setInterval(() => {
-          if (!game || game.over) {
-            clearInterval(timer);
-            resolve();
-          }
-        }, 100);
-      });
-    } finally {
-      tutorialHold = false;
-      tutorialBattle = false;
-      tutorialInBattle = false;
-      careerBattle = false;
-    }
-  }
-
-  /** 전투 튜토리얼 전체 (2026-10-25, 자료/계획/전투 튜토리얼.txt). 새 세이브 스타터 선택 직후 한 번. */
-  async function runTutorial(
-    roster: RosterEntry[],
-    starterKey: string,
-    poolKeys: string[],
-    playerName: string,
-    store: CareerStore,
-    introVeil?: HTMLElement | null,
-  ): Promise<void> {
-    const current = activeCareer;
-    if (!current) return;
-    const tutorial = await import('./app/tutorial');
-    const { TutorialDialog, TutorialHint } = await import('./ui/tutorialDialog');
-    const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
-
-    const starter = current.owned.find((mon) => mon.id === current.party[0]);
-    if (!starter) return;
-    const rentals = tutorial.tutorialRentals(rosterByKey, starterKey, poolKeys, new Date());
-    const fullParty = [starter, ...rentals];
-    const withRentals = withUpdatedAt({
-      ...current,
-      owned: [...current.owned, ...rentals],
-      party: fullParty.map((mon) => mon.id),
-    });
-    activeCareer = withRentals;
-    // 대여 포켓몬은 세이브에 쓰지 않는다 (2026-10-25 버그 수정): 튜토리얼 도중 앱을 끄면
-    // 대여 5마리가 목장에 남던 문제. 완료 시점에 스타터만 남긴 최종 세이브를 한 번 쓴다.
-    // 그 사이 다른 저장(배속 버튼 등)이 대여를 디스크에 쓰지 않게 막는다.
-    tutorialRentals = true;
-
-    /** 시험이 끝나고 이어 갈 튜토리얼2 스토리 (암전 막을 넘겨받는다) */
-    let handoff: { story: StoryDef; veil: HTMLElement } | null = null;
-
-    // ⓪ 목장 대신 어두운 '기본' 맵 배경을 깔고 배틀 브금을 튼다 (2026-10-25 사용자 지시).
-    // 튜토리얼 배틀도 이 기본 맵에서 한다 — 끝나면 원래 맵으로 되돌린다.
-    let backdrop: HTMLElement | null = document.createElement('div');
-    backdrop.className = 'tutorial-backdrop';
-    const baseMap = mapList().find((map) => map.key === '기본') ?? currentMap();
-    const mapBefore = currentMap();
-    if (currentMap().key !== baseMap.key) chooseMap(baseMap);
-    await ensureMapImage(baseMap);
-    backdrop.style.backgroundImage = `url("${ASSET_BASE}map/${encodeURIComponent(baseMap.key)}.png")`;
-    document.body.append(backdrop);
-    // 배경이 깔리면 페이드인으로 드러낸다 (스타터 직후 페이드아웃/인, 2026-10-25).
-    if (introVeil) {
-      await wait(60);
-      introVeil.classList.remove('is-on');
-      await wait(240);
-      introVeil.remove();
-    }
-    void sound.playBgm('league-battle');
-
-    try {
-      // ① 시험관 인트로 (어두운 기본 맵 위)
-      await new Promise<void>((resolve) => {
-        new TutorialDialog({
-          pages: [
-            [`리그 지원자 ${playerName}, 시험을 시작합니다.`],
-            ['리그 자격 시험은 2년 단위로만 개최되니', '이번 기회에 최선을 다하길 바랍니다.'],
-            ['배틀은 포켓몬들에게 맡기는 식으로 진행되며,', '트레이너는 교체에만 관여할 수 있습니다.'],
-          ],
-          image: 'ui/tutorial/elete.webp',
-          tag: tutorial.TUTORIAL_EXAMINER_NAME,
-          onDone: resolve,
-        });
-      });
-      // 인트로가 끝나도 VS 화면을 붙일 때까지 어두운 맵을 그대로 덮어 둔다.
-      // (모듈 로딩·화면 생성 사이에 dev 배틀시뮬레이터가 잠깐 비치던 문제 방지, 2026-10-25)
-
-      // ② VS 화면: 3마리 선택 → (작전은 선택 사항) → 출전 (가이드 배너)
-      const { FriendlyScreen } = await import('./ui/friendlyScreen');
-      let guideDone!: () => void;
-      const donePromise = new Promise<void>((resolve) => {
-        guideDone = resolve;
-      });
-      const screen = new FriendlyScreen({
-        career: withRentals,
-        playerTrainer: { name: playerName, image: trainerImage(withRentals) },
-        party: fullParty,
-        squad: fullParty,
-        plan: {
-          week: 1,
-          league: 'junior',
-          drop: 0,
-          trainer: tutorial.tutorialExaminerTrainer(),
-          members: tutorial.tutorialExaminerMembers(rosterByKey, starterKey),
-        },
-        status: { kind: 'today', week: 1, seasonName: '시험', weekday: '시험' },
-        series: [],
-        title: '리그 자격 시험',
-        subtitle: '3v3 단판',
-        dateLabel: '리그 자격 시험',
-        byKey: rosterByKey,
-        onSquadChange: async () => undefined,
-        onChangeTactics: async () => undefined,
-        onStart: async (ids) => {
-          await runTutorialBattle(ids, starterKey, () => screen.close());
-          guideDone();
-        },
-        onExit: () => undefined,
-        tutorial: true,
-      });
-      const hint = new TutorialHint();
-      screen.show();
-      // VS 화면이 붙은 뒤 같은 작업에서 막을 걷는다 — 그 사이 프레임이 없어 dev 화면이 보이지 않는다.
-      backdrop?.remove();
-      backdrop = null;
-      const guide = setInterval(() => {
-        if (tutorialInBattle) {
-          hint.hide();
-          return;
-        }
-        // 작전 팝업이 열려 있으면 배너가 팝업을 가리지 않게 숨긴다 (2026-10-25)
-        if (document.querySelector('.tactics-dialog')) {
-          hint.hide();
-          return;
-        }
-        const selected = screen.state().selected.length;
-        if (selected !== tutorial.TUTORIAL_TEAM_SIZE) hint.show('출전할 포켓몬을 3마리 골라 주세요.', 'up');
-        else hint.show('작전을 설정해 줄 수도 있습니다. 준비되면 [출전]을 눌러 주세요.', 'up');
-      }, 120);
-      await donePromise;
-      clearInterval(guide);
-      hint.remove();
-      screen.close();
-
-      // ③ 결과 대화
-      await new Promise<void>((resolve) => {
-        new TutorialDialog({
-          pages: [
-            ['이것으로 시험을 마치겠습니다.'],
-            ['당신의 시험 결과는...'],
-            ['71점. 아슬아슬하게 합격입니다.', '축하합니다.'],
-          ],
-          image: 'ui/tutorial/elete.webp',
-          tag: tutorial.TUTORIAL_EXAMINER_NAME,
-          dark: true,
-          onDone: resolve,
-        });
-      });
-
-      // ④ 암전 → ⑤ 대여 반납·플래그 저장
-      const veil = document.createElement('div');
-      veil.className = 'tutorial-fade';
-      document.body.append(veil);
-      await wait(80);
-      veil.classList.add('is-on');
-      await wait(700);
-      const healed = healParty(activeCareer ?? withRentals, rosterByKey);
-      const starterMon = healed.owned.find((mon) => mon.id === starter.id);
-      const finalCareer = withUpdatedAt({
-        ...healed,
-        owned: starterMon ? [starterMon] : healed.owned.slice(0, 1),
-        party: starterMon ? [starterMon.id] : healed.party.slice(0, 1),
-        flags: { ...healed.flags, tutorialDone: true, starterId: starter.id },
-      });
-      activeCareer = finalCareer;
-      tutorialRentals = false;
-      await store.save(finalCareer);
-      // 끝난 시험 배틀이 뒤에 남지 않게 정리한다
-      game = null;
-      fx.reset();
-      // ⑥ 튜토리얼2 (마을 장면 → 목장 안내, 자료/계획/튜토리얼2.txt): 스토리가 있으면 암전에서 바로 이어 간다.
-      // 승급 팝업은 스토리 안(마을 장면 직전)에서 띄운다 (2026-10-25 사용자 결정).
-      const nextStory = await findEventStory('tutorial-battle-done', finalCareer);
-      if (nextStory) {
-        handoff = { story: nextStory, veil };
-      } else {
-        veil.remove();
-        await switchScreen(() => openFarm(roster, finalCareer, store));
-      }
-    } finally {
-      if (currentMap().key !== mapBefore.key) chooseMap(mapBefore);
-      backdrop?.remove();
-      tutorialHold = false;
-      tutorialBattle = false;
-      tutorialInBattle = false;
-      tutorialRentals = false;
-    }
-
-    if (handoff) {
-      const { story, veil } = handoff;
-      // 스토리 암전 막이 덮인 뒤에 시험 암전 막을 걷는다 (그 사이 프레임이 비치지 않게)
-      await runStory(story, { startVeiled: true, onReady: () => veil.remove() });
-      veil.remove();
-      return;
-    }
-
-    // ⑥ 주니어 트레이너 승급 팝업 (기존 승급 팝업 재사용) — 튜토리얼2 스토리가 없을 때만
-    await openPromotionPopup({
-      previousRank: '신규',
-      rank: '주니어',
-      capacity: 6,
-      levelCap: 20,
-      unlockedGroup: null,
-      portrait: trainerImage(activeCareer ?? withRentals),
-      champion: false,
-    });
-  }
 
   async function openSchedule(): Promise<void> {
     const current = activeCareer;
@@ -2846,7 +2722,6 @@ async function main(): Promise<void> {
   }
 
   async function openBattleLobby(): Promise<void> {
-    void sound.playBgm('free-battle-select');
     const current = activeCareer;
     const home = farm;
     if (!current || !home || battleLobby || resultScreen || moveLearn || evolvePanel || safariLobby || inSafari || careerBattle) return;
@@ -2865,7 +2740,6 @@ async function main(): Promise<void> {
       onClose: () => {
         battleLobby = null;
         if (!careerBattle && !resultScreen) home.setPaused(false);
-        void sound.playBgm('home');
       },
     });
     battleLobby = lobby;
@@ -2975,6 +2849,7 @@ async function main(): Promise<void> {
       saveError = error instanceof Error ? error.message : '배틀 결과를 저장하지 못했습니다.';
     }
     void sound.playSfx(result.rows.some((row) => row.afterLevel > row.beforeLevel) ? 'level-up' : won ? 'success' : 'defeat');
+    if (won) void sound.playBgm('victory');
     const screen = new BattleResultScreen({
       win: won,
       draw,
@@ -3106,7 +2981,6 @@ async function main(): Promise<void> {
   }
 
   async function openSafariLobby(): Promise<void> {
-    void sound.playBgm('safari');
     const current = activeCareer;
     const home = farm;
     const store = activeStore;
@@ -3142,7 +3016,6 @@ async function main(): Promise<void> {
       onClose: () => {
         safariLobby = null;
         if (!inSafari) home.setPaused(false);
-        void sound.playBgm('home');
       },
     });
     safariLobby = lobby;
@@ -3204,6 +3077,7 @@ async function main(): Promise<void> {
       screen.setSafariExitLocked(storyRules.safariExitLocked);
       screen.show();
     });
+    void sound.playBgm('safari');
     if (mons.some((mon) => mon.owned.shiny)) void sound.playSfx('shiny');
   }
 
@@ -3215,6 +3089,7 @@ async function main(): Promise<void> {
   async function leaveSafari(): Promise<void> {
     if (!inSafari) return;
     inSafari = false;
+    void sound.playBgm('home');
     const showFarm = (): void => {
       safariScreen?.hide();
       if (farm && activeCareer) {
@@ -3467,7 +3342,6 @@ async function main(): Promise<void> {
    * [완료]에서 노력치를 저장하고, 결과 창을 [닫기]로 닫을 때 턴을 한 번 넘긴다. 시작 전에 그만두면 턴은 그대로.
    */
   async function openTraining(): Promise<void> {
-    void sound.playBgm('training');
     const home = farm;
     const store = activeStore;
     if (!activeCareer || !home || !store || trainingScreen || partTimeScreen || boxScreen || battleLobby || resultScreen || moveLearn || evolvePanel || safariLobby || inSafari || careerBattle) {
@@ -3553,7 +3427,6 @@ async function main(): Promise<void> {
   }
 
   async function openCenter(): Promise<void> {
-    void sound.playBgm('center');
     const current = activeCareer;
     const home = farm;
     const store = activeStore;
@@ -3621,7 +3494,6 @@ async function main(): Promise<void> {
    * 결과 창을 [닫기]로 닫을 때 번 돈을 넣고 턴을 한 번 넘긴다. 시작 전에 그만두면 아무 일도 없다.
    */
   async function openPartTime(): Promise<void> {
-    void sound.playBgm('parttime');
     const home = farm;
     const store = activeStore;
     if (!activeCareer || !home || !store || partTimeScreen || trainingScreen || boxScreen || battleLobby || resultScreen || moveLearn || evolvePanel || safariLobby || inSafari || careerBattle) {
@@ -3747,6 +3619,7 @@ async function main(): Promise<void> {
         activeCareer = started;
         await battleReady;
         careerBattle = true;
+        void sound.playBgm('arena-battle');
         const side = (mon: typeof red): TeamPick => ({ members: [pickOf(mon.owned)], control: 'ai', autoSend: true, mega: 'auto' });
         try {
           await switchScreen(async () => {
@@ -3802,6 +3675,7 @@ async function main(): Promise<void> {
       sponsor: sponsor || undefined,
       onConfirm: async () => {
         const after = activeCareer;
+        void sound.playBgm('home');
         await switchScreen(() => {
           careerBattle = false;
           game = null;
@@ -3938,18 +3812,23 @@ async function main(): Promise<void> {
       }
       // 전투 튜토리얼(시험) 도중에 껐으면 시험을 처음부터 다시 한다 (2026-10-25 사용자 결정).
       // tutorialStarted 는 새로 시작한 세이브에만 있어서, 튜토리얼이 생기기 전의 옛 세이브는 끌려가지 않는다.
-      if (save && hasChosenStarter(save) && save.flags.tutorialStarted && !save.flags.tutorialDone) {
-        const starterMon = save.owned.find((mon) => mon.id === String(save!.flags.starterId ?? '')) ?? save.owned[0];
-        const starters = await loadStarters();
-        const poolKeys = starters.starters.flat().filter((key) => roster.some((entry) => entry.key === key));
+      // 시험 스토리가 진행 중(story.active)이면 아래 이어하기가 그 체크포인트부터 다시 재생한다.
+      if (
+        save &&
+        hasChosenStarter(save) &&
+        save.flags.tutorialStarted &&
+        !save.flags.tutorialDone &&
+        !save.story?.active &&
+        !save.story?.done?.['tutorial-exam']
+      ) {
         rosterByKey = new Map(roster.map((entry) => [entry.key, entry]));
-        const fresh = withUpdatedAt({ ...save, owned: starterMon ? [starterMon] : save.owned.slice(0, 1), party: starterMon ? [starterMon.id] : save.party.slice(0, 1) });
-        activeCareer = fresh;
+        activeCareer = save;
         activeStore = store;
-        await switchScreen(() => {
-          login?.dismiss();
-        });
-        await startTutorialRun(roster, starterMon?.speciesKey ?? fresh.owned[0]?.speciesKey ?? '', poolKeys, fresh.player.name || '게스트', store, null);
+        const veil = document.createElement('div');
+        veil.className = 'tutorial-fade is-on';
+        document.body.append(veil);
+        login?.dismiss();
+        await startExamStory(roster, store, veil);
         return;
       }
       if (save && hasChosenStarter(save)) {
@@ -4022,14 +3901,7 @@ async function main(): Promise<void> {
                 activeStore = store;
                 login?.dismiss();
                 screen.close();
-                await startTutorialRun(
-                  roster,
-                  partner.key,
-                  starterEntries.map((entry) => entry.key),
-                  playerName || '게스트',
-                  store,
-                  veil,
-                );
+                await startExamStory(roster, store, veil);
               },
             });
           });
@@ -4053,46 +3925,32 @@ async function main(): Promise<void> {
   }
 
   /**
-   * 전투 튜토리얼 실행 + 오류 대비. 오류가 나면 대여를 빼고 완료로 적은 뒤 반드시 목장을 연다
-   * (예전에는 목장을 열지 않아 화면이 멈춘 채 남았다, 2026-10-25 수정).
+   * 전투 튜토리얼(시험) = 스토리 'tutorial-exam' (2026-10-26, 발동: event 'new-game').
+   * 끝나면 그 스토리의 chain 스텝이 튜토리얼2(마을)로 이어 간다. veil 은 스타터 화면에서 덮어 둔 검은 막.
+   * 스토리가 없거나 오류로 멈추면 시험을 끝낸 것으로 적고 반드시 목장을 연다 (화면이 멈추지 않게).
    */
-  async function startTutorialRun(
-    roster: RosterEntry[],
-    starterKey: string,
-    poolKeys: string[],
-    playerName: string,
-    store: CareerStore,
-    veil: HTMLElement | null,
-  ): Promise<void> {
-    try {
-      await runTutorial(roster, starterKey, poolKeys, playerName, store, veil);
-    } catch (error) {
-      console.error('전투 튜토리얼을 마치지 못했습니다', error);
-      tutorialRentals = false;
-      tutorialHold = false;
-      tutorialBattle = false;
-      tutorialInBattle = false;
-      const current = activeCareer;
-      if (current) {
-        const starterId = String(current.flags.starterId ?? current.party[0] ?? '');
-        const starterMon = current.owned.find((mon) => mon.id === starterId) ?? current.owned[0];
-        const fixed = withUpdatedAt({
-          ...current,
-          owned: starterMon ? [starterMon] : current.owned.slice(0, 1),
-          party: starterMon ? [starterMon.id] : current.party.slice(0, 1),
-          flags: { ...current.flags, tutorialDone: true },
-        });
+  async function startExamStory(roster: RosterEntry[], store: CareerStore, veil: HTMLElement | null): Promise<void> {
+    const current = activeCareer;
+    if (!current) return;
+    const exam = await findEventStory('new-game', current);
+    if (exam) {
+      await runStory(exam, { startVeiled: true, onReady: () => veil?.remove() });
+      veil?.remove();
+      // 스토리가 tutorialDone 을 적지 못하고 끝났으면(오류 등) 여기서 적는다
+      const after = activeCareer;
+      if (after && !after.flags.tutorialDone) {
+        const fixed = withUpdatedAt({ ...after, flags: { ...after.flags, tutorialDone: true } });
         activeCareer = fixed;
         await store.save(fixed).catch(() => undefined);
-        game = null;
-        fx.reset();
-        document
-          .querySelectorAll('.tutorial-fade, .tutorial-backdrop, .tutorial-dialog-overlay, .tutorial-hint')
-          .forEach((node) => node.remove());
-        await switchScreen(() => openFarm(roster, fixed, store)).catch(() => undefined);
       }
-      farm?.setPaused(false);
+      return;
     }
+    console.warn('시험 스토리(tutorial-exam)를 찾지 못해 목장으로 갑니다.');
+    const fixed = withUpdatedAt({ ...current, flags: { ...current.flags, tutorialDone: true } });
+    activeCareer = fixed;
+    await store.save(fixed).catch(() => undefined);
+    await switchScreen(() => openFarm(roster, fixed, store)).catch(() => undefined);
+    veil?.remove();
   }
 
   /** 개발 서버 전용 스토리 생성기 (2026-10-25, src/ui/story/storyEditor.ts). 로그인 화면 위에 띄운다. */
@@ -4627,7 +4485,7 @@ async function main(): Promise<void> {
     // 교체: 왼쪽은 1~6, 오른쪽은 Shift+1~6 (직접 조작하는 쪽만). 옆줄의 아이콘을 끌어다 놓아도 된다 (ui/teamBar.ts).
     const digit = /^Digit([1-6])$/.exec(event.code);
     // 튜토리얼 설명·스토리 대사 중에는 교체를 예약하지 않는다 (2026-10-25 수정)
-    if (digit && !event.repeat && !tutorialHold && !storyFrozen) {
+    if (digit && !event.repeat && !storyFrozen) {
       const side = event.shiftKey ? 1 : 0;
       // 직접 조작은 기술 시전 중에도 교체할 수 있다 (2026-10-22 사용자 지시).
       if (game.isManual(side)) game.requestSwitch(side, Number(digit[1]) - 1, true);
@@ -4646,7 +4504,7 @@ async function main(): Promise<void> {
     // 연출(임팩트·글자·흔들림)은 게임 틱과 무관하게 스스로 흐르므로 계속 보인다.
     if (now < hitstopUntil) {
       accumulator = 0;
-    } else if (tutorialHold || storyFrozen) {
+    } else if (storyFrozen) {
       // 전투 튜토리얼 설명·교체 실습, 스토리 대사·선택지가 떠 있는 동안 시간을 멈춘다 (2026-10-25).
       accumulator = 0;
     } else {
@@ -4670,7 +4528,7 @@ async function main(): Promise<void> {
       surrenderAbort.abort();
       surrenderAbort = null;
     }
-    surrenderButton.hidden = tutorialBattle || storyRules.noSurrender || !game || game.over;
+    surrenderButton.hidden = storyRules.noSurrender || !game || game.over;
     battleHud.update(game);
     speedBox.update(game);
     requestAnimationFrame(frame);

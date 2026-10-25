@@ -273,6 +273,10 @@ export const TARGET_PRESETS: { label: string; selector: string }[] = [
   { label: '투기장 · 레드팀 선택', selector: '.arena-pick[data-pick="red"]' },
   { label: '투기장 · 블루팀 선택', selector: '.arena-pick[data-pick="blue"]' },
   { label: '투기장 · [예측 시작]', selector: '.arena-start' },
+  { label: '배틀 · 배속 버튼', selector: '.battle-speed' },
+  { label: '배틀 · 항복 버튼', selector: '.battle-surrender' },
+  { label: '배틀 · 교체 실습 벤치 ({@counterSlot})', selector: '#team-left .strip-slot:nth-child({@counterSlot})' },
+  { label: '출전 선택 · [출전]', selector: '.friendly-start' },
   { label: '센터 · 회복 카드', selector: '[data-action="center-heal"]' },
   { label: '센터 · 입원 카드', selector: '[data-action="center-hospital"]' },
   { label: '센터 · [회복하기]', selector: '[data-action="center-heal-selected"]' },
@@ -372,6 +376,8 @@ export function defaultStep(kind: StoryStepKind, characters: readonly StoryChara
       return { id, kind, animal: 'miltank' };
     case 'checkpoint':
       return { id, kind, name: '체크포인트', restore: 'home' };
+    case 'chain':
+      return { id, kind, story: '' };
     default:
       return { id, kind: 'end' };
   }
@@ -446,6 +452,8 @@ export function stepSummary(step: StoryStep, byKey: Map<string, RosterEntry>): s
       return step.animal;
     case 'checkpoint':
       return `◆ ${step.name} (${step.restore === 'home' ? '목장' : '배경'})`;
+    case 'chain':
+      return `⇒ ${step.story || '(스토리 없음)'}`;
     default:
       return '';
   }
@@ -998,7 +1006,61 @@ export function stepForm(step: StoryStep, context: FormContext): HTMLElement {
           step.variable = value;
           change();
         }), 'win / lose / draw 가 담깁니다.'),
+        checkbox('배틀이 끝날 때까지 기다리기 (끄면 배틀 중 대사·교체 실습)', step.wait !== false, (value) => {
+          step.wait = value ? undefined : false;
+          change();
+        }),
+        checkbox('결과창 보이기', step.resultScreen !== false, (value) => {
+          step.resultScreen = value ? undefined : false;
+          change();
+        }),
+        checkbox('상대 첫 포켓몬 = 내 1번에게 유리한 타입', Boolean(step.counterLead), (value) => {
+          step.counterLead = value || undefined;
+          change();
+        }),
+        checkbox('상대 첫 포켓몬은 변화기만', Boolean(step.leadStatusOnly), (value) => {
+          step.leadStatusOnly = value || undefined;
+          change();
+        }),
+        checkbox('출전 선택 화면 (VS, 대여 포켓몬)', Boolean(step.select), (value) => {
+          step.select = value
+            ? { title: '배틀', subtitle: '3v3', pick: 3, rentals: ['0004', '0007', '0001', '0152', '0155', '0158'], rentalCount: 5, rentalLevel: 5 }
+            : null;
+          context.rerender();
+        }),
       );
+      if (step.wait === false) {
+        form.append(el('p', 'se-note', '배틀 중 사건: battle-switch-ready(처음 교체 가능) · battle-switched(교체함) · battle-done(끝, win/lose/draw). 변수: {@foeLead} {@counter} {@counterSlot}'));
+      }
+      if (step.select) {
+        const pick = step.select;
+        form.append(
+          row('선택 화면 제목', textInput(pick.title, (value) => {
+            pick.title = value;
+            change();
+          })),
+          row('작은 글', textInput(pick.subtitle, (value) => {
+            pick.subtitle = value;
+            change();
+          })),
+          row('고를 수', numberInput(pick.pick, (value) => {
+            pick.pick = Math.max(1, Math.min(3, value ?? 3));
+            change();
+          }, { min: 1, max: 3 })),
+          row('대여 후보 (포켓몬 번호, 줄마다)', linesInput(pick.rentals, (value) => {
+            pick.rentals = value;
+            change();
+          }, 3), '스타터와 같은 종은 건너뜁니다. 대여 포켓몬은 세이브에 들어가지 않습니다.'),
+          row('대여 수', numberInput(pick.rentalCount, (value) => {
+            pick.rentalCount = Math.max(0, Math.min(5, value ?? 0));
+            change();
+          }, { min: 0, max: 5 })),
+          row('대여 레벨', numberInput(pick.rentalLevel, (value) => {
+            pick.rentalLevel = Math.max(1, Math.min(100, value ?? 5));
+            change();
+          }, { min: 1, max: 100 })),
+        );
+      }
       step.team.forEach((mon, index) => {
         form.append(monForm(mon, context, step.team.length > 1 ? () => {
           step.team.splice(index, 1);
@@ -1097,6 +1159,14 @@ export function stepForm(step: StoryStep, context: FormContext): HTMLElement {
           step.spotlight = value;
           change();
         }),
+        checkbox('기다리는 동안 배틀 시간 멈춤', Boolean(step.freeze), (value) => {
+          step.freeze = value || undefined;
+          change();
+        }),
+        row('시간 제한 (ms, 비우면 없음)', numberInput(step.timeoutMs ?? null, (value) => {
+          step.timeoutMs = value ?? undefined;
+          change();
+        }, { min: 0, step: 500, allowEmpty: true }), '이 시간이 지나면 조건이 안 돼도 넘어갑니다 (위치 안내만 할 때).'),
         untilForm(step.until ?? { kind: 'click' }, (until) => {
           step.until = until.kind === 'click' ? null : until;
         }, context, true),
@@ -1120,6 +1190,22 @@ export function stepForm(step: StoryStep, context: FormContext): HTMLElement {
           step.deny = value;
           change();
         })),
+        checkbox('기다리는 동안 배틀 시간 멈춤', Boolean(step.freeze), (value) => {
+          step.freeze = value || undefined;
+          change();
+        }),
+        row('시간 제한 (ms, 비우면 없음)', numberInput(step.timeoutMs ?? null, (value) => {
+          step.timeoutMs = value ?? undefined;
+          change();
+        }, { min: 0, step: 500, allowEmpty: true })),
+      );
+      break;
+    case 'chain':
+      form.append(
+        row('이어서 재생할 스토리', select([option('', '(고르기)'), ...context.stories().map((entry) => option(entry.id, entry.title))], step.story, (value) => {
+          step.story = value;
+          change();
+        }), '이 스토리를 끝낸 것으로 적고 바로 이어 재생합니다. 검은 화면으로 끝났으면 그 화면에서 이어집니다.'),
       );
       break;
     case 'rule':
@@ -1163,6 +1249,28 @@ export function stepForm(step: StoryStep, context: FormContext): HTMLElement {
 
 // ---- 발동 조건 폼 ----
 
+/** 계절 안 날 → 요일 (1일 = 월) */
+const WEEKDAY_NAMES = ['월', '화', '수', '목', '금', '토', '일'];
+const SEASON_ORDER = ['봄', '여름', '가을', '겨울'];
+
+/** 절대 일(첫 봄 1일 = 1) → '여름 4일 목요일' (2년차부터는 앞에 'n년차') */
+function dayLabel(absolute: number): string {
+  const index = Math.floor((absolute - 1) / 21);
+  const day = ((absolute - 1) % 21) + 1;
+  const year = Math.floor(index / 4) + 1;
+  const season = SEASON_ORDER[index % 4];
+  return `${year > 1 ? `${year}년차 ` : ''}${season} ${day}일 ${WEEKDAY_NAMES[(day - 1) % 7]}요일`;
+}
+
+/** 승급 뒤 N일 예시: 봄 1일(튜토리얼 주니어 승급)·여름 20일(리그 결승 승급) 기준 */
+export function promotionExample(days: number | null | undefined): string {
+  if (days === null || days === undefined) return '비우면 승급과 상관없이 발동합니다.';
+  const n = Math.max(0, Math.floor(days));
+  const fromSpring = dayLabel(1 + n);
+  const fromFinal = dayLabel(21 + 20 + n);
+  return `예: 봄 1일 월요일에 승급했다면 → ${fromSpring}부터 · 여름 20일 토요일(리그 결승)에 승급했다면 → ${fromFinal}부터`;
+}
+
 export function triggerForm(story: StoryDef, context: FormContext): HTMLElement {
   const trigger: StoryTrigger = story.trigger;
   const form = el('div', 'se-form');
@@ -1183,7 +1291,7 @@ export function triggerForm(story: StoryDef, context: FormContext): HTMLElement 
     form.append(row('사건 이름', textInput(trigger.event ?? '', (value) => {
       trigger.event = value;
       change();
-    }, 'tutorial-battle-done'), 'tutorial-battle-done = 전투 튜토리얼(시험) 직후'));
+    }, 'new-game'), 'new-game = 스타터를 고른 직후 (전투 튜토리얼 시험)'));
   }
   form.append(
     row('등급 (비우면 모두)', chips(RANK_OPTIONS, trigger.ranks ?? [], (values) => {
@@ -1231,10 +1339,21 @@ export function triggerForm(story: StoryDef, context: FormContext): HTMLElement 
       trigger.yearMin = min;
       trigger.yearMax = max;
     }, { min: 1, max: 99 }),
-    row('승급 뒤 며칠 (비우면 상관없음)', numberInput(trigger.daysAfterPromotion ?? null, (value) => {
-      trigger.daysAfterPromotion = value;
-      change();
-    }, { min: 0, allowEmpty: true }), '예: 슈퍼 + 3 = 슈퍼 트레이너가 된 지 3일 뒤부터'),
+    (() => {
+      // 승급 뒤 N일: 적은 숫자로 실제 날짜 예시를 바로 보여 준다 (2026-10-26 사용자 지시)
+      const example = el('span', 'se-field-hint');
+      const draw = (): void => {
+        example.textContent = promotionExample(trigger.daysAfterPromotion);
+      };
+      const field = row('승급 뒤 며칠 (비우면 상관없음)', numberInput(trigger.daysAfterPromotion ?? null, (value) => {
+        trigger.daysAfterPromotion = value;
+        draw();
+        change();
+      }, { min: 0, allowEmpty: true }));
+      draw();
+      field.append(example);
+      return field;
+    })(),
     row('다른 스토리를 끝낸 뒤', select([option('', '(상관없음)'), ...otherStories.map((entry) => option(entry.id, entry.title))], trigger.afterStory?.id ?? '', (value) => {
       trigger.afterStory = value ? { id: value, days: trigger.afterStory?.days ?? 0 } : null;
       context.rerender();

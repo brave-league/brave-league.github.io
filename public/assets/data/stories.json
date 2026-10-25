@@ -2,14 +2,290 @@
   "version": 1,
   "stories": [
     {
+      "id": "tutorial-exam",
+      "title": "튜토리얼1 · 리그 자격 시험",
+      "enabled": true,
+      "priority": 100,
+      "repeat": "once",
+      "trigger": {
+        "timing": "event",
+        "event": "new-game"
+      },
+      "steps": [
+        {
+          "id": "t1-001",
+          "kind": "scene",
+          "scene": "map",
+          "value": "기본",
+          "dim": 0.45
+        },
+        {
+          "id": "t1-002",
+          "kind": "bgm",
+          "bgm": "league-battle"
+        },
+        {
+          "id": "t1-003",
+          "kind": "fade",
+          "mode": "in",
+          "ms": 300
+        },
+        {
+          "id": "t1-004",
+          "kind": "checkpoint",
+          "name": "시험",
+          "restore": "scene"
+        },
+        {
+          "id": "t1-005",
+          "kind": "say",
+          "speaker": "시험관",
+          "text": "리그 지원자 {플레이어}, 시험을 시작합니다."
+        },
+        {
+          "id": "t1-006",
+          "kind": "say",
+          "speaker": "시험관",
+          "text": "리그 자격 시험은 2년 단위로만 개최되니\n이번 기회에 최선을 다하길 바랍니다."
+        },
+        {
+          "id": "t1-007",
+          "kind": "say",
+          "speaker": "시험관",
+          "text": "배틀은 포켓몬들에게 맡기는 식으로 진행되며,\n트레이너는 교체에만 관여할 수 있습니다."
+        },
+        {
+          "id": "t1-008",
+          "kind": "say",
+          "speaker": "시험관",
+          "text": "대여 포켓몬 다섯 마리를 드리겠습니다.\n{스타터}(과)와 함께 출전할 세 마리를 골라 주십시오."
+        },
+        {
+          "id": "t1-009",
+          "kind": "rule",
+          "rules": {
+            "noSurrender": true
+          }
+        },
+        {
+          "id": "t1-010",
+          "kind": "battle",
+          "opponent": "시험관",
+          "opponentCharacter": "시험관",
+          "team": [
+            {
+              "species": "0004",
+              "level": 5,
+              "nature": "",
+              "ability": "",
+              "moves": [],
+              "item": null,
+              "iv": 31,
+              "gender": null,
+              "shiny": false
+            },
+            {
+              "species": "0007",
+              "level": 5,
+              "nature": "",
+              "ability": "",
+              "moves": [],
+              "item": null,
+              "iv": 31,
+              "gender": null,
+              "shiny": false
+            },
+            {
+              "species": "0001",
+              "level": 5,
+              "nature": "",
+              "ability": "",
+              "moves": [],
+              "item": null,
+              "iv": 31,
+              "gender": null,
+              "shiny": false
+            }
+          ],
+          "player": "party",
+          "count": 3,
+          "map": "기본",
+          "bgm": "league-battle",
+          "exp": false,
+          "noFatigue": true,
+          "friendship": false,
+          "variable": "exam",
+          "select": {
+            "title": "리그 자격 시험",
+            "subtitle": "3v3 단판",
+            "pick": 3,
+            "rentals": [
+              "0004",
+              "0007",
+              "0001",
+              "0152",
+              "0155",
+              "0158",
+              "0252",
+              "0255",
+              "0258"
+            ],
+            "rentalCount": 5,
+            "rentalLevel": 5
+          },
+          "counterLead": true,
+          "leadStatusOnly": true,
+          "wait": false,
+          "resultScreen": false
+        },
+        {
+          "id": "t1-011",
+          "kind": "guide",
+          "text": "출전할 포켓몬 3마리를 고른 뒤 [출전]을 누르세요.\n[작전]을 눌러 작전을 정해 줄 수도 있습니다.",
+          "target": ".friendly-start",
+          "allow": [
+            ".friendly-card",
+            ".friendly-tactics",
+            ".tactics-dialog"
+          ],
+          "until": {
+            "kind": "gone",
+            "selector": ".friendly-start"
+          }
+        },
+        {
+          "id": "t1-012",
+          "kind": "waitFor",
+          "until": {
+            "kind": "event",
+            "event": "battle-switch-ready"
+          },
+          "allow": []
+        },
+        {
+          "id": "t1-013",
+          "kind": "say",
+          "speaker": "시험관",
+          "text": "배틀 중에는 포켓몬을 교체할 수 있습니다."
+        },
+        {
+          "id": "t1-014",
+          "kind": "say",
+          "speaker": "시험관",
+          "text": "단, 리그에서는 무분별한 교체를 막기 위해\n교체 시간에 제한을 두고 있습니다."
+        },
+        {
+          "id": "t1-015",
+          "kind": "say",
+          "speaker": "시험관",
+          "text": "사이드바 맨 위의 링이 가득 차면 교체할 수 있습니다.\n지금처럼 링이 차 있으면 교체할 수 있습니다."
+        },
+        {
+          "id": "t1-016",
+          "kind": "say",
+          "speaker": "시험관",
+          "text": "시험관의 {@foeLead}(은)는 지금 나와 있는 포켓몬에게 상성상 유리합니다.\n유리한 포켓몬으로 바꿔 보십시오."
+        },
+        {
+          "id": "t1-017",
+          "kind": "guide",
+          "text": "{@counterSlot}번 벤치의 {@counter}(을)를 맵(필드)에 끌어다 놓아 교체하세요.",
+          "target": "#team-left .strip-slot:nth-child({@counterSlot})",
+          "allow": [
+            "#team-left",
+            "#game",
+            "#field"
+          ],
+          "until": {
+            "kind": "event",
+            "event": "battle-switched"
+          },
+          "timeoutMs": 20000,
+          "freeze": true
+        },
+        {
+          "id": "t1-018",
+          "kind": "say",
+          "speaker": "시험관",
+          "text": "좋습니다."
+        },
+        {
+          "id": "t1-019",
+          "kind": "say",
+          "speaker": "시험관",
+          "text": "배틀이 길게 느껴지면 아래 가운데의 배속 버튼으로\n배틀을 빠르게 볼 수도 있습니다."
+        },
+        {
+          "id": "t1-020",
+          "kind": "guide",
+          "text": "배속 버튼: 누를 때마다 1 → 1.5 → 2 → 2.5배로 빨라집니다. (지금 누르지 않아도 됩니다)",
+          "target": ".battle-speed",
+          "allow": [
+            "#stage"
+          ],
+          "timeoutMs": 4000,
+          "freeze": true
+        },
+        {
+          "id": "t1-021",
+          "kind": "say",
+          "speaker": "시험관",
+          "text": "이제 배틀이 끝날 때까지 자유롭게 진행하십시오."
+        },
+        {
+          "id": "t1-022",
+          "kind": "waitFor",
+          "until": {
+            "kind": "event",
+            "event": "battle-done"
+          },
+          "allow": []
+        },
+        {
+          "id": "t1-023",
+          "kind": "say",
+          "speaker": "시험관",
+          "text": "이것으로 시험을 마치겠습니다."
+        },
+        {
+          "id": "t1-024",
+          "kind": "say",
+          "speaker": "시험관",
+          "text": "당신의 시험 결과는..."
+        },
+        {
+          "id": "t1-025",
+          "kind": "say",
+          "speaker": "시험관",
+          "text": "71점. 아슬아슬하게 합격입니다.\n축하합니다."
+        },
+        {
+          "id": "t1-026",
+          "kind": "flag",
+          "key": "tutorialDone",
+          "value": "true"
+        },
+        {
+          "id": "t1-027",
+          "kind": "fade",
+          "mode": "out",
+          "ms": 700
+        },
+        {
+          "id": "t1-028",
+          "kind": "chain",
+          "story": "tutorial-village"
+        }
+      ]
+    },
+    {
       "id": "tutorial-village",
       "title": "튜토리얼2 · 마을과 목장 안내",
       "enabled": true,
       "priority": 100,
       "repeat": "once",
       "trigger": {
-        "timing": "event",
-        "event": "tutorial-battle-done"
+        "timing": "manual"
       },
       "steps": [
         {
@@ -900,7 +1176,8 @@
           "id": "t2-113",
           "kind": "say",
           "speaker": "오로라",
-          "text": "완전 대박이었다! 짱 재밌었어!"
+          "text": "완전 대박이었다! 짱 재밌었어!",
+          "bgm": "home"
         },
         {
           "id": "t2-114",
@@ -923,7 +1200,8 @@
           "kind": "say",
           "speaker": "오로라",
           "text": "완전 대박이었다! 짱 재밌었어!",
-          "effect": "jump"
+          "effect": "jump",
+          "bgm": "home"
         },
         {
           "id": "t2-118",
@@ -951,7 +1229,8 @@
           "id": "t2-122",
           "kind": "say",
           "speaker": "오로라",
-          "text": "무승부라니, 이런 것도 있구나!"
+          "text": "무승부라니, 이런 것도 있구나!",
+          "bgm": "home"
         },
         {
           "id": "t2-123",
@@ -1017,7 +1296,7 @@
         {
           "id": "t2-133",
           "kind": "waitFor",
-          "text": "회복할 포켓몬을 고르고 [회복하기]를 누르세요.",
+          "text": "회복할 포켓몬을 최대 3마리까지 고르고 [회복하기]를 누르세요.",
           "until": {
             "kind": "event",
             "event": "heal-done"

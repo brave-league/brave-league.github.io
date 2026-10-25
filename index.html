@@ -600,14 +600,16 @@
         font-size: calc(44 * var(--h7t));
         line-height: 1;
       }
-      /* 배틀 우측 상단 항복: 오른쪽 사이드바 위쪽 빈 자리, 크게 (2026-10-25) */
+      /* 배틀 항복: 오른쪽 사이드바 맨 아래 (2026-10-26 사용자 지시 — 교체 링이 위로 올라가 빈 자리).
+         #field(가운데 1080칸) 기준이라 오른쪽으로 사이드바 폭(100u)만큼 내보내 사이드바 안 가운데에 둔다. */
     .battle-surrender {
       position: absolute;
-      top: 132px;
-      right: 4px;
+      top: auto;
+      bottom: calc(20 * var(--u));
+      right: calc(-92 * var(--u));
       z-index: 130;
-      width: 100px;
-      height: 44px;
+      width: calc(84 * var(--u));
+      height: calc(44 * var(--u));
       min-width: 0;
       padding: 0 8px;
       border: 2px solid rgba(210, 225, 255, 0.9);
@@ -2461,7 +2463,17 @@
       }
       /* 교체 쿨타임 링 (2026-10-25 사용자 지시): 남은 초/교체 가능 글자를 링 위에 두고,
          링은 사이드바 폭(84u) 안에서 58u 로 키운다. */
+      /* 링이 아래에 있던 자리(96u)는 비워 둔다: 포켓몬 아이콘이 예전 위치 그대로 가운데에 오게 (2026-10-26) */
+      #stage .team-strip {
+        padding-bottom: calc(104 * var(--u));
+      }
       #stage .strip-cooldown {
+        /* 사이드바 맨 위로 (2026-10-26 사용자 지시). 흐름에서 빼 아이콘 자리를 밀지 않는다 */
+        position: absolute;
+        top: calc(8 * var(--u));
+        left: 50%;
+        translate: -50% 0;
+        z-index: 3;
         box-sizing: border-box;
         width: calc(84 * var(--u));
         height: calc(96 * var(--u));
@@ -2470,7 +2482,6 @@
         align-items: center;
         justify-content: flex-end;
         gap: calc(2 * var(--u));
-        position: relative;
       }
       #stage .strip-cd-label { display: none; }
       #stage .strip-cd-text {

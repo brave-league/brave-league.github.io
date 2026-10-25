@@ -1,5 +1,5 @@
 // 스토리 무대 (2026-10-25): 배경 그림 · 대사창 · 시스템 안내 · 선택지 카드 · 아이템 획득 팝업 · 암전 · 화면 효과.
-// 대사창은 전투 튜토리얼(src/ui/tutorialDialog.ts)과 같은 모양(.tutorial-dialog-*)을 그대로 쓴다.
+// 대사창은 전투 튜토리얼 때 만든 모양(src/ui/tutorialDialog.css .tutorial-dialog-*)을 그대로 쓴다.
 // 대사가 바뀌어도 창·인물 그림을 다시 만들지 않고 내용만 바꿔 깜빡임이 없다.
 import { itemIconUrl } from '../../assets/itemIcon';
 import type { RosterEntry } from '../../assets/roster';
@@ -382,6 +382,13 @@ export class StoryStage {
       veil.remove();
       this.veil = null;
     }
+  }
+
+  /** 검은 막을 떼어 넘긴다 (이어지는 스토리가 받아 걷는다). destroy 해도 남는다 */
+  detachVeil(): HTMLElement | null {
+    const veil = this.veil;
+    this.veil = null;
+    return veil;
   }
 
   isVeiled(): boolean {

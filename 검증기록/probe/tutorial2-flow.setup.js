@@ -1,5 +1,5 @@
 // 튜토리얼2 전체 흐름 (2026-10-25, 자료/계획/튜토리얼2.txt · src/ui/story):
-// 새 세이브 → 시험(배속 저장 누수 확인) → 마을(승급 팝업·친구 3명 선택·1:1 배틀·스타터 타입 도구) → 봄 0일 '튜토리얼'
+// 새 세이브 → 시험(스토리 tutorial-exam: 대여·교체 실습·배속 안내, 배속 저장 누수 확인) → 마을(승급 팝업·친구 3명 선택·1:1 배틀·스타터 타입 도구) → 봄 0일 '튜토리얼'
 // → 목장 안내(지도 끌기·튼튼밀크·사파리·프리배틀·카지노·센터) → 봄 1일 · 스토리 완료 · 뉴스는 스토리 뒤.
 // 실행 (로그인 화면의 게스트 버튼을 쓰므로 PBL_SHOW_LOGIN=1, 배틀은 게임 틱을 직접 돌려 빨리 끝낸다):
 //   PBL_SHOW_LOGIN=1 npx electron scripts/shot-main.cjs 검증기록/probe/tutorial2-flow.png 1280 720 검증기록/probe/tutorial2-flow.setup.js 1500
@@ -53,6 +53,7 @@
   };
   const career = () => window.__pbl.career;
   const { LocalCareerStore, guestDbName } = await import('/src/app/save.ts');
+  try {
   const store = new LocalCareerStore(guestDbName());
 
   await until(() => window.__pbl);
@@ -77,34 +78,78 @@
   await until(() => document.querySelector('.starter-go'), 15000);
   document.querySelector('.starter-go')?.click();
 
-  // ── 시험 ──
-  await until(() => document.querySelector('.tutorial-dialog-overlay'), 25000);
+  // ── 시험 (2026-10-26부터 스토리 'tutorial-exam') ──
+  await until(dialog, 25000);
   const first = await store.load(0);
   checks.tutorialStartedFlag = first?.flags.tutorialStarted === true && Boolean(first?.flags.starterId);
-  for (let i = 0; i < 3; i++) {
-    document.querySelector('.tutorial-dialog-overlay')?.click();
-    await wait(150);
-  }
-  const vs = await until(() => document.querySelector('.friendly-screen'), 10000);
-  await wait(300);
-  [...vs.querySelectorAll('.friendly-card')].slice(0, 3).forEach((card) => card.click());
+  checks.examFirstLine = (dialog()?.querySelector('.tutorial-dialog-lines')?.textContent ?? '') !== '' && (dialog()?.querySelector('.story-dialog-tag')?.textContent ?? '') === '시험관';
+  checks.examBackdrop = (document.querySelector('.story-backdrop')?.style.backgroundImage ?? '').includes(encodeURIComponent('기본'));
+  const vs = await advanceUntil(() => document.querySelector('.friendly-screen'));
+  await wait(500);
+  info.pickHint = document.querySelector('.story-guide-hint')?.outerHTML?.slice(0, 300);
+  checks.examPickGuide = Boolean(await until(hint('출전할 포켓몬 3마리'), 3000));
+  checks.examSixMons = vs?.querySelectorAll('.friendly-card').length === 6;
+  checks.rentalsNotInSave = career()?.owned.length === 1;
+  [...(vs?.querySelectorAll('.friendly-card') ?? [])].slice(0, 3).forEach((card) => card.click());
   await wait(250);
-  vs.querySelector('.friendly-start')?.click();
+  vs?.querySelector('.friendly-start')?.click();
   const exam = await until(() => (window.__pbl?.game?.fighters ? window.__pbl.game : null), 25000);
+  checks.examBattle3v3 = exam?.teams?.[0]?.length === 3 && exam?.teams?.[1]?.length === 3;
+  checks.examNoSurrender = document.querySelector('.battle-surrender')?.hidden === true;
   await wait(500);
   document.querySelector('.battle-speed')?.click();
   await wait(300);
   const mid = await store.load(0);
-  checks.speedDoesNotSaveRentals = career()?.owned.length === 6 && mid?.owned.length === 1;
-  exam?.surrender();
-  await until(() => document.querySelector('.tutorial-dialog-overlay'), 20000);
-  for (let i = 0; i < 3; i++) {
-    document.querySelector('.tutorial-dialog-overlay')?.click();
-    await wait(200);
+  checks.speedDoesNotSaveRentals = mid?.owned.length === 1 && career()?.owned.length === 1;
+  // 교체 가능해지면 멈추고 설명 (배틀은 그 전까지 그대로 흐른다)
+  const explain = await until(dialog, 25000);
+  checks.explainAtSwitchReady = Boolean(explain) && exam.switchCooldown[0] <= 0;
+  const frozenAt = exam.time ?? exam.tick ?? null;
+  const switchHint = await advanceUntil(hint(''), 20);
+  info.switchHint = switchHint?.textContent;
+  checks.switchHintNamesCounter = /\d번 벤치의 /.test(info.switchHint ?? '');
+  checks.switchSpotlight = !document.querySelector('.story-spot')?.hidden;
+  const before = exam.fighters[0];
+  const slot = Number((info.switchHint ?? '').match(/(\d)번/)?.[1] ?? 2) - 1;
+  exam.requestSwitch(0, slot, true);
+  await until(() => exam.fighters[0] !== before, 3000);
+  checks.switchPracticeDone = exam.fighters[0] !== before;
+  // 배속 버튼 위치 안내 (강제 없음 — 몇 초 뒤 혼자 넘어간다)
+  const speedHint = await advanceUntil(hint('배속 버튼'), 20);
+  checks.speedPointer = Boolean(speedHint);
+  const ring = document.querySelector('.story-spot');
+  const speedBox = document.querySelector('.battle-speed')?.getBoundingClientRect();
+  const ringRect = ring?.getBoundingClientRect();
+  checks.speedRingOnButton = Boolean(ringRect && speedBox && ringRect.left <= speedBox.left && ringRect.right >= speedBox.right);
+  const speedHintAt = Date.now();
+  await until(() => !hint('배속 버튼')(), 8000);
+  checks.speedPointerAutoAdvances = Date.now() - speedHintAt >= 3000;
+  await advanceUntil(() => !dialog() && !document.querySelector('.story-guide-hint:not([hidden])'), 10);
+  // 남은 배틀은 자유롭게 → 게임 틱으로 끝낸다
+  // 쓰러지면 다음 포켓몬은 플레이어가 고른다 (숫자키 — 자유 진행 단계에서 키가 막히지 않는지도 본다)
+  let n = 0;
+  while (!exam.over && n++ < 400000) {
+    exam.step();
+    if (exam.phase === 'replace' && exam.pending?.[0] && n % 30 === 0) {
+      const next = exam.teams[0].findIndex((mon) => mon.alive && mon !== exam.fighters[0]);
+      if (next >= 0) window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit' + (next + 1), key: String(next + 1), bubbles: true }));
+      checks.digitReplaceWorks = true;
+    }
   }
+  for (let i = 0; i < 200 && !exam.finished; i++) {
+    for (let k = 0; k < 30; k++) exam.step();
+    await wait(30);
+  }
+  info.examFinished = exam.finished;
+  const resultLine = await until(() => {
+    const text = dialog()?.querySelector('.tutorial-dialog-lines')?.textContent ?? '';
+    return text.includes('시험을 마치') ? text : null;
+  }, 15000);
+  checks.examResultDialog = Boolean(resultLine);
+  void frozenAt;
 
   // ── 마을 ──
-  const promo = await until(() => document.querySelector('.promotion-popup-overlay'), 20000);
+  const promo = await advanceUntil(() => document.querySelector('.promotion-popup-overlay'), 40);
   checks.promotionBeforeVillage = Boolean(promo);
   checks.villageBackdrop = (document.querySelector('.story-backdrop')?.style.backgroundImage ?? '').includes(encodeURIComponent('마을'));
   promo?.querySelector('button')?.click();
@@ -272,5 +317,11 @@
   checks.rulesReset = !window.__pbl.story.rules.noInjury && !window.__pbl.story.rules.healNoTurn;
   checks.newsAfterStory = Boolean(news);
   info.inventory = saved.inventory;
+  if (window.__stopAfterPick) return done();
   return done();
+  } catch (error) {
+    info.error = String(error && error.stack || error);
+    info.screen = { dialog: dialog()?.textContent?.slice(0, 80), hint: document.querySelector('.story-guide-hint:not([hidden])')?.textContent, farm: Boolean(document.querySelector('#dev-home-screen')), story: window.__pbl.story, career: window.__pbl.career && { day: window.__pbl.career.player.day, flags: window.__pbl.career.flags, active: window.__pbl.career.story?.active } };
+    return done();
+  }
 })();

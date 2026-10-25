@@ -39,6 +39,7 @@ import {
   type StoryRank,
   type StoryReward,
   type StoryRules,
+  type StoryBattleSelect,
   type StoryStep,
   type StoryUntil,
 } from '../../app/story/storyTypes';
@@ -61,6 +62,15 @@ export interface StoryBattleRequest {
   exp: boolean;
   noFatigue: boolean;
   friendship: boolean;
+  /** 출전 선택 화면 (대여 포함) */
+  select: StoryBattleSelect | null;
+  counterLead: boolean;
+  leadStatusOnly: boolean;
+  resultScreen: boolean;
+  /** 배틀이 스토리 변수를 넣는다 (@foeLead · @counter · @counterSlot) */
+  setVar: (name: string, value: string) => void;
+  /** 출전 선택 화면이나 배틀 화면이 스토리 배경을 덮은 직후 (그 사이 빈 화면이 비치지 않게) */
+  onShown: () => void;
 }
 
 export interface StoryHost {
@@ -93,6 +103,8 @@ export interface StoryHost {
   log(message: string): void;
   /** 미리보기: '다음 ▶' 을 눌러 가이드·기다리기를 건너뛰었는지 (한 번 읽으면 지운다) */
   skipWait?(): boolean;
+  /** 끝난 배틀 화면을 치운다 (배틀 뒤 배경을 바꿀 때) */
+  clearBattle?(): void;
 }
 
 export interface StoryRunOptions {
@@ -131,6 +143,7 @@ const WATCHDOG_MS = 15000;
 const MAX_STEPS = 5000;
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+const wait50 = () => wait(50);
 
 /** 스토리 몬스터 정보 → 세이브 개체 (상대 팀·보상 포켓몬 공용) */
 export function storyMonOwned(mon: StoryMon, entry: RosterEntry): OwnedPokemon {
@@ -168,6 +181,10 @@ export class StoryRunner {
   private readonly guard = storyGuard();
   private frozen = false;
   private stopped = false;
+  /** chain 스텝: 끝난 뒤 이어서 재생할 스토리 id */
+  chainTo = '';
+  /** 기다리지 않는 배틀(wait: false)이 진행 중 */
+  private pendingBattle: Promise<void> | null = null;
 
   constructor(
     private readonly story: StoryDef,
@@ -242,10 +259,18 @@ export class StoryRunner {
       this.freeze(false);
       this.guard.reset();
       this.host.setRules({ ...DEFAULT_RULES, safariSpecies: [] });
+      // 검은 화면으로 끝났으면 이어지는 스토리가 그 화면에서 바로 시작하게 알려 둔다
+      this.endedVeiled = this.stage.isVeiled();
+      if (this.chainTo && this.endedVeiled) this.handoffVeil = this.stage.detachVeil();
       this.stage.destroy();
     }
     return outcome;
   }
+
+  /** 끝날 때 화면이 검게 덮여 있었는지 (chain 으로 이어질 때 깜빡임 없이) */
+  endedVeiled = false;
+  /** chain 으로 넘겨줄 검은 막 (받는 쪽이 걷는다) */
+  handoffVeil: HTMLElement | null = null;
 
   // ---- 공통 ----
 
@@ -270,6 +295,11 @@ export class StoryRunner {
       starter: starter?.nickname || entry?.ko || '',
       vars: this.vars,
     });
+  }
+
+  /** 선택자 안의 {var:이름}·{이름} 을 변수로 바꾼다 (조사 처리 없음) */
+  private selector(raw: string): string {
+    return raw.replace(/{(?:var:)?([^{}]+)}/g, (match, name: string) => this.vars[name.trim()] ?? match);
   }
 
   /** 상태 변경 스텝: 끝냈다는 표시를 같은 저장에 넣는다 */
@@ -347,7 +377,7 @@ export class StoryRunner {
   }
 
   /** until 이 될 때까지 (event 면 구독). watchdogTarget 이 있으면 그 대상이 오래 안 보일 때 풀어 준다 */
-  private async waitUntil(until: StoryUntil, flag: { fired: boolean }, watchdogTarget = ''): Promise<void> {
+  private async waitUntil(until: StoryUntil, flag: { fired: boolean }, watchdogTarget = '', timeoutMs = 0): Promise<void> {
     // 사건이 함께 알린 값(예: arena-done 의 win/lose/draw)은 변수 '@사건이름'에 넣어 분기에 쓴다
     const off =
       until.kind === 'event'
@@ -358,9 +388,11 @@ export class StoryRunner {
         : null;
     try {
       let lastSeen = Date.now();
+      const started = Date.now();
       while (!this.stopped) {
         if (this.untilMet(until, flag)) return;
         if (this.host.skipWait?.()) return;
+        if (timeoutMs > 0 && Date.now() - started >= timeoutMs) return;
         if (watchdogTarget) {
           if (visibleElement(watchdogTarget)) lastSeen = Date.now();
           else if (Date.now() - lastSeen > WATCHDOG_MS && !document.querySelector('.loading-curtain, .day-transition')) {
@@ -468,6 +500,8 @@ export class StoryRunner {
         stage.effect(step.effect);
         return null;
       case 'scene': {
+        // 끝난 배틀 화면이 남아 있으면 치운다
+        if (!this.pendingBattle) this.host.clearBattle?.();
         if (step.scene === 'home') {
           stage.hideDialog();
           await this.host.showHome();
@@ -560,6 +594,9 @@ export class StoryRunner {
         return null;
       case 'end':
         return 'end';
+      case 'chain':
+        this.chainTo = step.story;
+        return 'end';
       default:
         return null;
     }
@@ -571,31 +608,57 @@ export class StoryRunner {
     this.freeze(false);
     // 배틀 화면은 배틀 UI(교체·배속·항복)를 그대로 쓴다
     this.guard.setPolicy(null);
-    stage.setHidden(true);
+    const select = step.select ?? null;
+    // 출전 선택 화면이 있으면 그 화면이 뜬 뒤에 배경을 걷는다 (그 사이 다른 화면이 비치지 않게)
+    if (!select) stage.setHidden(true);
     this.vars['@opponent'] = this.text(step.opponent);
-    try {
-      await this.host.battle(
+    const wait = step.wait !== false;
+    const finished = this.host
+      .battle(
         {
           opponent: this.text(step.opponent),
           opponentImage: step.opponentCharacter ? characterImageUrl(this.characters, step.opponentCharacter) : null,
           team: step.team,
-          player: step.player,
-          count: Math.max(1, step.count || 1),
+          player: select ? 'party' : step.player,
+          count: select ? Math.max(1, select.pick) : Math.max(1, step.count || 1),
           map: step.map ?? '',
           bgm: step.bgm ?? '',
           exp: step.exp,
           noFatigue: step.noFatigue,
           friendship: step.friendship,
+          select: select ? { ...select, title: this.text(select.title), subtitle: this.text(select.subtitle) } : null,
+          counterLead: Boolean(step.counterLead),
+          leadStatusOnly: Boolean(step.leadStatusOnly),
+          resultScreen: step.resultScreen !== false,
+          setVar: (name, value) => {
+            this.vars[name] = value;
+          },
+          onShown: () => stage.setHidden(true),
         },
         (career, outcome) => {
           this.vars[step.variable || '@battle'] = outcome;
           return this.decorate(step.id)(career);
         },
-      );
-    } finally {
-      stage.setHidden(false);
-      this.guard.setPolicy(BLOCK_ALL);
+      )
+      .then(() => undefined);
+    if (wait) {
+      try {
+        await finished;
+      } finally {
+        stage.setHidden(false);
+        this.guard.setPolicy(BLOCK_ALL);
+      }
+      return;
     }
+    // 기다리지 않는 배틀: 다음 스텝(배틀 중 대사·교체 실습)으로 바로. 끝나면 battle-done 사건(host)이 알린다.
+    this.pendingBattle = finished
+      .catch((error) => this.host.log(`배틀 오류: ${error instanceof Error ? error.message : String(error)}`))
+      .finally(() => {
+        this.pendingBattle = null;
+        stage.setHidden(false);
+      });
+    // 출전 선택 화면이 뜰 때까지는 다음 스텝(가이드)이 그 화면을 찾을 수 있게 잠깐 기다린다
+    await wait50();
   }
 
   private async give(reward: StoryReward, popup: boolean, stepId: string): Promise<void> {
@@ -673,13 +736,14 @@ export class StoryRunner {
 
   private async guide(step: Extract<StoryStep, { kind: 'guide' }>): Promise<void> {
     this.stage.hideDialog();
-    this.freeze(false);
+    this.freeze(Boolean(step.freeze));
     const allow = step.allow?.length ? step.allow : [NOTHING];
     this.guard.setPolicy({ allow, deny: step.deny ?? [] });
     const until: StoryUntil = step.until ?? { kind: 'click' };
     const flag = { fired: false };
+    const target = this.selector(step.target);
     this.guard.setTarget(
-      step.target,
+      target,
       until.kind === 'click' ? () => (flag.fired = true) : null,
       step.spotlight !== false,
       // 대상 말고도 눌러야 할 곳(allow)이 있으면 어둡게 덮지 않는다
@@ -687,7 +751,11 @@ export class StoryRunner {
     );
     this.guard.showHint(this.text(step.text));
     try {
-      await this.waitUntil(until.kind === 'click' ? { kind: 'click' } : until, flag, step.target);
+      // 대상이 아직 안 떴으면(화면을 불러오는 중) 먼저 뜰 때까지 기다린다 — 'gone' 조건이 바로 참이 되지 않게
+      if (until.kind !== 'click' && !visibleElement(target)) {
+        await this.waitUntil({ kind: 'appear', selector: target }, { fired: false }, '', WATCHDOG_MS);
+      }
+      await this.waitUntil(until.kind === 'click' ? { kind: 'click' } : until, flag, target, step.timeoutMs ?? 0);
     } finally {
       this.guard.clearTarget();
       this.guard.hideHint();
@@ -697,12 +765,12 @@ export class StoryRunner {
 
   private async waitFor(step: Extract<StoryStep, { kind: 'waitFor' }>): Promise<void> {
     this.stage.hideDialog();
-    this.freeze(false);
+    this.freeze(Boolean(step.freeze));
     this.guard.setPolicy({ allow: step.allow ?? [], deny: step.deny ?? [] });
     if (step.text) this.guard.showHint(this.text(step.text));
     const flag = { fired: false };
     try {
-      await this.waitUntil(step.until, flag);
+      await this.waitUntil(step.until, flag, '', step.timeoutMs ?? 0);
     } finally {
       this.guard.hideHint();
       this.guard.setPolicy(BLOCK_ALL);

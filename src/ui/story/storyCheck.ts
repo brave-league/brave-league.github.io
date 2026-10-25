@@ -29,13 +29,17 @@ export const STORY_EVENTS: { id: string; ko: string }[] = [
   { id: 'free-battle-done', ko: '프리배틀 결과를 닫았다 (win/lose/draw)' },
   { id: 'arena-done', ko: '지하 투기장 결과를 닫았다 (win/lose/draw)' },
   { id: 'heal-done', ko: '포켓몬센터 회복을 마쳤다' },
+  { id: 'battle-switch-ready', ko: '스토리 배틀: 처음 교체할 수 있게 됨' },
+  { id: 'battle-switched', ko: '스토리 배틀: 내가 교체함' },
+  { id: 'battle-done', ko: '스토리 배틀이 끝남 (win/lose/draw)' },
 ];
 
 /** CSS 선택자가 문법상 맞는지 */
 export function validSelector(selector: string): boolean {
   if (!selector.trim()) return false;
   try {
-    document.createDocumentFragment().querySelector(selector);
+    // {@counterSlot} 같은 변수는 재생할 때 채워지므로 숫자로 바꿔 문법만 본다
+    document.createDocumentFragment().querySelector(selector.replace(/\{[^{}]*\}/g, '1'));
     return true;
   } catch {
     return false;
@@ -193,6 +197,14 @@ export function checkStory(story: StoryDef, context: StoryCheckContext): StoryIs
         if (step.bgm && !context.bgm.has(step.bgm)) add('error', index, `없는 배경음: ${step.bgm}`);
         checkCharacter(index, step.opponentCharacter, '', '배틀 상대');
         if (!step.variable) add('warn', index, '배틀 결과 변수가 비어 @battle 에 담깁니다.');
+        if (step.select) {
+          for (const key of step.select.rentals) {
+            if (!context.species.has(key)) add('error', index, `대여 포켓몬이 없습니다: ${key}`);
+          }
+        }
+        if (step.wait === false && !story.steps.slice(index + 1).some((next) => (next.kind === 'waitFor' || next.kind === 'guide') && next.until?.kind === 'event' && next.until.event === 'battle-done')) {
+          add('warn', index, '기다리지 않는 배틀인데 뒤에 battle-done 을 기다리는 스텝이 없습니다.');
+        }
         break;
       case 'give': {
         const reward = step.reward;
@@ -222,6 +234,11 @@ export function checkStory(story: StoryDef, context: StoryCheckContext): StoryIs
         }
         break;
       }
+      case 'chain':
+        if (!step.story) add('error', index, '이어서 재생할 스토리를 고르세요.');
+        else if (!context.stories.some((entry) => entry.id === step.story)) add('error', index, `이어서 재생할 스토리가 없습니다: ${step.story}`);
+        else if (step.story === story.id) add('error', index, '자기 자신으로 이어지면 끝없이 반복합니다.');
+        break;
       case 'checkpoint':
         if (step.restore === 'scene' && !sawScene) add('warn', index, "'배경 되살리기' 체크포인트인데 앞에 배경(맵·그림) 스텝이 없습니다.");
         break;

@@ -12,7 +12,7 @@ export type StoryRank = '주니어' | '슈퍼' | '하이퍼' | '마스터' | '�
  * 발동 시점.
  * - home: 목장이 보이고 다른 창·팝업이 없을 때 (조건을 만족하면 바로)
  * - dayStart: 날짜가 바뀐 직후 목장에 돌아왔을 때 (그날 처음 한 번)
- * - event: 게임 코드가 이름으로 부를 때만 (예: 'tutorial-battle-done' — 전투 튜토리얼 직후)
+ * - event: 게임 코드가 이름으로 부를 때만 (예: 'new-game' — 스타터를 고른 직후, 전투 튜토리얼 시험)
  * - manual: 자동으로 발동하지 않는다 (생성기 미리보기·다른 스토리에서만)
  */
 export type StoryTiming = 'home' | 'dayStart' | 'event' | 'manual';
@@ -227,7 +227,26 @@ export type StoryStep = StepBase &
         /** 친밀도 변화 (승 +10 / 패 -5) */
         friendship: boolean;
         variable: string;
+        /**
+         * 출전 선택 화면 (2026-10-26, 전투 튜토리얼): 있으면 VS 화면에서 pick 마리를 고른다.
+         * rentals 는 그 배틀에만 쓰는 대여 포켓몬(세이브에 절대 들어가지 않는다). 스타터와 같은 종은 빼고 rentalCount 마리.
+         */
+        select?: StoryBattleSelect | null;
+        /** 상대 첫 포켓몬을 내가 1번으로 고른 포켓몬에게 가장 유리한 타입으로 (나머지 순서는 그대로) */
+        counterLead?: boolean;
+        /** 상대 첫 포켓몬은 변화기만 쓴다 (교체 실습을 안전하게) */
+        leadStatusOnly?: boolean;
+        /**
+         * false 면 배틀을 시작하자마자 다음 스텝으로 (배틀 중 대사·교체 실습). 끝나면 사건 battle-done(win/lose/draw).
+         * 배틀 중 사건: battle-switch-ready(처음 교체 가능해짐) · battle-switched(내가 교체함).
+         * 변수: @foeLead(상대 첫 포켓몬) · @counter(그 상대에게 유리한 내 벤치) · @counterSlot(그 벤치 번호 1~6)
+         */
+        wait?: boolean;
+        /** 결과창 보이기 (기본 켬). 끄면 배틀이 끝나자마자 이어진다 */
+        resultScreen?: boolean;
       }
+    /** 다른 스토리로 이어서 재생 (이 스토리는 끝난 것으로 적는다) */
+    | { kind: 'chain'; story: string }
     /** 보상 지급 (popup 이면 '아이템 ○○을 획득했다!' 팝업) */
     | { kind: 'give'; reward: StoryReward; popup: boolean }
     /** 승급 팝업 (rank 로 실제 승급까지, promote 가 false 면 팝업만) */
@@ -245,9 +264,13 @@ export type StoryStep = StepBase &
         until?: StoryUntil | null;
         /** 강조 테두리 (기본 켬) */
         spotlight?: boolean;
+        /** 이 시간(ms)이 지나면 그냥 넘어간다 (0·비움 = 끝까지 기다림) */
+        timeoutMs?: number;
+        /** 기다리는 동안 배틀 시간을 멈춘다 (교체 실습 등). 교체 끌기는 멈춘 채로도 된다 */
+        freeze?: boolean;
       }
     /** 기다리기: until 이 될 때까지. allow 로 정한 곳만 누를 수 있다 (비우면 모두) */
-    | { kind: 'waitFor'; text?: string; until: StoryUntil; allow?: string[]; deny?: string[] }
+    | { kind: 'waitFor'; text?: string; until: StoryUntil; allow?: string[]; deny?: string[]; timeoutMs?: number; freeze?: boolean }
     /** 예외 규칙 켜기/끄기 (스토리가 끝나면 모두 꺼진다) */
     | { kind: 'rule'; rules: Partial<StoryRules> }
     /** 목장 동물 생산품을 바로 준비 (튼튼밀크 등) */
@@ -261,6 +284,19 @@ export type StoryStep = StepBase &
   );
 
 export type StoryStepKind = StoryStep['kind'];
+
+/** 배틀 출전 선택 화면 (VS) */
+export interface StoryBattleSelect {
+  /** 화면 위 큰 제목 / 작은 글 */
+  title: string;
+  subtitle: string;
+  /** 고를 마리 수 */
+  pick: number;
+  /** 대여 후보 roster key (순서대로, 스타터와 같은 종은 건너뜀) */
+  rentals: string[];
+  rentalCount: number;
+  rentalLevel: number;
+}
 
 export interface StoryDef {
   id: string;
@@ -339,5 +375,6 @@ export const STEP_KINDS: { kind: StoryStepKind; ko: string; group: string }[] = 
   { kind: 'setVar', ko: '변수 넣기', group: '흐름' },
   { kind: 'flag', ko: '세이브 플래그', group: '흐름' },
   { kind: 'checkpoint', ko: '체크포인트', group: '흐름' },
+  { kind: 'chain', ko: '다른 스토리로 이어서', group: '흐름' },
   { kind: 'end', ko: '끝', group: '흐름' },
 ];

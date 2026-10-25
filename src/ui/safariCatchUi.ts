@@ -115,10 +115,11 @@ export class SafariCatchUi {
     ballToggle.dataset.toggle = 'ball';
     ballToggle.setAttribute('aria-expanded', 'false');
     this.ballToggle = ballToggle;
-    ballToggle.addEventListener('click', () => {
-      if (this.busy) return;
-      this.ballMenu.hidden = !this.ballMenu.hidden;
-      ballToggle.setAttribute('aria-expanded', String(!this.ballMenu.hidden));
+    // 몬스터볼 버튼을 누르면 목록을 펼치지 않고 바로 볼을 손에 든다 (2026-10-26 사용자 지시). 다시 누르면 내려놓는다.
+    ballToggle.addEventListener('click', (event) => {
+      if (this.busy || this.ballsLeft <= 0) return;
+      this.ballMenu.hidden = true;
+      this.pick(event, this.ballType);
     });
     const ballWrap = el('div', 'safari-ball-wrap');
     ballWrap.append(this.ballMenu, ballToggle);
@@ -231,7 +232,8 @@ export class SafariCatchUi {
     this.host.root.append(ghost);
     this.held = { item, ghost };
     this.host.root.classList.add('is-holding');
-    this.menu.querySelector(`.safari-item[data-item="${item}"]:not([data-toggle])`)?.classList.add('is-held');
+    // 든 아이템 버튼을 표시한다 (몬스터볼은 펼친 목록 대신 아래 버튼 자체, 2026-10-26)
+    this.menu.querySelectorAll(`.safari-item[data-item="${item}"]`).forEach((node) => node.classList.add('is-held'));
     this.placeGhost(event);
   }
 
@@ -373,6 +375,9 @@ export class SafariCatchUi {
         // 판정 글은 포켓몬 머리 위 팝업으로 띄우므로 게이지 위 글은 쓰지 않는다
         labels: { core: '', mid: '', outer: '' },
         holdMs: 650,
+        // 성공 범위 넓히기 (2026-10-26 사용자 지시): 대성공(+50%) ×1.2, 성공(+30%) ×1.3 (기본 0.025 / 0.11)
+        coreHalf: 0.025 * 1.2,
+        midHalf: 0.11 * 1.3,
         shakeTarget: this.gaugeHost,
         onResult: (result) => {
           game.destroy();

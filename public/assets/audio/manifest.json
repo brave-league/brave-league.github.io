@@ -247,6 +247,16 @@
       "files": [
         "12. Level Up_.mp3"
       ]
+    },
+    "bgm:story-village": {
+      "files": [
+        "2-21. Heahea City _Night_.mp3"
+      ]
+    },
+    "bgm:safari": {
+      "files": [
+        "70 - Wild Area _North_.mp3"
+      ]
     }
   }
 }

@@ -1,0 +1,20 @@
+{
+  "checks": {
+    "ballHeldImmediately": true,
+    "listNotOpened": true,
+    "toggleMarkedHeld": true,
+    "ghostFollows": true,
+    "secondClickDrops": true,
+    "zoneRatio": true
+  },
+  "info": {
+    "shot": "held",
+    "core": "5.355%",
+    "mid": "25.525%",
+    "zonePx": {
+      "core": 19.90625,
+      "mid": 94.9375
+    }
+  },
+  "failed": []
+}

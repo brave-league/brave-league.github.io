@@ -1,0 +1,44 @@
+{
+  "slotsL": [
+    191,
+    285,
+    379
+  ],
+  "slotsR": [
+    238,
+    332
+  ],
+  "checks": {
+    "ringAtTopLeft": true,
+    "ringAtTopRight": true,
+    "surrenderVisible": true,
+    "surrenderInRightSidebar": true,
+    "surrenderAtBottom": true
+  },
+  "ringL": {
+    "left": 8,
+    "top": 8,
+    "right": 92,
+    "bottom": 104
+  },
+  "ringR": {
+    "left": 1188,
+    "top": 8,
+    "right": 1272,
+    "bottom": 104
+  },
+  "iconsTopL": 191,
+  "surrender": {
+    "left": 1188,
+    "top": 656,
+    "right": 1272,
+    "bottom": 700
+  },
+  "side": {
+    "left": 1180,
+    "top": 0,
+    "right": 1280,
+    "bottom": 720
+  },
+  "failed": []
+}
