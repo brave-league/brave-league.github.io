@@ -1,0 +1,47 @@
+{
+  "checks": {
+    "dataWider": true,
+    "juniorAtStart": true,
+    "fieldWidened": true,
+    "cameraBoundsWidened": true,
+    "monsInside": true,
+    "clampUsesNewField": true
+  },
+  "info": {
+    "ranges": {
+      "주니어": {
+        "left": 19.164478596713252,
+        "top": 240,
+        "right": 2357.8936764747077,
+        "bottom": 1080
+      },
+      "슈퍼": {
+        "left": 17.839444455483886,
+        "top": 240,
+        "right": 2758.8445470609295,
+        "bottom": 1080
+      }
+    },
+    "after": {
+      "field": {
+        "left": 17.839444455483886,
+        "top": 240,
+        "right": 2758.8445470609295,
+        "bottom": 1080
+      },
+      "bounds": {
+        "left": 17.839444455483886,
+        "top": 240,
+        "right": 2758.8445470609295,
+        "bottom": 1080
+      },
+      "homeRank": "슈퍼"
+    },
+    "view": {
+      "x": 1869.9556581720406,
+      "y": 660,
+      "zoom": 0.72
+    }
+  },
+  "failed": []
+}

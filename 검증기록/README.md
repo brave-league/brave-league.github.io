@@ -26,6 +26,13 @@
 - 코드: `src/app/tutorial.ts`, `src/ui/tutorialDialog.ts`·`.css`(대화창·배너·`tutorial-backdrop`), `src/ui/friendlyScreen.ts`(`tutorial` 옵션), `src/main.ts`(`runTutorial`·`runTutorialBattle`·`tutorialHold`, 맵은 `기본`으로 바꿨다 복원).
 - 검증: `tutorial-intro` 25 · `tutorial-pick` 17 · `tutorial-battle` 22 · `starter-flow` 34(다음으로→튜토리얼 진입·튜토리얼 중 세이브 1마리), `typecheck`·`build`. 캡처 `tutorial-intro.png`·`tutorial-pick.png`·`tutorial-explain.png`·`tutorial-practice.png`·`tutorial-battle.png`·`starter-flow.png`.
 
+## 2026-10-26 승급해도 목장 땅이 안 넓어지던 버그 · 일정표 시상 지움
+
+- **원인**: 목장 땅(`layout.field`)과 시점 범위는 목장을 **처음 만들 때의 등급**(`options.rank`)으로만 정해졌다. 승급해도 HUD 등급만 바뀌었다. 다시 불러오면 넓어졌지만, 같은 세션에서는 그대로였다.
+- **수정**: `DevHomeScreen.setHudState`가 등급을 받으면 `applyPlayerRank`로 땅·시점 범위를 새 등급 범위로 바꾼다. 포켓몬을 새 땅 안으로 들이고, 목장 동물 자리도 다시 놓는다. 리그 결승 승급·스토리 승급 모두 `setHudState(hudStateOf(...))`를 거친다.
+- **일정표**: 여름·겨울 마지막의 'ㅇㅇ리그 시상'(21일)을 지웠다. 이제 7라운드와 결승만 적는다.
+- 검증: `probe/rank-field.setup.js` 6개 항목 통과(주니어 땅 오른쪽 끝 2358 → 슈퍼 2759, 시점 범위·걷기 경계·포켓몬 위치), `probe/schedule-no-award.setup.js` 2개 항목 통과.
+
 ## 2026-10-26 부상 랭크가 거꾸로 적용되던 버그
 
 - **증상**: 부상(팔·다리·머리·몸통·등)은 그 능력치 -2랭크여야 하는데, 배틀에서는 **+2랭크(×2)**로 들어갔다. 다친 포켓몬이 오히려 세졌다.

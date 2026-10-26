@@ -1,6 +1,6 @@
 // 운영 > 일정: 지금 계절 21일 달력에 넣을 일정 (2026-10-21 사용자 지시).
 // - 봄·가을: 1·2·3주차 토요일 친선전 (상대 이름은 friendly.ts 의 시드 스케줄과 같다)
-// - 여름·겨울: 내 리그 7라운드(2·4·6·9·11·13·16일) + 결승(20일) + 시상(21일)
+// - 여름·겨울: 내 리그 7라운드(2·4·6·9·11·13·16일) + 결승(20일). 시상(21일)은 적지 않는다 (2026-10-26)
 import type { CareerSaveV1 } from '../shared/types';
 import { seasonNameOf } from './gameTime';
 import { LEAGUE_KO, type LeagueId } from './league';
@@ -56,6 +56,6 @@ export function seasonEvents(career: CareerSaveV1, friendlyPlans: FriendlyWeekPl
     kind: 'league',
   }));
   events.push({ day: 20, label: `${name} 결승`, kind: 'final' });
-  events.push({ day: 21, label: `${name} 시상`, kind: 'award' });
+  // 21일 '시상'은 일정표에 적지 않는다 (2026-10-26 사용자 지시)
   return events;
 }

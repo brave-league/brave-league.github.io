@@ -38,6 +38,7 @@ import { SettingsPopup } from './settingsPopup';
 import {
   canPlace,
   cellForCenter,
+  clampToField,
   constrainInside,
   constrainOutside,
   contains,
@@ -1126,6 +1127,8 @@ export class DevHomeScreen {
   /** 세이브가 바뀐 뒤(배틀로 시간이 흐른 뒤 등) HUD 값을 고친다. 계절·때가 바뀌면 지도 그림·조명도 따라간다. */
   setHudState(patch: Partial<PobreHudState>): void {
     this.hud.setState(patch);
+    // 승급(등급이 바뀜)하면 목장 땅도 그 등급 범위로 넓힌다 (2026-10-26: 처음 만들 때 등급에 묶여 그대로였다)
+    if (patch.rank && this.player && !this.safari) this.applyPlayerRank(rankOf(patch.rank));
     // 날이 바뀌면 탐험 남은 일수도 바뀐다
     this.refreshAlerts();
   }
@@ -1871,6 +1874,27 @@ export class DevHomeScreen {
       button.addEventListener('click', () => this.setHomeRank(rank));
       picker.append(button);
     }
+  }
+
+  /**
+   * 플레이어 목장의 등급이 바뀌었을 때: 다닐 수 있는 땅·시점 범위를 새 등급 범위로 바꾸고,
+   * 목장 동물 자리와 포켓몬을 새 땅에 맞춘다 (땅 밖이면 안으로 들인다).
+   */
+  private applyPlayerRank(rank: Rank): void {
+    if (this.homeRank === rank) return;
+    this.homeRank = rank;
+    const rect = this.homeLayout.ranges[rank];
+    this.layout.field = { ...rect };
+    this.layout.cameraBounds = { ...rect };
+    this.camera.setView({});
+    this.applyCamera();
+    for (const mon of this.mons) {
+      const inside = clampToField(mon, this.layout.field);
+      mon.x = inside.x;
+      mon.y = inside.y;
+    }
+    this.renderRanch();
+    this.settleMons();
   }
 
   private setHomeRank(rank: Rank): void {
