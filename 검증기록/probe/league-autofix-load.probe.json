@@ -1,0 +1,49 @@
+{
+  "checks": {
+    "allWins": true,
+    "finalRedrawnWithPlayer": true,
+    "flagged": true,
+    "finalButton": true
+  },
+  "info": {
+    "before": {
+      "player": {
+        "played": 7,
+        "wins": 0,
+        "losses": 7,
+        "draws": 0,
+        "points": 0
+      },
+      "final": {
+        "league": "junior",
+        "season": 2,
+        "home": "trainer-4",
+        "away": "trainer-5",
+        "playerIn": false,
+        "played": true,
+        "winner": "trainer-4",
+        "runnerUp": "trainer-5"
+      }
+    },
+    "after": {
+      "player": {
+        "played": 7,
+        "wins": 7,
+        "losses": 0,
+        "draws": 0,
+        "points": 21
+      },
+      "final": {
+        "league": "junior",
+        "season": 2,
+        "home": "player",
+        "away": "trainer-4",
+        "playerIn": true,
+        "played": false
+      },
+      "flag": true
+    },
+    "label": "주니어 리그 결승"
+  },
+  "failed": []
+}

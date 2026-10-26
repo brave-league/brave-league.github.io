@@ -26,6 +26,19 @@
 - 코드: `src/app/tutorial.ts`, `src/ui/tutorialDialog.ts`·`.css`(대화창·배너·`tutorial-backdrop`), `src/ui/friendlyScreen.ts`(`tutorial` 옵션), `src/main.ts`(`runTutorial`·`runTutorialBattle`·`tutorialHold`, 맵은 `기본`으로 바꿨다 복원).
 - 검증: `tutorial-intro` 25 · `tutorial-pick` 17 · `tutorial-battle` 22 · `starter-flow` 34(다음으로→튜토리얼 진입·튜토리얼 중 세이브 1마리), `typecheck`·`build`. 캡처 `tutorial-intro.png`·`tutorial-pick.png`·`tutorial-explain.png`·`tutorial-practice.png`·`tutorial-battle.png`·`starter-flow.png`.
 
+## 2026-10-26 정규 리그 경기 (버튼이 안 뜨던 버그)
+
+- **원인**: 경기 버튼(`refreshMatchDay`)은 친선전과 리그 결승만 알았다. 내 정규 리그 7경기(여름·겨울 2·4·6·9·11·13·16일)는 **직접 치르는 흐름이 아예 없었고**, 20일에 `simulatePlayerSeason`이 레벨 비교로 자동 처리했다.
+- **수정** (`src/app/leagueMatch.ts`, `main.ts` `openLeagueMatch`·`startLeagueMatch`·`finishLeagueMatchFlow`):
+  - 리그 날 낮·황혼에 홈 오른쪽 아래에 **'주니어 리그 1차전' 버튼**이 뜨고, 훈련·배틀·외출 탭과 포켓몬센터·날짜 넘기기가 잠긴다(친선전과 같다).
+  - 출전 화면은 결승과 같은 화면이다. **3판 2선**, 판마다 이번 리그 시즌 스쿼드(결승과 공유) 중 1~3마리가 나간다. CPU는 1판에 레벨 높은 3마리를 내고, 진 판 다음에는 카운터로 다시 고른다.
+  - 시리즈가 끝나면 순위표(승 3·무 1), **승리 1,000G**, 회복·친밀도·피로도가 적용되고, 그날 저녁까지 진행한다. 출전 화면에서 기권하면 남은 판은 패배다.
+  - **치르지 못한 경기는 부전패**다. 날짜가 바뀔 때 지난 경기를 적고, 20일 결승을 만들기 전에도 한 번 더 적는다. `simulatePlayerSeason`은 지웠다.
+- **예전 세이브 보정** (`migrateAutoLeagueLosses`, 세이브마다 한 번, 플래그 `leagueAutoLossFix:v1`): 불러올 때 이번 리그 시즌의 내 진(비긴) 경기와, 버튼이 없어 못 치른 지난 경기를 **승리**로 고친다. 상대 기록도 뒤집는다. 20일 이전이거나 20일 당일에 아직 치르지 않은 결승(또는 나 없이 자동으로 끝난 결승)은 고친 순위로 다시 짠다. 시상(21일) 뒤면 결승은 그대로 둔다.
+- 검증:
+  - `probe/league-match.setup.js` 20개 항목 통과(오늘 경기·밤/다른 날 없음·부전패·보정·실제 화면 버튼/잠금/3칸/중간 복귀/결과/순위·1,000G·저녁·버튼 숨김).
+  - `probe/league-autofix-load.setup.js` 4개 항목 통과(20일 전패 + CPU 결승 끝난 세이브 → 7승, 내가 결승, 결승 버튼).
+
 ## 2026-10-26 훈련 > 연구소 (특성·성격 변경)
 
 - 홈 메뉴 `훈련 > 연구소`. 탐험과 같은 세로 카드 2장이 나온다. 그림은 `자료/ui/연구소/특성.webp`·`성격.webp`이고, `copy-assets`가 `ui/lab/ability.webp`·`nature.webp`로 복사한다.

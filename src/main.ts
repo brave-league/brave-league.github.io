@@ -116,6 +116,15 @@ import { HOLIDAY_BLOCKED_MENUS, MATCH_BLOCKED_ITEMS, MATCH_BLOCKED_MENUS, advanc
 import { ensureLeagueSeason, LEAGUE_MATCH_DAYS } from './app/leagueFixtures';
 import { simulateCpuDay } from './app/leagueSim';
 import {
+  finishLeagueMatch,
+  forfeitMissedLeagueMatches,
+  leagueMatchToday,
+  leagueSeries,
+  migrateAutoLeagueLosses,
+  recordLeagueGame,
+  LEAGUE_WIN_GOLD,
+} from './app/leagueMatch';
+import {
   LEAGUE_PRIZES,
   ensureLeagueFinal,
   finalReady,
@@ -406,6 +415,7 @@ async function main(): Promise<void> {
     const season = seasonNameOf(nextCareer.player.season);
     rememberSeason(season);
     rosterByKey = new Map(roster.map((entry) => [entry.key, entry]));
+    nextCareer = await fixAutoLeagueLosses(nextCareer, store);
     activeCareer = nextCareer;
     activeStore = store;
     // 지도·스카이와 파티 스프라이트를 동시에 받아 첫 목장이 늦어지지 않게 한다.
@@ -585,7 +595,10 @@ async function main(): Promise<void> {
    */
   /** 지금이 경기를 해야 하는 때인가 (친선전 낮/황혼 · 결승 준비) */
   function isMatchDayNow(career: CareerSaveV1): boolean {
-    return !storyRunning && (Boolean(finalReady(career)) || Boolean(friendlyMatchInfo(career)));
+    return (
+      !storyRunning &&
+      (Boolean(finalReady(career)) || Boolean(friendlyMatchInfo(career)) || Boolean(leagueMatchToday(career)))
+    );
   }
 
   function refreshMatchDay(): void {
@@ -609,6 +622,19 @@ async function main(): Promise<void> {
         sub: '5판 3선 · 결승전',
         theme: MATCH_BUTTON_THEME,
         onStart: () => void openLeagueFinal(),
+      });
+      return;
+    }
+    // 정규 리그 경기일 (여름·겨울 2·4·6·9·11·13·16일 낮·황혼, 2026-10-26: 버튼이 없어 치를 수 없던 버그)
+    const leagueMatch = leagueMatchToday(career);
+    if (leagueMatch) {
+      home.setMenuBlocked(MATCH_BLOCKED_MENUS);
+      home.setMatchDay({
+        active: true,
+        label: `${leagueName(leagueMatch.league as LeagueId)} ${leagueMatch.round}차전`,
+        sub: `3판 2선 · 승리 ${LEAGUE_WIN_GOLD.toLocaleString('ko-KR')}G`,
+        theme: MATCH_BUTTON_THEME,
+        onStart: () => void openLeagueMatch(),
       });
       return;
     }
@@ -668,6 +694,8 @@ async function main(): Promise<void> {
       try {
         const settings = await leagueSettings();
         next = ensureLeagueSeason(next, settings);
+        // 치르지 못한 내 정규 리그 경기는 부전패 (2026-10-26)
+        next = forfeitMissedLeagueMatches(next);
         const leagueSeason = season === '여름' || season === '겨울';
         if (leagueSeason && (LEAGUE_MATCH_DAYS as readonly number[]).includes(day)) {
           next = await simulateCpuDay(next, settings, day, buildCpuTeam, speciesTypes);
@@ -1271,6 +1299,267 @@ async function main(): Promise<void> {
    * 운영 > 일정 (2026-10-21): 지금 계절 21일 달력.
    * 봄·가을은 친선전 3회(상대 이름), 여름·겨울은 내 리그 7라운드 + 결승·시상.
    */
+  /**
+   * 예전에는 내 정규 리그 경기가 20일에 레벨 비교로 자동 처리됐고(지면 패배), 경기 버튼이 없어 직접 치를 수 없었다.
+   * 그 세이브의 진 경기·치르지 못한 지난 경기를 한 번만 승리로 고친다 (2026-10-26 사용자 지시).
+   * 아직 치르지 않은 결승(또는 내가 빠진 채 자동으로 끝난 결승)은 고친 순위로 다시 짠다. 시상(21일) 뒤면 결승은 그대로.
+   */
+  async function fixAutoLeagueLosses(career: CareerSaveV1, store: CareerStore): Promise<CareerSaveV1> {
+    const fixed = migrateAutoLeagueLosses(career);
+    if (fixed.career === career) return career;
+    let next = fixed.career;
+    const final = next.league.final;
+    if (fixed.changed && final && next.player.day <= 20 && (!final.played || !final.playerIn)) {
+      next = { ...next, league: { ...next.league, final: undefined } };
+      if (next.player.day >= 20) {
+        try {
+          next = ensureLeagueFinal(next, await leagueSettings());
+        } catch (error) {
+          console.warn('결승을 다시 짜지 못했습니다', error);
+        }
+      }
+    }
+    try {
+      await store.save(next);
+    } catch (error) {
+      console.warn('리그 기록 보정을 저장하지 못했습니다', error);
+    }
+    return next;
+  }
+
+  /** 정규 리그 경기 (3판 2선) 출전 화면. 결승과 같은 화면·같은 이번 시즌 스쿼드를 쓴다. */
+  async function openLeagueMatch(): Promise<void> {
+    const home = farm;
+    if (!home || friendlyScreen || careerBattle || resultScreen) return;
+    home.setPaused(true);
+    try {
+      await switchScreen(() => showLeagueMatchScreen());
+    } catch (error) {
+      home.setPaused(false);
+      console.error('리그 경기 화면을 열지 못했습니다', error);
+    }
+  }
+
+  async function leagueMatchPlan(): Promise<{
+    today: NonNullable<ReturnType<typeof leagueMatchToday>>;
+    plan: import('./app/friendly').FriendlyWeekPlan;
+  } | null> {
+    const current = activeCareer;
+    if (!current) return null;
+    const today = leagueMatchToday(current);
+    if (!today) return null;
+    const settings = await leagueSettings();
+    const trainer = finalTrainer(settings, today.foeId);
+    if (!trainer) return null;
+    const league = today.league as LeagueId;
+    return { today, plan: { week: today.round, league, drop: 0, trainer, members: rosterFor(trainer, league).members } };
+  }
+
+  async function showLeagueMatchScreen(notice = ''): Promise<void> {
+    const current = activeCareer;
+    const store = activeStore;
+    if (!current || !store) throw new Error('세이브를 찾지 못했습니다.');
+    const found = await leagueMatchPlan();
+    if (!found) throw new Error('오늘 치를 리그 경기가 없습니다.');
+    const { today, plan } = found;
+    const party = partyMons(current, rosterByKey);
+    const squad = finalSquad(current, party)
+      .map((id) => party.find((mon) => mon.id === id))
+      .filter((mon): mon is OwnedPokemon => Boolean(mon));
+    const { FriendlyScreen } = await import('./ui/friendlyScreen');
+    const title = `${leagueName(plan.league)} ${today.round}차전`;
+    const screen = new FriendlyScreen({
+      career: current,
+      playerTrainer: { name: current.player.name || '나', image: trainerImage(current) },
+      party,
+      squad,
+      plan,
+      status: { kind: 'today' as const, week: Math.min(3, Math.ceil(today.day / 7)), seasonName: '리그', weekday: today.weekday },
+      series: leagueSeries(current, today.round).results,
+      seriesFormat: 'best-of-3',
+      title,
+      subtitle: '3 vs 3 · 3판 2선',
+      dateLabel: `${title} · 3판 2선`,
+      notice,
+      byKey: rosterByKey,
+      onChangeTactics: async (monId, tactics) => {
+        await saveOwnedTactics(monId, tactics);
+      },
+      onSquadChange: async (ids) => {
+        if (!activeCareer) return;
+        const next = setFinalSquad(activeCareer, ids);
+        activeCareer = next;
+        await store.save(next);
+      },
+      onStart: (ids) => startLeagueMatch(plan, today.round, ids),
+      onExit: () => void leaveFriendly(),
+      // 기권: 남은 판을 모두 패배로 적고 경기를 끝낸다
+      onForfeit: async () => {
+        const opened = friendlyScreen;
+        friendlyScreen = null;
+        opened?.close();
+        await finishLeagueMatchFlow(plan, today.round, [], [], store, true);
+      },
+    });
+    friendlyScreen = screen;
+    screen.show();
+    farm?.hide();
+    void sound.playBgm('league-select');
+  }
+
+  async function startLeagueMatch(plan: import('./app/friendly').FriendlyWeekPlan, round: number, ids: string[]): Promise<void> {
+    const current = activeCareer;
+    const store = activeStore;
+    if (!current || !store) throw new Error('세이브를 찾지 못했습니다.');
+    const today = leagueMatchToday(current);
+    if (!today || today.round !== round) throw new Error('지금은 이 리그 경기를 치를 수 없습니다.');
+    const party = partyMons(current, rosterByKey);
+    const squadIds = new Set(finalSquad(current, party));
+    if (ids.length < 1 || ids.length > 3 || new Set(ids).size !== ids.length || ids.some((id) => !squadIds.has(id))) {
+      throw new Error('리그 스쿼드에서 1~3마리를 골라 주십시오.');
+    }
+    const selected = ids
+      .map((id) => current.owned.find((mon) => mon.id === id))
+      .filter((mon): mon is OwnedPokemon => Boolean(mon));
+    if (selected.length !== ids.length) throw new Error('출전할 포켓몬을 찾지 못했습니다.');
+    const unready = selected.find((mon) => !canParticipate(mon));
+    if (unready) throw new Error(`${unready.nickname || rosterByKey.get(unready.speciesKey)?.ko || '포켓몬'}은(는) ${participationBlockReason(unready) ?? '행동불가'}이라 출전할 수 없습니다.`);
+    const [title, friendly] = await Promise.all([import('./app/titleMatch'), import('./app/friendly')]);
+    const playerTeam: TeamPick = {
+      members: selected.map((mon) => {
+        const entry = rosterByKey.get(mon.speciesKey);
+        if (!entry) throw new Error('종족 정보가 없습니다.');
+        return pickOf(title.playerBattleOwned(mon, entry, {}));
+      }),
+      control: 'manual',
+      autoSend: false,
+      mega: 'select',
+    };
+    // 1판은 레벨 높은 3마리, 그 뒤로는 CPU 가 진 판마다 내 출전 포켓몬을 보고 다시 고른다
+    const history = leagueSeries(current, round);
+    const members = cpuSeriesSquad(
+      plan.members,
+      friendly.friendlyBattleMembers(plan),
+      seriesHistory(current, history.results, history.teams),
+      rosterByKey,
+    );
+    const foes = friendly.friendlyFoes(plan, rosterByKey, {}, members);
+    if (foes.length === 0) throw new Error('상대 팀이 비어 있습니다.');
+    void sound.playBgm('league-battle');
+    const foeTeam: TeamPick = {
+      members: foes.map((foe) => pickOf(foe.owned)),
+      control: 'ai',
+      autoSend: true,
+      mega: 'auto',
+    };
+    careerBattle = true;
+    try {
+      await switchScreen(async () => {
+        await startBattle(playerTeam, foeTeam, () => {
+          void finishLeagueMatchFlow(plan, round, foes, ids, store);
+        });
+        friendlyScreen?.close();
+        friendlyScreen = null;
+      });
+    } catch (error) {
+      careerBattle = false;
+      throw error;
+    }
+  }
+
+  /** 정규 리그 경기 결과: 시리즈가 끝나면 순위표·승리 1,000G·회복·친밀도·피로도, 그날 저녁까지. */
+  async function finishLeagueMatchFlow(
+    plan: import('./app/friendly').FriendlyWeekPlan,
+    round: number,
+    foes: WildOpponent[],
+    ids: string[],
+    store: CareerStore,
+    forfeit = false,
+  ): Promise<void> {
+    if (resultScreen || !activeCareer) return;
+    const before = activeCareer;
+    const friendly = await import('./app/friendly');
+    const winner = game?.winnerSide ?? null;
+    const gameResult = forfeit ? 'L' : winner === 0 ? 'W' : winner === 1 ? 'L' : 'D';
+    let recorded = recordLeagueGame(activeCareer, round, gameResult, ids);
+    for (let guard = 0; forfeit && !friendly.friendlySeriesScore(recorded.series.results).done && guard < 5; guard++) {
+      recorded = recordLeagueGame(recorded.career, round, 'L', []);
+    }
+    const score = friendly.friendlySeriesScore(recorded.series.results);
+    if (!score.done) {
+      activeCareer = recorded.career;
+      try {
+        await battleSpeedSave;
+        await store.save(recorded.career);
+      } catch (error) {
+        console.error('리그 경기 중간 결과를 저장하지 못했습니다', error);
+      }
+      careerBattle = false;
+      game = null;
+      fx.reset();
+      resultScreen = null;
+      const label = gameResult === 'W' ? '승리' : gameResult === 'L' ? '패배' : '무승부';
+      const notice = `${recorded.series.results.length}차전 ${label} · ${score.wins}승 ${score.losses}패`;
+      await switchScreen(() => showLeagueMatchScreen(notice));
+      return;
+    }
+    const won = score.winner === 'player';
+    const outcome = finishLeagueMatch(recorded.career, round, plan.trainer.id, score.winner);
+    const allIds = [...new Set(recorded.series.teams.flat())];
+    let career = healParty(outcome.career, rosterByKey);
+    career = adjustFriendship(career, allIds, won ? FRIENDSHIP_WIN : score.winner === 'foe' ? -FRIENDSHIP_LOSS : 0);
+    career = applyActionFatigue(career, allIds, battleFatigueCost(before)).career;
+    // 경기를 마치면 그날 저녁까지 (친선전과 같다)
+    career = advanceToEvening(career, advanceTime);
+    activeCareer = career;
+    let saved = false;
+    let saveError = '';
+    try {
+      await battleSpeedSave;
+      await store.save(career);
+      saved = true;
+    } catch (error) {
+      console.error('리그 경기 결과를 저장하지 못했습니다', error);
+      saveError = error instanceof Error ? error.message : '리그 경기 결과를 저장하지 못했습니다.';
+    }
+    void sound.playSfx(won ? 'success' : 'defeat');
+    if (won) void sound.playBgm('victory');
+    const screen = new BattleResultScreen({
+      win: won,
+      draw: score.winner === null,
+      wilds: foes,
+      rows: [],
+      totalGain: 0,
+      byKey: rosterByKey,
+      saveError,
+      friendly: { name: plan.trainer.name || '상대 트레이너', gold: outcome.gold },
+      onConfirm: async () => {
+        if (!activeCareer) throw new Error('세이브를 찾지 못했습니다.');
+        if (!saved) {
+          await store.save(activeCareer);
+          saved = true;
+        }
+        const after = activeCareer;
+        void sound.playBgm('home');
+        await advanceDayTransition(before, after, store, () => {
+          careerBattle = false;
+          game = null;
+          fx.reset();
+          resultScreen = null;
+          if (farm) {
+            const latest = activeCareer ?? after;
+            farm.refreshPartners(partyMons(latest, rosterByKey));
+            farm.setHudState(hudStateOf(latest));
+            farm.show();
+            farm.setPaused(false);
+          }
+        });
+      },
+    });
+    resultScreen = screen;
+    screen.show();
+  }
+
   /** 리그 결승 출전 화면 (5판 3선). */
   async function openLeagueFinal(): Promise<void> {
     await showLeagueFinalScreen('');

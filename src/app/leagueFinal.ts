@@ -1,8 +1,9 @@
 // 리그 정규 시즌 자동 진행 + 결승 상태 (2026-10-24).
-// - 플레이어의 7라운드 경기는 파티 전력/상대 로스터로 자동 시뮬한다.
+// - 플레이어의 7라운드 경기는 리그 날 직접 치른다 (src/app/leagueMatch.ts). 치르지 못한 경기는 부전패 (2026-10-26).
 // - 20일이 되면 상위 2명으로 결승을 만들고, 플레이어가 결승에 들면 직접 플레이할 수 있게 남긴다.
 // - 플레이어가 결승에 없으면 CPU 결승만 자동으로 치르고 시상식은 열지 않는다.
-import type { CareerSaveV1, TeamRecord } from '../shared/types';
+import { forfeitMissedLeagueMatches } from './leagueMatch';
+import type { CareerSaveV1 } from '../shared/types';
 import type { LeagueFinalState } from '../shared/types';
 import type { LeagueId, LeagueSettings, LeagueTrainer } from './league';
 import { LEAGUE_KO, rosterFor } from './league';
@@ -109,7 +110,7 @@ export function setFinalSquad(career: CareerSaveV1, ids: string[]): CareerSaveV1
   });
 }
 
-/** 7라운드가 끝난 뒤 20일에 호출. 플레이어의 남은 정규 경기를 먼저 자동 시뮬한다. */
+/** 7라운드가 끝난 뒤 20일에 호출. 플레이어의 남은 정규 경기는 먼저 부전패로 적는다. */
 export function ensureLeagueFinal(
   career: CareerSaveV1,
   settings: LeagueSettings,
@@ -117,7 +118,8 @@ export function ensureLeagueFinal(
 ): CareerSaveV1 {
   if (career.player.day < 20) return career;
   const league = playerLeague(career);
-  let next = simulatePlayerSeason(career, settings, rng);
+  // 치르지 않은 내 정규 경기는 부전패 (2026-10-26, 예전에는 레벨 비교로 자동 처리했다)
+  let next = forfeitMissedLeagueMatches(career);
   if (next.league.final) return next;
   const teams = topTwo(next, settings);
   if (teams.length < 2) return next;
@@ -184,75 +186,6 @@ function topTwo(career: CareerSaveV1, settings: LeagueSettings): StandingsTeam[]
     image: career.player.portrait ? `ui/character/${career.player.portrait}-portrait.png` : null,
   });
   return teams.slice(0, 2);
-}
-
-function simulatePlayerSeason(
-  career: CareerSaveV1,
-  settings: LeagueSettings,
-  rng: () => number,
-): CareerSaveV1 {
-  const league = playerLeague(career);
-  const fixturesByLeague = career.league.fixturesByLeague;
-  const standingsByLeague = career.league.standingsByLeague;
-  if (!fixturesByLeague || !standingsByLeague) return career;
-  const fixtures = (fixturesByLeague[league] ?? []).map((fixture) => ({ ...fixture }));
-  const records = Object.fromEntries(
-    Object.entries(standingsByLeague[league] ?? {}).map(([key, record]) => [key, { ...record }]),
-  );
-  const party = [...career.owned].sort((a, b) => b.level - a.level).slice(0, 3);
-  const playerLevel = party.length
-    ? party.reduce((sum, mon) => sum + mon.level, 0) / party.length
-    : 1;
-  let changed = false;
-  for (const fixture of fixtures) {
-    if (fixture.played || fixture.day > 16) continue;
-    if (fixture.home !== STANDINGS_PLAYER_KEY && fixture.away !== STANDINGS_PLAYER_KEY) continue;
-    const foeId = fixture.home === STANDINGS_PLAYER_KEY ? fixture.away : fixture.home;
-    const trainer = settings.trainers.find((entry) => entry.id === foeId);
-    const members = trainer ? [...rosterFor(trainer, league).members].sort((a, b) => b.level - a.level).slice(0, 3) : [];
-    const foeLevel = members.length
-      ? members.reduce((sum, member) => sum + member.level, 0) / members.length
-      : playerLevel;
-    const chance = Math.max(0.12, Math.min(0.88, 0.5 + (playerLevel - foeLevel) * 0.045));
-    const roll = rng();
-    const playerWon = roll < chance;
-    const draw = !playerWon && roll > 0.94;
-    const winner = draw ? null : playerWon ? STANDINGS_PLAYER_KEY : foeId;
-    const opponent = foeId;
-    addRecord(records, STANDINGS_PLAYER_KEY, playerWon, draw);
-    addRecord(records, opponent, !playerWon && !draw, draw);
-    fixture.played = true;
-    fixture.winner = winner;
-    changed = true;
-  }
-  if (!changed) return career;
-  const nextFixtures = { ...fixturesByLeague, [league]: fixtures };
-  const nextStandings = { ...standingsByLeague, [league]: records };
-  return withUpdatedAt({
-    ...career,
-    league: {
-      ...career.league,
-      week: Math.max(career.league.week, 7),
-      standings: records,
-      standingsByLeague: nextStandings,
-      fixturesByLeague: nextFixtures,
-    },
-  });
-}
-
-function addRecord(records: Record<string, TeamRecord>, id: string, won: boolean, draw: boolean): void {
-  const record = records[id] ?? { played: 0, wins: 0, losses: 0, draws: 0, points: 0 };
-  record.played += 1;
-  if (draw) {
-    record.draws += 1;
-    record.points += 1;
-  } else if (won) {
-    record.wins += 1;
-    record.points += 3;
-  } else {
-    record.losses += 1;
-  }
-  records[id] = record;
 }
 
 function simulateCpuFinal(

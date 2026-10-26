@@ -1,0 +1,95 @@
+{
+  "checks": {
+    "todayRound1": true,
+    "noMatchAtNight": true,
+    "noMatchOffDay": true,
+    "forfeitLosses": true,
+    "mirrorStandings": true,
+    "migrateToWins": true,
+    "migrateFoeFlipped": true,
+    "migrateOnce": true,
+    "migrateMissedPastToWins": true,
+    "buttonShown": true,
+    "menusLocked": true,
+    "screenOpens": true,
+    "bestOf3Cells": true,
+    "midSeriesBack": true,
+    "resultShown": true,
+    "fixtureWon": true,
+    "standingsWin": true,
+    "gold1000": true,
+    "evening": true,
+    "buttonHiddenAfter": true
+  },
+  "info": {
+    "today": {
+      "league": "junior",
+      "round": 1,
+      "day": 2,
+      "foeId": "trainer-1",
+      "weekday": "화"
+    },
+    "forfeit": [
+      [
+        1,
+        "trainer-1"
+      ],
+      [
+        2,
+        "trainer-6"
+      ]
+    ],
+    "fixed": {
+      "player": {
+        "played": 2,
+        "wins": 2,
+        "losses": 0,
+        "draws": 0,
+        "points": 6
+      },
+      "foeBefore": {
+        "played": 1,
+        "wins": 1,
+        "losses": 0,
+        "draws": 0,
+        "points": 3
+      },
+      "foeAfter": {
+        "played": 1,
+        "wins": 0,
+        "losses": 1,
+        "draws": 0,
+        "points": 0
+      }
+    },
+    "label": [
+      "주니어 리그 1차전",
+      "3판 2선 · 승리 1,000G"
+    ],
+    "tabs": [
+      "주니어 리그 1차전",
+      "3 vs 3 · 3판 2선"
+    ],
+    "notice": "1차전 승리 · 1승 0패",
+    "after": {
+      "fixture": {
+        "round": 1,
+        "day": 2,
+        "home": "trainer-1",
+        "away": "player",
+        "played": true,
+        "winner": "player"
+      },
+      "record": {
+        "played": 1,
+        "wins": 1,
+        "losses": 0,
+        "draws": 0,
+        "points": 3
+      },
+      "money": 2000,
+      "period": "밤"
+    }
+  },
+  "failed": []
+}
