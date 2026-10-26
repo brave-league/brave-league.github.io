@@ -35,6 +35,14 @@
 - **수정**: 초기화할 때 `localStorage['pbl.save-reset-pending']` 표시를 남긴다. `sync()`는 이 표시가 있으면 `local 없음 + remote 있음`이어도 **복원하지 않고 remote 삭제를 다시 시도한 뒤 null**을 돌려준다. 새 세이브를 저장하면 표시를 지운다. `createCareer`도 이제 `story: { active: null, done: {} }`로 시작한다.
 - 검증: probe `story-reset.setup.js` **9검사**(새 세이브 story 비어 있음·once 발동/완료 차단·초기화 뒤 재발동·클라우드 복원 차단·표시 유지/해제·정상 복원), `typecheck`·`build` 통과.
 
+## 최근 작업 (2026-10-26 밤): 날짜 넘기기 뒤 스토리 · 아이템 선택지 · VS 미리보기 · 생성기 입력 막힘
+
+- **날짜 넘기기(그리고 훈련·아르바이트) 뒤 '하루 시작'·목장 스토리가 안 뜨던 버그**: 스토리 확인은 목장이 다시 '보일 때'(`onShown`)만 했는데, 목장이 이미 보이는 흐름은 다시 보이지 않았다. `advanceDayTransition` 이 날짜가 바뀐 뒤 목장이 보이면 `maybeStartStory()` 를 직접 부른다(뉴스보다 먼저).
+- **스텝 '아이템 선택지'** (`itemChoice`: title·style cards/list·variable·popup·items[{item, qty, confirm?}]): 카드엔 큰 도구 그림, 목록엔 작은 그림+설명. 고르면 그 도구를 받고(획득 팝업) 스텝을 끝낸 것으로 함께 저장(이어하기 때 두 번 받지 않음). 변수 = 도구 id, `변수:label` = 이름.
+- **배틀 스텝 [VS 화면 미리보기]**: 생성기에서 실제 출전 고르는 화면(상대 그림·상대 포켓몬·판 수·출전 수)을 띄운다. 내 쪽은 미리보기 설정의 첫 파트너(+대여). 출전·기권은 막힘, Esc 나 오른쪽 아래 [미리보기 닫기].
+- **생성기 입력 막힘**: ① 포켓몬·기술·도구 검색 칸을 브라우저 `datalist` 대신 직접 그린 목록으로(일렉트론에서 휠 스크롤·입력이 안 먹었다; 휠·↑↓·Enter·Esc) ② `window.confirm/prompt` 9곳을 생성기 안 창(`ask`·`askText`)으로 — 일렉트론(윈도우)에서 닫힌 뒤 입력칸에 글자가 안 들어가는 문제 ③ 스토리 가드가 `.story-editor` 안은 막지 않음.
+- 검증: probe `skipday-story-itemchoice` 6(3일엔 안 뜸·날짜 넘기기 뒤 시작·도구 카드 2·획득 팝업·이름 변수·가방), `story-vs-preview` 5, `tutorial2-flow` 53. `typecheck`·`build`.
+
 ## 최근 작업 (2026-10-26 밤): 생성기 포켓몬 복사·붙여넣기
 
 - 포켓몬 칸 머리에 [복사]·[붙여넣기](덮어쓰기), 배틀 스텝 '+ 상대 포켓몬' 밑에 [+ 복사한 포켓몬 붙여넣기 (이름 Lv.)](새 칸). 다른 스토리·스텝에도 붙는다. 복사 값은 `localStorage['pbl.story.monClipboard']` 에도 남아 생성기를 다시 열어도 쓸 수 있다.

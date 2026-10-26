@@ -392,6 +392,28 @@
   background: #3a2e12;
   color: #ffd98a;
 }
+/* VS 화면 미리보기 (2026-10-26) */
+.se-vs-preview {
+  width: 100%;
+  margin: 2px 0 8px;
+}
+.se-vs-close {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 5000;
+  padding: 8px 16px;
+  border: 1px solid #ffd27a;
+  border-radius: 999px;
+  background: #1b2447;
+  color: #ffe9b0;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
 /* 생성기 안에서 묻는 창 (window.confirm/prompt 대신, 2026-10-26) */
 .se-ask {
   position: absolute;

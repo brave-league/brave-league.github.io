@@ -681,6 +681,9 @@ async function main(): Promise<void> {
       pendingDayStart = true;
       await work();
       refreshMatchDay();
+      // 목장이 이미 보이는 흐름(날짜 넘기기·훈련·아르바이트)은 onShown 이 다시 불리지 않아
+      // '하루 시작'·목장 스토리가 뜨지 않았다 (2026-10-26) — 여기서 직접 확인한다 (스토리가 뉴스보다 먼저).
+      if (farm?.isVisible()) void maybeStartStory();
       // 목장이 이미 보이는 흐름(훈련·아르바이트)에서도 월요일 뉴스가 뜨게 한다.
       scheduleWeeklyNews();
       if (explorationReturn) scheduleExplorationReturn(explorationReturn);

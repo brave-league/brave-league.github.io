@@ -1,0 +1,18 @@
+{
+  "checks": {
+    "vsShown": true,
+    "opponentImage": true,
+    "editorHidden": true,
+    "closeButton": true,
+    "noBattle": true
+  },
+  "info": {
+    "errors": [],
+    "button": true,
+    "sideHead": "15. 배틀t2-015",
+    "foes": 1,
+    "trainer": "오로라",
+    "shotTaken": true
+  },
+  "failed": []
+}

@@ -15,7 +15,8 @@
       "name": "유리",
       "color": "#9fd6ff",
       "expressions": {
-        "기본": "기본.webp"
+        "기본": "기본.webp",
+        "미소": "미소.webp"
       }
     },
     {

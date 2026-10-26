@@ -1,0 +1,18 @@
+{
+  "checks": {
+    "noStoryOnDay3": true,
+    "storyAfterSkip": true,
+    "itemCards": true,
+    "itemPopup": true,
+    "labelVar": true,
+    "gotItem": true
+  },
+  "info": {
+    "day": 4,
+    "labels": [
+      "오랭열매 ×2",
+      "먹다남은음식"
+    ]
+  },
+  "failed": []
+}

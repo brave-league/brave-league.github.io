@@ -1372,7 +1372,7 @@
       "priority": 90,
       "repeat": "once",
       "trigger": {
-        "timing": "home",
+        "timing": "dayStart",
         "seasons": [
           "봄"
         ],
@@ -1382,7 +1382,9 @@
         "requires": [
           "tutorial-village"
         ],
-        "newsSeen": true
+        "newsSeen": true,
+        "dayMax": 1,
+        "weekdays": []
       },
       "steps": [
         {
@@ -1550,7 +1552,7 @@
       "priority": 85,
       "repeat": "once",
       "trigger": {
-        "timing": "home",
+        "timing": "dayStart",
         "seasons": [
           "봄"
         ],
@@ -1559,7 +1561,8 @@
         "dayMin": 2,
         "requires": [
           "tutorial-training"
-        ]
+        ],
+        "dayMax": 2
       },
       "steps": [
         {
@@ -1731,7 +1734,7 @@
       "priority": 0,
       "repeat": "once",
       "trigger": {
-        "timing": "home",
+        "timing": "dayStart",
         "ranks": [
           "주니어"
         ],
@@ -1813,7 +1816,7 @@
       "priority": 0,
       "repeat": "once",
       "trigger": {
-        "timing": "home",
+        "timing": "dayStart",
         "ranks": [
           "주니어"
         ],
@@ -1905,7 +1908,7 @@
       "priority": 0,
       "repeat": "once",
       "trigger": {
-        "timing": "home",
+        "timing": "dayStart",
         "dayMin": 13,
         "dayMax": null,
         "periods": [
@@ -2081,7 +2084,7 @@
       "priority": 0,
       "repeat": "once",
       "trigger": {
-        "timing": "home",
+        "timing": "dayStart",
         "ranks": [
           "주니어"
         ],
