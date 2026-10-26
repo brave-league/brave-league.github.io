@@ -2700,7 +2700,7 @@ export class DevHomeScreen {
     if (!panel) return;
     const selection = panel.getSelection();
     if (action === 'build' && panel.ownedOf(selection.size) <= 0) {
-      panel.setNotice('가방에 이 크기 울타리가 없습니다. 상점 \'시설\' 탭에서 사 주세요.');
+      panel.setNotice('가방에 이 크기 울타리가 없습니다. 상점 > 시설에서 사 주세요.');
       return;
     }
     if (action !== 'build' && this.playerFacilityIds.size === 0) {

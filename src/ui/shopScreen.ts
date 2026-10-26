@@ -1,4 +1,5 @@
 // 상점 도구 탭 (2026-10-24): 배틀 / 진화 / 나무열매 / 메가스톤을 가격순·가나다순으로 보고 산다.
+// 상점 시설 (2026-10-26): 홈 메뉴 '상점 > 시설'로 따로 연다 (울타리만, 탭 줄 없음).
 import type { CareerSaveV1 } from '../shared/types';
 import { itemIconEl } from '../assets/itemIcon';
 import { isEvolutionItem, isMonsterBallItem, type ItemGrades, type ItemPrices } from '../app/itemPrices';
@@ -16,8 +17,6 @@ const TABS: { id: ShopTab; ko: string }[] = [
   { id: 'evolution', ko: '진화' },
   { id: 'berry', ko: '나무열매' },
   { id: 'megaStone', ko: '메가스톤' },
-  // 목장 시설 (2026-10-26): 울타리 소형·중형·대형
-  { id: 'facility', ko: '시설' },
 ];
 
 export interface ShopScreenOptions {
@@ -25,6 +24,8 @@ export interface ShopScreenOptions {
   prices: ItemPrices;
   grades: ItemGrades;
   layout?: 'a' | 'b' | 'c';
+  /** tools = 도구(탭 4개), facility = 시설(울타리) */
+  section?: 'tools' | 'facility';
   onBuy: (id: string) => Promise<CareerSaveV1>;
   onClose: () => void;
 }
@@ -39,11 +40,12 @@ export class ShopScreen {
 
   constructor(private readonly options: ShopScreenOptions) {
     this.career = options.career;
+    if (options.section === 'facility') this.tab = 'facility';
     this.root = el('div', 'shop-overlay');
     this.root.dataset.layout = options.layout ?? 'b';
     this.root.setAttribute('role', 'dialog');
     this.root.setAttribute('aria-modal', 'true');
-    this.root.setAttribute('aria-label', '상점 · 도구');
+    this.root.setAttribute('aria-label', options.section === 'facility' ? '상점 · 시설' : '상점 · 도구');
     this.root.addEventListener('pointerdown', (event) => event.stopPropagation());
     this.root.addEventListener('click', (event) => {
       if (event.target === this.root) this.close();
@@ -74,7 +76,7 @@ export class ShopScreen {
     const panel = el('section', 'shop-panel');
     const head = el('header', 'shop-head');
     const titles = el('div', 'shop-titles');
-    titles.append(el('p', 'shop-kicker', '상점'), el('h2', 'shop-title', '도구'));
+    titles.append(el('p', 'shop-kicker', '상점'), el('h2', 'shop-title', this.options.section === 'facility' ? '시설' : '도구'));
     const actions = el('div', 'shop-actions');
     actions.append(el('span', 'shop-money', `${this.career.player.money.toLocaleString('ko-KR')}G`));
     const close = skyButton('닫기');
@@ -84,7 +86,8 @@ export class ShopScreen {
     head.append(titles, actions);
 
     const tabs = el('div', 'shop-tabs');
-    for (const tab of TABS) {
+    // 시설은 한 가지라 탭 줄을 두지 않는다
+    for (const tab of this.options.section === 'facility' ? [] : TABS) {
       const button = el('button', `shop-tab${tab.id === this.tab ? ' is-active' : ''}`, tab.ko);
       button.type = 'button';
       button.dataset.tab = tab.id;
@@ -127,7 +130,7 @@ export class ShopScreen {
       .sort((a, b) => this.compare(a[0], b[0]));
     if (items.length === 0) list.append(el('p', 'shop-empty', '판매하는 아이템이 없습니다.'));
     for (const [id] of items) list.append(this.card(id));
-    panel.append(head, tabs, toolbar, list);
+    panel.append(head, ...(this.options.section === 'facility' ? [] : [tabs]), toolbar, list);
     if (this.notice) panel.append(el('p', 'shop-notice', this.notice));
     this.root.replaceChildren(panel);
   }

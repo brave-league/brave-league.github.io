@@ -486,7 +486,8 @@ async function main(): Promise<void> {
           if (menuId === 'pokemon' && label === '박스') void openBoxScreen();
           if (menuId === 'pokemon' && label === '가방') void openBag();
           if (menuId === 'pokemon' && label === '포켓몬 목록') void openPokemonList();
-          if (menuId === 'shop' && label === '도구') void openShop();
+          if (menuId === 'shop' && label === '도구') void openShop('tools');
+          if (menuId === 'shop' && label === '시설') void openShop('facility');
           if (menuId === 'outing' && label === '탐험') void openExploration();
           if (menuId === 'training' && label === '트레이닝') void openTraining();
           if (menuId === 'outing' && label === '아르바이트') void openPartTime();
@@ -3485,8 +3486,8 @@ async function main(): Promise<void> {
     screen.show();
   }
 
-  /** 상점 도구: 배틀/진화/나무열매/메가스톤 구매. */
-  async function openShop(): Promise<void> {
+  /** 상점: 도구(배틀/진화/나무열매/메가스톤) 또는 시설(울타리) 구매. */
+  async function openShop(section: 'tools' | 'facility' = 'tools'): Promise<void> {
     const current = activeCareer;
     const home = farm;
     const store = activeStore;
@@ -3501,6 +3502,7 @@ async function main(): Promise<void> {
       career: current,
       prices,
       grades,
+      section,
       onBuy: async (id) => {
         if (!activeCareer) throw new Error('세이브를 찾지 못했습니다.');
         const next = buyInventoryItem(activeCareer, id, prices[id] ?? 0);

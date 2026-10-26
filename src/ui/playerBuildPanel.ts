@@ -135,7 +135,7 @@ export class PlayerBuildPanel {
   private render(): void {
     const head = el('header', 'player-build-head');
     const titles = el('div', 'player-build-titles');
-    titles.append(el('h2', 'player-build-title', '건축 모드'), el('p', 'player-build-sub', `설치한 시설 ${this.placedCount}개 · 시설은 상점 '시설' 탭에서 삽니다`));
+    titles.append(el('h2', 'player-build-title', '건축 모드'), el('p', 'player-build-sub', `설치한 시설 ${this.placedCount}개 · 시설은 상점 > 시설에서 삽니다`));
     const close = el('button', 'player-build-close', '닫기');
     close.type = 'button';
     close.dataset.action = 'build-close';

@@ -235,7 +235,7 @@ export async function loadGameData(): Promise<void> {
     kind: 'egg',
     champions: false,
   };
-  // 목장 시설 (2026-10-26): 상점 '시설' 탭의 울타리. 가방 '시설' 탭에 들어가고 건축 모드에서 설치한다
+  // 목장 시설 (2026-10-26): 상점 > 시설의 울타리. 가방 '시설' 탭에 들어가고 건축 모드에서 설치한다
   for (const [id, info] of Object.entries(FENCE_ITEM_INFO)) {
     DATA.items[id] = { ko: info.ko, koDesc: info.koDesc, kind: 'facility', champions: false };
   }

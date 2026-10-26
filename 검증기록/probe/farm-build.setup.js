@@ -27,11 +27,22 @@
     const saved = async () => (await store.load(0));
 
     // 1) 상점 시설 탭에서 구매
+    // 도구에는 시설 탭이 없다
     farm.onMenuSelect('shop', '도구');
-    await until(() => document.querySelector('[data-tab="facility"]'));
-    document.querySelector('[data-tab="facility"]').click();
+    await until(() => document.querySelector('.shop-overlay'));
     await wait(100);
-    info.shopItems = [...document.querySelectorAll('.shop-screen [data-item], .shop-item[data-item]')].map((e) => e.dataset.item);
+    checks.toolsHasNoFacilityTab = !document.querySelector('.shop-overlay [data-tab="facility"]') && document.querySelectorAll('.shop-overlay .shop-tab').length === 4;
+    checks.toolsHasNoFences = !document.querySelector('.shop-overlay [data-item="fence_s"]');
+    document.querySelector('[data-action="shop-close"]').click();
+    await wait(200);
+    // 상점 > 시설은 따로 열린다 (메뉴 칸 확인 + 열기)
+    checks.menuHasFacility = Boolean(document.querySelector('.home-menu-item[data-menu="shop"] .home-menu-row[data-item="시설"]'));
+    farm.onMenuSelect('shop', '시설');
+    await until(() => document.querySelector('.shop-overlay'));
+    await wait(100);
+    info.shopTitle = document.querySelector('.shop-overlay .shop-title')?.textContent;
+    checks.facilityShopTitle = info.shopTitle === '시설' && document.querySelectorAll('.shop-overlay .shop-tab').length === 0;
+    info.shopItems = [...document.querySelectorAll('.shop-overlay [data-item]')].map((e) => e.dataset.item);
     checks.shopFacilityTab = JSON.stringify(info.shopItems) === JSON.stringify(['fence_s', 'fence_m', 'fence_l']);
     info.shopPrices = [...document.querySelectorAll('.shop-item-price')].map((e) => e.textContent);
     const buy = async (id) => { document.querySelector(`[data-buy="${id}"]`).click(); await until(() => !document.querySelector(`[data-buy="${id}"]`)?.disabled || true); await wait(250); };
