@@ -1,0 +1,88 @@
+{
+  "checks": {
+    "ppPerHit": true,
+    "slowerThanBefore": true,
+    "atLeastScarfGap": true,
+    "descMentionsPace": true,
+    "stopsAtZeroPp": true
+  },
+  "info": {
+    "rolloutCooldown": 300,
+    "scarfGap": {
+      "common": 72,
+      "half": 150
+    },
+    "startPp": 20,
+    "hits": [
+      {
+        "tick": 145,
+        "pp": 19,
+        "outrage": true
+      },
+      {
+        "tick": 313,
+        "pp": 18,
+        "outrage": true
+      },
+      {
+        "tick": 481,
+        "pp": 17,
+        "outrage": true
+      },
+      {
+        "tick": 649,
+        "pp": 16,
+        "outrage": true
+      },
+      {
+        "tick": 817,
+        "pp": 15,
+        "outrage": true
+      },
+      {
+        "tick": 1213,
+        "pp": 14,
+        "outrage": true
+      },
+      {
+        "tick": 1381,
+        "pp": 13,
+        "outrage": true
+      }
+    ],
+    "gaps": [
+      168,
+      168,
+      168,
+      168,
+      396,
+      168
+    ],
+    "desc": "5번까지 저절로 되풀이하고, 맞힐 때마다 위력이 2배가 된다. 되풀이는 구애스카프를 든 포켓몬이 같은 기술을 다시 쓰는 간격으로 나가고, 한 번마다 PP 를 1 쓴다 (PP 가 떨어지면 멈춘다).",
+    "lowPp": {
+      "later": [
+        {
+          "tick": 145,
+          "pp": 1,
+          "outrage": true
+        },
+        {
+          "tick": 313,
+          "pp": 0,
+          "outrage": true
+        },
+        {
+          "tick": 340,
+          "pp": null,
+          "outrage": false
+        }
+      ],
+      "outrageActive": false,
+      "outrageLeft": 0,
+      "moves": [
+        "struggle"
+      ]
+    }
+  },
+  "failed": []
+}

@@ -545,6 +545,8 @@ export class Pokemon {
   outrageActive = false;
   /** 지금 나가는 역린류가 첫 사용이 아니라 되풀이인지 (되풀이에는 PP 를 깎지 않는다) */
   outrageContinuing = false;
+  /** 구르기류(repeat.paced): 이번 타격의 기술 쿨타임(구애 고정만큼 줄인 값)이 끝나는 때 — 다음 되풀이는 이것과 공통 쿨타임 중 늦은 쪽 */
+  pacedHitReadyAt = 0;
   /** 같은 기술을 연달아 쓴 횟수 (에코보이스·구르기) */
   consecutiveUses = 0;
   /** 참기: 기를 모으는 남은 틱과 그동안 맞은 피해 */
@@ -1902,6 +1904,9 @@ export class Pokemon {
 
   /** 기술을 그만둔다 (끝났거나 끊겼을 때). */
   private endMove(): void {
+    // 구르기류: PP 가 떨어졌으면 남은 되풀이 없이 여기서 끝난다.
+    const pacedMove = this.outrageActive && this.currentMove?.repeat?.paced ? this.currentMove : null;
+    if (pacedMove && this.currentMoveIndex >= 0 && this.pp[this.currentMoveIndex] <= 0) this.outrageLeft = 0;
     // 역린류의 마지막 타격이 끝났으면 혼란에 빠지고 되풀이가 풀린다.
     // (첫 사용에서 뽑은 횟수를 다 채웠거나, 첫 타격이 곧 마지막인 경우까지 포함한다.)
     const endingOutrage = this.outrageActive && (this.outragePendingConfuse || this.outrageLeft <= 0);
@@ -1919,6 +1924,10 @@ export class Pokemon {
           this.rollCooldown() * (isRangedAttack(move) ? STATS.rangedCooldownScale : 1),
         );
       }
+    } else if (pacedMove) {
+      // 다음 되풀이: 구애스카프를 든 포켓몬이 같은 기술을 다시 쓸 수 있는 때
+      // (공통 쿨타임과, 구애 고정으로 절반이 된 기술 쿨타임 중 늦게 끝나는 쪽)
+      this.outrageNextAt = Math.max(this.pacedHitReadyAt, this.age + this.rollCooldown());
     }
     this.currentMove = null;
     this.currentMoveIndex = -1;
@@ -2030,7 +2039,8 @@ export class Pokemon {
         if (this.outrageLeft <= 0) this.outragePendingConfuse = true;
       }
       // 다음 강제 사용까지 1초 (60틱). 기술 동작 시간이 그 안에 들어간다.
-      this.outrageNextAt = this.age + STATS.repeatInterval;
+      // 구르기류는 이번 타격이 끝난 뒤(endMove)에 구애스카프 간격으로 정한다 — 그때까지는 다시 나가지 않는다.
+      this.outrageNextAt = move.repeat.paced ? Infinity : this.age + STATS.repeatInterval;
     } else {
       this.outrageContinuing = false;
     }
@@ -2375,7 +2385,11 @@ export class Pokemon {
             // 발동해야 PP 가 줄고 쿨타임이 돈다 (그 전에 끊기면 그대로다).
             // 역린류의 되풀이 타격은 첫 사용에서 이미 PP 를 냈으므로 다시 깎지 않고,
             // 기술 쿨타임도 시퀀스가 끝날 때 한 번만 건다.
-            if (!this.outrageContinuing) this.pp[this.currentMoveIndex]--;
+            // 구르기류는 되풀이 타격마다 PP 를 쓴다 (2026-10-26)
+            if (!this.outrageContinuing || move.repeat?.paced) this.pp[this.currentMoveIndex]--;
+            if (move.repeat?.paced) {
+              this.pacedHitReadyAt = this.age + Math.round(moveCooldown(move) * STATS.lockCooldownScale);
+            }
             this.lastUsedIndex = this.currentMoveIndex;
             this.sinceAttack = 0;
             this.lastAttackRanged = isRangedAttack(move);

@@ -313,6 +313,11 @@ export function moveDescription(move: MoveDef): string {
     const [min, max] = move.hits;
     out.push(min === max ? `${min}번 연속으로 때린다.` : `${min}~${max}번 연속으로 때린다.`);
   }
+  if (move.repeat?.paced) {
+    out.push(
+      `${move.repeat.max}번까지 저절로 되풀이하고, 맞힐 때마다 위력이 2배가 된다. 되풀이는 구애스카프를 든 포켓몬이 같은 기술을 다시 쓰는 간격으로 나가고, 한 번마다 PP 를 1 쓴다 (PP 가 떨어지면 멈춘다).`,
+    );
+  }
   if (move.hpScaledPower) out.push('자신의 남은 HP 비율만큼 위력이 줄어든다 (HP 가 절반이면 위력도 절반).');
   if (move.critStage >= 3) out.push(`반드시 급소에 맞는다 (피해 ${times(STATS.critMultiplier)}).`);
   else if (move.critStage === 2) out.push(`급소에 맞기 쉽다 (1/2, 보통은 1/24. 급소 피해 ${times(STATS.critMultiplier)}).`);

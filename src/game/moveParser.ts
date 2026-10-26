@@ -597,6 +597,11 @@ export interface RepeatDef {
   max: number;
   /** 마지막에 자신이 혼란에 빠지는지 */
   confuse: boolean;
+  /**
+   * 구르기·아이스볼 (2026-10-26): 되풀이가 1초마다가 아니라 구애스카프를 든 포켓몬이 같은 기술을 다시 쓰는 간격으로 나가고,
+   * 타격마다 PP 를 쓴다 (PP 가 떨어지면 거기서 끝난다).
+   */
+  paced?: boolean;
 }
 
 export interface MoveDef extends MoveData {
@@ -1393,7 +1398,7 @@ export function parseMove(id: string, data: MoveData): MoveDef {
   if (id === 'echoedvoice') move.powerConsecutive = 2;
   // 구르기·아이스볼: 5턴 동안 되풀이하고, 타격마다 위력이 배로 늘어난다.
   if (id === 'rollout' || id === 'iceball') {
-    move.repeat = { min: 5, max: 5, confuse: false };
+    move.repeat = { min: 5, max: 5, confuse: false, paced: true };
     move.powerConsecutive = 2;
   }
   // 마지막일침: 이 기술로 쓰러뜨리면 공격 +3

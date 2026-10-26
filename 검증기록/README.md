@@ -26,6 +26,15 @@
 - 코드: `src/app/tutorial.ts`, `src/ui/tutorialDialog.ts`·`.css`(대화창·배너·`tutorial-backdrop`), `src/ui/friendlyScreen.ts`(`tutorial` 옵션), `src/main.ts`(`runTutorial`·`runTutorialBattle`·`tutorialHold`, 맵은 `기본`으로 바꿨다 복원).
 - 검증: `tutorial-intro` 25 · `tutorial-pick` 17 · `tutorial-battle` 22 · `starter-flow` 34(다음으로→튜토리얼 진입·튜토리얼 중 세이브 1마리), `typecheck`·`build`. 캡처 `tutorial-intro.png`·`tutorial-pick.png`·`tutorial-explain.png`·`tutorial-practice.png`·`tutorial-battle.png`·`starter-flow.png`.
 
+## 2026-10-26 구르기·아이스볼 간격·PP
+
+- **원인**: 구르기·아이스볼은 역린류 되풀이를 그대로 써서 **1초(60틱)마다** 저절로 나갔고, PP는 첫 타에만 썼다. 위력이 2배씩 늘어나는 기술이라 너무 강했다.
+- **수정** (`RepeatDef.paced`, `pokemon.ts` `startMove`·타격·`endMove`):
+  - 되풀이는 **구애스카프를 든 포켓몬이 같은 기술을 다시 쓰는 간격**으로 나간다. 다음 타는 "공통 쿨타임(72틱 ±)"과 "구애 고정으로 절반이 된 기술 쿨타임(구르기 300 → 150틱)" 중 늦게 끝나는 쪽에 나간다.
+  - **타격마다 PP 1**을 쓴다. PP가 떨어지면 남은 되풀이 없이 끝난다(그 뒤는 발버둥).
+  - 기술 설명(`moveDescription`)에 이 규칙을 적었다.
+- 검증: `probe/rollout-pace.setup.js` 5개 항목 통과. 꼬마돌 Lv.50의 시퀀스 안 간격이 **168틱**(예전 60), PP는 20→19→…→15, PP 2에서 시작하면 2타 뒤 끝나고 발버둥, 설명 문구도 확인했다.
+
 ## 2026-10-26 센터 회복 목록 스크롤 · 여러 마리 훈련 스프라이트
 
 - **센터 회복 목록**: 포켓몬을 누르면 화면 전체를 다시 그리면서 목록이 맨 위로 튀었다. 같은 단계를 다시 그릴 때는 `.center-list`의 `scrollTop`을 이어 간다(`centerScreen.ts` `renderedPhase`).
