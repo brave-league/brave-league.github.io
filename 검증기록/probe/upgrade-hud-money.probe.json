@@ -1,0 +1,93 @@
+{
+  "checks": {
+    "battleSpent": true,
+    "battleHudSynced": true,
+    "exploreSpent": true,
+    "exploreHudSynced": true,
+    "centerSpent": true,
+    "centerHudSynced": true,
+    "hatcherySpent": true,
+    "hatcheryHudSynced": true,
+    "parttimeSpent": true,
+    "parttimeHudSynced": true,
+    "trainingSpent": true,
+    "trainingHudSynced": true
+  },
+  "info": {
+    "screens": {
+      "battle": {
+        "opened": true,
+        "bought": true,
+        "money": {
+          "before": 500000,
+          "saved": 490000,
+          "hud": 490000,
+          "hudText": "490,000 G"
+        },
+        "spent": true,
+        "hudSynced": true
+      },
+      "explore": {
+        "opened": true,
+        "bought": true,
+        "money": {
+          "before": 490000,
+          "saved": 480000,
+          "hud": 480000,
+          "hudText": "480,000 G"
+        },
+        "spent": true,
+        "hudSynced": true
+      },
+      "center": {
+        "opened": true,
+        "bought": true,
+        "money": {
+          "before": 480000,
+          "saved": 475000,
+          "hud": 475000,
+          "hudText": "475,000 G"
+        },
+        "spent": true,
+        "hudSynced": true
+      },
+      "hatchery": {
+        "opened": true,
+        "bought": true,
+        "money": {
+          "before": 475000,
+          "saved": 465000,
+          "hud": 465000,
+          "hudText": "465,000 G"
+        },
+        "spent": true,
+        "hudSynced": true
+      },
+      "parttime": {
+        "opened": true,
+        "bought": true,
+        "money": {
+          "before": 465000,
+          "saved": 460000,
+          "hud": 460000,
+          "hudText": "460,000 G"
+        },
+        "spent": true,
+        "hudSynced": true
+      },
+      "training": {
+        "opened": true,
+        "bought": true,
+        "money": {
+          "before": 460000,
+          "saved": 455000,
+          "hud": 455000,
+          "hudText": "455,000 G"
+        },
+        "spent": true,
+        "hudSynced": true
+      }
+    }
+  },
+  "failed": []
+}

@@ -24,7 +24,8 @@ interface MenuEntry {
 // 2026-10-20: 운영 자리에 훈련(▸ 트레이닝), 일정은 없애고 운영은 그 다음 자리, 외출 세 번째에 아르바이트, 네 번째에 카지노 (사용자 지시)
 const ENTRIES: MenuEntry[] = [
   { id: 'pokemon', label: '포켓몬', items: ['박스', '가방', '포켓몬 목록'] },
-  { id: 'training', label: '훈련', items: ['트레이닝'] },
+  // 2026-10-26: 연구소 (특성·성격 변경, 턴을 쓰지 않는다)
+  { id: 'training', label: '훈련', items: ['트레이닝', '연구소'] },
   // 2026-10-26: 맨 아래 '날짜 넘기기' (아무것도 하지 않고 하루를 넘긴다)
   { id: 'manage', label: '운영', items: ['순위표', '뉴스', '포켓몬센터', '목장', '알 부화장', '날짜 넘기기'] },
   // 2026-10-26: 시설(울타리)은 도구 안 탭이 아니라 따로 (사용자 지시)
@@ -39,7 +40,7 @@ const ROW_CUT = [33, 89, 149, 208, 268, 323, 382];
 /** 펼친 메뉴 그림 칸 수 */
 const MAX_ROWS = 6;
 /** 지금 기능이 연결된 하위 항목. 나머지(준비중)는 눌러도 메뉴를 그대로 둔다. */
-const ACTIONABLE = new Set(['박스', '가방', '포켓몬 목록', '트레이닝', '순위표', '뉴스', '포켓몬센터', '목장', '알 부화장', '날짜 넘기기', '프리배틀', '타이틀 매치', '사파리존', '아르바이트', '카지노', '탐험', '도구', '시설']);
+const ACTIONABLE = new Set(['박스', '가방', '포켓몬 목록', '트레이닝', '순위표', '뉴스', '포켓몬센터', '목장', '알 부화장', '날짜 넘기기', '프리배틀', '타이틀 매치', '사파리존', '아르바이트', '카지노', '탐험', '도구', '시설', '연구소']);
 /** 아직 준비 중인 칸 (화살표 커서, 무반응) */
 const SOON = new Set(['준비중']);
 
@@ -92,6 +93,24 @@ export class HomeMenu {
       parts.panel.hidden = !isOpen;
       parts.item.classList.toggle('is-open', isOpen);
       parts.button.setAttribute('aria-expanded', String(isOpen));
+    }
+  }
+
+  /**
+   * 하위 항목을 흑백으로 잠근다 (2026-10-26, 오늘 이미 이용한 카지노). 눌러도 아무 일도 없고,
+   * 마우스를 올리면 이유가 뜬다. reason 이 비면 푼다.
+   */
+  setItemDisabled(label: string, reason = ''): void {
+    const row = this.rows.get(label);
+    if (!row) return;
+    row.classList.toggle('is-day-locked', Boolean(reason));
+    row.setAttribute('aria-disabled', String(Boolean(reason)));
+    if (reason) {
+      row.dataset.lockTip = reason;
+      row.setAttribute('aria-description', reason);
+    } else {
+      delete row.dataset.lockTip;
+      row.removeAttribute('aria-description');
     }
   }
 
@@ -164,6 +183,8 @@ export class HomeMenu {
       // 기능이 연결된 칸만 메뉴를 접고 알린다. 준비중은 무반응이다.
       row.addEventListener('click', () => {
         if (!this.onSelect || !ACTIONABLE.has(label)) return;
+        // 흑백으로 잠긴 칸(오늘 이용한 카지노)은 눌러도 반응하지 않는다
+        if (row.classList.contains('is-day-locked')) return;
         this.setOpen(null);
         this.onSelect(entry.id, label);
       });

@@ -1,0 +1,23 @@
+{
+  "checks": {
+    "menuRow": true,
+    "twoCards": true,
+    "cardImages": true
+  },
+  "info": {
+    "cards": [
+      [
+        "ability",
+        "특성 변경",
+        "3,000G",
+        "특성을 랜덤으로 변경합니다."
+      ],
+      [
+        "nature",
+        "성격 변경",
+        "500G",
+        "성격을 랜덤으로 변경합니다."
+      ]
+    ]
+  }
+}

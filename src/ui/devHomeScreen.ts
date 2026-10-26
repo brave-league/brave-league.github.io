@@ -1134,6 +1134,11 @@ export class DevHomeScreen {
     this.menu?.setItemBlocked(label, reason);
   }
 
+  /** 하위 항목을 흑백으로 잠근다 (오늘 이용한 카지노, 2026-10-26) */
+  setItemDisabled(label: string, reason: string): void {
+    this.menu?.setItemDisabled(label, reason);
+  }
+
   setRanchAnimals(animals: RanchAnimal[]): void {
     this.ranchAnimals = [...animals];
     this.renderRanch();

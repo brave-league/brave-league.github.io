@@ -1,0 +1,33 @@
+{
+  "checks": {
+    "firstGameInitial": true,
+    "keepAfterCpuWin": true,
+    "keepAfterDraw": true,
+    "counterHasWaterRock": true,
+    "counterDropsGrass": true,
+    "counterSize3": true,
+    "leadBeatsPlayerLead": true,
+    "keepCounterAfterWin": true,
+    "recounterVsWater": true,
+    "levelMatters": true,
+    "forfeitNoTeam": true
+  },
+  "info": {
+    "counter": [
+      "꼬마돌",
+      "꼬부기",
+      "구구"
+    ],
+    "counter2": [
+      "이상해씨",
+      "피카츄",
+      "구구"
+    ],
+    "counterLowRock": [
+      "꼬부기",
+      "구구",
+      "파이리"
+    ]
+  },
+  "failed": []
+}

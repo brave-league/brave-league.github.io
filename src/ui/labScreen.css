@@ -1,0 +1,13 @@
+/* 훈련 > 연구소 (2026-10-26, src/ui/labScreen.ts). 판·카드·포켓몬 목록은 탐험 화면(explorationHub.css) 모양을 그대로 쓴다. */
+.lab-card { background-position: center 40%; }
+.lab-card-foot { align-items: flex-end; }
+.lab-card-desc {
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: rgba(10, 16, 28, 0.55);
+  color: #fff;
+  font-family: var(--font-text);
+  font-size: 15px;
+  line-height: 1.35;
+}
+.lab-notice { color: #b23a3a; }

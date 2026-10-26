@@ -26,6 +26,39 @@
 - 코드: `src/app/tutorial.ts`, `src/ui/tutorialDialog.ts`·`.css`(대화창·배너·`tutorial-backdrop`), `src/ui/friendlyScreen.ts`(`tutorial` 옵션), `src/main.ts`(`runTutorial`·`runTutorialBattle`·`tutorialHold`, 맵은 `기본`으로 바꿨다 복원).
 - 검증: `tutorial-intro` 25 · `tutorial-pick` 17 · `tutorial-battle` 22 · `starter-flow` 34(다음으로→튜토리얼 진입·튜토리얼 중 세이브 1마리), `typecheck`·`build`. 캡처 `tutorial-intro.png`·`tutorial-pick.png`·`tutorial-explain.png`·`tutorial-practice.png`·`tutorial-battle.png`·`starter-flow.png`.
 
+## 2026-10-26 훈련 > 연구소 (특성·성격 변경)
+
+- 홈 메뉴 `훈련 > 연구소`. 탐험과 같은 세로 카드 2장이 나온다. 그림은 `자료/ui/연구소/특성.webp`·`성격.webp`이고, `copy-assets`가 `ui/lab/ability.webp`·`nature.webp`로 복사한다.
+  - **특성 변경 3,000G**: 특성을 랜덤으로 바꾼다. 후보는 그 종의 특성 전부(숨겨진 특성 포함)에서 지금 특성을 뺀 것이다. 특성이 하나뿐인 종은 고를 수 없다(`바꿀 수 있는 특성이 없음`).
+  - **성격 변경 500G**: 25가지 성격 중 지금과 다른 것으로 바꾼다.
+- 대상은 목장(파티) 포켓몬이다. 탐험 중인 포켓몬과 돈이 모자랄 때는 고를 수 없다. 고르면 확인 창이 뜨고, 바꾸면 결과 팝업이 뜬다("파이리의 특성이 바뀌었다! 맹화 → 선파워").
+- **턴은 쓰지 않는다.** 돈은 바로 HUD에 반영되고, 목장 포켓몬도 다시 세운다.
+- 코드: `src/app/lab.ts`(`useLab`·`labBlockReason`), `src/ui/labScreen.ts`·`.css`(탐험 화면 CSS를 재사용), `main.ts` `openLab`, `homeMenu.ts`.
+- 참고: 경기일 낮·황혼에는 `훈련` 탭 전체가 잠기는 기존 규칙(`MATCH_BLOCKED_MENUS`) 때문에 연구소도 그때는 열 수 없다.
+- 검증: `probe/lab.setup.js` 13개 항목 통과(메뉴·카드 2장·그림·특성 1개 종 막힘·특성 변경·3,000G·HUD·턴 그대로·돈 부족 막힘·성격 변경·500G·목장 반영·60번 연속 늘 다른 값). 캡처 `lab-cards.png`.
+
+## 2026-10-26 훈련 업그레이드 HUD 돈 · 카지노 하루 잠금
+
+- **훈련 업그레이드 HUD 돈**: 훈련 화면의 `onSave`만 `setHudState`를 부르지 않아서, 업그레이드를 사도 오른쪽 위 돈이 사기 전 값으로 남았다. 고친 뒤 `probe/upgrade-hud-money.setup.js`로 배틀·탐험·센터·알 부화장·아르바이트·훈련 6곳에서 업그레이드를 사고 HUD 돈 = 세이브 돈임을 확인했다(12개 항목 통과).
+- **카지노 하루 잠금**: 카지노를 이용한 날(`player.casinoDay` = 오늘)은 `외출 > 카지노` 칸이 **흑백**이 되고, 눌러도 반응하지 않는다. 마우스를 올리면 "카지노는 하루에 한 번만 이용할 수 있습니다. 내일 다시 오세요."가 뜬다. 다음 날 풀린다.
+  - `HomeMenu.setItemDisabled`가 클래스 `is-day-locked`을 붙인다. 파란 상자가 메뉴 판 그림이라서, 칸보다 넓은 `::before`에 `backdrop-filter: grayscale(1)`를 깔아 상자 전체를 흑백으로 만든다.
+  - `main.ts`: `refreshExplorationLock`의 이름을 `refreshMenuLocks`로 바꾸고 카지노 잠금을 넣었다. 목장이 다시 보일 때와 판돈을 건 직후에도 부른다.
+  - 검증: `probe/casino-day-lock.setup.js` 5개 항목 통과(실제 투기장 이용 → 잠김·흑백·클릭 무시·다음 날 가능). 캡처 `casino-day-lock.png`.
+
+## 2026-10-26 다전제 CPU 스쿼드 조정 (친선전 3판 2선 · 리그 결승 5판 3선)
+
+- 사용자 결정:
+  - 적용 범위는 친선전과 리그 결승이다. 스토리 다전제는 생성기에서 정한 팀 그대로 둔다.
+  - CPU가 지면 상성 카운터로 다시 고르고, 이기면(또는 비기면) 그대로 둔다.
+  - 플레이어에게는 알리지 않는다.
+- `src/app/cpuSeriesSquad.ts` `cpuSeriesSquad`: 시리즈 기록(판 결과 + 그 판 내 출전 id)으로 1판부터 다시 계산한다. 따로 저장하지 않는다.
+  - 1판은 지금 규칙 그대로다(친선전 = 레벨 높은 3마리, 결승 = 로스터 앞 3마리).
+  - CPU가 진 판(플레이어 `W`) 다음에는 6마리 중 **방금 내 출전 포켓몬들을 상대로 상성 점수가 높은 3마리**를 고른다. 점수는 (내 공격 상성 − 상대 공격 상성)의 합이고, 레벨이 낮으면 감점한다(1레벨당 0.3 × 상대 수).
+  - 선봉은 내 선봉에게 가장 강한 포켓몬이다.
+  - 기권으로 기록된 판(출전 없음)은 바꾸지 않는다.
+- 연결: `main.ts` `startFriendly`(`friendlyFoes(..., members)`)와 결승 시작(`finalMembers`)에 `seriesHistory`를 넣었다.
+- 검증: `probe/cpu-series-squad.setup.js` 11개 항목 통과. 불꽃 3마리에 지면 꼬마돌·꼬부기·구구(선봉 꼬마돌), 다시 물 3마리에 지면 이상해씨·피카츄·구구, Lv.5 꼬마돌은 제외됨 등을 확인했다. 실제 친선전·결승 시리즈를 끝까지 돌려 보지는 않았다.
+
 ## 2026-10-26 기술머신 창 기술 툴팁
 
 - 가방 기술머신 사용 창(`src/ui/consumablePanel.ts`)의 **가르칠 기술 목록**과 **교체할 기술(4칸일 때)**에 마우스를 올리면 정보창과 같은 기술 설명 툴팁(`attachMoveTooltip`)이 뜬다.

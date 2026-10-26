@@ -2313,6 +2313,9 @@ for (const [from, to] of [
 ]) {
   copy(path.join(SRC, 'ui', 'starting', from), path.join(OUT, 'ui', 'starting', to));
 }
+// 연구소 카드 그림 (훈련 > 연구소, 2026-10-26). 게임 안 경로는 영문 이름으로
+copy(path.join(SRC, 'ui', '연구소', '특성.webp'), path.join(OUT, 'ui', 'lab', 'ability.webp'));
+copy(path.join(SRC, 'ui', '연구소', '성격.webp'), path.join(OUT, 'ui', 'lab', 'nature.webp'));
 // 건축 모드 망치 (2026-10-26)
 copy(
   path.join(SRC, 'ui', 'hammer.webp'),

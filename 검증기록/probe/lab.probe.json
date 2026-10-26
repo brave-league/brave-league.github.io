@@ -1,0 +1,40 @@
+{
+  "checks": {
+    "menuRow": true,
+    "twoCards": true,
+    "cardImages": true,
+    "singleAbilityBlocked": true,
+    "abilityChanged": true,
+    "paid3000": true,
+    "hudMoney": true,
+    "noTurnUsed": true,
+    "notEnoughMoney": true,
+    "natureChanged": true,
+    "paid500": true,
+    "farmUpdated": true,
+    "alwaysDifferent": true
+  },
+  "info": {
+    "cards": [
+      [
+        "ability",
+        "특성 변경",
+        "3,000G",
+        "특성을 랜덤으로 변경합니다."
+      ],
+      [
+        "nature",
+        "성격 변경",
+        "500G",
+        "성격을 랜덤으로 변경합니다."
+      ]
+    ],
+    "singleAbility": {
+      "species": "단데기",
+      "reason": "바꿀 수 있는 특성이 없음"
+    },
+    "abilityResult": "파이리의 특성이 바뀌었다!\n맹화 → 선파워",
+    "natureResult": "파이리의 성격이 바뀌었다!\n노력 → 온순"
+  },
+  "failed": []
+}

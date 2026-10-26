@@ -166,9 +166,8 @@ export class BattleLobby {
         el(
           'h3',
           'sky-tier-group-title',
-          locked
-            ? `${group.ko} · 잠김 (${group.id === 'intermediate' ? '10,000' : '20,000'}G 해금)`
-            : group.ko,
+          // 예전(돈으로 해금하던 때)의 '(10,000G 해금)' 안내는 지웠다 (2026-10-26) — 지금은 승급하면 열린다
+          locked ? `${group.ko} · 잠김` : group.ko,
         ),
       );
       const row = el('div', 'sky-tier-stages');

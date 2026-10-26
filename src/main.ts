@@ -79,6 +79,8 @@ import { evolutionTarget, evolveOwned, setEvolutionPeriod, snoozeNotice } from '
 import { applyActionFatigue, canParticipate, injuryHpScale, injuryStages, participationBlockReason } from './app/fatigue';
 import { battleExpMultiplier, battleFatigueCost, battleGroupUnlocked } from './app/battleUpgrades';
 import { buyInventoryItem, equipInventoryItem, sellInventoryItem, unequipItem } from './app/inventory';
+import { canPlayToday as canPlayCasinoToday } from './app/casino';
+import { cpuSeriesSquad, type SeriesGame, type SeriesResult } from './app/cpuSeriesSquad';
 import { isFacilityItem, moveFence, ownedFences, placedFacilities, placeFence, removeFence } from './app/farmFacilities';
 import { toggleFavorite } from './app/favorites';
 import { setOwnedMoves } from './app/moveEdit';
@@ -256,6 +258,8 @@ async function main(): Promise<void> {
   let shopScreen: import('./ui/shopScreen').ShopScreen | null = null;
   let pokemonListScreen: import('./ui/pokemonListScreen').PokemonListScreen | null = null;
   let explorationHub: import('./ui/explorationHub').ExplorationHub | null = null;
+  /** 훈련 > 연구소 (src/ui/labScreen.ts) */
+  let labScreen: import('./ui/labScreen').LabScreen | null = null;
   /** 훈련 팝업 */
   let trainingScreen: TrainingScreen | null = null;
   /** 아르바이트 팝업 */
@@ -498,6 +502,7 @@ async function main(): Promise<void> {
           if (menuId === 'shop' && label === '시설') void openShop('facility');
           if (menuId === 'outing' && label === '탐험') void openExploration();
           if (menuId === 'training' && label === '트레이닝') void openTraining();
+          if (menuId === 'training' && label === '연구소') void openLab();
           if (menuId === 'outing' && label === '아르바이트') void openPartTime();
           if (menuId === 'outing' && label === '카지노') void openCasino();
         },
@@ -513,6 +518,7 @@ async function main(): Promise<void> {
         // 목장이 다시 보일 때마다 오늘 경기 버튼/탭 잠금을 갱신하고, 월요일 뉴스를 띄운다.
         // 발동할 스토리가 있으면 그것이 먼저다 (뉴스·팝업은 스토리가 끝날 때까지 기다린다, 2026-10-25).
         onShown: () => {
+          refreshMenuLocks();
           void maybeStartStory();
           refreshMatchDay();
           scheduleWeeklyNews();
@@ -540,7 +546,7 @@ async function main(): Promise<void> {
       farm.setPlayerFacilities(facilityStateOf(nextCareer));
     }
     farm.show();
-    refreshExplorationLock();
+    refreshMenuLocks();
     if (created) warmHomeAssets(nextCareer, rosterByKey);
   }
 
@@ -695,7 +701,7 @@ async function main(): Promise<void> {
         console.warn('리그 CPU 시뮬레이션 또는 주간 뉴스를 만들지 못했습니다.', error);
       }
       activeCareer = next;
-      refreshExplorationLock();
+      refreshMenuLocks();
       farm?.setRanchAnimals(next.ranch?.animals ?? []);
       // 알이 부화했거나 탐험에서 돌아왔으면 목장 포켓몬을 다시 세운다 (탐험 중에는 목장에 없다, 2026-10-26)
       if (hatcheryHatches.length > 0 || explorationReturn) farm?.refreshPartners(partyMons(next, rosterByKey));
@@ -722,6 +728,16 @@ async function main(): Promise<void> {
     const portrait = career.player.portrait;
     if (portrait) return `${ASSET_BASE}ui/character/${portrait}-portrait.png`;
     return profile?.avatarUrl ?? null;
+  }
+
+  /** 다전제 기록(결과 + 판마다 내 출전 id) → CPU 스쿼드 조정용 기록 (내 출전 포켓몬의 지금 종) */
+  function seriesHistory(career: CareerSaveV1, results: SeriesResult[], teams: string[][]): SeriesGame[] {
+    return results.map((result, index) => ({
+      result,
+      playerSpecies: (teams[index] ?? [])
+        .map((id) => career.owned.find((mon) => mon.id === id)?.speciesKey)
+        .filter((key): key is string => Boolean(key)),
+    }));
   }
 
   /** 세이브 → 목장 시설 (설치한 울타리 · 가방의 크기별 울타리 수, 2026-10-26) */
@@ -1106,7 +1122,15 @@ async function main(): Promise<void> {
     // 입원·탐험중·피로 100 은 경기에 못 나간다 (화면을 우회해도 막는다, 2026-10-26)
     const unready = selected.find((mon) => !canParticipate(mon));
     if (unready) throw new Error(`${unready.nickname || rosterByKey.get(unready.speciesKey)?.ko || '포켓몬'}은(는) ${participationBlockReason(unready) ?? '행동불가'}이라 출전할 수 없습니다.`);
-    const foes = friendly.friendlyFoes(plan, rosterByKey, {});
+    // CPU 는 이전 판에서 졌으면 내 출전 포켓몬을 보고 스쿼드를 다시 고른다 (2026-10-26, 알리지 않음)
+    const friendlyHistory = friendly.friendlySeries(current, current.player.season, plan.week);
+    const foeMembers = cpuSeriesSquad(
+      plan.members,
+      friendly.friendlyBattleMembers(plan),
+      seriesHistory(current, friendlyHistory.results, friendlyHistory.teams),
+      rosterByKey,
+    );
+    const foes = friendly.friendlyFoes(plan, rosterByKey, {}, foeMembers);
     if (foes.length === 0) throw new Error('상대 팀이 비어 있습니다.');
     const playerTeam: TeamPick = {
       members: selected.map((mon) => {
@@ -1362,7 +1386,15 @@ async function main(): Promise<void> {
       mega: 'select',
     };
     const foes: WildOpponent[] = [];
-    for (const member of plan.members.slice(0, 3)) {
+    // 1판은 로스터 앞 3마리, 그 뒤로는 CPU 가 진 판마다 내 출전 포켓몬을 보고 다시 고른다 (2026-10-26)
+    const finalHistory = finalSeries(current);
+    const finalMembers = cpuSeriesSquad(
+      plan.members,
+      plan.members.slice(0, 3),
+      seriesHistory(current, finalHistory.results, finalHistory.teams),
+      rosterByKey,
+    );
+    for (const member of finalMembers) {
       const entry = rosterByKey.get(member.species);
       if (!entry) continue;
       const owned = enemyOwned(member, entry, {});
@@ -2472,6 +2504,7 @@ async function main(): Promise<void> {
         shopScreen ||
         pokemonListScreen ||
         explorationHub ||
+        labScreen ||
         casinoLobby ||
         arenaScreen ||
         titleScreen ||
@@ -3347,6 +3380,37 @@ async function main(): Promise<void> {
     screen.show();
   }
 
+  /** 훈련 > 연구소: 돈을 내고 목장 포켓몬의 특성·성격을 무작위로 바꾼다 (턴을 쓰지 않는다, src/app/lab.ts) */
+  async function openLab(): Promise<void> {
+    const current = activeCareer;
+    const home = farm;
+    const store = activeStore;
+    if (!current || !home || !store || labScreen || anyScreenOpen()) return;
+    const [{ LabScreen: Screen }, lab] = await Promise.all([import('./ui/labScreen'), import('./app/lab')]);
+    if (labScreen || anyScreenOpen()) return;
+    home.setPaused(true);
+    const screen = new Screen({
+      career: current,
+      byKey: rosterByKey,
+      onUse: async (service, monId) => {
+        if (!activeCareer) throw new Error('세이브를 찾지 못했습니다.');
+        const result = lab.useLab(activeCareer, service, monId, rosterByKey);
+        if (!result) throw new Error('돈이 부족하거나 바꿀 수 없는 포켓몬입니다.');
+        activeCareer = result.career;
+        home.setHudState(hudStateOf(result.career));
+        home.refreshPartners(partyMons(result.career, rosterByKey));
+        await store.save(result.career);
+        return result;
+      },
+      onClose: () => {
+        labScreen = null;
+        if (!careerBattle && !resultScreen) home.setPaused(false);
+      },
+    });
+    labScreen = screen;
+    screen.show();
+  }
+
   /** 탐험: 외출 > 탐험. 한 번에 하나, 날짜가 바뀌면 귀환. */
   async function openExploration(): Promise<void> {
     const current = activeCareer;
@@ -3376,7 +3440,7 @@ async function main(): Promise<void> {
         activeCareer = next;
         home.refreshPartners(partyMons(next, rosterByKey));
         await store.save(next);
-        refreshExplorationLock();
+        refreshMenuLocks();
         emitStory('exploration-sent', kind);
         return next;
       },
@@ -3387,7 +3451,7 @@ async function main(): Promise<void> {
       },
       onClose: () => {
         explorationHub = null;
-        refreshExplorationLock();
+        refreshMenuLocks();
         if (!careerBattle && !resultScreen) home.setPaused(false);
       },
     });
@@ -3433,10 +3497,16 @@ async function main(): Promise<void> {
     }
   }
 
-  function refreshExplorationLock(): void {
+  /** 하위 메뉴 잠금: 탐험중이면 '탐험'(흐리게, 누르면 안내), 오늘 카지노를 이용했으면 '카지노'(흑백, 못 누름) */
+  function refreshMenuLocks(): void {
     farm?.setItemBlocked(
       '탐험',
       activeCareer?.exploration ? '탐험 중인 포켓몬이 돌아오면 다시 보낼 수 있습니다.' : '',
+    );
+    // 2026-10-26: 카지노는 하루 한 번 — 이용한 날은 칸 자체를 흑백으로 잠근다 (다음 날 풀린다)
+    farm?.setItemDisabled(
+      '카지노',
+      activeCareer && !canPlayCasinoToday(activeCareer.player) ? '카지노는 하루에 한 번만 이용할 수 있습니다. 내일 다시 오세요.' : '',
     );
   }
 
@@ -3549,8 +3619,10 @@ async function main(): Promise<void> {
       career: activeCareer,
       byKey: rosterByKey,
       onSave: async (next) => {
-        await store.save(next);
         activeCareer = next;
+        // 업그레이드를 사면 오른쪽 위 HUD 돈도 바로 바꾼다 (2026-10-26: 사기 전 돈으로 남던 문제)
+        home.setHudState(hudStateOf(next));
+        await store.save(next);
       },
       onClose: (outcome) => {
         trainingScreen = null;
@@ -3812,6 +3884,7 @@ async function main(): Promise<void> {
           : casino.startBet(activeCareer, bet);
         await store.save(started);
         activeCareer = started;
+        refreshMenuLocks();
         // 배틀을 세우지 못하면(그림 받기 실패 등) 판돈과 오늘 횟수를 돌려준다 (2026-10-26)
         const refund = async (): Promise<void> => {
           if (activeCareer !== started) return;

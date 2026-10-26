@@ -208,9 +208,11 @@ export function friendlyFoes(
   plan: FriendlyWeekPlan,
   byKey: Map<string, RosterEntry>,
   rules: Parameters<typeof enemyOwned>[2] = {},
+  /** 이번 판에 낼 3마리 (다전제에서 CPU 가 고친 스쿼드, src/app/cpuSeriesSquad.ts). 없으면 1판 규칙 */
+  members: LeagueMember[] = friendlyBattleMembers(plan),
 ): WildOpponent[] {
   const foes: WildOpponent[] = [];
-  for (const member of friendlyBattleMembers(plan)) {
+  for (const member of members) {
     const entry = byKey.get(member.species);
     if (!entry) continue;
     const owned = enemyOwned(member, entry, rules);

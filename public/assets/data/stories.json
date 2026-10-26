@@ -1376,12 +1376,11 @@
         ],
         "yearMin": 1,
         "yearMax": 1,
-        "dayMin": 1,
+        "dayMin": 3,
         "requires": [
           "tutorial-village"
         ],
-        "newsSeen": true,
-        "dayMax": 1,
+        "dayMax": 3,
         "weekdays": []
       },
       "steps": [
