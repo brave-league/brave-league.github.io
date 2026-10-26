@@ -153,7 +153,8 @@ export async function loadMaps(): Promise<void> {
     return;
   }
   list = file.maps.map((map) => ({ ...map, image: null }));
-  current = list.find((map) => map.key === savedMapKey()) ?? list[0];
+  // 기억해 둔 맵이 없으면 '기본' 맵 (가나다 첫 맵 '가을 낙엽숲'이 기본처럼 쓰이던 문제, 2026-10-26)
+  current = list.find((map) => map.key === savedMapKey()) ?? list.find((map) => map.key === '기본') ?? list[0];
   // 첫 화면(선택 화면 배경)에 바로 보여야 하는 그림은 지금 맵 하나뿐이다.
   await ensureMapImage(current);
 }

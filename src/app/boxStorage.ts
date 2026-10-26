@@ -79,6 +79,10 @@ export function moveMon(career: CareerSaveV1, from: BoxSpot, to: BoxSpot): MoveR
     (from.area === 'ranch' || (to.area === 'box' && from.box === to.box));
   if (same) return { career };
   const capacity = ranchCapacity(career.player.rank);
+  // 탐험중·입원중인 포켓몬은 박스에 넣을 수 없다 (목장 → 박스, 맞바꾸기 포함, 2026-10-26)
+  const toBox = from.area === 'ranch' && to.area === 'box' ? moving : from.area === 'box' && to.area === 'ranch' ? target : '';
+  const busy = toBox ? boxBlockReason(career, toBox) : null;
+  if (busy) return { career, error: busy };
 
   if (from.area === 'ranch' && to.area === 'ranch') {
     if (target) {
@@ -112,6 +116,15 @@ export function moveMon(career: CareerSaveV1, from: BoxSpot, to: BoxSpot): MoveR
   }
   const next = { ...career, party };
   return { career: withUpdatedAt({ ...next, boxes: normalizeBoxes({ ...next, boxes }) }) };
+}
+
+/** 박스에 넣을 수 없는 까닭 (탐험중·입원중), 넣을 수 있으면 null */
+export function boxBlockReason(career: CareerSaveV1, id: string): string | null {
+  const mon = career.owned.find((entry) => entry.id === id);
+  if (!mon) return null;
+  if (mon.exploring || career.exploration?.monId === id) return '탐험중인 포켓몬은 박스에 넣을 수 없습니다';
+  if ((mon.hospitalTurns ?? 0) > 0) return '입원중인 포켓몬은 박스에 넣을 수 없습니다';
+  return null;
 }
 
 /** 이 포켓몬이 어디 있는지 (없으면 null) */

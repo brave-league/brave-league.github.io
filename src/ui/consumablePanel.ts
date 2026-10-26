@@ -137,7 +137,10 @@ export class ConsumablePanel {
       img.alt = '';
       img.draggable = false;
       const text = el('span', 'consumable-target-text');
-      text.append(el('strong', '', mon.nickname || entry.ko));
+      // 이름 옆에 레벨 (2026-10-26)
+      const nameLine = el('strong', '', mon.nickname || entry.ko);
+      nameLine.append(el('span', 'consumable-target-level', ` Lv.${mon.level}`));
+      text.append(nameLine);
       if (this.options.itemId === 'milk') {
         const fatigue = Math.max(0, Math.floor(mon.fatigue) || 0);
         text.append(el('span', '', `피로도 ${fatigue}`));
@@ -148,7 +151,7 @@ export class ConsumablePanel {
         row.disabled = friendship >= 255;
       } else if (isExpCandy(this.options.itemId)) {
         const capped = atExpCap(this.options.career, entry, mon);
-        text.append(el('span', '', capped ? `Lv.${mon.level} · 레벨 제한` : `Lv.${mon.level}`));
+        text.append(el('span', '', capped ? '레벨 제한에 닿음' : '경험치를 받을 수 있음'));
         row.disabled = capped;
       } else {
         const moves = tmMovesFor(entry, mon);

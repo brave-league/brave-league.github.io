@@ -24,6 +24,11 @@ export interface MatchDayInfo {
 
 /** 경기일 낮/황혼에 잠기는 스카이 메뉴 (턴을 쓰는 행동들) */
 export const MATCH_BLOCKED_MENUS = ['training', 'battle', 'outing'] as const;
+/**
+ * 경기일에 잠그는, 잠기지 않은 탭 안의 '턴을 쓰는' 하위 항목 (2026-10-26 사용자 지시).
+ * 포켓몬센터 회복은 1턴을 쓴다 (훈련·배틀·외출은 탭째로 잠긴다).
+ */
+export const MATCH_BLOCKED_ITEMS = ['포켓몬센터'] as const;
 /** 일요일 휴일에는 배틀과 외출을 잠근다 (2026-10-25) */
 export const HOLIDAY_BLOCKED_MENUS = ['battle', 'outing'] as const;
 

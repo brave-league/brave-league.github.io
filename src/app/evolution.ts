@@ -25,15 +25,60 @@ const LINKING_CORD_EVOLUTIONS: Record<string, string> = {
   haunter: 'gengar',
 };
 
-function linkingCordTarget(
+/**
+ * 진화의 돌 등 '지니면 진화'하는 도구 (2026-10-26 사용자 보고: 도구를 지녀도 진화 표시가 안 뜸).
+ * 도구 id → { 진화 전 dataId: 진화 후 dataId }. 성별 조건은 ITEM_EVOLUTION_GENDER 에.
+ * 진화하면 지닌 도구를 소모한다 (연결의끈과 같다). 레벨 조건은 없다.
+ */
+const ITEM_EVOLUTIONS: Record<string, Record<string, string>> = {
+  linkingcord: LINKING_CORD_EVOLUTIONS,
+  thunderstone: { pikachu: 'raichu', eevee: 'jolteon', eelektrik: 'eelektross', charjabug: 'vikavolt', tadbulb: 'bellibolt' },
+  firestone: { vulpix: 'ninetales', growlithe: 'arcanine', eevee: 'flareon', pansear: 'simisear', capsakid: 'scovillain' },
+  waterstone: { poliwhirl: 'poliwrath', shellder: 'cloyster', staryu: 'starmie', eevee: 'vaporeon', lombre: 'ludicolo', panpour: 'simipour' },
+  leafstone: { gloom: 'vileplume', weepinbell: 'victreebel', exeggcute: 'exeggutor', nuzleaf: 'shiftry', pansage: 'simisage', eevee: 'leafeon' },
+  moonstone: { nidorina: 'nidoqueen', nidorino: 'nidoking', clefairy: 'clefable', jigglypuff: 'wigglytuff', skitty: 'delcatty', munna: 'musharna' },
+  sunstone: { gloom: 'bellossom', sunkern: 'sunflora', cottonee: 'whimsicott', petilil: 'lilligant', helioptile: 'heliolisk' },
+  shinystone: { togetic: 'togekiss', roselia: 'roserade', minccino: 'cinccino', floette: 'florges' },
+  duskstone: { murkrow: 'honchkrow', misdreavus: 'mismagius', lampent: 'chandelure', doublade: 'aegislash' },
+  dawnstone: { kirlia: 'gallade', snorunt: 'froslass' },
+  icestone: { sandshrewalola: 'sandslashalola', vulpixalola: 'ninetalesalola', eevee: 'glaceon', darumakagalar: 'darmanitangalar', cetoddle: 'cetitan', crabrawler: 'crabominable' },
+  ovalstone: { happiny: 'chansey' },
+  prismscale: { feebas: 'milotic' },
+  sweetapple: { applin: 'appletun' },
+  tartapple: { applin: 'flapple' },
+  syrupyapple: { applin: 'dipplin' },
+  crackedpot: { sinistea: 'polteageist' },
+  chippedpot: { sinistea: 'polteageist' },
+  unremarkableteacup: { poltchageist: 'sinistcha' },
+  masterpieceteacup: { poltchageist: 'sinistcha' },
+  metalalloy: { duraludon: 'archaludon' },
+  auspiciousarmor: { charcadet: 'armarouge' },
+  maliciousarmor: { charcadet: 'ceruledge' },
+};
+/** 도구 진화의 성별 조건 (도구:진화 전 → 성별) */
+const ITEM_EVOLUTION_GENDER: Record<string, 'male' | 'female'> = {
+  'dawnstone:kirlia': 'male',
+  'dawnstone:snorunt': 'female',
+};
+
+/** 지닌 도구로 진화할 종 (없으면 null) */
+function itemEvolutionTarget(
   entry: RosterEntry,
   mon: OwnedPokemon,
   byKey: Map<string, RosterEntry>,
 ): RosterEntry | null {
-  if (mon.item !== 'linkingcord') return null;
-  const targetDataId = LINKING_CORD_EVOLUTIONS[entry.dataId ?? ''];
+  if (!mon.item) return null;
+  const from = entry.dataId ?? '';
+  const targetDataId = ITEM_EVOLUTIONS[mon.item]?.[from];
   if (!targetDataId) return null;
+  const gender = ITEM_EVOLUTION_GENDER[`${mon.item}:${from}`];
+  if (gender && mon.gender !== gender) return null;
   return [...byKey.values()].find((candidate) => candidate.dataId === targetDataId && candidate.available) ?? null;
+}
+
+/** 이 도구를 지니면 진화하는 종이 있는 도구인가 */
+export function isItemEvolutionItem(itemId: string | null | undefined): boolean {
+  return Boolean(itemId && ITEM_EVOLUTIONS[itemId]);
 }
 
 /**
@@ -47,8 +92,8 @@ export function evolutionTarget(
   mon: OwnedPokemon,
   byKey: Map<string, RosterEntry>,
 ): RosterEntry | null {
-  const cordTarget = linkingCordTarget(entry, mon, byKey);
-  if (cordTarget) return cordTarget;
+  const itemTarget = itemEvolutionTarget(entry, mon, byKey);
+  if (itemTarget) return itemTarget;
   const options = expProfileOf(entry).evo ?? [];
   if (options.length === 0) return null;
   let stats: ReturnType<typeof ownedStats> | null = null;
@@ -148,7 +193,7 @@ export function evolveOwned(
   const from = source ? byKey.get(source.speciesKey) : undefined;
   if (!source || !from) return null;
   const before = normalizeOwned(source, from);
-  const cordTarget = linkingCordTarget(from, before, byKey);
+  const itemTarget = itemEvolutionTarget(from, before, byKey);
   const to = evolutionTarget(from, before, byKey);
   if (!to) return null;
 
@@ -161,8 +206,8 @@ export function evolveOwned(
       speciesKey: to.key,
       formKey: undefined,
       ability,
-      // 연결의끈으로 진화하면 끈을 소모한다.
-      ...(cordTarget ? { item: null } : {}),
+      // 도구(연결의끈·진화의 돌 등)로 진화하면 그 도구를 소모한다.
+      ...(itemTarget ? { item: null } : {}),
     },
     to,
   );

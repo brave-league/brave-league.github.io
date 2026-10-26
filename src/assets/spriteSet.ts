@@ -59,13 +59,30 @@ export interface SpriteSet {
   faintStyle: FaintStyle;
 }
 
-export function loadImage(path: string): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
-    const image = new Image();
-    image.onload = () => resolve(image);
-    image.onerror = () => reject(new Error(`이미지 로드 실패: ${path}`));
-    image.src = ASSET_BASE + path;
-  });
+/**
+ * 그림 하나를 받는다. 잠깐 끊긴 네트워크로 배틀이 '이미지 로드 실패'로 멈추지 않게
+ * 실패하면 잠깐 쉬고 캐시를 피해 두 번 더 받아 본다 (2026-10-26, 카지노 투기장에서 보고됨).
+ * 부르는 곳은 늘 있는 파일(AnimData 의 시트·맵 그림)만 부르므로 재시도가 헛걸음이 되지 않는다.
+ */
+export async function loadImage(path: string): Promise<HTMLImageElement> {
+  const once = (src: string): Promise<HTMLImageElement> =>
+    new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = () => reject(new Error(`이미지 로드 실패: ${path}`));
+      image.src = src;
+    });
+  let lastError: unknown = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const bust = attempt === 0 ? '' : `${path.includes('?') ? '&' : '?'}r=${Date.now()}`;
+      return await once(ASSET_BASE + path + bust);
+    } catch (error) {
+      lastError = error;
+      if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 300 * (attempt + 1)));
+    }
+  }
+  throw lastError;
 }
 
 /** Shadow 시트에서 프레임마다 그림자 마커의 중심을 구한다. */

@@ -24,8 +24,10 @@ export const FRIENDLY_DROPS = [10, 5, 0] as const;
 export const FRIENDLY_WIN_GOLD = 1000;
 export const FRIENDLY_SQUAD_SIZE = 6;
 export const FRIENDLY_TEAM_SIZE = 3;
-/** 6마리를 다 채우지 않아도 3마리부터 스쿼드 확정 가능 (2026-10-22 사용자 지시) */
-export const FRIENDLY_SQUAD_MIN = FRIENDLY_TEAM_SIZE;
+/** 6마리를 다 채우지 않아도 확정 가능. 2026-10-26 사용자 지시: 1마리만 내보내는 경기도 가능 → 스쿼드도 1마리부터 */
+export const FRIENDLY_SQUAD_MIN = 1;
+/** 경기에 내보낼 수 있는 최소 마리 (튜토리얼 시험은 화면에서 3마리를 요구한다) */
+export const FRIENDLY_TEAM_MIN = 1;
 
 export { friendlyStatus, friendlyStatusText, type FriendlyStatus } from './matchDay';
 export type { FriendlyStatusKind } from './matchDay';

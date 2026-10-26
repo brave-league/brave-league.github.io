@@ -66,3 +66,7 @@
 .sky-dialog-actions .is-no {
   color: #5a6a8c;
 }
+
+/* 알림창 아이콘 (2026-10-26) */
+.sky-dialog-icon { display: grid; place-items: center; margin-bottom: 6px; }
+.sky-dialog-icon img { width: 56px; height: 56px; object-fit: contain; image-rendering: pixelated; }

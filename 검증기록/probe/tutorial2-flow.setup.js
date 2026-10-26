@@ -260,7 +260,10 @@
   document.querySelectorAll('.sky-mon-card').forEach((card) => card.click());
   await wait(300);
   document.querySelector('.sky-scene-backdrop [data-action="start"]')?.click();
+  info.freeStartFound = Boolean(document.querySelector('.sky-scene-backdrop [data-action="start"]'));
   const freeResult = await finishBattle('[data-action="confirm"]');
+  info.freeResultFound = Boolean(freeResult);
+  info.freeError = document.querySelector('.sky-scene-error, .sky-error, [class*="error"]')?.textContent ?? '';
   freeResult?.click();
   await until(dialog, 20000);
   checks.freeBattleNight = career().player.period === '밤';

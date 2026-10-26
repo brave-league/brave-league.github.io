@@ -76,9 +76,9 @@ import { MoveDemo } from './ui/moveDemo';
 import { MoveLearnPanel } from './ui/moveLearnPanel';
 import { EvolvePanel } from './ui/evolvePanel';
 import { evolutionTarget, evolveOwned, snoozeNotice } from './app/evolution';
-import { applyActionFatigue, canParticipate, injuryHpScale, injuryStages } from './app/fatigue';
+import { applyActionFatigue, canParticipate, injuryHpScale, injuryStages, participationBlockReason } from './app/fatigue';
 import { battleExpMultiplier, battleFatigueCost, battleGroupUnlocked } from './app/battleUpgrades';
-import { buyInventoryItem, equipInventoryItem, sellInventoryItem } from './app/inventory';
+import { buyInventoryItem, equipInventoryItem, sellInventoryItem, unequipItem } from './app/inventory';
 import { toggleFavorite } from './app/favorites';
 import { setOwnedMoves } from './app/moveEdit';
 import { setOwnedTactics } from './app/tacticsEdit';
@@ -109,7 +109,7 @@ import { loadingCurtainState, preloadLoadingCurtain, runTransition } from './ui/
 import { bootLoadingFailed, hideBootLoading, setBootStatus } from './ui/bootLoading';
 import { MovePanel } from './ui/movePanel';
 import type { DevHomeScreen } from './ui/devHomeScreen';
-import { HOLIDAY_BLOCKED_MENUS, MATCH_BLOCKED_MENUS, advanceToEvening, friendlyMatchInfo, isHoliday } from './app/matchDay';
+import { HOLIDAY_BLOCKED_MENUS, MATCH_BLOCKED_ITEMS, MATCH_BLOCKED_MENUS, advanceToEvening, friendlyMatchInfo, isHoliday } from './app/matchDay';
 import { ensureLeagueSeason, LEAGUE_MATCH_DAYS } from './app/leagueFixtures';
 import { simulateCpuDay } from './app/leagueSim';
 import {
@@ -452,6 +452,11 @@ async function main(): Promise<void> {
             farm?.showMatchNotice(true);
             return;
           }
+          // 경기일(친선전·결승) 낮/황혼에는 턴을 쓰는 하위 항목도 막는다 (2026-10-26)
+          if (activeCareer && isMatchDayNow(activeCareer) && (MATCH_BLOCKED_ITEMS as readonly string[]).includes(label)) {
+            farm?.showMatchNotice();
+            return;
+          }
           if (menuId === 'battle') void openBattleHub();
           if (menuId === 'manage' && label === '순위표') void openStandings();
           if (menuId === 'manage' && label === '뉴스') void openNewsArchive();
@@ -543,10 +548,17 @@ async function main(): Promise<void> {
    * 경기일(친선전) 낮/황혼: 오른쪽 아래 경기 버튼을 띄우고 훈련·배틀·외출 탭을 잠근다.
    * 저녁/완료/비경기일에는 버튼을 숨기고 탭을 푼다.
    */
+  /** 지금이 경기를 해야 하는 때인가 (친선전 낮/황혼 · 결승 준비) */
+  function isMatchDayNow(career: CareerSaveV1): boolean {
+    return !storyRunning && (Boolean(finalReady(career)) || Boolean(friendlyMatchInfo(career)));
+  }
+
   function refreshMatchDay(): void {
     const career = activeCareer;
     const home = farm;
     if (!career || !home) return;
+    const itemLock = isMatchDayNow(career) ? '오늘은 경기가 있어 턴을 쓰는 활동을 할 수 없습니다.' : '';
+    for (const label of MATCH_BLOCKED_ITEMS) home.setItemBlocked(label, itemLock);
     // 스토리 중에는 경기 버튼을 숨기고 탭 잠금도 풀어 둔다 (스토리 가이드가 입력을 따로 막는다).
     if (storyRunning) {
       home.setMenuBlocked([]);
@@ -859,10 +871,9 @@ async function main(): Promise<void> {
     if (resultScreen || !activeCareer) return;
     const before = activeCareer;
     const title = await import('./app/titleMatch');
-    if (titleMapRestore) {
-      chooseMap(titleMapRestore);
-      titleMapRestore = null;
-    }
+    // 원래 맵으로 되돌리는 일은 결과 창을 닫고 화면이 가려진 뒤에 한다 (결과 창 뒤로 맵이 바뀌어 보이던 문제, 2026-10-26)
+    const mapRestore = titleMapRestore;
+    titleMapRestore = null;
     const winner = game?.winnerSide ?? null;
     const won = winner === 0;
     const outcome = title.titleOutcome(activeCareer, match, won);
@@ -906,6 +917,7 @@ async function main(): Promise<void> {
         const after = activeCareer;
         void sound.playBgm('home');
         await advanceDayTransition(before, after, store, () => {
+          if (mapRestore) chooseMap(mapRestore);
           careerBattle = false;
           game = null;
           fx.reset();
@@ -1031,19 +1043,23 @@ async function main(): Promise<void> {
     if (status.kind !== 'today') throw new Error(friendly.friendlyStatusText(status));
     const party = partyMons(current, rosterByKey);
     const squad = friendly.friendlySquad(current, party);
-    if (squad.length < friendly.FRIENDLY_SQUAD_MIN) throw new Error('친선전 스쿼드 3마리를 먼저 골라 주십시오.');
+    if (squad.length < friendly.FRIENDLY_SQUAD_MIN) throw new Error('친선전 스쿼드를 먼저 골라 주십시오.');
     const squadIds = new Set(squad.map((mon) => mon.id));
     if (
-      ids.length !== friendly.FRIENDLY_TEAM_SIZE ||
+      ids.length < friendly.FRIENDLY_TEAM_MIN ||
+      ids.length > friendly.FRIENDLY_TEAM_SIZE ||
       new Set(ids).size !== ids.length ||
       ids.some((id) => !squadIds.has(id))
     ) {
-      throw new Error('친선전 스쿼드에서 3마리를 골라 주십시오.');
+      throw new Error(`친선전 스쿼드에서 ${friendly.FRIENDLY_TEAM_MIN}~${friendly.FRIENDLY_TEAM_SIZE}마리를 골라 주십시오.`);
     }
     const selected = ids
       .map((id) => current.owned.find((mon) => mon.id === id))
       .filter((mon): mon is OwnedPokemon => Boolean(mon));
-    if (selected.length !== friendly.FRIENDLY_TEAM_SIZE) throw new Error('출전할 포켓몬을 찾지 못했습니다.');
+    if (selected.length !== ids.length) throw new Error('출전할 포켓몬을 찾지 못했습니다.');
+    // 입원·탐험중·피로 100 은 경기에 못 나간다 (화면을 우회해도 막는다, 2026-10-26)
+    const unready = selected.find((mon) => !canParticipate(mon));
+    if (unready) throw new Error(`${unready.nickname || rosterByKey.get(unready.speciesKey)?.ko || '포켓몬'}은(는) ${participationBlockReason(unready) ?? '행동불가'}이라 출전할 수 없습니다.`);
     const foes = friendly.friendlyFoes(plan, rosterByKey, {});
     if (foes.length === 0) throw new Error('상대 팀이 비어 있습니다.');
     const playerTeam: TeamPick = {
@@ -1265,13 +1281,15 @@ async function main(): Promise<void> {
     if (!final) throw new Error('지금은 결승전을 치를 수 없습니다.');
     const party = partyMons(current, rosterByKey);
     const squadIds = new Set(finalSquad(current, party));
-    if (ids.length !== 3 || ids.some((id) => !squadIds.has(id))) {
-      throw new Error('결승에 출전할 3마리를 골라 주십시오.');
+    if (ids.length < 1 || ids.length > 3 || new Set(ids).size !== ids.length || ids.some((id) => !squadIds.has(id))) {
+      throw new Error('결승에 출전할 1~3마리를 골라 주십시오.');
     }
     const selected = ids
       .map((id) => current.owned.find((mon) => mon.id === id))
       .filter((mon): mon is import('./shared/types').OwnedPokemon => Boolean(mon));
-    if (selected.length !== 3) throw new Error('출전할 포켓몬을 찾지 못했습니다.');
+    if (selected.length !== ids.length) throw new Error('출전할 포켓몬을 찾지 못했습니다.');
+    const unreadyFinal = selected.find((mon) => !canParticipate(mon));
+    if (unreadyFinal) throw new Error(`${unreadyFinal.nickname || rosterByKey.get(unreadyFinal.speciesKey)?.ko || '포켓몬'}은(는) ${participationBlockReason(unreadyFinal) ?? '행동불가'}이라 출전할 수 없습니다.`);
     const title = await import('./app/titleMatch');
     const playerTeam: TeamPick = {
       members: selected.map((mon) => {
@@ -2196,12 +2214,15 @@ async function main(): Promise<void> {
     log: (message) => console.warn(`[스토리] ${message}`),
   };
 
+  /** 일정 창을 여는 중 (불러오는 사이 두 번 눌러 창이 두 개 뜨고, 한쪽 [나가기]가 안 먹던 문제, 2026-10-26) */
+  let scheduleOpening = false;
   async function openSchedule(): Promise<void> {
     const current = activeCareer;
     const home = farm;
     if (
       !current ||
       !home ||
+      scheduleOpening ||
       scheduleScreen ||
       friendlyScreen ||
       battleLobby ||
@@ -2216,6 +2237,7 @@ async function main(): Promise<void> {
       return;
     }
     home.setPaused(true);
+    scheduleOpening = true;
     try {
       // 로딩 막을 쓰지 않고 바로 팝업을 띄운다 (2026-10-22 사용자 지시).
       // 봄·가을 친선전 상대 이름만 리그 데이터가 준비돼 있으면 바로 넣고, 없으면 뒤에서 채운다.
@@ -2227,10 +2249,11 @@ async function main(): Promise<void> {
         plans = friendly.friendlySchedule(current, leagueSettingsValue, rosterByKey);
       }
       const { ScheduleScreen } = await import('./ui/scheduleScreen');
-      const screen = new ScheduleScreen({
+      const screen: import('./ui/scheduleScreen').ScheduleScreen = new ScheduleScreen({
         career: current,
         events: schedule.seasonEvents(current, plans),
-        onExit: () => leaveSchedule(),
+        // 누른 그 창을 닫는다 (기록된 창이 달라도 닫히게)
+        onExit: () => leaveSchedule(screen),
       });
       scheduleScreen = screen;
       screen.show();
@@ -2246,13 +2269,14 @@ async function main(): Promise<void> {
     } catch (error) {
       home.setPaused(false);
       console.error('일정 화면을 열지 못했습니다', error);
+    } finally {
+      scheduleOpening = false;
     }
   }
 
-  function leaveSchedule(): void {
+  function leaveSchedule(screen: import('./ui/scheduleScreen').ScheduleScreen | null = scheduleScreen): void {
     const home = farm;
-    const screen = scheduleScreen;
-    scheduleScreen = null;
+    if (screen === scheduleScreen) scheduleScreen = null;
     screen?.close();
     home?.setPaused(false);
   }
@@ -2870,13 +2894,13 @@ async function main(): Promise<void> {
           saved = true;
         }
         // 날짜가 바뀌었으면 전환 연출 + CPU 리그 시뮬, 아니면 기존 로딩 막 뒤에서 목장 복귀
-        if (freeBattleMapRestore) {
-          chooseMap(freeBattleMapRestore);
-          freeBattleMapRestore = null;
-        }
+        // 원래 맵으로 되돌리기는 막이 덮인 뒤에 (결과 창 뒤로 맵이 바뀌어 보이던 문제, 2026-10-26)
+        const mapRestore = freeBattleMapRestore;
+        freeBattleMapRestore = null;
         const after = activeCareer;
         void sound.playBgm('home');
         await advanceDayTransition(snapshot, after, store, () => {
+          if (mapRestore) chooseMap(mapRestore);
           careerBattle = false;
           game = null;
           fx.reset();
@@ -3173,6 +3197,15 @@ async function main(): Promise<void> {
         if (!activeCareer) throw new Error('세이브를 찾지 못했습니다.');
         const next = equipInventoryItem(activeCareer, itemId, monId);
         if (!next) throw new Error('도구를 건네지 못했습니다.');
+        activeCareer = next;
+        home.refreshPartners(partyMons(next, rosterByKey));
+        await store.save(next);
+        return next;
+      },
+      onUnequip: async (monId) => {
+        if (!activeCareer) throw new Error('세이브를 찾지 못했습니다.');
+        const next = unequipItem(activeCareer, monId);
+        if (!next) throw new Error('지닌 도구가 없습니다.');
         activeCareer = next;
         home.refreshPartners(partyMons(next, rosterByKey));
         await store.save(next);
@@ -3616,11 +3649,18 @@ async function main(): Promise<void> {
         if (!casino.canPlayToday(activeCareer.player)) throw new Error('오늘은 이미 참여했습니다.');
         // 판돈을 빼고 오늘 횟수를 쓴 세이브를 먼저 저장한다 (관전 중에 꺼도 횟수는 쓴 것)
         // 대신 내 주는 판이면 판돈만큼 먼저 받은 셈으로 쳐서 가진 돈은 그대로, 오늘 횟수만 쓴다
+        const beforeBet = activeCareer;
         const started = sponsor
           ? casino.startBet({ ...activeCareer, player: { ...activeCareer.player, money: activeCareer.player.money + bet } }, bet)
           : casino.startBet(activeCareer, bet);
         await store.save(started);
         activeCareer = started;
+        // 배틀을 세우지 못하면(그림 받기 실패 등) 판돈과 오늘 횟수를 돌려준다 (2026-10-26)
+        const refund = async (): Promise<void> => {
+          if (activeCareer !== started) return;
+          activeCareer = beforeBet;
+          await store.save(beforeBet).catch(() => undefined);
+        };
         await battleReady;
         careerBattle = true;
         void sound.playBgm('arena-battle');
@@ -3633,7 +3673,9 @@ async function main(): Promise<void> {
           });
         } catch (error) {
           careerBattle = false;
-          throw error;
+          await refund();
+          void sound.playBgm('arena');
+          throw new Error(`배틀을 준비하지 못해 판돈을 돌려드렸습니다. 다시 시도해 주세요. (${error instanceof Error ? error.message : String(error)})`);
         }
       },
     });

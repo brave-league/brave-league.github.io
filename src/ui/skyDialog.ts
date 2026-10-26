@@ -72,3 +72,53 @@ export function confirmSky(
     yes.focus({ preventScroll: true });
   });
 }
+
+/**
+ * 확인 버튼 하나짜리 알림창 (2026-10-26: 가방 소모품 사용 결과).
+ * Esc·Enter·바깥 클릭·확인 모두 닫는다. icon 을 주면 글 위에 그린다.
+ */
+export function alertSky(
+  message: string,
+  parent: HTMLElement = document.body,
+  options: { label?: string; icon?: HTMLElement } = {},
+): Promise<void> {
+  return new Promise((resolve) => {
+    const backdrop = el('div', 'sky-dialog-backdrop');
+    useSkyArt(backdrop);
+    const dialog = el('div', 'sky-dialog is-alert');
+    dialog.setAttribute('role', 'alertdialog');
+    dialog.setAttribute('aria-modal', 'true');
+    if (options.icon) {
+      const icon = el('div', 'sky-dialog-icon');
+      icon.append(options.icon);
+      dialog.append(icon);
+    }
+    const ok = skyButton(options.label ?? '확인', 'is-yes');
+    ok.dataset.answer = 'ok';
+    const actions = el('div', 'sky-dialog-actions');
+    actions.append(ok);
+    dialog.append(el('p', 'sky-dialog-message', message), actions);
+    backdrop.append(dialog);
+    let settled = false;
+    const finish = (): void => {
+      if (settled) return;
+      settled = true;
+      window.removeEventListener('keydown', onKey, true);
+      backdrop.remove();
+      resolve();
+    };
+    const onKey = (event: KeyboardEvent): void => {
+      if (event.code !== 'Escape' && event.code !== 'Enter') return;
+      event.preventDefault();
+      event.stopPropagation();
+      finish();
+    };
+    ok.addEventListener('click', finish);
+    backdrop.addEventListener('pointerdown', (event) => {
+      if (event.target === backdrop) finish();
+    });
+    window.addEventListener('keydown', onKey, true);
+    parent.append(backdrop);
+    ok.focus({ preventScroll: true });
+  });
+}

@@ -1,6 +1,7 @@
 // 플레이어 가방 (2026-10-24). 지닌 도구와 별개로, 상점에서 산 아이템을 id별 개수로 보관한다.
 import type { CareerSaveV1 } from '../shared/types';
 import { withUpdatedAt } from './career';
+import { isItemEvolutionItem, withNotice } from './evolution';
 
 export interface InventoryEntry {
   id: string;
@@ -73,10 +74,25 @@ export function equipInventoryItem(career: CareerSaveV1, itemId: string, monId: 
   if (!mon) return null;
   if (mon.item === itemId) return career;
   let next = removeInventory(career, itemId);
-  const owned = next.owned.map((entry) => (entry.id === monId ? { ...entry, item: itemId } : entry));
+  // 진화 도구를 건네면 진화 알림(별)을 새로 띄운다 ('나중에'로 미뤄 둔 것도 풀린다, 2026-10-26)
+  const owned = next.owned.map((entry) =>
+    entry.id === monId
+      ? isItemEvolutionItem(itemId)
+        ? withNotice({ ...entry, item: itemId }, 'evolve')
+        : { ...entry, item: itemId }
+      : entry,
+  );
   next = { ...next, owned };
   if (mon.item) next = addInventory(next, mon.item);
   return withUpdatedAt(next);
+}
+
+/** 지닌 도구를 빼서 가방에 돌려놓는다 (2026-10-26). 지닌 도구가 없으면 null. */
+export function unequipItem(career: CareerSaveV1, monId: string): CareerSaveV1 | null {
+  const mon = career.owned.find((entry) => entry.id === monId);
+  if (!mon?.item) return null;
+  const owned = career.owned.map((entry) => (entry.id === monId ? { ...entry, item: null } : entry));
+  return withUpdatedAt(addInventory({ ...career, owned }, mon.item));
 }
 
 /** 가방 최신순 인덱스 (없는 id는 뒤). */

@@ -75,6 +75,7 @@
 .consumable-target-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .consumable-target-text strong { color: #1b2447; font-size: 19px; }
 .consumable-target-text span { color: #7b6b52; font-family: var(--font-text); font-size: 13px; }
+.consumable-target-text strong .consumable-target-level { color: #3a4d7a; font-family: var(--font-ui); font-size: 15px; font-weight: 800; }
 .consumable-move {
   display: flex;
   align-items: center;

@@ -10,6 +10,7 @@ import { ASSET_BASE, portraitUrl, type RosterEntry } from '../assets/roster';
 import {
   FRIENDLY_SQUAD_MIN,
   FRIENDLY_SQUAD_SIZE,
+  FRIENDLY_TEAM_MIN,
   FRIENDLY_TEAM_SIZE,
   friendlyStatusText,
   type FriendlyGameResult,
@@ -241,7 +242,7 @@ export class FriendlyScreen {
     instruction.append(
       document.createTextNode('싸울 포켓몬을 '),
       el('br', ''),
-      el('b', '', '3마리'),
+      el('b', '', this.minPick >= FRIENDLY_TEAM_SIZE ? `${FRIENDLY_TEAM_SIZE}마리` : `${this.minPick}~${FRIENDLY_TEAM_SIZE}마리`),
       document.createTextNode(' 선택해 주십시오.'),
     );
     // 2026-10-25 사용자 지시: 출전 가능하다는 성공 문구는 뺀다. 못 하는 이유는 그대로 보여 준다.
@@ -451,7 +452,8 @@ export class FriendlyScreen {
     const center = el('div', 'friendly-foot-center');
     const start = el('button', 'friendly-start', this.busy ? '준비 중…' : `출전 (${this.selected.length} / ${FRIENDLY_TEAM_SIZE})`);
     start.type = 'button';
-    start.disabled = this.busy || this.options.status.kind !== 'today' || this.selected.length !== FRIENDLY_TEAM_SIZE;
+    start.disabled =
+      this.busy || this.options.status.kind !== 'today' || this.selected.length < this.minPick || this.selected.length > FRIENDLY_TEAM_SIZE;
     start.addEventListener('click', () => void this.startBattle());
     center.append(start);
 
@@ -469,6 +471,19 @@ export class FriendlyScreen {
     return bar;
   }
 
+  /** 출전 최소 마리: 보통 1마리, 튜토리얼 시험은 3마리 (2026-10-26) */
+  private get minPick(): number {
+    return this.options.tutorial ? FRIENDLY_TEAM_SIZE : FRIENDLY_TEAM_MIN;
+  }
+
+  /** 지금 고른 포켓몬 중 실제로 나갈 수 있는 것만 (입원·탐험·피로 100 은 빠진다) */
+  private readyPicks(): string[] {
+    return this.selected.filter((id) => {
+      const mon = this.squad.find((other) => other.id === id);
+      return Boolean(mon && canParticipate(mon));
+    });
+  }
+
   private async startBattle(): Promise<void> {
     if (this.busy) return;
     if (this.options.status.kind !== 'today') {
@@ -476,8 +491,10 @@ export class FriendlyScreen {
       this.render();
       return;
     }
-    if (this.selected.length !== FRIENDLY_TEAM_SIZE) {
-      this.error = '출전할 3마리를 골라 주십시오.';
+    const picks = this.readyPicks();
+    if (picks.length !== this.selected.length || picks.length < this.minPick || picks.length > FRIENDLY_TEAM_SIZE) {
+      this.selected = picks;
+      this.error = this.minPick > 1 ? `출전할 ${this.minPick}마리를 골라 주십시오.` : '출전할 포켓몬을 1마리 이상 골라 주십시오.';
       this.render();
       return;
     }
@@ -485,7 +502,7 @@ export class FriendlyScreen {
     this.error = '';
     this.render();
     try {
-      await this.options.onStart([...this.selected]);
+      await this.options.onStart(picks);
     } catch (error) {
       this.error = error instanceof Error ? error.message : '친선전을 시작하지 못했습니다.';
       this.busy = false;
@@ -579,11 +596,25 @@ export class FriendlyScreen {
     }
     sub.append(this.typeIcons(entry?.types ?? []));
     main.append(sub);
+    // 입원·탐험중이면 스쿼드에 새로 넣을 수 없다 (이미 들어 있으면 빼는 것만, 2026-10-26)
+    const blocked = canParticipate(mon) ? null : (participationBlockReason(mon) ?? '행동불가');
+    if (blocked) {
+      main.append(el('span', 'friendly-block', blocked));
+      if (!picked) {
+        card.classList.add('is-blocked');
+        card.setAttribute('aria-disabled', 'true');
+      }
+    }
     card.append(face, main);
     if (picked) card.append(el('span', 'friendly-order', String(order + 1)));
     card.addEventListener('click', () => {
       if (this.busy) return;
       const at = this.draft.indexOf(mon.id);
+      if (at < 0 && blocked) {
+        this.error = `${entry?.ko ?? '이 포켓몬'}은(는) ${blocked}이라 스쿼드에 넣을 수 없습니다.`;
+        this.render();
+        return;
+      }
       if (at >= 0) this.draft.splice(at, 1);
       else if (this.draft.length < FRIENDLY_SQUAD_SIZE) this.draft.push(mon.id);
       else return;

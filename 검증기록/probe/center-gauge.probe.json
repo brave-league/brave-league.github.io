@@ -1,0 +1,61 @@
+{
+  "checks": {
+    "rows": true,
+    "gaugeInsideRow": true,
+    "noRowOverflow": true
+  },
+  "info": {
+    "rows": [
+      {
+        "rowTop": 234,
+        "rowBottom": 332,
+        "gaugeBottom": 326,
+        "scroll": 96,
+        "client": 96
+      },
+      {
+        "rowTop": 339,
+        "rowBottom": 460,
+        "gaugeBottom": 454,
+        "scroll": 119,
+        "client": 119
+      },
+      {
+        "rowTop": 467,
+        "rowBottom": 565,
+        "gaugeBottom": 559,
+        "scroll": 96,
+        "client": 96
+      },
+      {
+        "rowTop": 572,
+        "rowBottom": 693,
+        "gaugeBottom": 687,
+        "scroll": 119,
+        "client": 119
+      },
+      {
+        "rowTop": 700,
+        "rowBottom": 798,
+        "gaugeBottom": 792,
+        "scroll": 96,
+        "client": 96
+      },
+      {
+        "rowTop": 805,
+        "rowBottom": 926,
+        "gaugeBottom": 920,
+        "scroll": 119,
+        "client": 119
+      },
+      {
+        "rowTop": 933,
+        "rowBottom": 1031,
+        "gaugeBottom": 1025,
+        "scroll": 96,
+        "client": 96
+      }
+    ]
+  },
+  "failed": []
+}

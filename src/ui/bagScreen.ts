@@ -10,7 +10,7 @@ import { ConsumablePanel } from './consumablePanel';
 import { DATA } from '../game/data';
 import { el } from './dom';
 import { itemGradeBadge } from './itemGradeBadge';
-import { confirmSky, skyButton } from './skyDialog';
+import { alertSky, confirmSky, skyButton } from './skyDialog';
 import './bagScreen.css';
 
 export interface BagScreenOptions {
@@ -182,6 +182,8 @@ export class BagScreen {
         this.useItem = null;
         this.notice = message;
         this.render();
+        // 사용 결과를 팝업으로도 보여 준다 (2026-10-26)
+        void alertSky(message, this.root, { icon: itemIconEl(itemId) });
       },
       onClose: () => {
         this.useItem = null;

@@ -163,6 +163,8 @@
 .friendly-card:not(.is-picked):hover { opacity: 1; border-color: #b7c7ff; }
 .friendly-card:focus-visible { outline: 2px solid #ffe680; outline-offset: 2px; }
 .friendly-card.is-blocked { filter: grayscale(1); opacity: 0.5; cursor: default; }
+.friendly-squad-card.is-blocked { filter: grayscale(1); opacity: 0.5; cursor: not-allowed; }
+.friendly-block { color: #e25b5b; font-family: var(--font-text); font-size: 12px; font-weight: 700; }
 .friendly-card.is-picked {
   border-color: #eaffb0;
   background: linear-gradient(90deg, #d6ff5e, #8bdc2a);

@@ -110,7 +110,8 @@ export function hospitalizeAtCenter(career: CareerSaveV1, monId: string): Career
   return withUpdatedAt({
     ...career,
     owned: career.owned.map((item) =>
-      item.id === monId ? { ...item, injuries: [], hospitalTurns: turns } : item,
+      // 2026-10-26 사용자 지시: 부상은 입원하자마자가 아니라 퇴원할 때 사라진다 (tickHospital)
+      item.id === monId ? { ...item, hospitalTurns: turns } : item,
     ),
   });
 }
@@ -135,10 +136,13 @@ export function tickHospital(career: CareerSaveV1, rng: () => number = Math.rand
     if (chance > 0 && rng() < chance) {
       if (turns > 1) early.push(mon.id);
       else normal.push(mon.id);
-      return { ...mon, hospitalTurns: 0 };
+      return { ...mon, hospitalTurns: 0, injuries: [] };
     }
-    if (turns === 1) normal.push(mon.id);
-    return { ...mon, hospitalTurns: Math.max(0, turns - 1) };
+    if (turns === 1) {
+      normal.push(mon.id);
+      return { ...mon, hospitalTurns: 0, injuries: [] };
+    }
+    return { ...mon, hospitalTurns: turns - 1 };
   });
   if (!changed) return career;
   const next: CareerSaveV1 = { ...career, owned };

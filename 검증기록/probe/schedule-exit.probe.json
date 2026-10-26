@@ -1,0 +1,12 @@
+{
+  "checks": {
+    "oneScreen": true,
+    "exitOnTop": true,
+    "closed": true,
+    "escCloses": true
+  },
+  "info": {
+    "top": "schedule-exit"
+  },
+  "failed": []
+}

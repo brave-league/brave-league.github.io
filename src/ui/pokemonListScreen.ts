@@ -18,6 +18,8 @@ export interface PokemonListOptions {
   layout?: 'a' | 'b' | 'c';
   onToggleFavorite: (monId: string) => Promise<CareerSaveV1>;
   onEquip: (itemId: string, monId: string) => Promise<CareerSaveV1>;
+  /** 지닌 도구를 빼서 가방으로 (2026-10-26) */
+  onUnequip: (monId: string) => Promise<CareerSaveV1>;
   onChangeMoves: (monId: string, moves: string[], pp: number[]) => Promise<CareerSaveV1>;
   /** 개체별 작전 지시 저장 (2026-10-25). 모든 배틀에 자동 적용된다. */
   onChangeTactics: (monId: string, tactics: Tactics) => Promise<CareerSaveV1>;
@@ -180,6 +182,12 @@ export class PokemonListScreen {
       this.notice = '';
       this.render();
     });
+    const unequip = el('button', 'pl-unequip', '도구 빼기');
+    unequip.type = 'button';
+    unequip.dataset.unequip = mon.id;
+    unequip.hidden = !mon.item;
+    unequip.title = '지닌 도구를 빼서 가방에 넣습니다';
+    unequip.addEventListener('click', () => void this.unequip(mon.id));
     const tactics = el('button', 'pl-tactics-change', '작전');
     tactics.type = 'button';
     tactics.dataset.tactics = mon.id;
@@ -193,6 +201,7 @@ export class PokemonListScreen {
     actions.append(
       changeMoves,
       equip,
+      unequip,
       tactics,
       el('p', 'pl-tactics-summary', current ? `작전: ${current}` : '작전: 기본'),
     );
@@ -420,6 +429,22 @@ export class PokemonListScreen {
       this.career = await this.options.onToggleFavorite(monId);
     } catch (error) {
       this.notice = `즐겨찾기를 바꾸지 못했습니다: ${(error as Error).message}`;
+    } finally {
+      this.busy = false;
+      this.render();
+    }
+  }
+
+  private async unequip(monId: string): Promise<void> {
+    if (this.busy) return;
+    const itemId = this.career.owned.find((mon) => mon.id === monId)?.item;
+    if (!itemId) return;
+    this.busy = true;
+    try {
+      this.career = await this.options.onUnequip(monId);
+      this.notice = `${DATA.items[itemId]?.ko ?? itemId}을(를) 빼서 가방에 넣었습니다.`;
+    } catch (error) {
+      this.notice = `도구를 빼지 못했습니다: ${(error as Error).message}`;
     } finally {
       this.busy = false;
       this.render();

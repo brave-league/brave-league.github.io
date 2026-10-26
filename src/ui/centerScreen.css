@@ -68,6 +68,8 @@
 
 }
 .center-row {
+  /* 스크롤 목록 안에서 줄이 눌려 피로도 게이지가 잘리던 문제 (2026-10-26): 줄은 줄어들지 않는다 */
+  flex: none;
   display: grid;
   grid-template-columns: 58px minmax(0, 1fr) auto;
   gap: 12px;
