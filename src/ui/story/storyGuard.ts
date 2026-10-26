@@ -13,7 +13,8 @@ export interface GuardPolicy {
 }
 
 /** 언제나 누를 수 있는 스토리 UI (.story-ui-always = 생성기 미리보기 막대 등) */
-const STORY_UI = '.story-dialog-overlay, .story-choice-overlay, .story-item-overlay, .story-ui-always';
+// 스토리 생성기(.story-editor)는 미리보기 중에도 막지 않는다 — 목록 스크롤·입력이 막히던 문제 (2026-10-26)
+const STORY_UI = '.story-dialog-overlay, .story-choice-overlay, .story-item-overlay, .story-ui-always, .story-editor';
 
 const START_EVENTS = ['pointerdown', 'mousedown', 'touchstart', 'click', 'dblclick', 'contextmenu', 'auxclick'] as const;
 
@@ -139,7 +140,8 @@ export class StoryGuard {
     // 대사창이 떠 있으면 대사창이 Enter·Space 를 처리한다
     if (document.querySelector('.story-dialog-overlay:not([hidden])')) return;
     const target = event.target;
-    if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) return;
+    if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) return;
+    if (target instanceof Element && target.closest('.story-editor')) return;
     // 창을 닫거나 화면을 바꾸는 키(Esc·숫자·R)는 스토리가 고른 곳이 아니면 막는다
     if (event.code === 'Escape' || /^Digit[0-9]$/.test(event.code) || event.code === 'KeyR' || event.code === 'Tab') {
       event.preventDefault();

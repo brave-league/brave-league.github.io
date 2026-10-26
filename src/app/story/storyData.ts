@@ -3,6 +3,7 @@
 // - 대사의 {플레이어}·{스타터} 같은 치환과 (이)가·(을)를 조사를 받침에 맞춘다.
 // - 발동 조건(등급·날짜·때·승급 뒤 N일 등)을 세이브에 비춰 보고, 진행·체크포인트·완료를 세이브에 적는다.
 import { ASSET_BASE } from '../../assets/roster';
+import { DATA } from '../../game/data';
 import type { CareerSaveV1, StoryActive, StoryProgress } from '../../shared/types';
 import { withUpdatedAt } from '../career';
 import { absoluteDay, periodOf, seasonNameOf, weekdayOf, weekOf, yearOf } from '../gameTime';
@@ -379,4 +380,11 @@ export function mergeRules(base: StoryRules, patch: Partial<StoryRules>): StoryR
 /** 스텝 목록에서 체크포인트·표지 자리 */
 export function stepIndexOf(steps: readonly StoryStep[], kind: 'checkpoint' | 'label', name: string): number {
   return steps.findIndex((step) => step.kind === kind && step.name === name);
+}
+
+/** 그 종이 배울 수 있는 기술 (learnset + 레벨업 기술표). 자료가 없으면 null (거르지 않는다) */
+export function learnableMoveIds(dataId: string | null | undefined): Set<string> | null {
+  if (!dataId) return null;
+  const ids = new Set<string>([...(DATA.learnsets[dataId] ?? []), ...(DATA.levelup[dataId] ?? []).map(([, id]) => id)]);
+  return ids.size > 0 ? ids : null;
 }

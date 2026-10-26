@@ -23,7 +23,8 @@
       "name": "카일",
       "color": "#ffc27a",
       "expressions": {
-        "기본": "기본.webp"
+        "기본": "기본.webp",
+        "카일2": "카일2.webp"
       }
     },
     {

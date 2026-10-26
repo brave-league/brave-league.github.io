@@ -1,0 +1,34 @@
+{
+  "checks": {
+    "runtimeDropsStaleAbility": true,
+    "runtimeDropsUnlearnable": true,
+    "detailOffByDefault": true,
+    "monsCount": true,
+    "charmanderAbilities": true,
+    "abilitiesFollowSpecies": true,
+    "unlearnableMoveCleared": true,
+    "moveChoicesLearnable": true,
+    "detailOffResets": true
+  },
+  "info": {
+    "runtime": {
+      "ability": "static",
+      "moves": [
+        "thundershock"
+      ]
+    },
+    "abilitiesBefore": [
+      "",
+      "blaze",
+      "solarpower"
+    ],
+    "abilitiesAfter": [
+      "",
+      "static",
+      "lightningrod"
+    ],
+    "moveAfter": "",
+    "moveChoices": 65
+  },
+  "failed": []
+}

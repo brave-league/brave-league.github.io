@@ -17,6 +17,7 @@ import {
   type StoryTrigger,
   type StoryUntil,
 } from '../../app/story/storyTypes';
+import { learnableMoveIds } from '../../app/story/storyData';
 import { el } from '../dom';
 import { STORY_EVENTS } from './storyCheck';
 
@@ -144,8 +145,12 @@ export function chips(
   return wrap;
 }
 
-/** 자동 완성 목록이 붙은 칸 (포켓몬·도구·기술). 첫 낱말(id)만 값으로 쓴다 */
-let listSeq = 0;
+/**
+ * 자동 완성 목록이 붙은 칸 (포켓몬·도구·기술). 첫 낱말(id)만 값으로 쓴다.
+ * 2026-10-26: 브라우저 기본 <datalist> 는 일렉트론에서 휠 스크롤·입력이 먹지 않아 직접 그린 목록으로 바꿨다.
+ * 누르거나 입력하면 아래에 목록(최대 300개, 입력한 글로 거름) — 휠·↑↓·Enter·Esc, 누르면 고른다.
+ */
+const SEARCH_LIMIT = 300;
 export function searchInput(
   value: string,
   entries: readonly { value: string; label: string }[],
@@ -153,17 +158,75 @@ export function searchInput(
   placeholder = '',
 ): HTMLElement {
   const wrap = el('span', 'se-search');
-  const id = `se-list-${++listSeq}`;
-  const list = document.createElement('datalist');
-  list.id = id;
-  for (const entry of entries) {
-    const option = document.createElement('option');
-    option.value = `${entry.value} ${entry.label}`;
-    list.append(option);
-  }
   const current = entries.find((entry) => entry.value === value);
-  const input = textInput(current ? `${current.value} ${current.label}` : value, (text) => onInput(text.trim().split(/\s+/)[0] ?? ''), placeholder);
-  input.setAttribute('list', id);
+  const input = textInput(current ? `${current.value} ${current.label}` : value, (text) => {
+    onInput(text.trim().split(/\s+/)[0] ?? '');
+    open(false);
+  }, placeholder);
+  input.autocomplete = 'off';
+  const list = el('div', 'se-search-list');
+  list.hidden = true;
+  list.setAttribute('role', 'listbox');
+  // 목록 안을 눌러도 입력칸 포커스가 빠지지 않게
+  list.addEventListener('mousedown', (event) => event.preventDefault());
+  let shown: { value: string; label: string }[] = [];
+  let active = -1;
+  const textOf = (entry: { value: string; label: string }): string => `${entry.value} ${entry.label}`;
+  const paint = (): void => {
+    list.replaceChildren(
+      ...shown.map((entry, index) => {
+        const item = el('div', `se-search-item${index === active ? ' is-active' : ''}`, textOf(entry));
+        item.setAttribute('role', 'option');
+        item.addEventListener('click', () => choose(entry));
+        return item;
+      }),
+    );
+    if (shown.length >= SEARCH_LIMIT) list.append(el('div', 'se-search-more', '… 더 있습니다. 글자를 더 입력해 좁혀 주세요.'));
+    list.hidden = shown.length === 0;
+    list.querySelector('.is-active')?.scrollIntoView({ block: 'nearest' });
+  };
+  /** all = 지금 값과 상관없이 전체 (칸을 눌렀을 때) */
+  const open = (all: boolean): void => {
+    const query = input.value.trim().toLowerCase();
+    // 이미 고른 값(번호 이름 그대로)이면 전체를 보여 줘서 다른 것을 고를 수 있게
+    const exact = entries.some((entry) => textOf(entry).toLowerCase() === query);
+    shown = (all || exact || !query ? [...entries] : entries.filter((entry) => textOf(entry).toLowerCase().includes(query))).slice(0, SEARCH_LIMIT);
+    active = shown.findIndex((entry) => textOf(entry).toLowerCase() === query);
+    paint();
+  };
+  const close = (): void => {
+    list.hidden = true;
+    active = -1;
+  };
+  const choose = (entry: { value: string; label: string }): void => {
+    input.value = textOf(entry);
+    close();
+    onInput(entry.value);
+  };
+  input.addEventListener('focus', () => open(true));
+  input.addEventListener('click', () => {
+    if (list.hidden) open(true);
+  });
+  input.addEventListener('blur', () => window.setTimeout(close, 120));
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (list.hidden) open(true);
+      if (shown.length === 0) return;
+      active = event.key === 'ArrowDown' ? Math.min(shown.length - 1, active + 1) : Math.max(0, active - 1);
+      paint();
+    } else if (event.key === 'Enter') {
+      if (!list.hidden && active >= 0 && shown[active]) {
+        event.preventDefault();
+        choose(shown[active]);
+      }
+    } else if (event.key === 'Escape') {
+      if (!list.hidden) {
+        event.preventDefault();
+        close();
+      }
+    }
+  });
   wrap.append(input, list);
   return wrap;
 }
@@ -315,6 +378,20 @@ export function defaultStep(kind: StoryStepKind, characters: readonly StoryChara
           { value: 'b', label: '두 번째' },
         ],
       };
+    case 'itemChoice':
+      return {
+        id,
+        kind,
+        title: '어떤 걸 가져갈까?',
+        style: 'cards',
+        variable: 'pickedItem',
+        popup: true,
+        items: [
+          { item: 'oranberry', qty: 1 },
+          { item: 'sitrusberry', qty: 1 },
+          { item: 'leftovers', qty: 1 },
+        ],
+      };
     case 'label':
       return { id, kind, name: '표지' };
     case 'goto':
@@ -406,6 +483,8 @@ export function stepSummary(step: StoryStep, byKey: Map<string, RosterEntry>): s
       return clip(step.text);
     case 'choice':
       return `${clip(step.title, 24)} → ${step.options.map((entry) => entry.label).join(' / ')} [${step.variable}]`;
+    case 'itemChoice':
+      return `${clip(step.title, 20)} → ${step.items.map((entry) => `${DATA.items[entry.item]?.ko ?? (entry.item || '?')}${entry.qty > 1 ? `×${entry.qty}` : ''}`).join(' / ')} [${step.variable}]`;
     case 'label':
       return `▸ ${step.name}`;
     case 'goto':
@@ -435,7 +514,7 @@ export function stepSummary(step: StoryStep, byKey: Map<string, RosterEntry>): s
     case 'setDate':
       return [step.day != null ? `${step.day}일` : '', step.period ?? '', step.label != null ? `글자 '${step.label}'` : ''].filter(Boolean).join(' · ') || '(바꾸지 않음)';
     case 'battle':
-      return `${step.opponent}: ${step.team.map((entry) => `${mon(entry.species)} Lv.${entry.level}`).join(' · ')} → [${step.variable}]`;
+      return `${step.opponent}: ${step.team.map((entry) => `${mon(entry.species)} Lv.${entry.level}`).join(' · ')}${(step.games ?? 1) > 1 ? ` · ${step.games}판` : ''}${step.select?.source === 'party' ? ' · 내 포켓몬 선택' : ''} → [${step.variable}]`;
     case 'give': {
       const reward = step.reward;
       if (reward.kind === 'item') return `도구 ${reward.item === '@스타터타입도구' ? '스타터 타입 도구' : DATA.items[reward.item ?? '']?.ko ?? reward.item} ×${reward.amount ?? 1}`;
@@ -542,17 +621,119 @@ function untilForm(until: StoryUntil, set: (until: StoryUntil) => void, context:
   return wrap;
 }
 
+/**
+ * 포켓몬 설정 복사·붙여넣기 (2026-10-26): 생성기 안 어느 스토리·스텝으로든 붙일 수 있다.
+ * 생성기를 다시 열어도 남도록 localStorage 에도 둔다 (못 쓰면 이 창에서만).
+ */
+const MON_CLIPBOARD_KEY = 'pbl.story.monClipboard';
+let monClipboard: StoryMon | null = null;
+function copiedMon(): StoryMon | null {
+  if (monClipboard) return monClipboard;
+  try {
+    const raw = localStorage.getItem(MON_CLIPBOARD_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<StoryMon>;
+    if (typeof parsed?.species !== 'string') return null;
+    monClipboard = { ...defaultMon(parsed.species), ...parsed, moves: Array.isArray(parsed.moves) ? [...parsed.moves] : [] };
+    return monClipboard;
+  } catch {
+    return null;
+  }
+}
+function copyMon(mon: StoryMon): void {
+  monClipboard = { ...mon, moves: [...mon.moves] };
+  try {
+    localStorage.setItem(MON_CLIPBOARD_KEY, JSON.stringify(monClipboard));
+  } catch {
+    // 저장소를 못 쓰면 이 창에서만 기억한다
+  }
+}
+/** 복사해 둔 포켓몬의 새 사본 (붙여넣을 때마다 따로) */
+export function pastedMon(): StoryMon | null {
+  const copied = copiedMon();
+  return copied ? { ...copied, moves: [...copied.moves] } : null;
+}
+function monLabel(mon: StoryMon, context: FormContext): string {
+  const entry = context.byKey.get(mon.species);
+  return `${entry?.ko ?? mon.species} Lv.${mon.level}`;
+}
+
+/** 세부 설정을 펼쳐 둔 포켓몬 (다시 그려도 펼친 채로) */
+const monDetailOpen = new WeakSet<StoryMon>();
+
+/** 세부 설정(성격·특성·성별·도구·기술·개체값)을 하나라도 바꿨는지 */
+function monHasDetail(mon: StoryMon): boolean {
+  return Boolean(mon.nature || mon.ability || mon.gender || mon.item || mon.moves.length > 0 || mon.iv !== 31);
+}
+
+/** 그 종이 배울 수 있는 기술만 (자료가 없으면 전체) */
+function learnableMoveEntries(dataId: string | null | undefined): { value: string; label: string }[] {
+  const learnable = learnableMoveIds(dataId);
+  if (!learnable) return moveEntries();
+  return [...learnable]
+    .filter((id) => DATA.moves[id])
+    .map((id) => option(id, (DATA.moves[id] as { ko?: string }).ko ?? id));
+}
+
+/**
+ * 상대 포켓몬 한 마리 (2026-10-26 정리): 기본은 종·레벨·이로치만. 나머지는 [세부 설정]을 켰을 때만 (끄면 자동으로 되돌림).
+ * 종을 바꾸면 다시 그려서 특성 목록이 그 종 것으로 바뀌고, 그 종이 못 배우는 기술·없는 특성은 지운다.
+ */
 function monForm(mon: StoryMon, context: FormContext, remove: (() => void) | null): HTMLElement {
   const box = el('div', 'se-mon');
   const entry = () => context.byKey.get(mon.species);
   const head = el('div', 'se-mon-head');
   head.append(
     searchInput(mon.species, speciesEntries(context.roster), (value) => {
+      if (value === mon.species) return;
       mon.species = value;
-      mon.ability = '';
-      context.onChange();
+      const next = context.byKey.get(value);
+      // 아직 입력 중(없는 번호)이면 다시 그리지 않는다 — 다시 그리면 입력칸이 바뀌어 타자가 끊긴다
+      if (!next) {
+        context.onChange();
+        return;
+      }
+      // 새 종에 없는 특성·못 배우는 기술은 지운다
+      if (!next?.abilities.some((ability) => ability.id === mon.ability)) mon.ability = '';
+      const learnable = learnableMoveIds(next?.dataId);
+      if (learnable) mon.moves = mon.moves.filter((id) => learnable.has(id));
+      context.rerender();
     }, '포켓몬 (번호 이름)'),
   );
+  // 복사 · 붙여넣기 (이 칸을 복사해 둔 값으로 덮어쓴다)
+  const copy = el('button', 'se-mini', '복사');
+  copy.type = 'button';
+  copy.dataset.monCopy = '';
+  copy.title = '이 포켓몬 설정(종·레벨·세부 설정)을 복사합니다';
+  copy.addEventListener('click', () => {
+    copyMon(mon);
+    copy.textContent = '복사됨';
+    window.setTimeout(() => (copy.textContent = '복사'), 900);
+    // 복사는 편집이 아니다: 다시 그리지 않고 붙여넣기 버튼들만 켠다
+    const label = monLabel(mon, context);
+    document.querySelectorAll<HTMLButtonElement>('[data-mon-paste]').forEach((button) => {
+      button.disabled = false;
+      button.title = `복사해 둔 ${label} 으로 바꿉니다`;
+    });
+    document.querySelectorAll<HTMLButtonElement>('[data-mon-paste-new]').forEach((button) => {
+      button.disabled = false;
+      button.textContent = `+ 복사한 포켓몬 붙여넣기 (${label})`;
+    });
+  });
+  const clip = copiedMon();
+  const paste = el('button', 'se-mini', '붙여넣기');
+  paste.type = 'button';
+  paste.dataset.monPaste = '';
+  paste.disabled = !clip;
+  paste.title = clip ? `복사해 둔 ${monLabel(clip, context)} 으로 바꿉니다` : '먼저 다른 포켓몬을 [복사]하세요';
+  paste.addEventListener('click', () => {
+    const next = pastedMon();
+    if (!next) return;
+    Object.assign(mon, next);
+    if (monHasDetail(mon)) monDetailOpen.add(mon);
+    context.rerender();
+  });
+  head.append(copy, paste);
   if (remove) {
     const del = el('button', 'se-mini is-danger', '삭제');
     del.type = 'button';
@@ -560,25 +741,52 @@ function monForm(mon: StoryMon, context: FormContext, remove: (() => void) | nul
     head.append(del);
   }
   box.append(head);
-  const grid = el('div', 'se-grid');
-  grid.append(
+  const basic = el('div', 'se-grid');
+  basic.append(
     row('레벨', numberInput(mon.level, (value) => {
       mon.level = Math.max(1, Math.min(100, value ?? 5));
       context.onChange();
     }, { min: 1, max: 100 })),
+    checkbox('이로치', mon.shiny, (value) => {
+      mon.shiny = value;
+      context.onChange();
+    }),
+  );
+  box.append(basic);
+
+  const open = monDetailOpen.has(mon) || monHasDetail(mon);
+  box.append(checkbox('세부 설정 (특성·성격·성별·지닌 도구·기술·개체값) — 끄면 자동', open, (value) => {
+    if (value) {
+      monDetailOpen.add(mon);
+    } else {
+      monDetailOpen.delete(mon);
+      // 자동으로 되돌린다: 첫 특성·무작위 성격/성별·도구 없음·레벨 기술·개체값 31
+      mon.nature = '';
+      mon.ability = '';
+      mon.gender = null;
+      mon.item = null;
+      mon.moves = [];
+      mon.iv = 31;
+    }
+    context.rerender();
+  }));
+  if (!open) return box;
+
+  const grid = el('div', 'se-grid');
+  grid.append(
     row('개체값 (6칸 모두)', numberInput(mon.iv, (value) => {
       mon.iv = Math.max(0, Math.min(31, value ?? 0));
       context.onChange();
     }, { min: 0, max: 31 }), '0 = 0V, 31 = 6V'),
-    row('성격', select([option('', '(무작위)'), ...NATURES.map((nature) => option(nature.id, nature.ko))], mon.nature, (value) => {
+    row('성격', select([option('', '(자동 · 무작위)'), ...NATURES.map((nature) => option(nature.id, nature.ko))], mon.nature, (value) => {
       mon.nature = value;
       context.onChange();
     })),
-    row('특성', select([option('', '(첫 특성)'), ...(entry()?.abilities ?? []).map((ability) => option(ability.id, DATA.abilities[ability.id]?.ko ?? ability.id))], mon.ability, (value) => {
+    row('특성', select([option('', '(자동 · 첫 특성)'), ...(entry()?.abilities ?? []).map((ability) => option(ability.id, DATA.abilities[ability.id]?.ko ?? ability.id))], mon.ability, (value) => {
       mon.ability = value;
       context.onChange();
     })),
-    row('성별', select([option('', '(무작위)'), option('male', '수컷'), option('female', '암컷')], mon.gender ?? '', (value) => {
+    row('성별', select([option('', '(자동 · 무작위)'), option('male', '수컷'), option('female', '암컷')], mon.gender ?? '', (value) => {
       mon.gender = value === 'male' || value === 'female' ? value : null;
       context.onChange();
     })),
@@ -589,7 +797,7 @@ function monForm(mon: StoryMon, context: FormContext, remove: (() => void) | nul
   );
   box.append(grid);
   const moves = el('div', 'se-moves');
-  const moveList = moveEntries();
+  const moveList = learnableMoveEntries(entry()?.dataId);
   for (let i = 0; i < 4; i++) {
     moves.append(
       searchInput(mon.moves[i] ?? '', moveList, (value) => {
@@ -600,10 +808,7 @@ function monForm(mon: StoryMon, context: FormContext, remove: (() => void) | nul
       }, `기술 ${i + 1} (비우면 레벨 기술)`),
     );
   }
-  box.append(row('기술', moves), checkbox('이로치', mon.shiny, (value) => {
-    mon.shiny = value;
-    context.onChange();
-  }));
+  box.append(row('기술 (이 포켓몬이 배울 수 있는 기술)', moves));
   return box;
 }
 
@@ -794,6 +999,80 @@ export function stepForm(step: StoryStep, context: FormContext): HTMLElement {
       form.append(add);
       break;
     }
+    case 'itemChoice': {
+      // 아이템 선택지 (2026-10-26): 고른 도구를 플레이어가 받는다
+      form.append(
+        row('제목', textInput(step.title, (value) => {
+          step.title = value;
+          change();
+        })),
+        row('모양', select([option('cards', '카드 (큰 도구 그림, 4개까지 보기 좋음)'), option('list', '목록 (작은 그림 + 설명)')], step.style, (value) => {
+          step.style = value === 'list' ? 'list' : 'cards';
+          change();
+        })),
+        row('결과 변수', textInput(step.variable, (value) => {
+          step.variable = value;
+          change();
+        }), '고른 도구 id 가 담깁니다 ({var:이름}, 이름은 {var:이름:label}). [변수로 분기]에도 쓸 수 있습니다.'),
+        checkbox("받으면 '아이템 ○○을 획득했다!' 팝업", step.popup, (value) => {
+          step.popup = value;
+          change();
+        }),
+      );
+      step.items.forEach((entry, index) => {
+        const box = el('div', 'se-mon');
+        const head = el('div', 'se-mon-head');
+        head.append(
+          searchInput(entry.item, itemEntries(), (value) => {
+            entry.item = value;
+            change();
+          }, '도구 (id 이름)'),
+        );
+        const up = el('button', 'se-mini', '▲');
+        const down = el('button', 'se-mini', '▼');
+        const del = el('button', 'se-mini is-danger', '삭제');
+        for (const button of [up, down, del]) button.type = 'button';
+        up.addEventListener('click', () => {
+          if (index === 0) return;
+          [step.items[index - 1], step.items[index]] = [step.items[index], step.items[index - 1]];
+          context.rerender();
+        });
+        down.addEventListener('click', () => {
+          if (index >= step.items.length - 1) return;
+          [step.items[index + 1], step.items[index]] = [step.items[index], step.items[index + 1]];
+          context.rerender();
+        });
+        del.disabled = step.items.length <= 1;
+        del.addEventListener('click', () => {
+          step.items.splice(index, 1);
+          context.rerender();
+        });
+        head.append(up, down, del);
+        const grid = el('div', 'se-grid');
+        grid.append(
+          row('개수', numberInput(entry.qty, (value) => {
+            entry.qty = Math.max(1, Math.min(99, value ?? 1));
+            change();
+          }, { min: 1, max: 99 })),
+          row('확인 질문', textInput(entry.confirm ?? '', (value) => {
+            entry.confirm = value || undefined;
+            change();
+          }, '(비우면 바로 받음)')),
+        );
+        box.append(head, grid);
+        form.append(box);
+      });
+      if (step.items.length < 8) {
+        const add = el('button', 'se-button', '+ 도구');
+        add.type = 'button';
+        add.addEventListener('click', () => {
+          step.items.push({ item: 'oranberry', qty: 1 });
+          context.rerender();
+        });
+        form.append(add);
+      }
+      break;
+    }
     case 'label':
       form.append(row('표지 이름', textInput(step.name, (value) => {
         step.name = value;
@@ -977,6 +1256,13 @@ export function stepForm(step: StoryStep, context: FormContext): HTMLElement {
       }
       break;
     case 'battle': {
+      // 2026-10-26: 상대 / 내 출전 / 경기 방식 / 결과·보상 네 묶음으로 정리 (내 출전과 VS 화면 설정을 '출전 방식' 하나로)
+      const section = (title: string): void => {
+        form.append(el('h4', 'se-form-section', title));
+      };
+
+      // ── 상대 ──
+      section('상대');
       form.append(
         row('상대 이름', textInput(step.opponent, (value) => {
           step.opponent = value;
@@ -985,19 +1271,175 @@ export function stepForm(step: StoryStep, context: FormContext): HTMLElement {
         row('상대 그림', select(characterOptions(context, [option('', '(없음)')]), step.opponentCharacter ?? '', (value) => {
           step.opponentCharacter = value || undefined;
           change();
-        })),
-        row('내 출전', select([option('starter', '첫 파트너만'), option('party', '목장 앞에서부터')], step.player, (value) => {
-          step.player = value === 'party' ? 'party' : 'starter';
-          context.rerender();
-        })),
+        }), 'VS 화면·결과창에 보입니다.'),
       );
-      if (step.player === 'party') {
-        form.append(row('출전 수', numberInput(step.count, (value) => {
-          step.count = Math.max(1, Math.min(3, value ?? 1));
-          change();
-        }, { min: 1, max: 3 })));
+      step.team.forEach((mon, index) => {
+        form.append(monForm(mon, context, step.team.length > 1 ? () => {
+          step.team.splice(index, 1);
+          context.rerender();
+        } : null));
+      });
+      if (step.team.length < 6) {
+        const add = el('button', 'se-button', '+ 상대 포켓몬');
+        add.type = 'button';
+        add.addEventListener('click', () => {
+          step.team.push(defaultMon());
+          context.rerender();
+        });
+        form.append(add);
+        // 복사해 둔 포켓몬을 새 칸으로 붙여넣기 (복사한 것이 없으면 꺼져 있다)
+        const copied = pastedMon();
+        const addCopied = el('button', 'se-button', copied ? `+ 복사한 포켓몬 붙여넣기 (${monLabel(copied, context)})` : '+ 복사한 포켓몬 붙여넣기');
+        addCopied.type = 'button';
+        addCopied.dataset.monPasteNew = '';
+        addCopied.disabled = !copied;
+        addCopied.title = copied ? '' : '먼저 포켓몬 칸의 [복사]를 누르세요';
+        addCopied.addEventListener('click', () => {
+          const next = pastedMon();
+          if (!next) return;
+          step.team.push(next);
+          if (monHasDetail(next)) monDetailOpen.add(next);
+          context.rerender();
+        });
+        form.append(addCopied);
       }
       form.append(
+        checkbox('상대 첫 포켓몬 = 내 1번에게 유리한 타입', Boolean(step.counterLead), (value) => {
+          step.counterLead = value || undefined;
+          change();
+        }),
+        checkbox('상대 첫 포켓몬은 변화기만', Boolean(step.leadStatusOnly), (value) => {
+          step.leadStatusOnly = value || undefined;
+          change();
+        }),
+      );
+
+      // ── 내 출전: 출전 방식 하나로 (바로 시작 2가지 · VS 화면에서 고르기 2가지) ──
+      type EntryMode = 'starter' | 'party' | 'pick-party' | 'pick-rental';
+      const mode: EntryMode = step.select
+        ? (step.select.source ?? 'rental') === 'party'
+          ? 'pick-party'
+          : 'pick-rental'
+        : step.player === 'party'
+          ? 'party'
+          : 'starter';
+      const modeHints: Record<EntryMode, string> = {
+        'pick-party': '입원·탐험·피로 100 인 포켓몬은 고를 수 없습니다. 목장이 6마리를 넘으면 스쿼드(최대 6)부터 고릅니다.',
+        party: '고르는 화면 없이 목장 앞에서부터 나갈 수 있는 포켓몬으로 바로 시작합니다.',
+        starter: '고르는 화면 없이 첫 파트너 한 마리로 바로 시작합니다.',
+        'pick-rental': '대여 포켓몬은 그 배틀에만 쓰고 세이브에 들어가지 않습니다.',
+      };
+      section('내 출전');
+      form.append(row('출전 방식', select([
+        option('pick-party', 'VS 화면에서 내 포켓몬 골라서 (친선전처럼)'),
+        option('party', '바로 시작: 목장 앞에서부터 N마리'),
+        option('starter', '바로 시작: 첫 파트너만'),
+        option('pick-rental', 'VS 화면에서 스타터 + 대여 포켓몬 골라서 (전투 튜토리얼)'),
+      ], mode, (value) => {
+        const next = value as EntryMode;
+        const prev = step.select ?? null;
+        if (next === 'starter' || next === 'party') {
+          step.select = null;
+          step.player = next;
+          step.count = Math.max(1, Math.min(6, step.count || 3));
+        } else if (next === 'pick-party') {
+          step.player = 'party';
+          step.select = {
+            source: 'party',
+            title: prev?.title || '배틀',
+            subtitle: prev?.subtitle || '',
+            pick: Math.max(1, Math.min(6, prev?.pick ?? 3)),
+            pickMin: prev?.pickMin ?? 1,
+            rentals: [],
+            rentalCount: 0,
+            rentalLevel: 5,
+            allowForfeit: prev?.allowForfeit,
+          };
+        } else {
+          step.player = 'party';
+          step.select = {
+            source: 'rental',
+            title: prev?.title || '배틀',
+            subtitle: prev?.subtitle || '',
+            pick: Math.max(1, Math.min(3, prev?.pick ?? 3)),
+            rentals: prev?.rentals?.length ? prev.rentals : ['0004', '0007', '0001', '0152', '0155', '0158'],
+            rentalCount: prev?.rentalCount || 5,
+            rentalLevel: prev?.rentalLevel || 5,
+          };
+        }
+        context.rerender();
+      }), modeHints[mode]));
+      if (mode === 'party') {
+        form.append(row('출전 수', numberInput(step.count, (value) => {
+          step.count = Math.max(1, Math.min(6, value ?? 1));
+          change();
+        }, { min: 1, max: 6 })));
+      }
+      const pick = step.select;
+      if (pick && mode === 'pick-party') {
+        form.append(
+          row('최소 출전 수', numberInput(pick.pickMin ?? 1, (value) => {
+            pick.pickMin = Math.max(1, Math.min(pick.pick, value ?? 1));
+            change();
+          }, { min: 1, max: 6 })),
+          row('최대 출전 수', numberInput(pick.pick, (value) => {
+            pick.pick = Math.max(1, Math.min(6, value ?? 3));
+            if ((pick.pickMin ?? 1) > pick.pick) pick.pickMin = pick.pick;
+            change();
+          }, { min: 1, max: 6 })),
+          checkbox('[기권하기] 허용 (기권 = 패배, 시리즈면 남은 판 모두 패배 · 변수 @forfeit = yes)', pick.allowForfeit !== false, (value) => {
+            pick.allowForfeit = value ? undefined : false;
+            change();
+          }),
+        );
+      }
+      if (pick && mode === 'pick-rental') {
+        form.append(
+          row('고를 수', numberInput(pick.pick, (value) => {
+            pick.pick = Math.max(1, Math.min(3, value ?? 3));
+            change();
+          }, { min: 1, max: 3 })),
+          row('대여 후보 (포켓몬 번호, 줄마다)', linesInput(pick.rentals, (value) => {
+            pick.rentals = value;
+            change();
+          }, 3), '스타터와 같은 종은 건너뜁니다.'),
+          row('대여 수', numberInput(pick.rentalCount, (value) => {
+            pick.rentalCount = Math.max(0, Math.min(5, value ?? 0));
+            change();
+          }, { min: 0, max: 5 })),
+          row('대여 레벨', numberInput(pick.rentalLevel, (value) => {
+            pick.rentalLevel = Math.max(1, Math.min(100, value ?? 5));
+            change();
+          }, { min: 1, max: 100 })),
+        );
+      }
+      if (pick) {
+        form.append(
+          row('VS 화면 제목', textInput(pick.title, (value) => {
+            pick.title = value;
+            change();
+          })),
+          row('VS 화면 작은 글', textInput(pick.subtitle, (value) => {
+            pick.subtitle = value;
+            change();
+          }, '(예: 3판 2선)')),
+        );
+      }
+
+      // ── 경기 방식 ──
+      section('경기 방식');
+      form.append(
+        row('판 수', select([
+          option('1', '단판'),
+          option('3', '3판 2선'),
+          option('5', '5판 3선'),
+          option('7', '7판 4선'),
+        ], String(step.games ?? 1), (value) => {
+          step.games = Number(value) > 1 ? Number(value) : undefined;
+          change();
+        }), step.wait === false
+          ? '배틀 중 대사(기다리지 않기)를 켜면 단판으로만 합니다.'
+          : '과반을 먼저 이기면 끝. 판마다 다시 고릅니다.'),
         row('맵', select([option('', '(지금 맵)'), ...context.maps().map((key) => option(key, key))], step.map ?? '', (value) => {
           step.map = value;
           change();
@@ -1006,6 +1448,22 @@ export function stepForm(step: StoryStep, context: FormContext): HTMLElement {
           step.bgm = value;
           change();
         })),
+        checkbox('결과창 보이기', step.resultScreen !== false, (value) => {
+          step.resultScreen = value ? undefined : false;
+          change();
+        }),
+        checkbox('배틀이 끝날 때까지 기다리기 (끄면 배틀 중 대사·교체 실습)', step.wait !== false, (value) => {
+          step.wait = value ? undefined : false;
+          context.rerender();
+        }),
+      );
+      if (step.wait === false) {
+        form.append(el('p', 'se-note', '배틀 중 사건: battle-switch-ready(처음 교체 가능) · battle-switched(교체함) · battle-done(끝, win/lose/draw). 변수: {@foeLead} {@counter} {@counterSlot}'));
+      }
+
+      // ── 결과·보상 ──
+      section('결과·보상');
+      form.append(
         checkbox('이기면 경험치', step.exp, (value) => {
           step.exp = value;
           change();
@@ -1021,77 +1479,8 @@ export function stepForm(step: StoryStep, context: FormContext): HTMLElement {
         row('결과 변수', textInput(step.variable, (value) => {
           step.variable = value;
           change();
-        }), 'win / lose / draw 가 담깁니다.'),
-        checkbox('배틀이 끝날 때까지 기다리기 (끄면 배틀 중 대사·교체 실습)', step.wait !== false, (value) => {
-          step.wait = value ? undefined : false;
-          change();
-        }),
-        checkbox('결과창 보이기', step.resultScreen !== false, (value) => {
-          step.resultScreen = value ? undefined : false;
-          change();
-        }),
-        checkbox('상대 첫 포켓몬 = 내 1번에게 유리한 타입', Boolean(step.counterLead), (value) => {
-          step.counterLead = value || undefined;
-          change();
-        }),
-        checkbox('상대 첫 포켓몬은 변화기만', Boolean(step.leadStatusOnly), (value) => {
-          step.leadStatusOnly = value || undefined;
-          change();
-        }),
-        checkbox('출전 선택 화면 (VS, 대여 포켓몬)', Boolean(step.select), (value) => {
-          step.select = value
-            ? { title: '배틀', subtitle: '3v3', pick: 3, rentals: ['0004', '0007', '0001', '0152', '0155', '0158'], rentalCount: 5, rentalLevel: 5 }
-            : null;
-          context.rerender();
-        }),
+        }), 'win / lose / draw (시리즈면 시리즈 결과). {var:@game} 마지막 판 · {var:@seriesWins}/{var:@seriesLosses} 승패 수 · {var:@forfeit} 기권이면 yes'),
       );
-      if (step.wait === false) {
-        form.append(el('p', 'se-note', '배틀 중 사건: battle-switch-ready(처음 교체 가능) · battle-switched(교체함) · battle-done(끝, win/lose/draw). 변수: {@foeLead} {@counter} {@counterSlot}'));
-      }
-      if (step.select) {
-        const pick = step.select;
-        form.append(
-          row('선택 화면 제목', textInput(pick.title, (value) => {
-            pick.title = value;
-            change();
-          })),
-          row('작은 글', textInput(pick.subtitle, (value) => {
-            pick.subtitle = value;
-            change();
-          })),
-          row('고를 수', numberInput(pick.pick, (value) => {
-            pick.pick = Math.max(1, Math.min(3, value ?? 3));
-            change();
-          }, { min: 1, max: 3 })),
-          row('대여 후보 (포켓몬 번호, 줄마다)', linesInput(pick.rentals, (value) => {
-            pick.rentals = value;
-            change();
-          }, 3), '스타터와 같은 종은 건너뜁니다. 대여 포켓몬은 세이브에 들어가지 않습니다.'),
-          row('대여 수', numberInput(pick.rentalCount, (value) => {
-            pick.rentalCount = Math.max(0, Math.min(5, value ?? 0));
-            change();
-          }, { min: 0, max: 5 })),
-          row('대여 레벨', numberInput(pick.rentalLevel, (value) => {
-            pick.rentalLevel = Math.max(1, Math.min(100, value ?? 5));
-            change();
-          }, { min: 1, max: 100 })),
-        );
-      }
-      step.team.forEach((mon, index) => {
-        form.append(monForm(mon, context, step.team.length > 1 ? () => {
-          step.team.splice(index, 1);
-          context.rerender();
-        } : null));
-      });
-      if (step.team.length < 6) {
-        const add = el('button', 'se-button', '+ 상대 포켓몬');
-        add.type = 'button';
-        add.addEventListener('click', () => {
-          step.team.push(defaultMon());
-          context.rerender();
-        });
-        form.append(add);
-      }
       break;
     }
     case 'give': {

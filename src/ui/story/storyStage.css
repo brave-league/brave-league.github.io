@@ -238,6 +238,35 @@
   font-size: 14px;
 }
 
+/* 아이템 선택지 (2026-10-26): 카드 가운데 큰 도구 아이콘 / 목록 앞 작은 아이콘 */
+.story-choice-art.is-item {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 55%, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 62%);
+}
+.story-choice-item {
+  width: 128px;
+  height: 128px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.45));
+}
+.story-choice-row-icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.story-choice-row:has(.story-choice-row-icon) {
+  justify-content: flex-start;
+}
+.story-choice-row:has(.story-choice-row-icon) .story-choice-sub {
+  margin-left: auto;
+  max-width: 55%;
+  text-align: right;
+}
+
 /* 정면 도트 */
 .story-front-sprite {
   position: relative;

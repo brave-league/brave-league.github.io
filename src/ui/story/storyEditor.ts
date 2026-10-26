@@ -107,6 +107,9 @@ export class StoryEditor {
     this.root.hidden = true;
     // 로그인 화면·게임 단축키로 새지 않게
     this.root.addEventListener('pointerdown', (event) => event.stopPropagation());
+    // 생성기 안 입력칸의 키는 여기서 끊는다 (onKey 가 창에서 끊지 않고 넘긴 것)
+    this.root.addEventListener('keydown', (event) => event.stopPropagation());
+    this.root.addEventListener('wheel', (event) => event.stopPropagation());
     window.addEventListener('keydown', this.onKey, true);
     window.addEventListener('beforeunload', (event) => {
       if (this.dirty && !this.root.hidden) event.preventDefault();
@@ -119,10 +122,81 @@ export class StoryEditor {
     if (this.history.length === 0) void this.reload(true);
   }
 
+  // ---- 묻기 (2026-10-26) ----
+  // window.confirm/prompt 는 일렉트론(윈도우)에서 닫힌 뒤 입력칸에 글자가 안 들어가는 일이 있어(창 포커스가 안 돌아옴)
+  // 생성기 안에 직접 그린 창으로 묻는다.
+
+  /** 예/아니오 */
+  private ask(message: string, yes = '예', no = '아니오'): Promise<boolean> {
+    return new Promise((resolve) => {
+      const back = el('div', 'se-ask');
+      const panel = el('section', 'se-ask-panel');
+      panel.setAttribute('role', 'alertdialog');
+      const text = el('p', 'se-ask-text', message);
+      const ok = el('button', 'se-button is-primary', yes);
+      const cancel = el('button', 'se-button', no);
+      ok.type = 'button';
+      cancel.type = 'button';
+      const actions = el('div', 'se-ask-actions');
+      actions.append(cancel, ok);
+      panel.append(text, actions);
+      back.append(panel);
+      const finish = (answer: boolean): void => {
+        back.remove();
+        resolve(answer);
+      };
+      ok.addEventListener('click', () => finish(true));
+      cancel.addEventListener('click', () => finish(false));
+      back.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') finish(false);
+        else if (event.key === 'Enter' && document.activeElement !== cancel) finish(true);
+      });
+      back.addEventListener('mousedown', (event) => {
+        if (event.target === back) finish(false);
+      });
+      this.root.append(back);
+      ok.focus();
+    });
+  }
+
+  /** 글 한 줄 묻기 (취소하면 null) */
+  private askText(message: string, initial = ''): Promise<string | null> {
+    return new Promise((resolve) => {
+      const back = el('div', 'se-ask');
+      const panel = el('section', 'se-ask-panel');
+      panel.setAttribute('role', 'dialog');
+      const input = textInput(initial, () => undefined);
+      const ok = el('button', 'se-button is-primary', '확인');
+      const cancel = el('button', 'se-button', '취소');
+      ok.type = 'button';
+      cancel.type = 'button';
+      const actions = el('div', 'se-ask-actions');
+      actions.append(cancel, ok);
+      panel.append(el('p', 'se-ask-text', message), input, actions);
+      back.append(panel);
+      const finish = (answer: string | null): void => {
+        back.remove();
+        resolve(answer);
+      };
+      ok.addEventListener('click', () => finish(input.value.trim() || null));
+      cancel.addEventListener('click', () => finish(null));
+      back.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') finish(null);
+        else if (event.key === 'Enter') finish(input.value.trim() || null);
+      });
+      back.addEventListener('mousedown', (event) => {
+        if (event.target === back) finish(null);
+      });
+      this.root.append(back);
+      input.focus();
+      input.select();
+    });
+  }
+
   // ---- 파일 ----
 
   private async reload(first = false): Promise<void> {
-    if (!first && this.dirty && !window.confirm('저장하지 않은 편집이 있습니다. 파일을 다시 읽을까요?')) return;
+    if (!first && this.dirty && !(await this.ask('저장하지 않은 편집이 있습니다. 파일을 다시 읽을까요?'))) return;
     this.setStatus('불러오는 중…');
     const [file, characters] = await Promise.all([loadStories(true), this.fetchCharacters()]);
     this.file = clone(file);
@@ -132,7 +206,7 @@ export class StoryEditor {
       try {
         const draft = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? 'null') as { at: string; file: StoryFile } | null;
         if (draft && JSON.stringify(normalizeStoryFile(draft.file)) !== JSON.stringify(this.file)) {
-          if (window.confirm(`저장하지 않은 편집이 있습니다 (${new Date(draft.at).toLocaleString('ko-KR')}). 되살릴까요?`)) {
+          if (await this.ask(`저장하지 않은 편집이 있습니다 (${new Date(draft.at).toLocaleString('ko-KR')}). 되살릴까요?`, '되살리기', '버리기')) {
             this.file = normalizeStoryFile(draft.file);
             this.dirty = true;
           } else {
@@ -165,7 +239,7 @@ export class StoryEditor {
   private async save(): Promise<void> {
     const issues = this.allIssues();
     const errors = issues.filter((issue) => issue.level === 'error');
-    if (errors.length > 0 && !window.confirm(`오류 ${errors.length}개가 있습니다 (검사 탭). 그래도 저장할까요?\n\n${errors.slice(0, 5).map((issue) => `· ${issue.storyId}: ${issue.message}`).join('\n')}`)) {
+    if (errors.length > 0 && !(await this.ask(`오류 ${errors.length}개가 있습니다 (검사 탭). 그래도 저장할까요?\n\n${errors.slice(0, 5).map((issue) => `· ${issue.storyId}: ${issue.message}`).join('\n')}`, '저장', '취소'))) {
       this.tab = 'check';
       this.render();
       return;
@@ -193,8 +267,8 @@ export class StoryEditor {
     }
   }
 
-  private close(): void {
-    if (this.dirty && !window.confirm('저장하지 않은 편집이 있습니다. 닫을까요? (브라우저 임시 저장은 남습니다)')) return;
+  private async close(): Promise<void> {
+    if (this.dirty && !(await this.ask('저장하지 않은 편집이 있습니다. 닫을까요? (브라우저 임시 저장은 남습니다)', '닫기', '취소'))) return;
     window.removeEventListener('keydown', this.onKey, true);
     this.root.hidden = true;
     window.location.reload();
@@ -267,8 +341,9 @@ export class StoryEditor {
       event.preventDefault();
       this.duplicateStep();
     }
-    // 게임 쪽 단축키(Esc·숫자 등)로 새지 않게
-    event.stopPropagation();
+    // 게임 쪽 단축키(Esc·숫자 등)로 새지 않게. 생성기 안의 입력칸은 칸 자신의 키 처리(검색 목록 ↑↓·Enter)를
+    // 받아야 하므로 여기서 끊지 않고, 생성기 바깥(문서·창)으로 올라가기 전에 root 에서 끊는다 (2026-10-26)
+    if (!(event.target instanceof Element && this.root.contains(event.target))) event.stopPropagation();
   };
 
   private setStatus(text: string, error = false): void {
@@ -590,8 +665,8 @@ export class StoryEditor {
     }
     const head = el('div', 'se-side-head');
     head.append(el('strong', '', `${this.stepIndex + 1}. ${kindKo(step.kind)}`), el('span', 'se-side-id', step.id));
-    const kind = select(STEP_KINDS.map((entry) => ({ value: entry.kind, label: `${entry.group} · ${entry.ko}` })), step.kind, (value) => {
-      if (!window.confirm('종류를 바꾸면 이 스텝의 내용이 기본값으로 바뀝니다. 바꿀까요?')) {
+    const kind = select(STEP_KINDS.map((entry) => ({ value: entry.kind, label: `${entry.group} · ${entry.ko}` })), step.kind, async (value) => {
+      if (!(await this.ask('종류를 바꾸면 이 스텝의 내용이 기본값으로 바뀝니다. 바꿀까요?', '바꾸기', '취소'))) {
         this.renderSide();
         return;
       }
@@ -606,8 +681,125 @@ export class StoryEditor {
       this.changed();
     }, '메모 (재생에는 안 쓰임)');
     const preview = el('div', 'se-say-preview');
-    this.side.replaceChildren(head, row('종류', kind), stepForm(step, this.formContext()), row('메모', note), preview);
+    const parts: HTMLElement[] = [head, row('종류', kind)];
+    if (step.kind === 'battle') {
+      // 배틀 전 화면(VS · 트레이너 그림 · 포켓몬 아이콘) 미리보기 (2026-10-26)
+      const vs = el('button', 'se-button is-primary se-vs-preview', 'VS 화면 미리보기');
+      vs.type = 'button';
+      vs.dataset.vsPreview = '';
+      vs.addEventListener('click', () => void this.openBattlePreview(step));
+      parts.push(vs);
+    }
+    this.side.replaceChildren(...parts, stepForm(step, this.formContext()), row('메모', note), preview);
     this.refreshSidePreview();
+  }
+
+  /**
+   * 배틀 스텝의 출전 고르는 화면(VS)을 그대로 띄워 본다 (2026-10-26). 세이브는 쓰지 않는다.
+   * 내 쪽은 미리보기 설정(이름·스타터·등급)의 첫 파트너(+대여 포켓몬), 상대는 이 스텝의 팀·그림.
+   */
+  private async openBattlePreview(step: Extract<StoryStep, { kind: 'battle' }>): Promise<void> {
+    const [{ FriendlyScreen }, career, runner] = await Promise.all([
+      import('../friendlyScreen'),
+      import('../../app/career'),
+      import('./storyRunner'),
+    ]);
+    const starterEntry = this.byKey.get(this.preview.starter) ?? this.options.roster[0];
+    if (!starterEntry) return;
+    const save = career.createStarterCareer(this.preview.name || '플레이어', starterEntry, new Date(), 'male');
+    save.player = { ...save.player, rank: this.preview.rank };
+    const select = step.select ?? null;
+    const rental = select && (select.source ?? 'rental') !== 'party';
+    const pool = [...save.owned];
+    if (rental && select) {
+      for (const key of select.rentals) {
+        if (pool.length - 1 >= select.rentalCount) break;
+        const entry = this.byKey.get(key);
+        if (!entry || key === starterEntry.key || pool.some((mon) => mon.speciesKey === key)) continue;
+        const level = Math.max(1, Math.floor(select.rentalLevel) || 5);
+        pool.push(level === 5 ? career.createStarterOwned(entry) : career.createWildOwned(entry, level));
+      }
+    }
+    const members = step.team
+      .map((mon) => {
+        const entry = this.byKey.get(mon.species);
+        if (!entry) return null;
+        const owned = runner.storyMonOwned(mon, entry);
+        return {
+          species: entry.key,
+          level: owned.level,
+          nature: owned.nature ?? '',
+          ability: owned.ability,
+          moves: [...owned.moves],
+          item: owned.item,
+          ivs: owned.ivs ?? null,
+          evs: null,
+          shiny: owned.shiny,
+          gender: owned.gender === 'male' || owned.gender === 'female' ? owned.gender : null,
+        };
+      })
+      .filter((member): member is NonNullable<typeof member> => member !== null);
+    const image = step.opponentCharacter ? characterImageUrl(this.characters, step.opponentCharacter) : null;
+    const games = Math.max(1, Math.floor(step.games ?? 1));
+    const party = !select || select.source === 'party';
+    const pick = select ? Math.max(1, Math.min(party ? 6 : 3, select.pick)) : Math.max(1, Math.min(6, step.count || 1));
+    let screen: InstanceType<typeof FriendlyScreen> | null = null;
+    const close = (): void => {
+      screen?.close();
+      screen = null;
+      closeButton.remove();
+      this.root.hidden = false;
+    };
+    const closeButton = el('button', 'se-button se-vs-close', '미리보기 닫기 (Esc)');
+    closeButton.type = 'button';
+    closeButton.addEventListener('click', close);
+    screen = new FriendlyScreen({
+      career: save,
+      playerTrainer: { name: save.player.name, image: `${ASSET_BASE}ui/character/male-portrait.png` },
+      party: pool,
+      squad: pool,
+      plan: {
+        week: 1,
+        league: 'junior',
+        drop: 0,
+        trainer: {
+          id: 'story-preview',
+          name: step.opponent || '상대',
+          image: image?.startsWith(ASSET_BASE) ? image.slice(ASSET_BASE.length) : image,
+          color: '#c9a25a',
+          startLeague: 'junior',
+          rosters: { junior: [], super: [], hyper: [], master: [], brave: [] },
+        },
+        members,
+      },
+      status: { kind: 'today', week: 1, seasonName: select?.title ?? '배틀', weekday: '' },
+      series: [],
+      title: select?.title || '배틀',
+      subtitle: select?.subtitle || (games > 1 ? `${games}판 ${Math.floor(games / 2) + 1}선` : '단판'),
+      dateLabel: select?.title || step.opponent || '배틀',
+      notice: party ? '미리보기: 내 쪽은 미리보기 설정의 첫 파트너만 보입니다.' : '',
+      byKey: this.byKey,
+      onChangeTactics: async () => undefined,
+      onSquadChange: async () => undefined,
+      onStart: async () => {
+        throw new Error('미리보기에서는 출전할 수 없습니다. [미리보기 닫기]를 누르세요.');
+      },
+      onExit: close,
+      ...(games > 1 ? { seriesGames: games } : { singleMatch: true }),
+      metaText: party ? `최대 ${pick}마리` : `${pick}마리 출전`,
+      pickMin: party ? Math.max(1, Math.min(pick, select?.pickMin ?? 1)) : pick,
+      pickMax: pick,
+      ...(party && select?.allowForfeit !== false && select
+        ? {
+            onForfeit: async () => {
+              throw new Error('미리보기에서는 기권할 수 없습니다.');
+            },
+          }
+        : {}),
+    });
+    this.root.hidden = true;
+    screen.show();
+    document.body.append(closeButton);
   }
 
   /** 대사 스텝이면 오른쪽 아래에 작은 대사창 미리보기 */
@@ -743,9 +935,9 @@ export class StoryEditor {
     this.render();
   }
 
-  private deleteStory(): void {
+  private async deleteStory(): Promise<void> {
     const story = this.story();
-    if (!story || !window.confirm(`'${story.title}' 스토리를 지울까요? (저장하기 전까지는 되돌릴 수 있습니다)`)) return;
+    if (!story || !(await this.ask(`'${story.title}' 스토리를 지울까요? (저장하기 전까지는 되돌릴 수 있습니다)`, '지우기', '취소'))) return;
     this.file.stories.splice(this.storyIndex, 1);
     this.storyIndex = Math.max(0, this.storyIndex - 1);
     this.stepIndex = -1;
@@ -829,7 +1021,7 @@ export class StoryEditor {
           del.type = 'button';
           del.title = '표정 지우기';
           del.addEventListener('click', async () => {
-            if (!window.confirm(`${character.name} 의 '${expression}' 표정 그림을 지울까요?`)) return;
+            if (!(await this.ask(`${character.name} 의 '${expression}' 표정 그림을 지울까요?`, '지우기', '취소'))) return;
             await this.postImage(character.id, expression, '', true);
             draw();
           });
@@ -844,7 +1036,8 @@ export class StoryEditor {
         input.addEventListener('change', async () => {
           const file = input.files?.[0];
           if (!file) return;
-          const expression = window.prompt('표정 이름 (예: 기본, 웃음, 화남, 놀람)', file.name.replace(/\.[^.]+$/, ''))?.trim();
+          const expression = (await this.askText('표정 이름 (예: 기본, 웃음, 화남, 놀람)', file.name.replace(/\.[^.]+$/, '')))?.trim();
+          input.value = '';
           if (!expression) return;
           const data = await toWebp(file);
           await this.postImage(character.id, expression, data, false);
@@ -861,7 +1054,7 @@ export class StoryEditor {
       draw();
     });
     add.addEventListener('click', async () => {
-      const name = window.prompt('새 캐릭터 이름 (폴더 이름이 됩니다)')?.trim();
+      const name = (await this.askText('새 캐릭터 이름 (폴더 이름이 됩니다)'))?.trim();
       if (!name) return;
       if (this.characters.some((entry) => entry.id === name)) return;
       this.characters.push({ id: name, name, color: '#f3d27a', expressions: {} });

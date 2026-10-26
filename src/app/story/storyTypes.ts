@@ -177,6 +177,18 @@ export type StoryStep = StepBase &
     | { kind: 'system'; text: string }
     /** 선택지 (cards = 탐험 UI 형식 카드, list = 버튼 목록). 고른 값은 variable 에 */
     | { kind: 'choice'; title: string; style: 'cards' | 'list'; variable: string; options: StoryChoiceOption[] }
+    /**
+     * 아이템 선택지 (2026-10-26): 도구 몇 개 중 하나를 고르면 그 도구를 받는다.
+     * 고른 도구 id 는 variable 에(이름은 variable:label), 받기 팝업은 popup.
+     */
+    | {
+        kind: 'itemChoice';
+        title: string;
+        style: 'cards' | 'list';
+        variable: string;
+        items: { item: string; qty: number; confirm?: string }[];
+        popup: boolean;
+      }
     /** 이동 표지 */
     | { kind: 'label'; name: string }
     /** 표지로 이동 */
@@ -257,6 +269,11 @@ export type StoryStep = StepBase &
         wait?: boolean;
         /** 결과창 보이기 (기본 켬). 끄면 배틀이 끝나자마자 이어진다 */
         resultScreen?: boolean;
+        /**
+         * 판 수 (2026-10-26): 1 = 단판, 3 = 3판 2선, 5 = 5판 3선, 7 = 7판 4선. 과반을 먼저 이기면 끝.
+         * 결과 변수에는 시리즈 결과, @game 에 마지막 판, @seriesWins/@seriesLosses 에 승패 수. 기다리지 않는 배틀은 단판.
+         */
+        games?: number;
       }
     /** 다른 스토리로 이어서 재생 (이 스토리는 끝난 것으로 적는다) */
     | { kind: 'chain'; story: string }
@@ -300,11 +317,20 @@ export type StoryStepKind = StoryStep['kind'];
 
 /** 배틀 출전 선택 화면 (VS) */
 export interface StoryBattleSelect {
+  /**
+   * 고를 포켓몬 (2026-10-26): rental = 스타터 + 대여 포켓몬(전투 튜토리얼) · party = 내 목장 포켓몬(친선전처럼).
+   * party 는 입원·탐험·피로 100 은 못 고르고, 목장이 6마리를 넘으면 스쿼드(최대 6)부터 고른다. 결과는 세이브에 남는다.
+   */
+  source?: 'rental' | 'party';
   /** 화면 위 큰 제목 / 작은 글 */
   title: string;
   subtitle: string;
-  /** 고를 마리 수 */
+  /** 고를 마리 수 (party 면 최대 마리, 1~6) */
   pick: number;
+  /** party 일 때 최소 마리 (비우면 1) */
+  pickMin?: number;
+  /** party 일 때 [기권하기] 버튼 (기본 켬). 기권하면 패배(시리즈면 남은 판 모두 패배), 변수 @forfeit = yes */
+  allowForfeit?: boolean;
   /** 대여 후보 roster key (순서대로, 스타터와 같은 종은 건너뜀) */
   rentals: string[];
   rentalCount: number;
@@ -364,6 +390,7 @@ export const STEP_KINDS: { kind: StoryStepKind; ko: string; group: string }[] = 
   { kind: 'say', ko: '대사', group: '대화' },
   { kind: 'system', ko: '시스템 안내', group: '대화' },
   { kind: 'choice', ko: '선택지', group: '대화' },
+  { kind: 'itemChoice', ko: '아이템 선택지', group: '대화' },
   { kind: 'scene', ko: '배경', group: '연출' },
   { kind: 'fade', ko: '암전/밝아짐', group: '연출' },
   { kind: 'effect', ko: '화면 효과', group: '연출' },

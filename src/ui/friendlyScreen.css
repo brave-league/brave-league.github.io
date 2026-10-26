@@ -644,3 +644,22 @@
   line-height: 1.2 !important;
   margin-left: 5px;
 }
+
+/* 기권하기 (2026-10-26): 오른쪽 위, 상대 초상화 왼쪽·이름 위 (이름 길이와 겹치지 않게) */
+.friendly-forfeit {
+  position: absolute;
+  top: 6px;
+  right: 104px;
+  height: 28px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 120, 120, 0.7);
+  border-radius: 999px;
+  background: rgba(60, 12, 18, 0.72);
+  color: #ffd6d6;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.friendly-forfeit:hover:not(:disabled) { background: rgba(120, 20, 30, 0.85); color: #fff; }
+.friendly-forfeit:disabled { opacity: 0.5; cursor: default; }

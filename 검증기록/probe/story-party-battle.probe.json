@@ -1,0 +1,28 @@
+{
+  "checks": {
+    "squadFirst": true,
+    "noExitInSquad": true,
+    "hospBlocked": true,
+    "vsHasOpponents": true,
+    "noSeries": true,
+    "escNoExit": true,
+    "oneMonCanStart": true,
+    "battleStarted": true,
+    "resultShown": true,
+    "storyContinues": true,
+    "savedResult": true,
+    "othersUntouched": true
+  },
+  "info": {
+    "title": "카일과의 배틀",
+    "start": "출전 (1 / 3)",
+    "playerCount": 1,
+    "winner": 0,
+    "resultLine": "카일결과:",
+    "exp": {
+      "before": 30000,
+      "after": 30096
+    }
+  },
+  "failed": []
+}

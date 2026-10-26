@@ -465,6 +465,7 @@ async function main(): Promise<void> {
           if (menuId === 'manage' && label === '포켓몬센터') void openCenter();
           if (menuId === 'manage' && label === '목장') void openHatchery('ranch');
           if (menuId === 'manage' && label === '알 부화장') void openHatchery('eggs');
+          if (menuId === 'manage' && label === '날짜 넘기기') void skipDay();
           if (menuId === 'outing' && label === '사파리존') void openSafariLobby();
           if (menuId === 'pokemon' && label === '박스') void openBoxScreen();
           if (menuId === 'pokemon' && label === '가방') void openBag();
@@ -1016,6 +1017,13 @@ async function main(): Promise<void> {
       },
       onStart: (ids) => startFriendly(plan, ids),
       onExit: () => void leaveFriendly(),
+      // 기권: 남은 판을 모두 패배로 적고 친선전을 끝낸다 (2026-10-26)
+      onForfeit: async () => {
+        const screen = friendlyScreen;
+        friendlyScreen = null;
+        screen?.close();
+        await finishFriendly(plan, [], [], store, true);
+      },
     });
     friendlyScreen = screen;
     screen.show();
@@ -1103,19 +1111,24 @@ async function main(): Promise<void> {
     foes: WildOpponent[],
     ids: string[],
     store: CareerStore,
+    /** 출전 화면에서 기권: 시리즈가 끝날 때까지 남은 판을 모두 패배로 적는다 (2026-10-26) */
+    forfeit = false,
   ): Promise<void> {
     if (resultScreen || !activeCareer) return;
     const before = activeCareer;
     const friendly = await import('./app/friendly');
     const winner = game?.winnerSide ?? null;
-    const gameResult = winner === 0 ? 'W' : winner === 1 ? 'L' : 'D';
-    const recorded = friendly.recordFriendlyGame(
+    const gameResult = forfeit ? 'L' : winner === 0 ? 'W' : winner === 1 ? 'L' : 'D';
+    let recorded = friendly.recordFriendlyGame(
       activeCareer,
       activeCareer.player.season,
       plan.week,
       gameResult,
       ids,
     );
+    for (let guard = 0; forfeit && !friendly.friendlySeriesScore(recorded.series.results).done && guard < 5; guard++) {
+      recorded = friendly.recordFriendlyGame(recorded.career, recorded.career.player.season, plan.week, 'L', []);
+    }
     const seriesScore = friendly.friendlySeriesScore(recorded.series.results);
     // 3판 2선이 아직 안 끝났으면 시간·피로도·보상 없이 팀 선택 화면으로 돌아간다.
     if (!seriesScore.done) {
@@ -1255,6 +1268,15 @@ async function main(): Promise<void> {
       },
       onStart: (ids) => startLeagueFinal(plan, ids),
       onExit: () => leaveLeagueFinal(),
+      // 기권: 남은 판을 모두 패배로 적고 결승을 끝낸다 (2026-10-26)
+      onForfeit: async () => {
+        const screen = friendlyScreen;
+        friendlyScreen = null;
+        screen?.close();
+        const store = activeStore;
+        if (!store) throw new Error('세이브를 찾지 못했습니다.');
+        await finishLeagueFinal([], [], store, true);
+      },
     });
     friendlyScreen = screen;
     home.setPaused(true);
@@ -1339,13 +1361,19 @@ async function main(): Promise<void> {
     foes: WildOpponent[],
     ids: string[],
     store: CareerStore,
+    /** 출전 화면에서 기권: 남은 판을 모두 패배로 (2026-10-26) */
+    forfeit = false,
   ): Promise<void> {
     if (resultScreen || !activeCareer) return;
     const current = activeCareer;
     const winner = game?.winnerSide ?? null;
-    const gameResult = winner === 0 ? 'W' : winner === 1 ? 'L' : 'D';
-    const recorded = recordFinalGame(current, gameResult, ids);
-    const withKos = recordFinalKos(recorded.career);
+    const gameResult = forfeit ? 'L' : winner === 0 ? 'W' : winner === 1 ? 'L' : 'D';
+    let recorded = recordFinalGame(current, gameResult, ids);
+    for (let guard = 0; forfeit && !finalSeriesScore(recorded.series.results).done && guard < 7; guard++) {
+      recorded = recordFinalGame(recorded.career, 'L', []);
+    }
+    // 기권은 배틀을 하지 않았으니 KO 기록을 남기지 않는다
+    const withKos = forfeit ? recorded.career : recordFinalKos(recorded.career);
     const score = finalSeriesScore(recorded.series.results);
     if (!score.done) {
       activeCareer = withKos;
@@ -1793,6 +1821,8 @@ async function main(): Promise<void> {
    * - 배틀 중 사건: battle-switch-ready(처음 교체 가능) · battle-switched(내가 교체) · 끝나면 battle-done(win/lose/draw)
    * - 변수: @foeLead · @counter · @counterSlot (교체 실습 안내에 쓴다)
    */
+  /** 스토리 배틀(내 포켓몬·몇 판 몇 선)에서 고른 스쿼드 — 같은 시리즈의 다음 판에도 그대로 쓴다 (2026-10-26) */
+  let storySeriesSquad: string[] | null = null;
   async function storyBattle(
     request: StoryBattleRequest,
     decorate: (career: CareerSaveV1, outcome: BattleOutcome) => CareerSaveV1,
@@ -1809,7 +1839,9 @@ async function main(): Promise<void> {
     // 대여 포켓몬: 스타터와 같은 종은 빼고 앞에서부터. 세이브(activeCareer)에 넣지 않는다.
     const rentals: OwnedPokemon[] = [];
     const select = request.select;
-    if (select) {
+    // 내 목장 포켓몬에서 고르는 경기 (2026-10-26, 친선전처럼)
+    const fromParty = select?.source === 'party';
+    if (select && !fromParty) {
       const now = new Date();
       for (const key of select.rentals) {
         if (rentals.length >= select.rentalCount) break;
@@ -1855,18 +1887,25 @@ async function main(): Promise<void> {
     let picks: OwnedPokemon[];
     let closePick: (() => void) | null = null;
     if (select) {
-      const pool = [...(starter ? [starter] : []), ...rentals];
+      const pool = fromParty ? partyMons(current, rosterByKey) : [...(starter ? [starter] : []), ...rentals];
+      // 새 시리즈(첫 판)면 지난 스쿼드를 잊는다
+      if (!request.series || request.series.results.length === 0) storySeriesSquad = null;
+      const seriesSquad = (all: OwnedPokemon[]): OwnedPokemon[] =>
+        (storySeriesSquad ?? []).map((id) => all.find((mon) => mon.id === id)).filter((mon): mon is OwnedPokemon => Boolean(mon));
+      if (pool.length === 0) throw new Error('출전할 포켓몬이 없습니다.');
       const previewFoes = arrangeFoes(pool[0]);
       const { FriendlyScreen } = await import('./ui/friendlyScreen');
       const opponentImage = request.opponentImage?.startsWith(ASSET_BASE)
         ? request.opponentImage.slice(ASSET_BASE.length)
         : request.opponentImage;
-      const chosen = await new Promise<{ ids: string[]; close: () => void }>((resolve) => {
+      const chosen = await new Promise<{ ids: string[]; close: () => void; forfeit?: boolean }>((resolve) => {
         const screen = new FriendlyScreen({
           career: current,
           playerTrainer: { name: current.player.name || '나', image: trainerImage(current) },
           party: pool,
-          squad: pool,
+          // 목장이 6마리 이하면 그대로, 넘으면 스쿼드(최대 6)부터 고른다 (이 배틀에만, 저장 안 함).
+          // 시리즈 2판째부터는 1판 때 고른 스쿼드를 그대로 쓴다.
+          squad: fromParty && pool.length > 6 ? seriesSquad(pool) : pool,
           plan: {
             week: 1,
             league: 'junior',
@@ -1893,16 +1932,24 @@ async function main(): Promise<void> {
             })),
           },
           status: { kind: 'today', week: 1, seasonName: select.title, weekday: '' },
-          series: [],
+          // 몇 판 몇 선이면 지금까지의 결과를 보여 준다 (2026-10-26)
+          series: request.series ? [...request.series.results] : [],
+          ...(request.series ? { seriesGames: request.series.total } : {}),
+          // 가운데 굵은 글: 출전 수 (판 수는 위 작은 글·시리즈 칸에 나온다)
+          metaText: fromParty ? `최대 ${Math.max(1, Math.min(6, select.pick))}마리` : `${select.pick}마리 출전`,
           title: select.title,
           subtitle: select.subtitle,
           dateLabel: select.title,
           byKey: rosterByKey,
-          onSquadChange: async () => undefined,
-          // 이 배틀에서만 쓰는 작전 (대여는 세이브가 없고, 스타터도 이 배틀에만)
+          onSquadChange: async (ids) => {
+            if (fromParty) storySeriesSquad = [...ids];
+          },
+          // 대여 경기: 이 배틀에서만 쓰는 작전 (대여는 세이브가 없고, 스타터도 이 배틀에만)
+          // 내 포켓몬 경기: 친선전처럼 개체 작전을 저장한다
           onChangeTactics: async (monId, tactics) => {
             const mon = pool.find((entry) => entry.id === monId);
             if (mon) mon.tactics = tactics;
+            if (fromParty) await saveOwnedTactics(monId, tactics);
           },
           onStart: async (ids) => {
             resolve({ ids, close: () => screen.close() });
@@ -1917,12 +1964,37 @@ async function main(): Promise<void> {
             });
           },
           onExit: () => undefined,
-          tutorial: true,
+          // 내 포켓몬 경기는 기권할 수 있다 (2026-10-26, 끄려면 select.allowForfeit = false)
+          ...(fromParty && select.allowForfeit !== false
+            ? {
+                onForfeit: async () => {
+                  resolve({ ids: [], close: () => screen.close(), forfeit: true });
+                },
+              }
+            : {}),
+          ...(fromParty
+            ? {
+                pickMin: Math.max(1, Math.min(6, select.pickMin ?? 1)),
+                pickMax: Math.max(1, Math.min(6, select.pick)),
+                noExit: true,
+                singleMatch: !request.series,
+              }
+            : { tutorial: true }),
         });
         screen.show();
         void sound.playBgm('league-select');
         request.onShown();
       });
+      if (chosen.forfeit) {
+        // 기권: 배틀 없이 패배로 적고 끝낸다 (경험치·피로도·친밀도 변화 없음)
+        chosen.close();
+        request.setVar('@forfeit', 'yes');
+        const saved = decorate(activeCareer ?? current, 'lose');
+        activeCareer = saved;
+        await store.save(saved).catch((error) => console.warn('기권 결과를 저장하지 못했습니다', error));
+        emitStory('battle-done', 'lose');
+        return 'lose';
+      }
       picks = chosen.ids.map((id) => pool.find((mon) => mon.id === id)).filter((mon): mon is OwnedPokemon => Boolean(mon));
       closePick = chosen.close;
     } else {
@@ -3286,6 +3358,44 @@ async function main(): Promise<void> {
     });
     explorationHub = hub;
     hub.show();
+  }
+
+  /**
+   * 운영 > 날짜 넘기기 (2026-10-26): 아무것도 하지 않고 다음 날 낮으로.
+   * 남은 턴을 하나씩 넘겨(입원 턴 등이 평소처럼 흐른다) 날짜 전환·CPU 리그·뉴스까지 평소대로 처리한다.
+   */
+  let skippingDay = false;
+  async function skipDay(): Promise<void> {
+    const before = activeCareer;
+    const home = farm;
+    const store = activeStore;
+    if (!before || !home || !store || skippingDay || anyScreenOpen() || storyRunning) return;
+    skippingDay = true;
+    home.setPaused(true);
+    try {
+      const { confirmSky } = await import('./ui/skyDialog');
+      const yes = await confirmSky('아무것도 하지 않고 하루를 넘깁니다.\n진행하시겠습니까?', document.body, { yes: '예', no: '아니오' });
+      const current = activeCareer;
+      if (!yes || !current) {
+        home.setPaused(false);
+        return;
+      }
+      let next = current;
+      for (let turn = 0; turn < 4 && !dayChanged(current, next); turn++) next = advanceTime(next);
+      activeCareer = next;
+      await store.save(next);
+      await advanceDayTransition(current, next, store, () => {
+        const latest = activeCareer ?? next;
+        home.setHudState(hudStateOf(latest));
+        home.refreshPartners(partyMons(latest, rosterByKey));
+        home.setPaused(false);
+      }, false);
+    } catch (error) {
+      console.error('날짜를 넘기지 못했습니다', error);
+      home.setPaused(false);
+    } finally {
+      skippingDay = false;
+    }
   }
 
   function refreshExplorationLock(): void {

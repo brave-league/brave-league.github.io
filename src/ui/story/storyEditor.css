@@ -392,9 +392,77 @@
   background: #3a2e12;
   color: #ffd98a;
 }
+/* 생성기 안에서 묻는 창 (window.confirm/prompt 대신, 2026-10-26) */
+.se-ask {
+  position: absolute;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background: rgba(5, 8, 16, 0.55);
+}
+.se-ask-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(460px, 90%);
+  padding: 18px 20px;
+  border: 1px solid #4a5a82;
+  border-radius: 12px;
+  background: #141c30;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+.se-ask-text {
+  margin: 0;
+  color: #e6ecf8;
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+.se-ask-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
 .se-search {
+  position: relative;
   display: block;
   min-width: 0;
+}
+/* 직접 그린 자동 완성 목록 (일렉트론 datalist 대신, 2026-10-26) */
+.se-search-list {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 2px);
+  z-index: 60;
+  max-height: 280px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 3px 0;
+  border: 1px solid #4a5a82;
+  border-radius: 8px;
+  background: #0f1628;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+}
+.se-search-item {
+  padding: 4px 10px;
+  color: #dfe6f5;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.se-search-item:hover,
+.se-search-item.is-active {
+  background: #2a3d72;
+  color: #fff;
+}
+.se-search-more {
+  padding: 4px 10px;
+  color: #8796b8;
+  font-size: 12px;
 }
 .se-sound {
   display: flex;
@@ -721,4 +789,22 @@
   border-radius: 6px;
   background: #0d121c;
   color: #e6ebf5;
+}
+
+/* 배틀 스텝 같은 긴 폼의 묶음 제목 (2026-10-26) */
+.se-form-section {
+  margin: 14px 0 4px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(159, 176, 208, 0.28);
+  color: #ffd27a;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+}
+.se-form-section:first-child { margin-top: 0; }
+
+/* 꺼진 작은 버튼·버튼 (복사한 포켓몬이 없을 때 붙여넣기 등, 2026-10-26) */
+.se-mini:disabled,
+.se-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }

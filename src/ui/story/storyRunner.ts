@@ -10,6 +10,7 @@
 // - 가이드 대상이 15초 동안 화면에 없으면(화면 구조가 바뀐 경우) 잠금을 풀고 다음으로 넘어간다 (막힘 방지).
 // - 스텝 하나가 오류를 내면 기록하고 다음 스텝으로. 스토리 전체가 멈추면 규칙을 풀고 목장으로 (host 가 처리).
 import type { RosterEntry } from '../../assets/roster';
+import { itemIconUrl } from '../../assets/itemIcon';
 import { addInventory } from '../../app/inventory';
 import { addCaught } from '../../app/safariCatch';
 import { adjustFriendship } from '../../app/friendship';
@@ -25,6 +26,7 @@ import {
   characterImageUrl,
   characterName,
   checkpointStoryProgress,
+  learnableMoveIds,
   markStoryStepDone,
   mergeRules,
   renderStoryText,
@@ -66,6 +68,8 @@ export interface StoryBattleRequest {
   friendship: boolean;
   /** 출전 선택 화면 (대여 포함) */
   select: StoryBattleSelect | null;
+  /** 몇 판 몇 선이면 지금까지의 결과 (VS 화면에 보인다). 단판이면 null */
+  series: { total: number; results: SeriesResult[] } | null;
   counterLead: boolean;
   leadStatusOnly: boolean;
   resultScreen: boolean;
@@ -126,6 +130,7 @@ export interface StoryRunOptions {
 const STATEFUL = new Set<StoryStep['kind']>([
   // 선택지도 저장한다: 이어하기 때 다시 물어 다른 갈래로 가면 보상을 두 번 받을 수 있다
   'choice',
+  'itemChoice',
   'give',
   'battle',
   'promotion',
@@ -150,13 +155,17 @@ const wait50 = () => wait(50);
 /** 스토리 몬스터 정보 → 세이브 개체 (상대 팀·보상 포켓몬 공용) */
 export function storyMonOwned(mon: StoryMon, entry: RosterEntry): OwnedPokemon {
   const iv = Math.max(0, Math.min(31, Math.floor(Number(mon.iv) || 0)));
+  // 종을 바꾼 뒤 남은 옛 특성·못 배우는 기술은 쓰지 않는다 (2026-10-26) — 특성은 첫 특성, 기술은 레벨 기술로
+  const ability = entry.abilities.some((slot) => slot.id === mon.ability) ? mon.ability : '';
+  const learnable = learnableMoveIds(entry.dataId);
+  const moves = learnable ? mon.moves.filter((id) => learnable.has(id)) : [...mon.moves];
   return enemyOwned(
     {
       species: mon.species,
       level: Math.max(1, Math.min(100, Math.floor(mon.level) || 5)),
       nature: mon.nature,
-      ability: mon.ability,
-      moves: [...mon.moves],
+      ability,
+      moves,
       item: mon.item,
       ivs: { hp: iv, atk: iv, def: iv, spa: iv, spd: iv, spe: iv },
       evs: null,
@@ -460,6 +469,35 @@ export class StoryRunner {
         else this.done.add(step.id);
         return null;
       }
+      case 'itemChoice': {
+        // 아이템 선택지 (2026-10-26): 고른 도구를 받는다. 받은 것과 '끝냄'을 한 번에 저장해 두 번 받지 않는다
+        this.freeze(true);
+        const items = step.items.filter((entry) => entry.item && DATA.items[entry.item]);
+        if (items.length === 0) {
+          this.host.log('아이템 선택지에 고를 도구가 없습니다.');
+          return null;
+        }
+        const picked = await stage.choice({
+          title: this.text(step.title),
+          style: step.style,
+          options: items.map((entry) => {
+            const info = DATA.items[entry.item];
+            const qty = Math.max(1, Math.floor(entry.qty) || 1);
+            return {
+              value: entry.item,
+              label: `${info?.ko ?? entry.item}${qty > 1 ? ` ×${qty}` : ''}`,
+              sub: info?.koDesc,
+              icon: itemIconUrl(entry.item),
+              confirm: entry.confirm ? this.text(entry.confirm) : undefined,
+            };
+          }),
+        });
+        const chosen = items.find((entry) => entry.item === picked) ?? items[0];
+        this.vars[step.variable || '@item'] = chosen.item;
+        this.vars[`${step.variable || '@item'}:label`] = DATA.items[chosen.item]?.ko ?? chosen.item;
+        await this.give({ kind: 'item', item: chosen.item, amount: Math.max(1, Math.floor(chosen.qty) || 1) }, step.popup, step.id);
+        return null;
+      }
       case 'label':
         return null;
       case 'goto': {
@@ -618,8 +656,13 @@ export class StoryRunner {
     if (!select) stage.setHidden(true);
     this.vars['@opponent'] = this.text(step.opponent);
     const wait = step.wait !== false;
-    const finished = this.host
-      .battle(
+    // 몇 판 몇 선 (2026-10-26): games 판 중 과반을 먼저 이기면 끝. 기다리지 않는 배틀(교체 실습)은 늘 단판
+    const total = wait ? seriesGames(step.games) : 1;
+    const results: SeriesResult[] = [];
+    this.vars['@forfeit'] = '';
+    const forfeited = (): boolean => this.vars['@forfeit'] === 'yes';
+    const playOne = (): Promise<BattleOutcome> =>
+      this.host.battle(
         {
           opponent: this.text(step.opponent),
           opponentImage: step.opponentCharacter ? characterImageUrl(this.characters, step.opponentCharacter) : null,
@@ -632,6 +675,7 @@ export class StoryRunner {
           noFatigue: step.noFatigue,
           friendship: step.friendship,
           select: select ? { ...select, title: this.text(select.title), subtitle: this.text(select.subtitle) } : null,
+          series: total > 1 ? { total, results: [...results] } : null,
           counterLead: Boolean(step.counterLead),
           leadStatusOnly: Boolean(step.leadStatusOnly),
           resultScreen: step.resultScreen !== false,
@@ -641,20 +685,35 @@ export class StoryRunner {
           onShown: () => stage.setHidden(true),
         },
         (career, outcome) => {
-          this.vars[step.variable || '@battle'] = outcome;
+          this.vars['@game'] = outcome;
+          const score = seriesScore([...results, toSeriesResult(outcome)], total);
+          // 시리즈가 끝나는 판에서만 결과를 변수에 넣고 스텝을 끝낸 것으로 적는다 (중간에 끄면 시리즈를 처음부터).
+          // 기권이면 남은 판도 모두 진 것으로 곧바로 끝난다.
+          if (!score.done && !forfeited()) return career;
+          this.vars[step.variable || '@battle'] = forfeited() ? 'lose' : score.outcome;
           return this.decorate(step.id)(career);
         },
-      )
-      .then(() => undefined);
+      );
     if (wait) {
       try {
-        await finished;
+        for (;;) {
+          const outcome = await playOne();
+          results.push(toSeriesResult(outcome));
+          if (forfeited()) {
+            while (!seriesScore(results, total).done) results.push('L');
+          }
+          const score = seriesScore(results, total);
+          this.vars['@seriesWins'] = String(score.wins);
+          this.vars['@seriesLosses'] = String(score.losses);
+          if (score.done) break;
+        }
       } finally {
         stage.setHidden(false);
         this.guard.setPolicy(BLOCK_ALL);
       }
       return;
     }
+    const finished = playOne().then(() => undefined);
     // 기다리지 않는 배틀: 다음 스텝(배틀 중 대사·교체 실습)으로 바로. 끝나면 battle-done 사건(host)이 알린다.
     this.pendingBattle = finished
       .catch((error) => this.host.log(`배틀 오류: ${error instanceof Error ? error.message : String(error)}`))
@@ -801,3 +860,27 @@ function checkGame(career: CareerSaveV1, check: StoryCheckKind): string {
       return '';
   }
 }
+
+/** 시리즈 한 판 결과 (친선전과 같은 W/L/D) */
+export type SeriesResult = 'W' | 'L' | 'D';
+
+function toSeriesResult(outcome: BattleOutcome): SeriesResult {
+  return outcome === 'win' ? 'W' : outcome === 'lose' ? 'L' : 'D';
+}
+
+/** 판 수: 1·3·5·7 (짝수·범위 밖은 가까운 홀수로) */
+export function seriesGames(games: number | null | undefined): number {
+  const n = Math.max(1, Math.min(7, Math.floor(Number(games) || 1)));
+  return n % 2 === 0 ? n + 1 : n;
+}
+
+/** 과반을 먼저 이긴 쪽이 이긴다. 판을 다 했는데 갈리지 않으면 승수로, 같으면 무승부 */
+export function seriesScore(results: SeriesResult[], total: number): { wins: number; losses: number; done: boolean; outcome: BattleOutcome } {
+  const need = Math.floor(total / 2) + 1;
+  const wins = results.filter((result) => result === 'W').length;
+  const losses = results.filter((result) => result === 'L').length;
+  const done = wins >= need || losses >= need || results.length >= total;
+  const outcome: BattleOutcome = wins >= need ? 'win' : losses >= need ? 'lose' : wins > losses ? 'win' : losses > wins ? 'lose' : 'draw';
+  return { wins, losses, done, outcome };
+}
+

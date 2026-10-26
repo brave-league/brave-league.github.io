@@ -11,3 +11,6 @@ supabase/.temp/
 
 # 스토리 생성기 저장 백업 (개발 PC 전용, 2026-10-25)
 scripts/story-backups/
+
+# probe 실행 로그 (일회성, 2026-10-26)
+검증기록/probe/*.log.txt

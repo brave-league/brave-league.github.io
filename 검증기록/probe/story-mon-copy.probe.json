@@ -1,0 +1,32 @@
+{
+  "checks": {
+    "examOpened": true,
+    "pasteDisabledFirst": true,
+    "copyEnablesPaste": true,
+    "pasteNewLabel": true,
+    "villageOpened": true,
+    "pastedAsNew": true,
+    "pastedOver": true,
+    "independentCopies": true,
+    "persistsInStorage": true
+  },
+  "info": {
+    "copied": {
+      "species": "0004 파이리",
+      "level": "13"
+    },
+    "dirty": {
+      "before": true,
+      "after": true
+    },
+    "added": {
+      "species": "0004 파이리",
+      "level": "13",
+      "count": [
+        1,
+        2
+      ]
+    }
+  },
+  "failed": []
+}

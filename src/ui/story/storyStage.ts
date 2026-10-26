@@ -33,6 +33,8 @@ export interface StoryChoiceView {
     sub?: string;
     image?: string | null;
     mon?: RosterEntry | null;
+    /** 도구 아이콘 주소 (아이템 선택지, 2026-10-26) */
+    icon?: string | null;
     confirm?: string;
   }[];
 }
@@ -273,8 +275,9 @@ export class StoryStage {
         card.type = 'button';
         card.dataset.value = option.value;
         if (view.style === 'cards') {
-          const art = el('div', 'story-choice-art');
+          const art = el('div', `story-choice-art${option.icon ? ' is-item' : ''}`);
           if (option.image) art.append(storyImage(option.image, 'story-choice-character'));
+          if (option.icon) art.append(storyImage(option.icon, 'story-choice-item'));
           // 아래 칸: 포켓몬 정면 도트(발판 위) + 이름·난이도
           const foot = el('div', 'story-choice-foot');
           if (option.mon) {
@@ -288,6 +291,7 @@ export class StoryStage {
           foot.append(words);
           card.append(art, foot);
         } else {
+          if (option.icon) card.append(storyImage(option.icon, 'story-choice-row-icon'));
           card.append(el('strong', 'story-choice-label', option.label));
           if (option.sub) card.append(el('span', 'story-choice-sub', option.sub));
         }

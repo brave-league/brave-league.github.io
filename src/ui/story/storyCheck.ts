@@ -156,6 +156,18 @@ export function checkStory(story: StoryDef, context: StoryCheckContext): StoryIs
         }
         break;
       }
+      case 'itemChoice': {
+        if (!step.variable) add('error', index, '고른 도구를 담을 변수 이름이 비었습니다.');
+        if (step.items.length === 0) add('error', index, '고를 도구가 없습니다.');
+        const seen = new Set<string>();
+        for (const entry of step.items) {
+          if (!entry.item || !context.items.has(entry.item)) add('error', index, `없는 도구: ${entry.item || '(비었음)'}`);
+          if (seen.has(entry.item)) add('error', index, `도구가 겹칩니다: ${entry.item}`);
+          seen.add(entry.item);
+        }
+        if (step.style === 'cards' && step.items.length > 4) add('warn', index, '카드는 4개까지가 보기 좋습니다 (목록 모양을 추천).');
+        break;
+      }
       case 'goto':
         if (!labels.has(step.label)) add('error', index, `표지 '${step.label}' 가 없습니다.`);
         break;

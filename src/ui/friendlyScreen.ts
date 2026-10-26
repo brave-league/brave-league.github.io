@@ -23,6 +23,7 @@ import type { Tactics } from '../game/tactics';
 import type { CareerSaveV1, OwnedPokemon } from '../shared/types';
 import { createBraveMotion, type BraveMotion } from './braveMotion';
 import { el } from './dom';
+import { confirmSky } from './skyDialog';
 import { tacticsButtonFor } from './tacticsDialog';
 import './friendlyScreen.css';
 
@@ -65,6 +66,22 @@ export interface FriendlyScreenOptions {
   onExit: () => void;
   /** 튜토리얼 모드 (2026-10-25): 시리즈 칸·스쿼드 바꾸기·Esc 나가기를 숨기고 단판 전용으로 쓴다 */
   tutorial?: boolean;
+  /** 출전 마리 수 범위 (2026-10-26 스토리 배틀). 비우면 1~3 (튜토리얼은 3) */
+  pickMin?: number;
+  pickMax?: number;
+  /** 나가기를 막는다 (스토리 배틀: 반드시 싸운다). 스쿼드 바꾸기는 된다 */
+  noExit?: boolean;
+  /** 시리즈(3판 2선) 칸을 숨긴다 (단판) */
+  singleMatch?: boolean;
+  /** 시리즈 판 수 (스토리 배틀: 3·5·7). 있으면 seriesFormat 대신 쓴다 */
+  seriesGames?: number;
+  /** 가운데 아래 굵은 글 (기본: 친선전 '승리 1,000 G' / 결승 '리그 결승') */
+  metaText?: string;
+  /**
+   * 기권 (2026-10-26): 있으면 오른쪽 위에 [기권하기]. 한 번 더 묻고 '예'면 부른다.
+   * 부르는 쪽이 패배(시리즈면 남은 판 모두 패배)로 처리하고 이 화면을 닫는다. 실패하면 던진다.
+   */
+  onForfeit?: () => Promise<void>;
 }
 
 type Mode = 'battle' | 'squad';
@@ -136,6 +153,7 @@ export class FriendlyScreen {
       this.render();
       return;
     }
+    if (this.options.noExit) return;
     this.options.onExit();
   };
 
@@ -198,7 +216,32 @@ export class FriendlyScreen {
     center.append(tabs, vs, date);
 
     top.append(left, center, right);
+    if (this.options.onForfeit && !this.options.tutorial) {
+      const forfeit = el('button', 'friendly-forfeit', '기권하기');
+      forfeit.type = 'button';
+      forfeit.dataset.action = 'forfeit';
+      forfeit.disabled = this.busy;
+      forfeit.addEventListener('click', () => void this.forfeit());
+      top.append(forfeit);
+    }
     return top;
+  }
+
+  private async forfeit(): Promise<void> {
+    if (this.busy || !this.options.onForfeit) return;
+    const series = this.options.singleMatch ? '' : ' (남은 판도 모두 패배로 처리됩니다)';
+    const yes = await confirmSky(`기권하면 이 경기는 패배로 처리됩니다.${series}\n정말 기권하시겠습니까?`, document.body, { yes: '예', no: '아니오' });
+    if (!yes || this.busy) return;
+    this.busy = true;
+    this.error = '';
+    this.render();
+    try {
+      await this.options.onForfeit();
+    } catch (error) {
+      this.error = error instanceof Error ? error.message : '기권하지 못했습니다.';
+      this.busy = false;
+      if (this.root.isConnected) this.render();
+    }
   }
 
   /** 양쪽 위 트레이너: 초상화 + 밑에 이름 (2026-10-22 사용자 지시) */
@@ -242,13 +285,13 @@ export class FriendlyScreen {
     instruction.append(
       document.createTextNode('싸울 포켓몬을 '),
       el('br', ''),
-      el('b', '', this.minPick >= FRIENDLY_TEAM_SIZE ? `${FRIENDLY_TEAM_SIZE}마리` : `${this.minPick}~${FRIENDLY_TEAM_SIZE}마리`),
+      el('b', '', this.minPick >= this.maxPick ? `${this.maxPick}마리` : `${this.minPick}~${this.maxPick}마리`),
       document.createTextNode(' 선택해 주십시오.'),
     );
     // 2026-10-25 사용자 지시: 출전 가능하다는 성공 문구는 뺀다. 못 하는 이유는 그대로 보여 준다.
     const status = el('p', `friendly-status is-${this.options.status.kind}`, friendlyStatusText(this.options.status));
     // 안내문은 예전 상대 초상화가 있던 가운데 아래로, VS 는 위 트레이너 초상화 사이로 (2026-10-22).
-    if (!this.options.tutorial) center.append(this.buildSeries());
+    if (!this.options.tutorial && !this.options.singleMatch) center.append(this.buildSeries());
     center.append(this.buildSlots(), this.buildMeta(), instruction);
     if (this.options.status.kind !== 'today') center.prepend(status);
     if (this.options.notice) center.append(el('p', 'friendly-series-notice', this.options.notice));
@@ -368,7 +411,7 @@ export class FriendlyScreen {
 
   private buildSlots(): HTMLElement {
     const slots = el('div', 'friendly-slots');
-    for (let index = 0; index < FRIENDLY_TEAM_SIZE; index += 1) {
+    for (let index = 0; index < this.maxPick; index += 1) {
       const id = this.selected[index];
       const mon = id ? this.squad.find((other) => other.id === id) : undefined;
       const entry = mon ? this.options.byKey.get(mon.speciesKey) : undefined;
@@ -390,14 +433,19 @@ export class FriendlyScreen {
   }
 
   /** VS 옆/팀 선택 위에 시리즈 현재 승·패와 경기별 결과칸 (2026-10-23). */
+  /** 시리즈 판 수 (3판 2선 = 3) */
+  private get seriesTotal(): number {
+    return this.options.seriesGames ?? (this.options.seriesFormat === 'best-of-5' ? 5 : 3);
+  }
+
   private buildSeries(): HTMLElement {
-    const total = this.options.seriesFormat === 'best-of-5' ? 5 : 3;
+    const total = this.seriesTotal;
     const wins = this.options.series.filter((result) => result === 'W').length;
     const losses = this.options.series.filter((result) => result === 'L').length;
     const wrap = el('div', 'friendly-series');
     const head = el('div', 'friendly-series-head');
     head.append(
-      el('span', 'friendly-series-format', total === 5 ? '5판 3선' : '3판 2선'),
+      el('span', 'friendly-series-format', `${total}판 ${Math.floor(total / 2) + 1}선`),
       el('span', 'friendly-series-score', `${wins}승 ${losses}패`),
     );
     const cells = el('div', 'friendly-series-cells');
@@ -420,7 +468,7 @@ export class FriendlyScreen {
     meta.append(
       document.createTextNode(this.options.subtitle ?? (this.options.seriesFormat === 'best-of-5' ? '3 vs 3 · 5판 3선' : '3 vs 3 · 3판 2선')),
       el('br', ''),
-      el('b', '', this.options.seriesFormat === 'best-of-5' ? '리그 결승' : '승리 1,000 G'),
+      el('b', '', this.options.metaText ?? (this.options.seriesFormat === 'best-of-5' ? '리그 결승' : '승리 1,000 G')),
     );
     return meta;
   }
@@ -432,7 +480,7 @@ export class FriendlyScreen {
     const left = el('div', 'friendly-foot-left');
     const progress = el('div', 'friendly-progress');
     progress.append(
-      el('span', '', `${this.selected.length} / ${FRIENDLY_TEAM_SIZE} 선택 완료`),
+      el('span', '', `${this.selected.length} / ${this.maxPick} 선택 완료`),
       this.progressBar(),
     );
     const squadBtn = el('button', 'friendly-ghost', '스쿼드 바꾸기');
@@ -450,10 +498,10 @@ export class FriendlyScreen {
     if (!this.options.tutorial) left.append(squadBtn);
 
     const center = el('div', 'friendly-foot-center');
-    const start = el('button', 'friendly-start', this.busy ? '준비 중…' : `출전 (${this.selected.length} / ${FRIENDLY_TEAM_SIZE})`);
+    const start = el('button', 'friendly-start', this.busy ? '준비 중…' : `출전 (${this.selected.length} / ${this.maxPick})`);
     start.type = 'button';
     start.disabled =
-      this.busy || this.options.status.kind !== 'today' || this.selected.length < this.minPick || this.selected.length > FRIENDLY_TEAM_SIZE;
+      this.busy || this.options.status.kind !== 'today' || this.selected.length < this.minPick || this.selected.length > this.maxPick;
     start.addEventListener('click', () => void this.startBattle());
     center.append(start);
 
@@ -466,14 +514,20 @@ export class FriendlyScreen {
   private progressBar(): HTMLElement {
     const bar = el('div', 'friendly-bar is-progress');
     const fill = el('i', 'is-purple');
-    fill.style.width = `${(this.selected.length / FRIENDLY_TEAM_SIZE) * 100}%`;
+    fill.style.width = `${(this.selected.length / this.maxPick) * 100}%`;
     bar.append(fill);
     return bar;
   }
 
   /** 출전 최소 마리: 보통 1마리, 튜토리얼 시험은 3마리 (2026-10-26) */
   private get minPick(): number {
-    return this.options.tutorial ? FRIENDLY_TEAM_SIZE : FRIENDLY_TEAM_MIN;
+    if (this.options.pickMin) return Math.min(this.maxPick, Math.max(1, this.options.pickMin));
+    return this.options.tutorial ? this.maxPick : FRIENDLY_TEAM_MIN;
+  }
+
+  /** 출전 최대 마리 (기본 3, 스토리 배틀은 1~6) */
+  private get maxPick(): number {
+    return Math.max(1, Math.min(6, this.options.pickMax ?? FRIENDLY_TEAM_SIZE));
   }
 
   /** 지금 고른 포켓몬 중 실제로 나갈 수 있는 것만 (입원·탐험·피로 100 은 빠진다) */
@@ -492,7 +546,7 @@ export class FriendlyScreen {
       return;
     }
     const picks = this.readyPicks();
-    if (picks.length !== this.selected.length || picks.length < this.minPick || picks.length > FRIENDLY_TEAM_SIZE) {
+    if (picks.length !== this.selected.length || picks.length < this.minPick || picks.length > this.maxPick) {
       this.selected = picks;
       this.error = this.minPick > 1 ? `출전할 ${this.minPick}마리를 골라 주십시오.` : '출전할 포켓몬을 1마리 이상 골라 주십시오.';
       this.render();
@@ -517,7 +571,7 @@ export class FriendlyScreen {
     if (index >= 0) {
       this.selected.splice(index, 1);
       this.focus = this.selected[this.selected.length - 1] ?? null;
-    } else if (this.selected.length < FRIENDLY_TEAM_SIZE) {
+    } else if (this.selected.length < this.maxPick) {
       this.selected.push(id);
       this.focus = id;
     } else {
@@ -533,7 +587,7 @@ export class FriendlyScreen {
     const wrap = el('div', 'friendly-squad');
     const panel = el('section', 'friendly-squad-panel');
     const head = el('header', 'friendly-squad-head');
-    const title = el('h2', '', '친선전 스쿼드');
+    const title = el('h2', '', `${this.options.title ?? '친선전'} 스쿼드`);
     const note = el('p', '', `현재 파티에서 ${FRIENDLY_SQUAD_MIN}~${FRIENDLY_SQUAD_SIZE}마리를 골라 주십시오. (${FRIENDLY_SQUAD_MIN}마리부터 확정 가능)`);
     head.append(title, note);
 
@@ -556,6 +610,8 @@ export class FriendlyScreen {
     confirm.addEventListener('click', () => void this.saveSquad());
     const cancel = el('button', 'friendly-ghost', this.squad.length >= FRIENDLY_SQUAD_MIN ? '취소' : '나가기');
     cancel.type = 'button';
+    // 나가기를 막은 화면(스토리 배틀)에서 스쿼드가 아직 없으면 [나가기]를 숨긴다
+    cancel.hidden = Boolean(this.options.noExit) && this.squad.length < FRIENDLY_SQUAD_MIN;
     cancel.addEventListener('click', () => {
       if (this.busy) return;
       if (this.squad.length >= FRIENDLY_SQUAD_MIN) {
@@ -627,7 +683,7 @@ export class FriendlyScreen {
   private async saveSquad(): Promise<void> {
     if (this.busy) return;
     if (this.draft.length < FRIENDLY_SQUAD_MIN || this.draft.length > FRIENDLY_SQUAD_SIZE) {
-      this.error = `친선전 스쿼드는 ${FRIENDLY_SQUAD_MIN}~${FRIENDLY_SQUAD_SIZE}마리여야 합니다.`;
+      this.error = `스쿼드는 ${FRIENDLY_SQUAD_MIN}~${FRIENDLY_SQUAD_SIZE}마리여야 합니다.`;
       this.render();
       return;
     }

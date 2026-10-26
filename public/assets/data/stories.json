@@ -134,7 +134,6 @@
             "rentalLevel": 5
           },
           "counterLead": true,
-          "leadStatusOnly": true,
           "wait": false,
           "resultScreen": false
         },
@@ -1537,6 +1536,10 @@
           "kind": "say",
           "speaker": "유리",
           "text": "그럼 이만. 잘 해봐."
+        },
+        {
+          "id": "smvoobrgd4",
+          "kind": "end"
         }
       ]
     },
@@ -1714,6 +1717,435 @@
           "kind": "say",
           "speaker": "카일",
           "text": "꼭 붙을게. 응원해 줘, 트레이너!"
+        },
+        {
+          "id": "smvoobvgi5",
+          "kind": "end"
+        }
+      ]
+    },
+    {
+      "id": "story-5",
+      "title": "카일의 실패",
+      "enabled": true,
+      "priority": 0,
+      "repeat": "once",
+      "trigger": {
+        "timing": "home",
+        "ranks": [
+          "주니어"
+        ],
+        "seasons": [
+          "봄"
+        ],
+        "weekdays": [
+          "월",
+          "일"
+        ],
+        "periods": [
+          "낮"
+        ],
+        "dayMin": 7,
+        "dayMax": null,
+        "yearMin": 1,
+        "yearMax": 1
+      },
+      "steps": [
+        {
+          "id": "smvoo6a4s2",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "카일2",
+          "text": "..."
+        },
+        {
+          "id": "smvoo8isc1",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "카일2",
+          "text": "{플레이어}."
+        },
+        {
+          "id": "smvoo8qge2",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "카일2",
+          "text": "나 승급 심사에 떨어졌어."
+        },
+        {
+          "id": "smvoojjmnd",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "카일2",
+          "text": "열심히 했는데... 눈꼬마가 중요한 순간에 넘어지는 바람에..."
+        },
+        {
+          "id": "smvoo8zlo3",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "카일2",
+          "text": "다음 심사까지는 2년을 기다려야 한다네."
+        },
+        {
+          "id": "smvoocemz6",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "카일2",
+          "text": "...하하."
+        },
+        {
+          "id": "smvoocjob7",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "카일2",
+          "text": "미안, 오늘은 일찍 들어가 봐야겠어."
+        },
+        {
+          "id": "smvoodf8t8",
+          "kind": "end"
+        }
+      ]
+    },
+    {
+      "id": "story-6",
+      "title": "알을 주웠어!",
+      "enabled": true,
+      "priority": 0,
+      "repeat": "once",
+      "trigger": {
+        "timing": "home",
+        "ranks": [
+          "주니어"
+        ],
+        "seasons": [
+          "봄"
+        ],
+        "dayMin": 9,
+        "dayMax": null,
+        "periods": [
+          "낮"
+        ],
+        "yearMin": 1,
+        "yearMax": 1
+      },
+      "steps": [
+        {
+          "id": "smvooeyy89",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "",
+          "text": "{플레이어}, 안녕!"
+        },
+        {
+          "id": "smvooflqra",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "",
+          "text": "있지, 내가 여기 오다가 무려 뭘 발견했게?"
+        },
+        {
+          "id": "smvoohu49b",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "",
+          "text": "짜잔, 무려 포켓몬의 알을 주웠단 말씀!",
+          "effect": "flash"
+        },
+        {
+          "id": "smvooj5w6c",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "",
+          "text": "난 필요 없으니까 특별히 너 줄게!",
+          "effect": "jump"
+        },
+        {
+          "id": "smvoolim1g",
+          "kind": "give",
+          "reward": {
+            "kind": "egg",
+            "amount": 1
+          },
+          "popup": true
+        },
+        {
+          "id": "smvoolruth",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "",
+          "text": "알은 운영 탭의 '부화장'에서 부화시킬 수 있어!",
+          "effect": ""
+        },
+        {
+          "id": "smvoon2zxi",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "",
+          "text": "알에서 부화한 포켓몬은 야생 포켓몬보다 강한 경우가 많다네.",
+          "effect": ""
+        },
+        {
+          "id": "smvooo8g1j",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "",
+          "text": "열심히 부화키워서 다음에 꼭 보여줘!",
+          "effect": "jump"
+        },
+        {
+          "id": "smvoooqcek",
+          "kind": "end"
+        }
+      ]
+    },
+    {
+      "id": "story-7",
+      "title": "유리의 점검",
+      "enabled": true,
+      "priority": 0,
+      "repeat": "once",
+      "trigger": {
+        "timing": "home",
+        "dayMin": 13,
+        "dayMax": null,
+        "periods": [
+          "낮"
+        ],
+        "ranks": [
+          "주니어"
+        ],
+        "seasons": [
+          "봄"
+        ],
+        "weekdays": []
+      },
+      "steps": [
+        {
+          "id": "smvoorq2xl",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "..."
+        },
+        {
+          "id": "smvooscoym",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "{플레이어}, 배틀 실력은 좀 늘었어?"
+        },
+        {
+          "id": "smvooubonn",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "중간 점검 차 배틀을 한번 할까 하는데, 어때?"
+        },
+        {
+          "id": "smvoouwv5o",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "물론 너한테 거절한다는 선택지는 없지만."
+        },
+        {
+          "id": "smvoqw1pj1",
+          "kind": "battle",
+          "opponent": "유리",
+          "opponentCharacter": "유리",
+          "team": [
+            {
+              "species": "0133",
+              "level": 13,
+              "nature": "careful",
+              "ability": "adaptability",
+              "moves": [
+                "tackle",
+                "growl",
+                "quickattack",
+                "bite"
+              ],
+              "item": null,
+              "iv": 31,
+              "gender": "female",
+              "shiny": false
+            },
+            {
+              "species": "0123",
+              "level": 10,
+              "nature": "adamant",
+              "ability": "swarm",
+              "moves": [
+                "bugbite",
+                "slash"
+              ],
+              "item": null,
+              "iv": 15,
+              "gender": "male",
+              "shiny": false
+            }
+          ],
+          "player": "party",
+          "count": 1,
+          "map": "야외 체육관",
+          "bgm": "league-battle",
+          "exp": true,
+          "noFatigue": true,
+          "friendship": true,
+          "variable": "battle",
+          "select": {
+            "source": "party",
+            "title": "배틀",
+            "subtitle": "",
+            "pick": 3,
+            "pickMin": 1,
+            "rentals": [],
+            "rentalCount": 0,
+            "rentalLevel": 5
+          }
+        },
+        {
+          "id": "smvorjcxw1",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "제법인걸. 그새 발전했네."
+        },
+        {
+          "id": "smvornb6o1",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "이제 반바지 꼬마 수준 정도는 되겠어."
+        },
+        {
+          "id": "smvoro45f2",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "배틀은 배틀이고, 오늘은 줄 게 있어서 왔어."
+        },
+        {
+          "id": "smvorvol21",
+          "kind": "itemChoice",
+          "title": "어느 걸 고를까?",
+          "style": "cards",
+          "variable": "pickedItem",
+          "popup": true,
+          "items": [
+            {
+              "item": "choicescarf",
+              "qty": 1
+            },
+            {
+              "item": "choiceband",
+              "qty": 1
+            },
+            {
+              "item": "choicespecs",
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "id": "smvorxfwv2",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "해당 도구들을 장착하면 첫번째로 쓴 기술밖에 쓸 수 없지만, 빠른 속도로 사용할 수 있게 돼."
+        },
+        {
+          "id": "smvoryn6v3",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "재능이 평범한 너에게 매우 유용한 도구가 될 거야."
+        },
+        {
+          "id": "smvorzm7e4",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "그럼 이만, 다음에 보자."
+        },
+        {
+          "id": "smvorztde5",
+          "kind": "end"
+        }
+      ]
+    },
+    {
+      "id": "story-8",
+      "title": "카일의 새로운 꿈",
+      "enabled": true,
+      "priority": 0,
+      "repeat": "once",
+      "trigger": {
+        "timing": "home",
+        "ranks": [
+          "주니어"
+        ],
+        "seasons": [
+          "봄"
+        ],
+        "dayMin": 17,
+        "dayMax": null,
+        "periods": [],
+        "yearMin": 1,
+        "yearMax": 1,
+        "weekdays": [],
+        "newsSeen": true
+      },
+      "steps": [
+        {
+          "id": "smvos26wy6",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "",
+          "text": "{플레이어}."
+        },
+        {
+          "id": "smvos5u0e7",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "",
+          "text": "저번에 낙담함 모습만 보여줘서 미안해."
+        },
+        {
+          "id": "smvos6i878",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "",
+          "text": "나 말이지, 새로운 꿈을 갖게 됐어.",
+          "effect": "jump"
+        },
+        {
+          "id": "smvos6vp89",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "",
+          "text": "유리가 그럤는데 뱃지를 8개 모으면 리그 심사를 안 봐도 리그에 참여할 수 있대!",
+          "effect": "jump"
+        },
+        {
+          "id": "smvos810ja",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "",
+          "text": "그러니까 앞으로 내 목표는 체육관 제패야!",
+          "effect": ""
+        },
+        {
+          "id": "smvos8mn3b",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "",
+          "text": "우리 서로 힘내보자, 플레이어!",
+          "effect": "jump"
+        },
+        {
+          "id": "smvos93c3c",
+          "kind": "end"
         }
       ]
     }
