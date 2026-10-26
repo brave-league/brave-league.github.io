@@ -61,7 +61,8 @@ export class InjuryPopup {
     const note = el(
       'p',
       'injury-note',
-      '회복 수단은 아직 없습니다. 포켓몬센터·아이템은 추후 추가됩니다.',
+      // 2026-10-26: 포켓몬센터 입원이 생겨서 옛 '회복 수단 없음' 문구를 바꿨다 (부상은 퇴원할 때 낫는다)
+      `포켓몬센터에서 입원시키면 퇴원할 때 부상이 낫습니다. (운영 > 포켓몬센터 > 입원)`,
     );
     const foot = el('footer', 'injury-foot');
     const ok = skyButton('확인', 'is-primary');

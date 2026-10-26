@@ -2,7 +2,7 @@
 // - 배틀(3판2선도 1회) +10, 아르바이트 +10, 훈련 선택 N마리 각각 +5.
 // - 부상은 행동 전 피로도 단계로 참여 포켓몬마다 판정하고, 종류별 1회까지 중첩된다.
 // - 부상 랭크는 전투 시작부터 끝까지 유지(-2), 허리는 전투 최대 HP -20%.
-// - 현재 회복 수단 없음(센터·아이템은 추후). 100이면 그 포켓몬만 행동에 참여 불가.
+// - 회복: 포켓몬센터 회복(피로도)·튼튼밀크, 부상은 센터 입원 뒤 퇴원할 때. 100이면 그 포켓몬만 행동에 참여 불가.
 import type { CareerSaveV1, InjuryType, OwnedPokemon } from '../shared/types';
 import type { StatKey } from '../game/build';
 import { withUpdatedAt } from './career';

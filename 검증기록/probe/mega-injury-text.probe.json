@@ -1,0 +1,19 @@
+{
+  "checks": {
+    "mostStonesHaveForm": true,
+    "charizardX": true,
+    "noFalseMissing": true,
+    "onlySpriteless": true,
+    "injuryNoteUpdated": true
+  },
+  "info": {
+    "stones": 92,
+    "missing": [
+      "magearnite",
+      "meowsticite",
+      "tatsugirinite"
+    ],
+    "note": "포켓몬센터에서 입원시키면 퇴원할 때 부상이 낫습니다. (운영 > 포켓몬센터 > 입원)"
+  },
+  "failed": []
+}

@@ -185,7 +185,7 @@ async function fetchJson<T>(file: string): Promise<T> {
 }
 
 export async function loadGameData(): Promise<void> {
-  const [moves, learnsets, types, typechart, abilities, items, vfx, weights, durations, levelup] =
+  const [moves, learnsets, types, typechart, abilities, items, vfx, weights, durations, levelup, megaForms] =
     await Promise.all([
       fetchJson<Record<string, MoveData>>('moves.json'),
       fetchJson<Record<string, string[]>>('learnsets.json'),
@@ -203,6 +203,8 @@ export async function loadGameData(): Promise<void> {
       ),
       // 레벨업 기술표 (npm run fetch-levelup → npm run assets). 없으면 첫 파트너는 기본 기술을 쓴다.
       fetchJson<Record<string, Array<[number, string]>>>('levelup.json').catch(() => ({})),
+      // 메가스톤 → 메가진화한 모습 (배틀이 쓰는 자료). items.json 에 mega 가 빠져 있어도 여기서 채운다.
+      fetchJson<Record<string, { form?: { key?: string } }>>('mega.json').catch((): Record<string, { form?: { key?: string } }> => ({})),
     ]);
   for (const [id, move] of Object.entries(moves)) DATA.moves[id] = parseMove(id, move);
   DATA.learnsets = learnsets;
@@ -212,6 +214,12 @@ export async function loadGameData(): Promise<void> {
   DATA.typechart = typechart;
   DATA.abilities = abilities;
   DATA.items = items;
+  // 2026-10-26: items.json 을 손으로 바꾼 판에 mega 가 빠져 모든 메가스톤 설명이 '메가진화 모습이 없다'로 나오던 문제.
+  // 배틀이 실제로 쓰는 mega.json 을 기준으로 빈 칸을 채운다 (있는 값은 그대로).
+  for (const [id, item] of Object.entries(DATA.items)) {
+    if (item.kind !== 'megaStone' || item.mega) continue;
+    item.mega = megaForms[id]?.form?.key ?? null;
+  }
   // 탐험에서 얻는 알. 상점·도구 데이터에는 없고 가방의 '알' 분류에서만 쓴다.
   DATA.items.egg = {
     ko: '포켓몬 알',

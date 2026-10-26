@@ -81,7 +81,7 @@ export interface OwnedPokemon {
   status: StatusId;
   /** 0~100, 경영에서 쓰는 피로도. 100이면 그 포켓몬은 행동에 참여할 수 없다 */
   fatigue: number;
-  /** 부상 목록. 종류별 1회, 회복 수단은 추후(센터·아이템) */
+  /** 부상 목록. 종류별 1회. 포켓몬센터 입원 뒤 퇴원할 때 지워진다 */
   injuries?: InjuryType[];
   /** 입원 남은 턴. 0/없음이면 정상 */
   hospitalTurns?: number;

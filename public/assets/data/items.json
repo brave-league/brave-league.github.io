@@ -16,7 +16,8 @@
     "desc": "If held by an Abomasnow, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "abomasnowmega"
+    "megaEvolves": "abomasnowmega",
+    "mega": "0460-0001"
   },
   "absolite": {
     "ko": "앱솔나이트",
@@ -26,7 +27,8 @@
     "desc": "If held by an Absol, this item allows it to Mega Evolve into Mega Absol in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "absolmega"
+    "megaEvolves": "absolmega",
+    "mega": "0359-0001"
   },
   "absolitez": {
     "ko": "앱솔나이트Z",
@@ -36,7 +38,8 @@
     "desc": "If held by an Absol, this item allows it to Mega Evolve into Mega Absol Z in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "absolmegaz"
+    "megaEvolves": "absolmegaz",
+    "mega": "0359-0002"
   },
   "absorbbulb": {
     "ko": "구근",
@@ -82,7 +85,8 @@
     "desc": "If held by an Aerodactyl, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "aerodactylmega"
+    "megaEvolves": "aerodactylmega",
+    "mega": "0142-0001"
   },
   "aggronite": {
     "ko": "보스로라나이트",
@@ -92,7 +96,8 @@
     "desc": "If held by an Aggron, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "aggronmega"
+    "megaEvolves": "aggronmega",
+    "mega": "0306-0001"
   },
   "aguavberry": {
     "ko": "아바열매",
@@ -120,7 +125,8 @@
     "desc": "If held by an Alakazam, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "alakazammega"
+    "megaEvolves": "alakazammega",
+    "mega": "0065-0001"
   },
   "altarianite": {
     "ko": "파비코리나이트",
@@ -130,7 +136,8 @@
     "desc": "If held by an Altaria, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "altariamega"
+    "megaEvolves": "altariamega",
+    "mega": "0334-0001"
   },
   "ampharosite": {
     "ko": "전룡나이트",
@@ -140,7 +147,8 @@
     "desc": "If held by an Ampharos, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "ampharosmega"
+    "megaEvolves": "ampharosmega",
+    "mega": "0181-0001"
   },
   "apicotberry": {
     "ko": "규살열매",
@@ -177,7 +185,8 @@
     "desc": "If held by an Audino, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "audinomega"
+    "megaEvolves": "audinomega",
+    "mega": "0531-0001"
   },
   "auspiciousarmor": {
     "ko": "축복받은갑옷",
@@ -205,7 +214,8 @@
     "desc": "If held by a Banette, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "banettemega"
+    "megaEvolves": "banettemega",
+    "mega": "0354-0001"
   },
   "barbaracite": {
     "ko": "거북손데스나이트",
@@ -215,7 +225,8 @@
     "desc": "If held by a Barbaracle, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "barbaraclemega"
+    "megaEvolves": "barbaraclemega",
+    "mega": "0689-0001"
   },
   "baxcalibrite": {
     "ko": "드닐레이브나이트",
@@ -225,7 +236,8 @@
     "desc": "If held by a Baxcalibur, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "baxcaliburmega"
+    "megaEvolves": "baxcaliburmega",
+    "mega": "0998-0001"
   },
   "beastball": {
     "ko": "울트라볼",
@@ -244,7 +256,8 @@
     "desc": "If held by a Beedrill, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "beedrillmega"
+    "megaEvolves": "beedrillmega",
+    "mega": "0015-0001"
   },
   "berrysweet": {
     "ko": "베리사탕공예",
@@ -317,7 +330,8 @@
     "desc": "If held by a Blastoise, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "blastoisemega"
+    "megaEvolves": "blastoisemega",
+    "mega": "0009-0001"
   },
   "blazikenite": {
     "ko": "번치코나이트",
@@ -327,7 +341,8 @@
     "desc": "If held by a Blaziken, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "blazikenmega"
+    "megaEvolves": "blazikenmega",
+    "mega": "0257-0001"
   },
   "blunderpolicy": {
     "ko": "허탕보험",
@@ -373,7 +388,8 @@
     "desc": "If held by a Camerupt, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "cameruptmega"
+    "megaEvolves": "cameruptmega",
+    "mega": "0323-0001"
   },
   "cellbattery": {
     "ko": "충전지",
@@ -392,7 +408,8 @@
     "desc": "If held by a Chandelure, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "chandeluremega"
+    "megaEvolves": "chandeluremega",
+    "mega": "0609-0001"
   },
   "charcoal": {
     "ko": "목탄",
@@ -411,7 +428,8 @@
     "desc": "If held by a Charizard, this item allows it to Mega Evolve into Mega Charizard X.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "charizardmegax"
+    "megaEvolves": "charizardmegax",
+    "mega": "0006-0001"
   },
   "charizarditey": {
     "ko": "리자몽나이트Y",
@@ -421,7 +439,8 @@
     "desc": "If held by a Charizard, this item allows it to Mega Evolve into Mega Charizard Y.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "charizardmegay"
+    "megaEvolves": "charizardmegay",
+    "mega": "0006-0002"
   },
   "chartiberry": {
     "ko": "루미열매",
@@ -449,7 +468,8 @@
     "desc": "If held by a Chesnaught, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "chesnaughtmega"
+    "megaEvolves": "chesnaughtmega",
+    "mega": "0652-0001"
   },
   "chestoberry": {
     "ko": "유루열매",
@@ -477,7 +497,8 @@
     "desc": "If held by a Chimecho, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "chimechomega"
+    "megaEvolves": "chimechomega",
+    "mega": "0358-0001"
   },
   "chippedpot": {
     "ko": "이빠진포트",
@@ -541,7 +562,8 @@
     "desc": "If held by a Clefable, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "clefablemega"
+    "megaEvolves": "clefablemega",
+    "mega": "0036-0001"
   },
   "cloversweet": {
     "ko": "네잎사탕공예",
@@ -596,7 +618,8 @@
     "desc": "If held by a Crabominable, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "crabominablemega"
+    "megaEvolves": "crabominablemega",
+    "mega": "0740-0001"
   },
   "crackedpot": {
     "ko": "깨진포트",
@@ -633,7 +656,8 @@
     "desc": "If held by a Darkrai, this item allows it to Mega Evolve in battle.",
     "champions": false,
     "sv": false,
-    "megaEvolves": "darkraimega"
+    "megaEvolves": "darkraimega",
+    "mega": "0491-0002"
   },
   "dawnstone": {
     "ko": "각성의돌",
@@ -652,7 +676,8 @@
     "desc": "If held by a Delphox, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "delphoxmega"
+    "megaEvolves": "delphoxmega",
+    "mega": "0655-0001"
   },
   "destinyknot": {
     "ko": "빨간실",
@@ -671,7 +696,8 @@
     "desc": "If held by a Diancie, this item allows it to Mega Evolve in battle.",
     "champions": false,
     "sv": false,
-    "megaEvolves": "dianciemega"
+    "megaEvolves": "dianciemega",
+    "mega": "0719-0001"
   },
   "diveball": {
     "ko": "다이브볼",
@@ -699,7 +725,8 @@
     "desc": "If held by a Dragalge, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "dragalgemega"
+    "megaEvolves": "dragalgemega",
+    "mega": "0691-0001"
   },
   "dragonfang": {
     "ko": "용의이빨",
@@ -718,7 +745,8 @@
     "desc": "If held by a Dragonite, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "dragonitemega"
+    "megaEvolves": "dragonitemega",
+    "mega": "0149-0001"
   },
   "dragonscale": {
     "ko": "용의비늘",
@@ -737,7 +765,8 @@
     "desc": "If held by a Drampa, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "drampamega"
+    "megaEvolves": "drampamega",
+    "mega": "0780-0001"
   },
   "dreadplate": {
     "ko": "공포플레이트",
@@ -801,7 +830,8 @@
     "desc": "If held by an Eelektross, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "eelektrossmega"
+    "megaEvolves": "eelektrossmega",
+    "mega": "0604-0001"
   },
   "ejectbutton": {
     "ko": "탈출버튼",
@@ -847,7 +877,8 @@
     "desc": "If held by an Emboar, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "emboarmega"
+    "megaEvolves": "emboarmega",
+    "mega": "0500-0001"
   },
   "enigmaberry": {
     "ko": "의문열매",
@@ -875,7 +906,8 @@
     "desc": "If held by an Excadrill, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "excadrillmega"
+    "megaEvolves": "excadrillmega",
+    "mega": "0530-0001"
   },
   "expertbelt": {
     "ko": "달인의띠",
@@ -903,7 +935,8 @@
     "desc": "If held by a Falinks, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "falinksmega"
+    "megaEvolves": "falinksmega",
+    "mega": "0870-0001"
   },
   "fastball": {
     "ko": "스피드볼",
@@ -922,7 +955,8 @@
     "desc": "If held by a Feraligatr, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "feraligatrmega"
+    "megaEvolves": "feraligatrmega",
+    "mega": "0160-0001"
   },
   "figyberry": {
     "ko": "무화열매",
@@ -986,7 +1020,8 @@
     "desc": "If held by an Eternal Flower Floette, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "floettemega"
+    "megaEvolves": "floettemega",
+    "mega": "0670-0006"
   },
   "flowersweet": {
     "ko": "꽃사탕공예",
@@ -1032,7 +1067,8 @@
     "desc": "If held by a Froslass, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "froslassmega"
+    "megaEvolves": "froslassmega",
+    "mega": "0478-0001"
   },
   "galaricacuff": {
     "ko": "가라두구팔찌",
@@ -1060,7 +1096,8 @@
     "desc": "If held by a Gallade, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "gallademega"
+    "megaEvolves": "gallademega",
+    "mega": "0475-0001"
   },
   "ganlonberry": {
     "ko": "용아열매",
@@ -1079,7 +1116,8 @@
     "desc": "If held by a Garchomp, this item allows it to Mega Evolve into Mega Garchomp.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "garchompmega"
+    "megaEvolves": "garchompmega",
+    "mega": "0445-0001"
   },
   "garchompitez": {
     "ko": "한카리아스나이트Z",
@@ -1089,7 +1127,8 @@
     "desc": "If held by a Garchomp, this item allows it to Mega Evolve into Mega Garchomp Z.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "garchompmegaz"
+    "megaEvolves": "garchompmegaz",
+    "mega": "0445-0002"
   },
   "gardevoirite": {
     "ko": "가디안나이트",
@@ -1099,7 +1138,8 @@
     "desc": "If held by a Gardevoir, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "gardevoirmega"
+    "megaEvolves": "gardevoirmega",
+    "mega": "0282-0001"
   },
   "gengarite": {
     "ko": "팬텀나이트",
@@ -1109,7 +1149,8 @@
     "desc": "If held by a Gengar, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "gengarmega"
+    "megaEvolves": "gengarmega",
+    "mega": "0094-0001"
   },
   "glalitite": {
     "ko": "얼음귀신나이트",
@@ -1119,7 +1160,8 @@
     "desc": "If held by a Glalie, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "glaliemega"
+    "megaEvolves": "glaliemega",
+    "mega": "0362-0001"
   },
   "glimmoranite": {
     "ko": "킬라플로르나이트",
@@ -1129,7 +1171,8 @@
     "desc": "If held by a Glimmora, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "glimmoramega"
+    "megaEvolves": "glimmoramega",
+    "mega": "0970-0001"
   },
   "goldbottlecap": {
     "ko": "금색병뚜껑",
@@ -1148,7 +1191,8 @@
     "desc": "If held by a Golisopod, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "golisopodmega"
+    "megaEvolves": "golisopodmega",
+    "mega": "0768-0001"
   },
   "golurkite": {
     "ko": "골루그나이트",
@@ -1158,7 +1202,8 @@
     "desc": "If held by a Golurk, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "golurkmega"
+    "megaEvolves": "golurkmega",
+    "mega": "0623-0001"
   },
   "grassyseed": {
     "ko": "그래스시드",
@@ -1186,7 +1231,8 @@
     "desc": "If held by a Greninja, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "greninjamega"
+    "megaEvolves": "greninjamega",
+    "mega": "0658-0002"
   },
   "grepaberry": {
     "ko": "또뽀열매",
@@ -1232,7 +1278,8 @@
     "desc": "If held by a Gyarados, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "gyaradosmega"
+    "megaEvolves": "gyaradosmega",
+    "mega": "0130-0001"
   },
   "habanberry": {
     "ko": "하반열매",
@@ -1260,7 +1307,8 @@
     "desc": "If held by a Hawlucha, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "hawluchamega"
+    "megaEvolves": "hawluchamega",
+    "mega": "0701-0001"
   },
   "healball": {
     "ko": "힐볼",
@@ -1288,7 +1336,8 @@
     "desc": "If held by a Heatran, this item allows it to Mega Evolve in battle.",
     "champions": false,
     "sv": false,
-    "megaEvolves": "heatranmega"
+    "megaEvolves": "heatranmega",
+    "mega": "0485-0001"
   },
   "heatrock": {
     "ko": "뜨거운바위",
@@ -1325,7 +1374,8 @@
     "desc": "If held by a Heracross, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "heracrossmega"
+    "megaEvolves": "heracrossmega",
+    "mega": "0214-0001"
   },
   "hondewberry": {
     "ko": "로매열매",
@@ -1344,7 +1394,8 @@
     "desc": "If held by a Houndoom, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "houndoommega"
+    "megaEvolves": "houndoommega",
+    "mega": "0229-0001"
   },
   "iapapaberry": {
     "ko": "파야열매",
@@ -1426,7 +1477,8 @@
     "desc": "If held by a Kangaskhan, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "kangaskhanmega"
+    "megaEvolves": "kangaskhanmega",
+    "mega": "0115-0001"
   },
   "kasibberry": {
     "ko": "수불열매",
@@ -1499,7 +1551,8 @@
     "desc": "If held by a Latias, this item allows it to Mega Evolve in battle.",
     "champions": false,
     "sv": false,
-    "megaEvolves": "latiasmega"
+    "megaEvolves": "latiasmega",
+    "mega": "0380-0001"
   },
   "latiosite": {
     "ko": "라티오스나이트",
@@ -1509,7 +1562,8 @@
     "desc": "If held by a Latios, this item allows it to Mega Evolve in battle.",
     "champions": false,
     "sv": false,
-    "megaEvolves": "latiosmega"
+    "megaEvolves": "latiosmega",
+    "mega": "0381-0001"
   },
   "leafstone": {
     "ko": "리프의돌",
@@ -1609,7 +1663,8 @@
     "desc": "If held by a Lopunny, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "lopunnymega"
+    "megaEvolves": "lopunnymega",
+    "mega": "0428-0001"
   },
   "loveball": {
     "ko": "러브러브볼",
@@ -1637,7 +1692,8 @@
     "desc": "If held by a Lucario, this item allows it to Mega Evolve into Mega Lucario in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "lucariomega"
+    "megaEvolves": "lucariomega",
+    "mega": "0448-0001"
   },
   "lucarionitez": {
     "ko": "루카리오나이트Z",
@@ -1647,7 +1703,8 @@
     "desc": "If held by a Lucario, this item allows it to Mega Evolve into Mega Lucario Z in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "lucariomegaz"
+    "megaEvolves": "lucariomegaz",
+    "mega": "0448-0002"
   },
   "lumberry": {
     "ko": "리샘열매",
@@ -1723,7 +1780,8 @@
     "megaEvolves": [
       "magearnamega",
       "magearnaoriginalmega"
-    ]
+    ],
+    "mega": null
   },
   "magmarizer": {
     "ko": "마그마부스터",
@@ -1760,7 +1818,8 @@
     "desc": "If held by a Malamar, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "malamarmega"
+    "megaEvolves": "malamarmega",
+    "mega": "0687-0001"
   },
   "maliciousarmor": {
     "ko": "저주받은갑옷",
@@ -1779,7 +1838,8 @@
     "desc": "If held by a Manectric, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "manectricmega"
+    "megaEvolves": "manectricmega",
+    "mega": "0310-0001"
   },
   "marangaberry": {
     "ko": "타라프열매",
@@ -1816,7 +1876,8 @@
     "desc": "If held by a Mawile, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "mawilemega"
+    "megaEvolves": "mawilemega",
+    "mega": "0303-0001"
   },
   "meadowplate": {
     "ko": "초록플레이트",
@@ -1835,7 +1896,8 @@
     "desc": "If held by a Medicham, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "medichammega"
+    "megaEvolves": "medichammega",
+    "mega": "0308-0001"
   },
   "meganiumite": {
     "ko": "메가니움나이트",
@@ -1845,7 +1907,8 @@
     "desc": "If held by a Meganium, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "meganiummega"
+    "megaEvolves": "meganiummega",
+    "mega": "0154-0001"
   },
   "mentalherb": {
     "ko": "멘탈허브",
@@ -1867,7 +1930,8 @@
     "megaEvolves": [
       "meowsticmmega",
       "meowsticfmega"
-    ]
+    ],
+    "mega": null
   },
   "metagrossite": {
     "ko": "메타그로스나이트",
@@ -1877,7 +1941,8 @@
     "desc": "If held by a Metagross, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "metagrossmega"
+    "megaEvolves": "metagrossmega",
+    "mega": "0376-0001"
   },
   "metalalloy": {
     "ko": "복합금속",
@@ -1914,7 +1979,8 @@
     "desc": "If held by a Mewtwo, this item allows it to Mega Evolve into Mega Mewtwo X in battle.",
     "champions": false,
     "sv": false,
-    "megaEvolves": "mewtwomegax"
+    "megaEvolves": "mewtwomegax",
+    "mega": "0150-0001"
   },
   "mewtwonitey": {
     "ko": "뮤츠나이트Y",
@@ -1924,7 +1990,8 @@
     "desc": "If held by a Mewtwo, this item allows it to Mega Evolve into Mega Mewtwo Y in battle.",
     "champions": false,
     "sv": false,
-    "megaEvolves": "mewtwomegay"
+    "megaEvolves": "mewtwomegay",
+    "mega": "0150-0002"
   },
   "micleberry": {
     "ko": "미클열매",
@@ -2123,7 +2190,8 @@
     "desc": "If held by a Pidgeot, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "pidgeotmega"
+    "megaEvolves": "pidgeotmega",
+    "mega": "0018-0001"
   },
   "pinsirite": {
     "ko": "쁘사이저나이트",
@@ -2133,7 +2201,8 @@
     "desc": "If held by a Pinsir, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "pinsirmega"
+    "megaEvolves": "pinsirmega",
+    "mega": "0127-0001"
   },
   "pixieplate": {
     "ko": "정령플레이트",
@@ -2305,7 +2374,8 @@
     "desc": "If held by a Pyroar, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "pyroarmega"
+    "megaEvolves": "pyroarmega",
+    "mega": "0668-0001"
   },
   "qualotberry": {
     "ko": "파비열매",
@@ -2342,7 +2412,8 @@
     "desc": "If held by a Raichu, this item allows it to Mega Evolve into Mega Raichu X in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "raichumegax"
+    "megaEvolves": "raichumegax",
+    "mega": "0026-0002"
   },
   "raichunitey": {
     "ko": "라이츄나이트Y",
@@ -2352,7 +2423,8 @@
     "desc": "If held by a Raichu, this item allows it to Mega Evolve into Mega Raichu Y in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "raichumegay"
+    "megaEvolves": "raichumegay",
+    "mega": "0026-0003"
   },
   "rarebone": {
     "ko": "귀중한뼈",
@@ -2506,7 +2578,8 @@
     "desc": "If held by a Sableye, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "sableyemega"
+    "megaEvolves": "sableyemega",
+    "mega": "0302-0001"
   },
   "safariball": {
     "ko": "사파리볼",
@@ -2543,7 +2616,8 @@
     "desc": "If held by a Salamence, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "salamencemega"
+    "megaEvolves": "salamencemega",
+    "mega": "0373-0001"
   },
   "sceptilite": {
     "ko": "나무킹나이트",
@@ -2553,7 +2627,8 @@
     "desc": "If held by a Sceptile, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "sceptilemega"
+    "megaEvolves": "sceptilemega",
+    "mega": "0254-0001"
   },
   "scizorite": {
     "ko": "핫삼나이트",
@@ -2563,7 +2638,8 @@
     "desc": "If held by a Scizor, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "scizormega"
+    "megaEvolves": "scizormega",
+    "mega": "0212-0001"
   },
   "scolipite": {
     "ko": "펜드라나이트",
@@ -2573,7 +2649,8 @@
     "desc": "If held by a Scolipede, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "scolipedemega"
+    "megaEvolves": "scolipedemega",
+    "mega": "0545-0001"
   },
   "scopelens": {
     "ko": "초점렌즈",
@@ -2592,7 +2669,8 @@
     "desc": "If held by a Scovillain, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "scovillainmega"
+    "megaEvolves": "scovillainmega",
+    "mega": "0952-0001"
   },
   "scraftinite": {
     "ko": "곤율거니나이트",
@@ -2602,7 +2680,8 @@
     "desc": "If held by a Scrafty, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "scraftymega"
+    "megaEvolves": "scraftymega",
+    "mega": "0560-0001"
   },
   "sharpbeak": {
     "ko": "예리한부리",
@@ -2621,7 +2700,8 @@
     "desc": "If held by a Sharpedo, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "sharpedomega"
+    "megaEvolves": "sharpedomega",
+    "mega": "0319-0001"
   },
   "shedshell": {
     "ko": "아름다운허물",
@@ -2694,7 +2774,8 @@
     "desc": "If held by a Skarmory, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "skarmorymega"
+    "megaEvolves": "skarmorymega",
+    "mega": "0227-0001"
   },
   "skyplate": {
     "ko": "푸른하늘플레이트",
@@ -2713,7 +2794,8 @@
     "desc": "If held by a Slowbro, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "slowbromega"
+    "megaEvolves": "slowbromega",
+    "mega": "0080-0002"
   },
   "smoothrock": {
     "ko": "보송보송바위",
@@ -2795,7 +2877,8 @@
     "desc": "If held by a Staraptor, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "staraptormega"
+    "megaEvolves": "staraptormega",
+    "mega": "0398-0001"
   },
   "starfberry": {
     "ko": "스타열매",
@@ -2814,7 +2897,8 @@
     "desc": "If held by a Starmie, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "starmiemega"
+    "megaEvolves": "starmiemega",
+    "mega": "0121-0001"
   },
   "starsweet": {
     "ko": "스타사탕공예",
@@ -2833,7 +2917,8 @@
     "desc": "If held by a Steelix, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "steelixmega"
+    "megaEvolves": "steelixmega",
+    "mega": "0208-0001"
   },
   "stickybarb": {
     "ko": "끈적끈적바늘",
@@ -2879,7 +2964,8 @@
     "desc": "If held by a Swampert, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "swampertmega"
+    "megaEvolves": "swampertmega",
+    "mega": "0260-0001"
   },
   "sweetapple": {
     "ko": "달콤한사과",
@@ -2938,7 +3024,8 @@
       "tatsugiricurlymega",
       "tatsugiridroopymega",
       "tatsugiristretchymega"
-    ]
+    ],
+    "mega": null
   },
   "terrainextender": {
     "ko": "그라운드코트",
@@ -3011,7 +3098,8 @@
     "desc": "If held by a Tyranitar, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "tyranitarmega"
+    "megaEvolves": "tyranitarmega",
+    "mega": "0248-0001"
   },
   "ultraball": {
     "ko": "하이퍼볼",
@@ -3057,7 +3145,8 @@
     "desc": "If held by a Venusaur, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "venusaurmega"
+    "megaEvolves": "venusaurmega",
+    "mega": "0003-0001"
   },
   "victreebelite": {
     "ko": "우츠보트나이트",
@@ -3067,7 +3156,8 @@
     "desc": "If held by a Victreebel, this item allows it to Mega Evolve in battle.",
     "champions": true,
     "sv": false,
-    "megaEvolves": "victreebelmega"
+    "megaEvolves": "victreebelmega",
+    "mega": "0071-0001"
   },
   "wacanberry": {
     "ko": "초나열매",
@@ -3167,7 +3257,8 @@
     "desc": "If held by a Zeraora, this item allows it to Mega Evolve in battle.",
     "champions": false,
     "sv": false,
-    "megaEvolves": "zeraoramega"
+    "megaEvolves": "zeraoramega",
+    "mega": "0807-0001"
   },
   "zoomlens": {
     "ko": "포커스렌즈",
@@ -3186,7 +3277,8 @@
     "desc": "If held by a Zygarde in Complete Forme, this item allows it to Mega Evolve in battle.",
     "champions": false,
     "sv": false,
-    "megaEvolves": "zygardemega"
+    "megaEvolves": "zygardemega",
+    "mega": "0718-0005"
   },
   "milk": {
     "ko": "튼튼밀크",
