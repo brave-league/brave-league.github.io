@@ -1,0 +1,15 @@
+{
+  "checks": {
+    "tipOnTmMove": true,
+    "tipInside": true,
+    "tipAbovePanel": true,
+    "tipHides": true,
+    "tipClosedAfterClick": true,
+    "tipOnReplace": true
+  },
+  "info": {
+    "moveCount": 55,
+    "tip": "노말객기물리위력 70 · 명중 100 · PP 20추가 효과 없음 (원작의 부가효과는 이 게임에 구현되지 않았다)."
+  },
+  "failed": []
+}

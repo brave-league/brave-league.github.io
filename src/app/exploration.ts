@@ -90,6 +90,14 @@ export function explorationRateText(career: CareerSaveV1, kind: ExplorationKind)
   return `확정: ${DATA.items[candy.id]?.ko ?? candy.id} ${candy.qty}개 · 일반 ${Math.round(rates.normal * 100)}% · 레어 ${Math.round(rates.rare * 100)}% · 유니크 ${Math.round(rates.unique * 100)}% · 알 ${Math.round(explorationEggChance(career, kind) * 100)}%`;
 }
 
+/** 탐험 귀환까지 남은 일수 (탐험 중이 아니면 null). 돌아오는 날 아침에 귀환하므로 최소 1 (2026-10-26) */
+export function explorationDaysLeft(career: CareerSaveV1): number | null {
+  const state = career.exploration;
+  if (!state) return null;
+  if (career.player.season !== state.season) return 1;
+  return Math.max(1, state.returnDay - career.player.day);
+}
+
 export function isExploring(career: CareerSaveV1, monId: string): boolean {
   return career.exploration?.monId === monId;
 }

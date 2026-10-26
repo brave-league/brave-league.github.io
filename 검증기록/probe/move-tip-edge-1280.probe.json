@@ -1,0 +1,61 @@
+{
+  "checks": {
+    "allInsideGame": true,
+    "nearItsRow": true
+  },
+  "info": {
+    "scale": 1,
+    "rows": 4,
+    "results": [
+      {
+        "inside": true,
+        "near": true,
+        "tip": [
+          809,
+          988
+        ],
+        "body": [
+          0,
+          1280
+        ]
+      },
+      {
+        "inside": true,
+        "near": true,
+        "tip": [
+          948,
+          1272
+        ],
+        "body": [
+          0,
+          1280
+        ]
+      },
+      {
+        "inside": true,
+        "near": true,
+        "tip": [
+          736,
+          1060
+        ],
+        "body": [
+          0,
+          1280
+        ]
+      },
+      {
+        "inside": true,
+        "near": true,
+        "tip": [
+          948,
+          1272
+        ],
+        "body": [
+          0,
+          1280
+        ]
+      }
+    ]
+  },
+  "failed": []
+}

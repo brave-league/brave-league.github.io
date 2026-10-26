@@ -26,6 +26,24 @@
 - 코드: `src/app/tutorial.ts`, `src/ui/tutorialDialog.ts`·`.css`(대화창·배너·`tutorial-backdrop`), `src/ui/friendlyScreen.ts`(`tutorial` 옵션), `src/main.ts`(`runTutorial`·`runTutorialBattle`·`tutorialHold`, 맵은 `기본`으로 바꿨다 복원).
 - 검증: `tutorial-intro` 25 · `tutorial-pick` 17 · `tutorial-battle` 22 · `starter-flow` 34(다음으로→튜토리얼 진입·튜토리얼 중 세이브 1마리), `typecheck`·`build`. 캡처 `tutorial-intro.png`·`tutorial-pick.png`·`tutorial-explain.png`·`tutorial-practice.png`·`tutorial-battle.png`·`starter-flow.png`.
 
+## 2026-10-26 기술머신 창 기술 툴팁
+
+- 가방 기술머신 사용 창(`src/ui/consumablePanel.ts`)의 **가르칠 기술 목록**과 **교체할 기술(4칸일 때)**에 마우스를 올리면 정보창과 같은 기술 설명 툴팁(`attachMoveTooltip`)이 뜬다.
+- 검증: `probe/tm-tooltip.setup.js` 6개 항목 통과(툴팁 내용·화면 안·창보다 위·떼면 닫힘·클릭 뒤 닫힘·교체 칸).
+
+## 2026-10-26 탐험 나간 포켓몬은 목장에 없음
+
+- 탐험 중인 포켓몬(`career.exploration.monId`)은 목장 지도에 세우지 않는다. `DevHomeOptions.exploringOf`가 판단하고, `refreshPartners`·처음 파티 모두 거른다.
+- 대신 오른쪽 알림 줄(별·전구·반창고 위)에 **그 포켓몬의 초상화 아이콘**이 뜬다(`HomeAlerts.setExploring`). 누르면 초상화와 함께 **"'이브이'는 탐험중입니다. 남은 일수: n"** 팝업이 뜬다(받침에 맞춰 은/는).
+- 남은 일수는 `explorationDaysLeft`(= 귀환일 - 오늘, 최소 1)로 센다. 날짜가 바뀌어 탐험에서 돌아오면 `refreshPartners`로 다시 목장에 세운다.
+- 검증: `probe/explore-away.setup.js` 7개 항목 통과. 보내기 전 2마리·아이콘 없음, 외출 > 탐험으로 실제로 보낸 뒤 지도에서 빠짐·초상화 아이콘, 팝업 문구·초상화를 확인했다. 캡처 `explore-away.png`.
+
+## 2026-10-26 기술 설명 툴팁이 화면 밖으로 잘림
+
+- **원인**: 게임 `body`(1280×720)는 `--app-scale`로 확대·축소되고, `position: fixed`인 툴팁은 그 body 기준 CSS px에 놓인다. 그런데 `moveTooltip.ts`가 위치를 창 px(`getBoundingClientRect`·`window.innerWidth`)로 계산해서, 창이 1280보다 크면 오른쪽 기술의 툴팁이 게임 화면 밖으로 나가 잘렸다(포켓몬 목록·홈 정보창 공통).
+- **수정**: 창 좌표를 body 기준으로 되돌린 뒤(`appScale()`) body 크기 안으로 가로·세로 모두 가둔다.
+- 검증: `probe/move-tip-edge.setup.js`를 창 1920×1080(배율 1.43)과 1280×720에서 돌렸다. 기술 4칸 모두 툴팁이 게임 화면 안, 자기 칸 근처에 뜨는 것을 확인했다(`allInsideGame`·`nearItsRow`).
+
 ## 2026-10-26 스타팅 고르기 개편 (카드 3장)
 
 - 캐릭터·이름을 정한 뒤 스타팅 화면은 먼저 **세로 카드 3장**(탐험 카드 모양, 이름은 그림 밑)을 보여 준다. 그림은 `자료/ui/starting`에서 `copy-assets`가 `ui/starting/`로 복사한다(`original.webp.webp` → `original.webp`).

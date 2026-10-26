@@ -6,6 +6,7 @@ import { atExpCap, EXP_CANDY, isExpCandy, tmMovesFor, type ConsumableId } from '
 import { DATA } from '../game/data';
 import type { CareerSaveV1, OwnedPokemon } from '../shared/types';
 import { el } from './dom';
+import { attachMoveTooltip } from './moveTooltip';
 import './consumablePanel.css';
 
 export interface ConsumablePanelOptions {
@@ -200,6 +201,8 @@ export class ConsumablePanel {
         ),
       );
       button.append(type, info);
+      // 마우스를 올리면 기술 설명 (2026-10-26)
+      attachMoveTooltip(button, id);
       button.addEventListener('click', () => {
         if (this.target!.moves.length >= 4) {
           this.pendingMove = id;
@@ -226,6 +229,7 @@ export class ConsumablePanel {
       const type = el('span', 'consumable-type', DATA.types[move.type]?.ko ?? move.type);
       type.style.background = DATA.types[move.type]?.color ?? '#666';
       button.append(type, el('strong', '', move.ko), el('span', '', `PP ${this.target?.pp?.[index] ?? 0}/${move.pp}`));
+      attachMoveTooltip(button, id);
       button.addEventListener('click', () => void this.use(this.pendingMove, index));
       list.append(button);
     });

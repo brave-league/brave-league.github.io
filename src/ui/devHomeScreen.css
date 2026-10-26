@@ -1241,6 +1241,18 @@ body.dev-home-open .select {
 .home-alert-button[aria-expanded='true'] {
   filter: brightness(1.08) drop-shadow(0 0 6px rgba(255, 230, 128, 0.9));
 }
+/* 탐험 중 (2026-10-26): 아이콘 자리에 그 포켓몬 초상화 */
+.home-alert-face {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  translate: calc(-50% - 2px) -50%;
+  border-radius: 8px;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
 .home-alert-icon {
   position: absolute;
   left: 50%;

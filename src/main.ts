@@ -85,7 +85,7 @@ import { setOwnedMoves } from './app/moveEdit';
 import { setOwnedTactics } from './app/tacticsEdit';
 import type { Tactics } from './game/tactics';
 import { loadItemGrades, loadItemPrices } from './app/itemPrices';
-import { resolveExploration, sendExploration, type ExplorationReturn } from './app/exploration';
+import { explorationDaysLeft, resolveExploration, sendExploration, type ExplorationReturn } from './app/exploration';
 import { explorationEarlyReturnChance } from './app/explorationUpgrades';
 import { hatchDueEggs, type HatchedEgg } from './app/hatchery';
 import { collectRanchProducts, ensureRanchDefaults, tickRanchProducts } from './app/ranch';
@@ -420,6 +420,14 @@ async function main(): Promise<void> {
         rank: nextCareer.player.rank,
         ranchAnimals: nextCareer.ranch?.animals ?? [],
         homeLayout,
+        // 탐험 나간 포켓몬은 목장에 세우지 않고 오른쪽 알림 줄에 초상화로 (2026-10-26)
+        exploringOf: () => {
+          const career = activeCareer;
+          const monId = career?.exploration?.monId;
+          const owned = monId ? career.owned.find((mon) => mon.id === monId) : undefined;
+          const daysLeft = career ? explorationDaysLeft(career) : null;
+          return owned && daysLeft !== null ? { owned, daysLeft } : null;
+        },
         // 건축 모드(왼쪽 위 망치): 산 울타리 설치·이동·철거 → 세이브 (2026-10-26)
         playerFacilities: facilityStateOf(nextCareer),
         onFacilityChange: (change) => {
@@ -689,7 +697,8 @@ async function main(): Promise<void> {
       activeCareer = next;
       refreshExplorationLock();
       farm?.setRanchAnimals(next.ranch?.animals ?? []);
-      if (hatcheryHatches.length > 0) farm?.refreshPartners(partyMons(next, rosterByKey));
+      // 알이 부화했거나 탐험에서 돌아왔으면 목장 포켓몬을 다시 세운다 (탐험 중에는 목장에 없다, 2026-10-26)
+      if (hatcheryHatches.length > 0 || explorationReturn) farm?.refreshPartners(partyMons(next, rosterByKey));
       try {
         await store.save(next);
       } catch (error) {

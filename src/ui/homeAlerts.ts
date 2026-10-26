@@ -10,6 +10,13 @@ import { el } from './dom';
 import { useSkyArt } from './skyDialog';
 import { injuryDef, injuriesOf } from '../app/fatigue';
 
+/** 탐험 나간 포켓몬 (오른쪽 아이콘에 초상화, 누르면 남은 일수 팝업, 2026-10-26) */
+export interface HomeExploring {
+  owned: OwnedPokemon;
+  entry: RosterEntry;
+  daysLeft: number;
+}
+
 export interface HomeAlertItem {
   kind: PokemonNoticeKind;
   owned: OwnedPokemon;
@@ -32,10 +39,14 @@ export class HomeAlerts {
   private readonly list: HTMLElement;
   private items: HomeAlertItem[] = [];
   private openKind: PokemonNoticeKind | null = null;
+  private readonly exploreButton: HTMLButtonElement;
+  private readonly exploreFace: HTMLImageElement;
+  private exploring: HomeExploring | null = null;
 
   constructor(
     parent: HTMLElement,
     private readonly onPick: (kind: PokemonNoticeKind, owned: OwnedPokemon) => void,
+    private readonly onExploring?: (exploring: HomeExploring) => void,
   ) {
     this.dock = el('div', 'home-alerts');
     useSkyArt(this.dock);
@@ -58,6 +69,21 @@ export class HomeAlerts {
       this.buttons.set(kind, button);
       this.dock.append(button);
     }
+    // 탐험 중: 아이콘 대신 그 포켓몬 초상화
+    this.exploreButton = el('button', 'sky-button home-alert-button is-explore');
+    this.exploreButton.type = 'button';
+    this.exploreButton.dataset.alert = 'explore';
+    this.exploreButton.hidden = true;
+    this.exploreFace = document.createElement('img');
+    this.exploreFace.className = 'home-alert-face';
+    this.exploreFace.alt = '';
+    this.exploreFace.draggable = false;
+    this.exploreButton.append(this.exploreFace);
+    this.exploreButton.addEventListener('click', () => {
+      this.close();
+      if (this.exploring) this.onExploring?.(this.exploring);
+    });
+    this.dock.append(this.exploreButton);
     this.list = el('section', 'home-alerts-list');
     this.list.hidden = true;
     this.list.setAttribute('role', 'dialog');
@@ -78,6 +104,18 @@ export class HomeAlerts {
       if (items.some((item) => item.kind === this.openKind)) this.renderList();
       else this.close();
     }
+  }
+
+  /** 탐험 나간 포켓몬 (없으면 null → 아이콘을 숨긴다) */
+  setExploring(exploring: HomeExploring | null): void {
+    this.exploring = exploring;
+    this.exploreButton.hidden = !exploring;
+    if (!exploring) return;
+    const name = exploring.owned.nickname || exploring.entry.ko;
+    const src = portraitUrl(exploring.entry, exploring.owned.shiny, exploring.owned.gender === 'female');
+    if (this.exploreFace.getAttribute('src') !== src) this.exploreFace.src = src;
+    this.exploreButton.title = `${name} 탐험 중 (남은 일수: ${exploring.daysLeft})`;
+    this.exploreButton.setAttribute('aria-label', this.exploreButton.title);
   }
 
   close(): void {

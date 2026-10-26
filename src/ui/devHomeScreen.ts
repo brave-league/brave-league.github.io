@@ -17,14 +17,15 @@ import { portraitUrl, type RosterEntry } from '../assets/roster';
 import { loadSpriteSet, type Anim, type AnimName, type SpriteSet } from '../assets/spriteSet';
 import { SPRITE_SCALE, VIEW_H, VIEW_W } from '../config';
 import { bubbleNotice, activeNotices, evolutionTarget } from '../app/evolution';
-import { HomeAlerts } from './homeAlerts';
+import { HomeAlerts, type HomeExploring } from './homeAlerts';
 import { SafariCatchUi, type SafariCatchConfig } from './safariCatchUi';
+import { josa } from './battleFx';
 import { mountHomeLightFilters } from './homeLight';
 import { currentMap } from '../game/maps';
 import { dirFromVector } from '../game/pokemon';
 import { ASSET_BASE } from '../assets/roster';
 import { appScale, el } from './dom';
-import { useSkyArt } from './skyDialog';
+import { alertSky, useSkyArt } from './skyDialog';
 import { FARM_LAYOUT, HOME_DEFAULT_ZOOM, HomeCamera, SAFARI_LAYOUT, type HomeView, type MapLayout, type Point } from './homeCamera';
 import { animalSpotPoint, loadHomeLayout, normalizeHomeLayout, saveHomeLayout, snapGridSpot, type HomeLayoutSettings, type HomeRect } from './homeLayout';
 import { RANKS, rankOf, type Rank } from '../app/ranks';
@@ -286,6 +287,11 @@ export interface DevHomeOptions {
   onCollectRanchProduct?: (productId: string) => Promise<RanchAnimal[] | null>;
   homeLayout?: HomeLayoutSettings;
   rank?: string;
+  /**
+   * player: 지금 탐험 나간 포켓몬과 남은 일수 (2026-10-26). 목장 지도에는 세우지 않고,
+   * 오른쪽 알림 줄에 초상화 아이콘으로 보인다 (누르면 '탐험중입니다. 남은 일수' 팝업).
+   */
+  exploringOf?: () => { owned: OwnedPokemon; daysLeft: number } | null;
   /** player: 플레이어가 산·설치한 울타리 (2026-10-26) */
   playerFacilities?: PlayerFacilityState;
   /**
@@ -375,6 +381,7 @@ export class DevHomeScreen {
   /** 플레이어가 놓은 시설 id (등급별로 미리 깔린 울타리는 옮기거나 철거할 수 없다) */
   private readonly playerFacilityIds = new Set<string>();
   private onFacilityChange?: (change: PlayerFacilityChange) => PlayerFacilityState | null;
+  private exploringOf?: () => { owned: OwnedPokemon; daysLeft: number } | null;
   private readonly ghost: HTMLElement;
   private readonly ghostFloor: HTMLImageElement;
   private readonly ghostFence: HTMLImageElement;
@@ -476,7 +483,8 @@ export class DevHomeScreen {
         };
     this.camera = new HomeCamera(SCREEN_W, SCREEN_H, this.layout);
     this.player = options.mode === 'player' || this.safari;
-    this.pendingPartners = this.player ? [...(options.partners ?? [])] : [];
+    this.exploringOf = options.exploringOf;
+    this.pendingPartners = this.player ? this.visiblePartners(options.partners ?? []) : [];
     this.onMenuSelect = options.onMenuSelect;
     this.onOpenBag = options.onOpenBag;
     this.onOpenSchedule = options.onOpenSchedule;
@@ -782,7 +790,11 @@ export class DevHomeScreen {
       });
       this.root.append(settings);
       this.buildMatchButton();
-      this.alerts = new HomeAlerts(this.root, (kind, owned) => this.openNotice(kind, owned));
+      this.alerts = new HomeAlerts(
+        this.root,
+        (kind, owned) => this.openNotice(kind, owned),
+        (exploring) => this.showExploring(exploring),
+      );
     }
 
     // 정보: 포켓몬 클릭(끌기·길게 누르기 제외) → 오른쪽 아래 정보창
@@ -829,6 +841,7 @@ export class DevHomeScreen {
       if (!this.picker.hidden) this.renderList();
     }
     this.updateCount();
+    this.refreshAlerts();
   }
 
   isVisible(): boolean {
@@ -1000,7 +1013,24 @@ export class DevHomeScreen {
     this.mons = [];
     this.motions.clear();
     this.layer.replaceChildren();
-    for (const owned of partners) this.addMon(owned.speciesKey, owned);
+    for (const owned of this.visiblePartners(partners)) this.addMon(owned.speciesKey, owned);
+    this.refreshAlerts();
+  }
+
+  /** 탐험 나간 포켓몬은 목장 지도에 세우지 않는다 (2026-10-26) */
+  private visiblePartners(partners: OwnedPokemon[]): OwnedPokemon[] {
+    const away = this.exploringOf?.()?.owned.id;
+    return away ? partners.filter((owned) => owned.id !== away) : partners;
+  }
+
+  /** 탐험 중 아이콘을 누르면: 'ㅇㅇ'은 탐험중입니다. 남은 일수: n */
+  private showExploring(exploring: HomeExploring): void {
+    const name = exploring.owned.nickname || exploring.entry.ko;
+    const face = document.createElement('img');
+    face.className = 'home-explore-face';
+    face.src = portraitUrl(exploring.entry, exploring.owned.shiny, exploring.owned.gender === 'female');
+    face.alt = '';
+    void alertSky(`'${name}'${josa(name, '은는').slice(name.length)} 탐험중입니다.\n남은 일수: ${exploring.daysLeft}`, document.body, { icon: face });
   }
 
   /**
@@ -1096,6 +1126,8 @@ export class DevHomeScreen {
   /** 세이브가 바뀐 뒤(배틀로 시간이 흐른 뒤 등) HUD 값을 고친다. 계절·때가 바뀌면 지도 그림·조명도 따라간다. */
   setHudState(patch: Partial<PobreHudState>): void {
     this.hud.setState(patch);
+    // 날이 바뀌면 탐험 남은 일수도 바뀐다
+    this.refreshAlerts();
   }
 
   setItemBlocked(label: string, reason: string): void {
@@ -1240,6 +1272,9 @@ export class DevHomeScreen {
   /** 오른쪽 세로 알림 아이콘을 지금 목장 포켓몬 기준으로 고친다. */
   private refreshAlerts(): void {
     if (!this.alerts || this.byKey.size === 0) return;
+    const away = this.exploringOf?.() ?? null;
+    const awayEntry = away ? this.byKey.get(away.owned.speciesKey) : undefined;
+    this.alerts.setExploring(away && awayEntry ? { owned: away.owned, entry: awayEntry, daysLeft: away.daysLeft } : null);
     const items = [];
     for (const mon of this.mons) {
       const owned = mon.owned;
