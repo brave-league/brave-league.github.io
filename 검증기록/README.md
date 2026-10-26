@@ -26,6 +26,14 @@
 - 코드: `src/app/tutorial.ts`, `src/ui/tutorialDialog.ts`·`.css`(대화창·배너·`tutorial-backdrop`), `src/ui/friendlyScreen.ts`(`tutorial` 옵션), `src/main.ts`(`runTutorial`·`runTutorialBattle`·`tutorialHold`, 맵은 `기본`으로 바꿨다 복원).
 - 검증: `tutorial-intro` 25 · `tutorial-pick` 17 · `tutorial-battle` 22 · `starter-flow` 34(다음으로→튜토리얼 진입·튜토리얼 중 세이브 1마리), `typecheck`·`build`. 캡처 `tutorial-intro.png`·`tutorial-pick.png`·`tutorial-explain.png`·`tutorial-practice.png`·`tutorial-battle.png`·`starter-flow.png`.
 
+## 2026-10-26 기절 순간 항복 → 배틀 화면에 갇힘
+
+- **원인**: 포켓몬이 쓰러지면 `Game`이 `phase = 'replace'`(다음 포켓몬 고르기)로 들어간다. 이 단계에서 `step()`은 `stepReplace()`만 부르고 바로 돌아가므로, 맨 아래 끝 처리(`overTicks` → `onFinish`)에 닿지 않는다. 그 사이 항복하면 `over = true`만 켜지고, 교체 UI는 `game.over`라서 막히며, 배틀도 끝나지 않았다.
+- **수정** (`src/game/game.ts`):
+  - `surrender()`가 replace 단계였으면 교체 대기(`phase`·`pending`·`choice`·`standby`)를 푼다.
+  - `step()`은 끝난 배틀이면 replace 단계로 들어가지 않는다.
+- 검증: `probe/faint-surrender.setup.js` 5개 항목 통과. 직접 조작·자동 선출 끔 팀으로 기절시켜 replace 단계에 들어간 뒤, 항복 버튼과 확인을 눌러 `onFinish`가 한 번 불리는 것을 확인했다.
+
 ## 2026-10-26 메가스톤 친밀도 안내
 
 - 메가스톤 92종의 설명(`koDesc`, 상점·가방·지닌 도구 목록) 끝에 **"친밀도 200이상인 포켓몬만 사용할 수 있습니다."**를 붙였다(`src/game/data.ts` `MEGA_FRIENDSHIP_NOTE`). 배틀 도구 설명(`megaStoneText`)도 같은 문구로 바꿨다.

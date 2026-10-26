@@ -1,0 +1,18 @@
+{
+  "checks": {
+    "enteredReplace": true,
+    "surrenderShownDuringReplace": true,
+    "over": true,
+    "leftReplace": true,
+    "onFinishCalled": true
+  },
+  "info": {
+    "state": {
+      "phase": "fight",
+      "over": true,
+      "finished": true,
+      "overTicks": 210
+    }
+  },
+  "failed": []
+}

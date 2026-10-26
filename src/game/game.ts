@@ -748,7 +748,8 @@ export class Game implements Battle {
       this.reset();
       this.effects = effects; // 남은 이펙트는 끝까지 보여 준다
     }
-    if (this.phase === 'replace') {
+    // 끝난 배틀은 교체 대기에 머무르지 않는다: 아래 끝 처리(onFinish)까지 가야 한다 (2026-10-26)
+    if (this.phase === 'replace' && !this.over) {
       this.stepReplace();
       return;
     }
@@ -947,6 +948,15 @@ export class Game implements Battle {
     this.timeUp = false;
     this.winnerSide = loser === 0 ? 1 : 0;
     this.overTicks = 0;
+    // 2026-10-26: 기절 직후(교체 고르는 중)에 항복하면 replace 단계에 갇혀 배틀이 끝나지 않던 문제.
+    // 교체 대기를 풀어 다음 틱부터 끝 처리로 간다.
+    if (this.phase === 'replace') {
+      this.phase = 'fight';
+      this.pending = [false, false];
+      this.passing = [false, false];
+      this.choice = [null, null];
+      for (const side of SIDES) this.fighters[side].standby = false;
+    }
   }
 
   /** 이 쪽에서 지금 나와 있는 포켓몬 말고 싸울 수 있는 포켓몬이 남았는지 */
