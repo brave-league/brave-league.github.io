@@ -26,6 +26,16 @@
 - 코드: `src/app/tutorial.ts`, `src/ui/tutorialDialog.ts`·`.css`(대화창·배너·`tutorial-backdrop`), `src/ui/friendlyScreen.ts`(`tutorial` 옵션), `src/main.ts`(`runTutorial`·`runTutorialBattle`·`tutorialHold`, 맵은 `기본`으로 바꿨다 복원).
 - 검증: `tutorial-intro` 25 · `tutorial-pick` 17 · `tutorial-battle` 22 · `starter-flow` 34(다음으로→튜토리얼 진입·튜토리얼 중 세이브 1마리), `typecheck`·`build`. 캡처 `tutorial-intro.png`·`tutorial-pick.png`·`tutorial-explain.png`·`tutorial-practice.png`·`tutorial-battle.png`·`starter-flow.png`.
 
+## 2026-10-26 스타팅 고르기 개편 (카드 3장)
+
+- 캐릭터·이름을 정한 뒤 스타팅 화면은 먼저 **세로 카드 3장**(탐험 카드 모양, 이름은 그림 밑)을 보여 준다. 그림은 `자료/ui/starting`에서 `copy-assets`가 `ui/starting/`로 복사한다(`original.webp.webp` → `original.webp`).
+  - **브레이브 스타팅**(`bravecard.webp`): 가라르 파오리(`0083-0001`)·티고라스(`0696`)·멍파치(`0835`) 중 하나. 큰 세로 카드로 보인다.
+  - **오리지널 스타팅**(`original.webp`): 원래 목록 1~9세대 27마리에 피카츄(`0025`, 맨 밑 가운데)를 더했다. '운명의 포켓몬' 칸은 뺐다.
+  - **운명의 스타팅**(`unknowncard.png`, 68×56 도트라 3배로 키움): 원래 경고창을 띄우고 무작위로 한 마리를 준다. 아니오를 누르면 카드 화면에 그대로 남는다.
+  - 목록 화면은 왼쪽 아래 `[뒤로]`나 Esc를 누르면 카드 화면으로 돌아간다. 고른 뒤 받기 연출과 `다음으로` → 전투 튜토리얼은 그대로다.
+- 코드: `src/ui/starterScreen.ts`(`BRAVE_STARTERS`·`ORIGINAL_EXTRA`·`chooseMode`)·`.css`, `src/main.ts`(카드 그림·초상화 미리 받기).
+- 검증: `probe/starter-modes.setup.js` 15개 항목 통과. 카드 3장·이름 위치·그림 로드, 브레이브 3마리, 뒤로/Esc, 오리지널 28마리, 운명 경고창·취소, 멍파치 확정 → 받기 → 튜토리얼 시작·세이브를 확인했다. 캡처 `starter-modes-modes.png`·`-brave.png`·`-original.png`.
+
 ## 2026-10-26 기절 순간 항복 → 배틀 화면에 갇힘
 
 - **원인**: 포켓몬이 쓰러지면 `Game`이 `phase = 'replace'`(다음 포켓몬 고르기)로 들어간다. 이 단계에서 `step()`은 `stepReplace()`만 부르고 바로 돌아가므로, 맨 아래 끝 처리(`overTicks` → `onFinish`)에 닿지 않는다. 그 사이 항복하면 `over = true`만 켜지고, 교체 UI는 `game.over`라서 막히며, 배틀도 끝나지 않았다.

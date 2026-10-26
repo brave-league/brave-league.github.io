@@ -1,0 +1,63 @@
+{
+  "checks": {
+    "threeCards": true,
+    "labelBelowImage": true,
+    "imagesLoaded": true,
+    "noListYet": true,
+    "braveThree": true,
+    "bravePortraits": true,
+    "backToModes": true,
+    "original28": true,
+    "noMysteryInOriginal": true,
+    "escBack": true,
+    "mysteryDialog": true,
+    "mysteryCancelStays": true,
+    "revealed": true,
+    "tutorialStarted": true,
+    "savedStarter": true
+  },
+  "info": {
+    "cards": [
+      [
+        "brave",
+        "브레이브 스타팅"
+      ],
+      [
+        "original",
+        "오리지널 스타팅"
+      ],
+      [
+        "mystery",
+        "운명의 스타팅"
+      ]
+    ],
+    "brave": [
+      [
+        "0083-0001",
+        "가라르파오리"
+      ],
+      [
+        "0696",
+        "티고라스"
+      ],
+      [
+        "0835",
+        "멍파치"
+      ]
+    ],
+    "originalCount": 28,
+    "mysteryMessage": "전설/환상/울트라비스트를 제외한 모든 포켓몬 중\n랜덤으로 한 마리를 받습니다.\n진행하시겠습니까?",
+    "reveal": "멍파치를 받았다!",
+    "saved": {
+      "party": [
+        "8d7d0be2-e7e0-4bba-8a22-d409850fe500"
+      ],
+      "species": [
+        "0835"
+      ],
+      "name": "테스터",
+      "started": true
+    }
+  },
+  "failed": []
+}

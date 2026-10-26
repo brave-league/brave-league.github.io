@@ -148,7 +148,7 @@ import { registerAssetCache } from './app/serviceWorker';
 import { skyArtUrls } from './ui/skyArt';
 import { seasonMapUrl } from './ui/mapBackground';
 import { SelectScreen, type Pick, type TeamPick } from './ui/selectScreen';
-import { StarterScreen } from './ui/starterScreen';
+import { BRAVE_STARTERS, ORIGINAL_EXTRA, StarterScreen, startingCardUrls } from './ui/starterScreen';
 import { TeamBar } from './ui/teamBar';
 import type { AuthProfile, CareerSaveV1, OwnedPokemon } from './shared/types';
 
@@ -4065,11 +4065,10 @@ async function main(): Promise<void> {
             characterScreen.close();
             const starters = await loadStarters();
             const byKey = new Map(roster.map((entry) => [entry.key, entry]));
-            const starterEntries = starters.starters
-              .flat()
+            const starterEntries = [...starters.starters.flat(), ...BRAVE_STARTERS, ...ORIGINAL_EXTRA]
               .map((key) => byKey.get(key))
               .filter((entry): entry is RosterEntry => Boolean(entry));
-            await preloadWithin(starterEntries.map((entry) => portraitUrl(entry)), 8000);
+            await preloadWithin([...startingCardUrls(), ...starterEntries.map((entry) => portraitUrl(entry))], 8000);
             const screen = new StarterScreen({
               starters,
               roster,

@@ -2305,7 +2305,15 @@ copy(
   path.join(SRC, 'ui', 'calander.webp'),
   path.join(OUT, 'ui', 'home', 'calander.webp'),
 );
-// 건축 모드 망치 (홈 왼쪽 아래, 2026-10-26)
+// 스타팅 종류 카드 (브레이브 / 오리지널 / 운명, 2026-10-26). 자료의 오리지널 그림은 이름이 original.webp.webp 다.
+for (const [from, to] of [
+  ['bravecard.webp', 'bravecard.webp'],
+  ['original.webp.webp', 'original.webp'],
+  ['unknowncard.png', 'unknowncard.png'],
+]) {
+  copy(path.join(SRC, 'ui', 'starting', from), path.join(OUT, 'ui', 'starting', to));
+}
+// 건축 모드 망치 (2026-10-26)
 copy(
   path.join(SRC, 'ui', 'hammer.webp'),
   path.join(OUT, 'ui', 'home', 'hammer.webp'),

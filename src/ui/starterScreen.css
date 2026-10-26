@@ -215,3 +215,105 @@
     opacity: 0;
   }
 }
+
+/* ---- 1단계: 스타팅 종류 카드 3장 (2026-10-26, 탐험 화면 세로 카드 모양) ---- */
+.starter-modes {
+  justify-content: center;
+  padding-bottom: 30px;
+}
+.starter-modes .starter-title {
+  margin-top: 0;
+}
+.starter-mode-cards {
+  display: flex;
+  justify-content: center;
+  gap: 36px;
+}
+.starter-mode-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.starter-mode-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 260px;
+  height: 390px;
+  overflow: hidden;
+  border: 3px solid rgba(255, 255, 255, 0.6);
+  border-radius: 24px;
+  background: linear-gradient(170deg, #2a3150, #12162a);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.starter-mode-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* 운명의 스타팅 그림은 작은 도트 그림이라 가운데에 정수 배로 키운다 */
+.starter-mode-card.is-mystery .starter-mode-art img {
+  width: 204px;
+  height: 168px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.starter-mode-card:hover .starter-mode-art,
+.starter-mode-card:focus-visible .starter-mode-art {
+  transform: translateY(-4px);
+  border-color: #ffe07a;
+  box-shadow: 0 16px 30px rgba(0, 0, 0, 0.5);
+}
+.starter-mode-card:focus-visible {
+  outline: none;
+}
+.starter-mode-name {
+  font-size: 26px;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.55), 0 0 14px rgba(0, 0, 0, 0.6);
+}
+
+/* ---- 2단계 목록: 피카츄는 맨 밑 가운데, 왼쪽 아래 [뒤로] ---- */
+.starter-card--extra {
+  grid-column: 2;
+  margin-top: 10px;
+  border-color: rgba(255, 230, 128, 0.6);
+}
+/* 브레이브는 3마리뿐이라 큰 세로 카드로 (초상화 160px 위, 이름 아래 — '가라르파오리'가 잘리지 않게) */
+.starter-pick[data-mode='brave'] .starter-list {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 90px;
+}
+.starter-grid.is-brave {
+  grid-template-columns: repeat(3, 240px);
+  gap: 36px;
+}
+.starter-grid.is-brave .starter-card {
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  height: auto;
+  padding: 22px 12px 18px;
+}
+.starter-grid.is-brave .starter-portrait {
+  width: 160px;
+  height: 160px;
+  border-radius: 16px;
+}
+.starter-grid.is-brave .starter-name {
+  font-size: 24px;
+}
+.starter-back {
+  position: absolute;
+  left: 28px;
+  bottom: 22px;
+}

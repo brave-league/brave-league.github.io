@@ -1,0 +1,24 @@
+{
+  "checks": {
+    "threeCards": true,
+    "labelBelowImage": true,
+    "imagesLoaded": true,
+    "noListYet": true
+  },
+  "info": {
+    "cards": [
+      [
+        "brave",
+        "브레이브 스타팅"
+      ],
+      [
+        "original",
+        "오리지널 스타팅"
+      ],
+      [
+        "mystery",
+        "운명의 스타팅"
+      ]
+    ]
+  }
+}
