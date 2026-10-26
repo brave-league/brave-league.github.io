@@ -33,7 +33,7 @@ export function abilityChoices(entry: RosterEntry, mon: OwnedPokemon): string[] 
 
 /** 이 포켓몬에게 이 서비스를 쓸 수 없는 이유 (쓸 수 있으면 null) */
 export function labBlockReason(career: CareerSaveV1, service: LabService, mon: OwnedPokemon, entry: RosterEntry | undefined): string | null {
-  if (career.exploration?.monId === mon.id) return '탐험 중';
+  if (mon.exploring || career.exploration?.monId === mon.id || career.explorations?.some((state) => state.monId === mon.id)) return '탐험 중';
   if (service === 'ability' && (!entry || abilityChoices(entry, mon).length === 0)) return '바꿀 수 있는 특성이 없음';
   return null;
 }

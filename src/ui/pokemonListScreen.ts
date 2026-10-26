@@ -7,6 +7,7 @@ import { DATA } from '../game/data';
 import { normalizeTactics, tacticsLabel, type Tactics } from '../game/tactics';
 import type { CareerSaveV1, OwnedPokemon } from '../shared/types';
 import { el } from './dom';
+import { relearnableMoves } from '../app/moveEdit';
 import { skyButton } from './skyDialog';
 import { MonInfoPanel } from './monInfoPanel';
 import { TacticsForm } from './tacticsForm';
@@ -261,14 +262,20 @@ export class PokemonListScreen {
     });
     const known = el('div', 'pl-move-known');
     const learned = mon ? [...new Set([...(mon.learnedMoves ?? []), ...mon.moves])] : [];
+    // 기술머신으로만 배울 수 있는 기술은 기술 칸에서 빠지면 다시 넣을 수 없다 (2026-10-26)
+    const entry = mon ? this.options.byKey.get(mon.speciesKey) : undefined;
+    const allowed = mon ? relearnableMoves(entry, mon) : new Set<string>();
     for (const id of learned) {
       const move = DATA.moves[id];
       if (!move?.usable) continue;
-      const chip = el('button', `pl-move-chip${editor.slots.includes(id) ? ' is-current' : ''}`, move.ko);
+      const tmOnly = !allowed.has(id);
+      const chip = el('button', `pl-move-chip${editor.slots.includes(id) ? ' is-current' : ''}${tmOnly ? ' is-tm-only' : ''}`, move.ko);
       chip.type = 'button';
       chip.dataset.move = id;
-      chip.title = `${move.ko} · ${move.type}`;
+      chip.title = tmOnly ? `${move.ko} · 기술머신으로만 배울 수 있는 기술이라 다시 넣으려면 기술머신이 필요합니다` : `${move.ko} · ${move.type}`;
+      chip.disabled = tmOnly;
       chip.addEventListener('click', () => {
+        if (tmOnly) return;
         const at = Math.max(0, Math.min(3, editor.active));
         editor.slots[at] = id;
         editor.pp[at] = move.pp;

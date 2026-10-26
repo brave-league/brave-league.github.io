@@ -806,6 +806,16 @@
   background: radial-gradient(circle, #fff3a0 0%, rgba(255, 220, 60, 0.7) 40%, transparent 70%);
   opacity: 0;
 }
+/* 여러 마리 결과: 줄 가운데에 등급·노력치 (2026-10-26) */
+.training-team-verdict {
+  z-index: 4;
+  top: 46%;
+  width: max-content;
+  max-width: 96%;
+}
+.training-team-stack.is-three .training-team-verdict .training-verdict-label { font-size: 40px; -webkit-text-stroke-width: 5px; }
+.training-team-stack.is-three .training-team-verdict .training-verdict-points { font-size: 20px; }
+.training-team-verdict .training-result-tag { margin-top: 2px; }
 .training-team-stack.is-two .training-team-impact { right: 46px; bottom: 58px; width: 22px; height: 22px; }
 .training-team-stack.is-three .training-team-impact { right: 30px; bottom: 50px; width: 18px; height: 18px; }
 .training-team-stack.is-training .training-team-mon {

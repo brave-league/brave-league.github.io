@@ -293,8 +293,10 @@ export interface ExplorationUpgrades {
   device: number;
   /** 빠른 발걸음 (즉시 귀환 확률 +10/20/30%) */
   quick: number;
-  /** 수분 보충 (탐험 피로도 증가 -5/-10/-15) */
+  /** 예전 '수분 보충' (2026-10-26 에 없앴다. 산 만큼 돈을 돌려주고 0 으로 둔다 — refundWaterUpgrade) */
   water: number;
+  /** 동료 모집: 동시에 보낼 수 있는 탐험 +1/+2 (2026-10-26) */
+  party?: number;
   /** 냄새 탐지 (알 발견 확률 +3/6/9%p, 2026-10-24) */
   smell: number;
 }
@@ -405,7 +407,10 @@ export interface CareerSaveV1 {
   /** 탐험 업그레이드 레벨 (2026-10-24) */
   explorationUpgrades?: ExplorationUpgrades;
   /** 진행 중인 탐험 (한 번에 하나) */
+  /** 예전 세이브의 탐험 하나 (2026-10-26 부터는 explorations 를 쓴다. 읽을 때는 app/exploration.ts explorationsOf) */
   exploration?: ExplorationState;
+  /** 진행 중인 탐험들 (동료 모집 업그레이드로 동시에 1~3개, 2026-10-26) */
+  explorations?: ExplorationState[];
   /** 간호순 조기 퇴원 팝업을 기다리는 포켓몬 id (2026-10-24) */
   pendingEarlyDischarges?: string[];
   /** 입원 기간이 끝나 정상 퇴원한 포켓몬 id (2026-10-25) */

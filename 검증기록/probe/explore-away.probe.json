@@ -10,13 +10,15 @@
   },
   "info": {
     "kind": "simple",
-    "exploration": {
-      "kind": "simple",
-      "monId": "3bf28dff-62af-48c1-b9b4-da116cd2c57f",
-      "season": 1,
-      "departDay": 3,
-      "returnDay": 4
-    },
+    "exploration": [
+      {
+        "kind": "simple",
+        "monId": "16b7b46b-6542-45d9-a56b-fc2b47073a77",
+        "season": 1,
+        "departDay": 3,
+        "returnDay": 4
+      }
+    ],
     "title": "",
     "message": "'이브이'는 탐험중입니다.\n남은 일수: 1",
     "daysLeft": 1

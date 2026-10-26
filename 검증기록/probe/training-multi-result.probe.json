@@ -1,0 +1,32 @@
+{
+  "checks": {
+    "noneSelectedAtOpen": true,
+    "allResultsShown": true,
+    "resultsInsideStrips": true,
+    "noOldList": true,
+    "noSceneScroll": true,
+    "onScreen": true
+  },
+  "info": {
+    "selectedAtOpen": 0,
+    "verdicts": [
+      {
+        "text": "대성공!노력치 +60날씨 2배",
+        "inStrip": true
+      },
+      {
+        "text": "실패...노력치 +5성공률 -15%",
+        "inStrip": true
+      },
+      {
+        "text": "실패...노력치 +5",
+        "inStrip": true
+      }
+    ],
+    "sceneBody": [
+      450,
+      450
+    ]
+  },
+  "failed": []
+}

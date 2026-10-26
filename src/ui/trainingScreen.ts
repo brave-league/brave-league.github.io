@@ -9,7 +9,7 @@
 //  업그레이드: 훈련 팝업의 [업그레이드] → 왼쪽 시설 목록 + 오른쪽 LV 목록/구매 (2026-10-23).
 // 화면은 1280×720 한 장 기준 px.
 import type { RosterEntry } from '../assets/roster';
-import { ASSET_BASE, portraitUrl } from '../assets/roster';
+import { ASSET_BASE } from '../assets/roster';
 import { normalizeOwned, partyMons } from '../app/career';
 import {
   applyTraining,
@@ -117,8 +117,8 @@ export class TrainingScreen {
     this.options = options;
     this.career = options.career;
     this.mons = partyMons(options.career, options.byKey).filter((mon) => options.byKey.has(mon.speciesKey));
-    const first = this.mons.find((mon) => canParticipate(mon));
-    this.selectedIds = first ? [first.id] : [];
+    // 처음에는 아무도 고르지 않은 상태로 연다 (2026-10-26 사용자 지시 — 예전에는 1번 포켓몬이 골라져 있었다)
+    this.selectedIds = [];
     this.root = el('div', 'sky-scene-backdrop training-backdrop');
     useSkyArt(this.root);
     this.root.hidden = true;
@@ -318,8 +318,8 @@ export class TrainingScreen {
     } else if (this.phase === 'done') {
       body.append(this.renderDone());
     } else if (this.squad.length > 1) {
+      // 결과는 줄마다 얹는다 (renderTeamStack). 아래 목록은 더 붙이지 않는다
       body.append(this.renderTeamStack(), this.renderGauge());
-      if (this.phase === 'result') body.append(this.renderResults());
     } else {
       body.append(this.renderStage(), this.renderGauge());
     }
@@ -411,32 +411,22 @@ export class TrainingScreen {
       const badgeRow = badges.length > 0 ? this.renderBadges(el('span', 'training-team-badges'), badges) : null;
       strip.append(name, order, portrait, bag, el('span', 'training-team-impact'));
       if (badgeRow) strip.append(badgeRow);
+      // 결과: 줄마다 그 포켓몬의 결과를 줄 위에 얹는다 (2026-10-26 — 아래 목록은 좁아서 스크롤해야 보였다)
+      const result = this.phase === 'result' ? this.rolls.find((roll) => roll.monId === mon.id) : undefined;
+      if (result) {
+        const verdict = el('div', `training-verdict training-team-verdict is-${result.roll.grade}`);
+        verdict.dataset.mon = mon.id;
+        verdict.append(
+          el('strong', 'training-verdict-label', TRAINING_GRADES[result.roll.grade].label),
+          el('span', 'training-verdict-points', `노력치 +${result.points}`),
+        );
+        if (result.weather?.bonus) verdict.append(el('span', 'training-result-tag is-up', '날씨 2배'));
+        if (result.weather?.penalty) verdict.append(el('span', 'training-result-tag is-down', '성공률 -15%'));
+        strip.append(verdict);
+      }
       stack.append(strip);
     });
     return stack;
-  }
-
-  private renderResults(): HTMLElement {
-    const wrap = el('div', 'training-results');
-    this.rolls.forEach(({ monId, roll, points, weather }) => {
-      const mon = this.squad.find((entry) => entry.id === monId);
-      const entry = mon ? this.options.byKey.get(mon.speciesKey) : undefined;
-      const row = el('div', `training-result-row is-${roll.grade}`);
-      row.dataset.mon = monId;
-      const face = document.createElement('img');
-      if (entry && mon) face.src = portraitUrl(entry, mon.shiny, mon.gender === 'female');
-      face.alt = '';
-      face.draggable = false;
-      const name = el('span', 'training-result-name', mon?.nickname || entry?.ko || '포켓몬');
-      const grade = el('span', 'training-result-grade', TRAINING_GRADES[roll.grade].label);
-      const gain = el('span', 'training-result-points', `노력치 +${points}`);
-      const tags = el('span', 'training-result-tags');
-      if (weather?.bonus) tags.append(el('span', 'training-result-tag is-up', '날씨 2배'));
-      if (weather?.penalty) tags.append(el('span', 'training-result-tag is-down', '성공률 -15%'));
-      row.append(face, name, grade, gain, tags);
-      wrap.append(row);
-    });
-    return wrap;
   }
 
   private renderUpgrade(): HTMLElement {

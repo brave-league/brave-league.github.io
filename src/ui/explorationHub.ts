@@ -3,10 +3,11 @@
 import type { RosterEntry } from '../assets/roster';
 import { ASSET_BASE, portraitUrl } from '../assets/roster';
 import { canParticipate, participationBlockReason } from '../app/fatigue';
-import { EXPLORATIONS, explorationDef, explorationRateText, type ExplorationDef } from '../app/exploration';
+import { EXPLORATIONS, explorationDef, explorationRateText, explorationsOf, type ExplorationDef } from '../app/exploration';
 import {
   EXPLORATION_UPGRADE_CATEGORIES,
   buyExplorationUpgrade,
+  explorationCapacity,
   explorationFatigueCost,
   explorationLevel,
   type ExplorationUpgradeId,
@@ -104,7 +105,7 @@ export class ExplorationHub {
       this.phase === 'upgrade'
         ? `탐험 시설을 업그레이드해 효율을 높이세요. · 소지금 ${this.career.player.money.toLocaleString('ko-KR')}G`
         : this.phase === 'choose'
-          ? '보낸 날을 1일로 세고 날짜가 바뀔 때마다 하루가 지납니다. 한 번에 하나만 보낼 수 있습니다.'
+          ? `보낸 날을 1일로 세고 날짜가 바뀔 때마다 하루가 지납니다. 동시에 ${explorationCapacity(this.career)}마리까지 보낼 수 있습니다 (지금 ${explorationsOf(this.career).length}마리 탐험 중).`
           : `${def.days}일 뒤 귀환 · 피로도 +${explorationFatigueCost(this.career)}`;
     titles.append(el('p', 'explore-kicker', '외출 · 탐험'), el('h2', 'explore-title', title), el('p', 'explore-sub', sub));
     const actions = el('div', 'explore-actions');
@@ -142,7 +143,8 @@ export class ExplorationHub {
           levels: {
             device: explorationLevel(this.career, 'device'),
             quick: explorationLevel(this.career, 'quick'),
-            water: explorationLevel(this.career, 'water'),
+            party: explorationLevel(this.career, 'party'),
+            smell: explorationLevel(this.career, 'smell'),
           },
           money: this.career.player.money,
           busy: this.busy,

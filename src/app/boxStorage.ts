@@ -122,7 +122,9 @@ export function moveMon(career: CareerSaveV1, from: BoxSpot, to: BoxSpot): MoveR
 export function boxBlockReason(career: CareerSaveV1, id: string): string | null {
   const mon = career.owned.find((entry) => entry.id === id);
   if (!mon) return null;
-  if (mon.exploring || career.exploration?.monId === id) return '탐험중인 포켓몬은 박스에 넣을 수 없습니다';
+  if (mon.exploring || career.exploration?.monId === id || career.explorations?.some((state) => state.monId === id)) {
+    return '탐험중인 포켓몬은 박스에 넣을 수 없습니다';
+  }
   if ((mon.hospitalTurns ?? 0) > 0) return '입원중인 포켓몬은 박스에 넣을 수 없습니다';
   return null;
 }

@@ -8,7 +8,7 @@ import type { RosterEntry } from '../assets/roster';
 import type { CareerSaveV1, ExplorationKind, ExplorationState } from '../shared/types';
 import { DATA } from '../game/data';
 import { withUpdatedAt } from './career';
-import { explorationEggBonus, explorationFatigueCost, explorationRateBonus } from './explorationUpgrades';
+import { explorationCapacity, explorationEggBonus, explorationFatigueCost, explorationRateBonus } from './explorationUpgrades';
 import { isExpCandy, type ExpCandyId } from './consumables';
 import { addInventory } from './inventory';
 import { isMonsterBallItem, type ItemGrade, type ItemGrades } from './itemPrices';
@@ -90,16 +90,31 @@ export function explorationRateText(career: CareerSaveV1, kind: ExplorationKind)
   return `확정: ${DATA.items[candy.id]?.ko ?? candy.id} ${candy.qty}개 · 일반 ${Math.round(rates.normal * 100)}% · 레어 ${Math.round(rates.rare * 100)}% · 유니크 ${Math.round(rates.unique * 100)}% · 알 ${Math.round(explorationEggChance(career, kind) * 100)}%`;
 }
 
-/** 탐험 귀환까지 남은 일수 (탐험 중이 아니면 null). 돌아오는 날 아침에 귀환하므로 최소 1 (2026-10-26) */
-export function explorationDaysLeft(career: CareerSaveV1): number | null {
-  const state = career.exploration;
+/** 진행 중인 탐험들 (예전 세이브의 exploration 하나도 함께 읽는다, 2026-10-26) */
+export function explorationsOf(career: CareerSaveV1): ExplorationState[] {
+  if (Array.isArray(career.explorations)) return career.explorations;
+  return career.exploration ? [career.exploration] : [];
+}
+
+function withExplorations(career: CareerSaveV1, list: ExplorationState[]): CareerSaveV1 {
+  return { ...career, explorations: list, exploration: undefined };
+}
+
+/** 지금 더 보낼 수 있는가 (동료 모집 레벨만큼 동시에) */
+export function canSendMoreExploration(career: CareerSaveV1): boolean {
+  return explorationsOf(career).length < explorationCapacity(career);
+}
+
+/** 그 포켓몬의 탐험 귀환까지 남은 일수 (탐험 중이 아니면 null). 돌아오는 날 아침에 귀환하므로 최소 1 (2026-10-26) */
+export function explorationDaysLeft(career: CareerSaveV1, monId?: string): number | null {
+  const state = monId ? explorationsOf(career).find((entry) => entry.monId === monId) : explorationsOf(career)[0];
   if (!state) return null;
   if (career.player.season !== state.season) return 1;
   return Math.max(1, state.returnDay - career.player.day);
 }
 
 export function isExploring(career: CareerSaveV1, monId: string): boolean {
-  return career.exploration?.monId === monId;
+  return explorationsOf(career).some((state) => state.monId === monId);
 }
 
 /** 탐험을 보낸다. 이미 탐험중이거나 참여할 수 없는 포켓몬이면 null. */
@@ -109,7 +124,7 @@ export function sendExploration(
   kind: ExplorationKind,
   now: number = Date.now(),
 ): CareerSaveV1 | null {
-  if (career.exploration) return null;
+  if (!canSendMoreExploration(career) || isExploring(career, monId)) return null;
   const source = career.owned.find((mon) => mon.id === monId);
   if (!source || source.exploring || (source.hospitalTurns ?? 0) > 0 || (source.fatigue ?? 0) >= 100) return null;
   const def = explorationDef(kind);
@@ -127,9 +142,8 @@ export function sendExploration(
       : mon,
   );
   return withUpdatedAt({
-    ...career,
+    ...withExplorations(career, [...explorationsOf(career), state]),
     owned,
-    exploration: state,
     updatedAt: new Date(now).toISOString(),
   });
 }
@@ -157,7 +171,28 @@ function pickGrade(rates: { normal: number; rare: number; unique: number }, rng:
 }
 
 /**
- * 날짜가 바뀐 뒤 호출. 귀환일이면 보상을 가방에 넣고 상태를 지운다.
+ * 날짜가 바뀐 뒤 호출. 진행 중인 탐험마다 귀환을 따진다 (동시에 여러 개, 2026-10-26). 돌아온 것이 없으면 null.
+ */
+export function resolveExplorations(
+  career: CareerSaveV1,
+  grades: ItemGrades,
+  byKey: Map<string, RosterEntry>,
+  rng: () => number = Math.random,
+  earlyChance = 0,
+): { career: CareerSaveV1; results: ExplorationReturn[] } | null {
+  let next = career;
+  const results: ExplorationReturn[] = [];
+  for (const state of explorationsOf(career)) {
+    const returned = resolveExploration(next, grades, byKey, rng, earlyChance, state);
+    if (!returned) continue;
+    next = returned.career;
+    results.push(returned.result);
+  }
+  return results.length > 0 ? { career: next, results } : null;
+}
+
+/**
+ * 탐험 하나의 귀환. 귀환일이면 보상을 가방에 넣고 그 탐험을 지운다.
  * 귀환일 전에도 earlyChance(빠른 발걸음) 판정에 성공하면 즉시 귀환한다.
  */
 export function resolveExploration(
@@ -167,8 +202,10 @@ export function resolveExploration(
   rng: () => number = Math.random,
   /** 날짜가 바뀔 때마다 굴리는 즉시 귀환 확률 (0~1) */
   earlyChance = 0,
+  /** 귀환을 따질 탐험 (없으면 첫 탐험) */
+  target: ExplorationState | undefined = explorationsOf(career)[0],
 ): { career: CareerSaveV1; result: ExplorationReturn } | null {
-  const state = career.exploration;
+  const state = target;
   if (!state) return null;
   const sameSeason = career.player.season === state.season;
   if (!sameSeason && career.player.season < state.season) return null;
@@ -197,11 +234,13 @@ export function resolveExploration(
   const entry = mon ? byKey.get(mon.speciesKey) : undefined;
   const monName = mon?.nickname || entry?.ko || '포켓몬';
   let next: CareerSaveV1 = {
-    ...career,
+    ...withExplorations(
+      career,
+      explorationsOf(career).filter((entry) => entry.monId !== state.monId),
+    ),
     owned: career.owned.map((entryMon) =>
       entryMon.id === state.monId ? { ...entryMon, exploring: false } : entryMon,
     ),
-    exploration: undefined,
   };
   next = addInventory(next, itemId);
   const { candy } = explorationDef(state.kind);

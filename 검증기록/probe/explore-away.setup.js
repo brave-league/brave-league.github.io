@@ -28,7 +28,7 @@
     const onMap = () => farm.mons.map((m) => m.owned?.id);
     checks.bothOnMapBefore = onMap().includes(eevee.id) && onMap().length === 2;
     const exploreBtn = () => farmEl.querySelector('[data-alert="explore"]');
-    checks.noIconBefore = exploreBtn()?.hidden === true;
+    checks.noIconBefore = !exploreBtn() || exploreBtn().hidden === true; // 2026-10-26: 탐험마다 아이콘을 만든다 (없으면 없음)
 
     // 외출 > 탐험으로 이브이를 보낸다 (실제 화면)
     farm.onMenuSelect('outing', '탐험');
@@ -40,14 +40,14 @@
     // 확인 창이 있으면 예
     const yes = await until(() => document.querySelector('.sky-dialog [data-answer="yes"]'), 2000);
     yes?.click();
-    await until(async () => (await store.load(0))?.exploration?.monId === eevee.id, 8000);
+    await until(async () => (await store.load(0))?.explorations?.some((s) => s.monId === eevee.id), 8000);
     // 탐험 화면 닫기
     await wait(300);
     document.querySelector('[data-action="explore-close"], .explore-panel [data-action$="close"]')?.click();
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     await wait(400);
     const saved = await store.load(0);
-    info.exploration = saved.exploration;
+    info.exploration = saved.explorations;
     checks.notOnMap = !onMap().includes(eevee.id) && onMap().length === 1;
     const btn = exploreBtn();
     checks.iconShown = Boolean(btn) && !btn.hidden;
@@ -57,7 +57,7 @@
     btn.click();
     const msg = await until(() => document.querySelector('.sky-dialog-message'), 4000);
     info.message = msg?.textContent;
-    const daysLeft = saved.exploration.returnDay - saved.player.day;
+    const daysLeft = saved.explorations[0].returnDay - saved.player.day;
     checks.popupText = info.message === `'이브이'는 탐험중입니다.\n남은 일수: ${Math.max(1, daysLeft)}`;
     checks.popupHasPortrait = Boolean(document.querySelector('.sky-dialog .sky-dialog-icon img'));
     info.daysLeft = daysLeft;

@@ -1,0 +1,51 @@
+{
+  "checks": {
+    "ruleTmOnly": true,
+    "ruleLevelUpOk": true,
+    "saveRejectsTmOnly": true,
+    "saveAllowsLevelUp": true,
+    "keepsCurrentTmMove": true,
+    "chipDisabled": true,
+    "levelUpChipEnabled": true,
+    "clickDoesNothing": true
+  },
+  "info": {
+    "levelUp": [
+      "scratch",
+      "growl",
+      "ember",
+      "smokescreen",
+      "dragonbreath",
+      "firefang",
+      "slash"
+    ],
+    "tmOnly": [
+      "dragonclaw",
+      "드래곤클로"
+    ],
+    "mon": {
+      "moves": [
+        "smokescreen",
+        "dragonbreath",
+        "firefang",
+        "slash"
+      ],
+      "learned": [
+        "smokescreen",
+        "dragonbreath",
+        "firefang",
+        "slash",
+        "dragonclaw",
+        "scratch"
+      ],
+      "droppedLv": "scratch"
+    },
+    "tmChip": {
+      "text": "드래곤클로",
+      "disabled": true,
+      "title": "",
+      "after": "\" · 기술머신\""
+    }
+  },
+  "failed": []
+}

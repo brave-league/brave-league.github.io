@@ -1,0 +1,49 @@
+{
+  "checks": {
+    "partyReplacesWater": true,
+    "partyLevels": true,
+    "capacity": true,
+    "fatigueFixed20": true,
+    "legacyRead": true,
+    "waterRefunded": true,
+    "boughtParty": true,
+    "twoAtOnce": true,
+    "menuOpenAfterFirst": true,
+    "menuLockedWhenFull": true,
+    "bothHidden": true,
+    "twoIcons": true,
+    "popupPerMon": true,
+    "bothReturn": true
+  },
+  "info": {
+    "categories": [
+      "device",
+      "quick",
+      "party",
+      "smell"
+    ],
+    "refundMsg": "탐험 업그레이드 '수분 보충'이 '동료 모집'으로 바뀌었습니다.\n산 만큼 15,000G를 돌려드렸습니다.",
+    "explorations": [
+      {
+        "kind": "simple",
+        "monId": "f5308d13-24de-4dd8-8cea-ea93cba110c0",
+        "season": 1,
+        "departDay": 3,
+        "returnDay": 4
+      },
+      {
+        "kind": "simple",
+        "monId": "41457f78-e665-438f-99d3-8b073bb11f6d",
+        "season": 1,
+        "departDay": 3,
+        "returnDay": 4
+      }
+    ],
+    "popup": "'꼬부기'는 탐험중입니다.\n남은 일수: 1",
+    "returned": [
+      "이상해씨",
+      "꼬부기"
+    ]
+  },
+  "failed": []
+}

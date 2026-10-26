@@ -291,7 +291,7 @@ export interface DevHomeOptions {
    * player: 지금 탐험 나간 포켓몬과 남은 일수 (2026-10-26). 목장 지도에는 세우지 않고,
    * 오른쪽 알림 줄에 초상화 아이콘으로 보인다 (누르면 '탐험중입니다. 남은 일수' 팝업).
    */
-  exploringOf?: () => { owned: OwnedPokemon; daysLeft: number } | null;
+  exploringOf?: () => Array<{ owned: OwnedPokemon; daysLeft: number }>;
   /** player: 플레이어가 산·설치한 울타리 (2026-10-26) */
   playerFacilities?: PlayerFacilityState;
   /**
@@ -381,7 +381,7 @@ export class DevHomeScreen {
   /** 플레이어가 놓은 시설 id (등급별로 미리 깔린 울타리는 옮기거나 철거할 수 없다) */
   private readonly playerFacilityIds = new Set<string>();
   private onFacilityChange?: (change: PlayerFacilityChange) => PlayerFacilityState | null;
-  private exploringOf?: () => { owned: OwnedPokemon; daysLeft: number } | null;
+  private exploringOf?: () => Array<{ owned: OwnedPokemon; daysLeft: number }>;
   private readonly ghost: HTMLElement;
   private readonly ghostFloor: HTMLImageElement;
   private readonly ghostFence: HTMLImageElement;
@@ -1019,8 +1019,8 @@ export class DevHomeScreen {
 
   /** 탐험 나간 포켓몬은 목장 지도에 세우지 않는다 (2026-10-26) */
   private visiblePartners(partners: OwnedPokemon[]): OwnedPokemon[] {
-    const away = this.exploringOf?.()?.owned.id;
-    return away ? partners.filter((owned) => owned.id !== away) : partners;
+    const away = new Set((this.exploringOf?.() ?? []).map((entry) => entry.owned.id));
+    return away.size > 0 ? partners.filter((owned) => !away.has(owned.id)) : partners;
   }
 
   /** 탐험 중 아이콘을 누르면: 'ㅇㅇ'은 탐험중입니다. 남은 일수: n */
@@ -1277,9 +1277,12 @@ export class DevHomeScreen {
   /** 오른쪽 세로 알림 아이콘을 지금 목장 포켓몬 기준으로 고친다. */
   private refreshAlerts(): void {
     if (!this.alerts || this.byKey.size === 0) return;
-    const away = this.exploringOf?.() ?? null;
-    const awayEntry = away ? this.byKey.get(away.owned.speciesKey) : undefined;
-    this.alerts.setExploring(away && awayEntry ? { owned: away.owned, entry: awayEntry, daysLeft: away.daysLeft } : null);
+    this.alerts.setExploring(
+      (this.exploringOf?.() ?? []).flatMap((away) => {
+        const entry = this.byKey.get(away.owned.speciesKey);
+        return entry ? [{ owned: away.owned, entry, daysLeft: away.daysLeft }] : [];
+      }),
+    );
     const items = [];
     for (const mon of this.mons) {
       const owned = mon.owned;

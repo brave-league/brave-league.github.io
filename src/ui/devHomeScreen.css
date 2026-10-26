@@ -1289,6 +1289,9 @@ body.dev-home-open .select {
 .home-alert-button[aria-expanded='true'] {
   filter: brightness(1.08) drop-shadow(0 0 6px rgba(255, 230, 128, 0.9));
 }
+/* 탐험 중인 포켓몬 아이콘 줄 (동료 모집으로 여러 마리) */
+.home-alerts-explore { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.home-alerts-explore:empty { display: none; }
 /* 탐험 중 (2026-10-26): 아이콘 자리에 그 포켓몬 초상화 */
 .home-alert-face {
   position: absolute;

@@ -26,6 +26,29 @@
 - 코드: `src/app/tutorial.ts`, `src/ui/tutorialDialog.ts`·`.css`(대화창·배너·`tutorial-backdrop`), `src/ui/friendlyScreen.ts`(`tutorial` 옵션), `src/main.ts`(`runTutorial`·`runTutorialBattle`·`tutorialHold`, 맵은 `기본`으로 바꿨다 복원).
 - 검증: `tutorial-intro` 25 · `tutorial-pick` 17 · `tutorial-battle` 22 · `starter-flow` 34(다음으로→튜토리얼 진입·튜토리얼 중 세이브 1마리), `typecheck`·`build`. 캡처 `tutorial-intro.png`·`tutorial-pick.png`·`tutorial-explain.png`·`tutorial-practice.png`·`tutorial-battle.png`·`starter-flow.png`.
 
+## 2026-10-26 탐험 '동료 모집' · 트레이닝 기본 선택 해제 · 여러 마리 결과
+
+- **동료 모집** (탐험 업그레이드 `수분 보충` 자리): "탐험에 보낼 수 있는 포켓몬의 수를 늘립니다." Lv.0 기본값, Lv.1 +1 (10,000G), Lv.2 +2 (20,000G).
+  - 질문에 답이 없어 추천안대로 했다. **동시에 여러 탐험**을 따로 보낸다(각자 난이도·귀환일·보상).
+  - 세이브는 `career.explorations[]`에 둔다. 예전 `exploration` 하나도 `explorationsOf`가 읽는다.
+  - 목장: 탐험 나간 포켓몬은 모두 지도에서 빠지고, 오른쪽에 **마리마다 초상화 아이콘**이 뜬다. 같은 날 여러 마리가 돌아오면 귀환 팝업을 차례로 띄운다. 꽉 차면 `외출 > 탐험` 칸이 잠긴다.
+  - `수분 보충`은 없앴다. 탐험 피로도는 늘 +20이다. **산 세이브는 불러올 때 산 단계만큼(5,000/15,000/30,000G) 한 번 돌려주고** 목장에서 알린다(`refundWaterUpgrade`).
+  - 탐험 업그레이드 판에서 `냄새 탐지` 레벨이 늘 0으로 보이던 것도 고쳤다.
+- **트레이닝**: 처음 열 때 1번 포켓몬이 골라져 있던 것을 없앴다. 아무도 고르지 않은 상태로 시작한다.
+- **여러 마리 훈련 결과**: 아래 결과 목록이 30px로 눌려 스크롤해야 보였다. 이제 **줄마다 그 포켓몬의 등급·노력치·날씨 표시를 줄 위에 얹고**, 아래 목록은 없앴다.
+- 검증:
+  - `probe/explore-party.setup.js` 14개 항목 통과(업그레이드 정의·수용량·피로도 20·예전 세이브 읽기·환불 15,000G·구매·2마리 동시·메뉴 잠금·지도에서 빠짐·아이콘 2개·팝업·둘 다 귀환).
+  - `probe/explore-away.setup.js` 7개 항목 다시 통과(새 구조에 맞춤).
+  - `probe/training-multi-result.setup.js` 6개 항목 통과(처음 선택 없음·3마리 결과가 줄 안·스크롤 없음). 캡처 `training-multi-result.png`.
+
+## 2026-10-26 기술 변경: 기술머신 전용 기술은 다시 못 넣음
+
+- 포켓몬 목록 `기술 변경`은 배웠던 기술(`learnedMoves`)이면 무엇이든 다시 넣을 수 있었다. 이제 **기술머신으로만 배울 수 있는 기술**(그 종의 배울 수 있는 기술 목록에 있지만 지금 레벨까지의 레벨업 기술에는 없음)은 기술 칸에서 빠지면 다시 넣을 수 없다. 다시 넣으려면 기술머신을 또 써야 한다.
+  - 지금 기술 칸에 있는 기술은 그대로 두거나 순서를 바꿀 수 있다. 목록에 없는 기술(스토리·대여로 받은 기술 등)은 그대로 다시 넣을 수 있다.
+  - 칩은 회색 점선에 `· 기술머신` 표시가 붙고, 눌러도 들어가지 않는다. 저장(`setOwnedMoves`)에서도 막는다.
+- 코드: `src/app/moveEdit.ts` `isTmOnlyMove`·`relearnableMoves`, `pokemonListScreen.ts`·`.css`.
+- 검증: `probe/tm-relearn.setup.js` 8개 항목 통과(파이리 Lv.20: 드래곤클로 막힘·할퀴기는 다시 넣기 가능·칸에 있는 기술머신 기술은 유지·저장 거부·칩 비활성·클릭 무시). 캡처 `tm-relearn.png`.
+
 ## 2026-10-26 구르기·아이스볼 간격·PP
 
 - **원인**: 구르기·아이스볼은 역린류 되풀이를 그대로 써서 **1초(60틱)마다** 저절로 나갔고, PP는 첫 타에만 썼다. 위력이 2배씩 늘어나는 기술이라 너무 강했다.

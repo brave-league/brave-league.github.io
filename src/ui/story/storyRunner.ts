@@ -20,6 +20,7 @@ import { enemyOwned } from '../../app/titleMatch';
 import { seasonNameOf } from '../../app/gameTime';
 import { DATA } from '../../game/data';
 import { canParticipate } from '../../app/fatigue';
+import { canSendMoreExploration } from '../../app/exploration';
 import { TYPE_HELD_ITEMS } from '../../game/items';
 import type { CareerSaveV1, OwnedPokemon } from '../../shared/types';
 import {
@@ -849,9 +850,10 @@ function checkGame(career: CareerSaveV1, check: StoryCheckKind): string {
     .filter((mon): mon is OwnedPokemon => Boolean(mon));
   switch (check) {
     case 'explored':
-      return career.flags.exploredOnce || career.exploration ? 'yes' : 'no';
+      return career.flags.exploredOnce || career.exploration || career.explorations?.length ? 'yes' : 'no';
     case 'canExplore':
-      return !career.exploration && party.some((mon) => canParticipate(mon)) ? 'yes' : 'no';
+      // 더 보낼 수 있는가 (동료 모집으로 여러 탐험, 2026-10-26)
+      return canSendMoreExploration(career) && party.some((mon) => canParticipate(mon)) ? 'yes' : 'no';
     case 'canTrain':
       return party.some((mon) => canParticipate(mon)) ? 'yes' : 'no';
     case 'partyCount':

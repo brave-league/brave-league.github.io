@@ -87,8 +87,15 @@ import { setOwnedMoves } from './app/moveEdit';
 import { setOwnedTactics } from './app/tacticsEdit';
 import type { Tactics } from './game/tactics';
 import { loadItemGrades, loadItemPrices } from './app/itemPrices';
-import { explorationDaysLeft, resolveExploration, sendExploration, type ExplorationReturn } from './app/exploration';
-import { explorationEarlyReturnChance } from './app/explorationUpgrades';
+import {
+  canSendMoreExploration,
+  explorationDaysLeft,
+  explorationsOf,
+  resolveExplorations,
+  sendExploration,
+  type ExplorationReturn,
+} from './app/exploration';
+import { explorationEarlyReturnChance, refundWaterUpgrade } from './app/explorationUpgrades';
 import { hatchDueEggs, type HatchedEgg } from './app/hatchery';
 import { collectRanchProducts, ensureRanchDefaults, tickRanchProducts } from './app/ranch';
 import { loadHomeLayoutForGame } from './ui/homeLayout';
@@ -267,6 +274,8 @@ async function main(): Promise<void> {
   let shopScreen: import('./ui/shopScreen').ShopScreen | null = null;
   let pokemonListScreen: import('./ui/pokemonListScreen').PokemonListScreen | null = null;
   let explorationHub: import('./ui/explorationHub').ExplorationHub | null = null;
+  /** 수분 보충 환불 금액 (목장이 보이면 한 번 알린다) */
+  let waterRefundNotice = 0;
   /** 훈련 > 연구소 (src/ui/labScreen.ts) */
   let labScreen: import('./ui/labScreen').LabScreen | null = null;
   /** 훈련 팝업 */
@@ -295,6 +304,8 @@ async function main(): Promise<void> {
   let weeklyNewsScheduled = false;
   let explorationReturnTimer = 0;
   let pendingExplorationReturn: ExplorationReturn | null = null;
+  /** 같은 날 여러 탐험이 돌아오면 팝업을 차례로 띄운다 (2026-10-26). pendingExplorationReturn 은 그 맨 앞 */
+  let explorationReturnQueue: ExplorationReturn[] = [];
   let explorationReturnOpening = false;
   let explorationReturnPopup: import('./ui/explorationReturnPopup').ExplorationReturnPopup | null = null;
   let earlyDischargeTimer = 0;
@@ -416,6 +427,13 @@ async function main(): Promise<void> {
     rememberSeason(season);
     rosterByKey = new Map(roster.map((entry) => [entry.key, entry]));
     nextCareer = await fixAutoLeagueLosses(nextCareer, store);
+    // 없앤 '수분 보충' 업그레이드를 산 세이브는 쓴 돈을 한 번 돌려준다 (2026-10-26)
+    const water = refundWaterUpgrade(nextCareer);
+    if (water.refund > 0) {
+      nextCareer = water.career;
+      waterRefundNotice = water.refund;
+      await store.save(nextCareer).catch((error) => console.warn('수분 보충 환불을 저장하지 못했습니다', error));
+    }
     activeCareer = nextCareer;
     activeStore = store;
     // 지도·스카이와 파티 스프라이트를 동시에 받아 첫 목장이 늦어지지 않게 한다.
@@ -437,10 +455,13 @@ async function main(): Promise<void> {
         // 탐험 나간 포켓몬은 목장에 세우지 않고 오른쪽 알림 줄에 초상화로 (2026-10-26)
         exploringOf: () => {
           const career = activeCareer;
-          const monId = career?.exploration?.monId;
-          const owned = monId ? career.owned.find((mon) => mon.id === monId) : undefined;
-          const daysLeft = career ? explorationDaysLeft(career) : null;
-          return owned && daysLeft !== null ? { owned, daysLeft } : null;
+          if (!career) return [];
+          // 동료 모집으로 여러 마리가 동시에 탐험할 수 있다 (2026-10-26)
+          return explorationsOf(career).flatMap((state) => {
+            const owned = career.owned.find((mon) => mon.id === state.monId);
+            const daysLeft = explorationDaysLeft(career, state.monId);
+            return owned && daysLeft !== null ? [{ owned, daysLeft }] : [];
+          });
         },
         // 건축 모드(왼쪽 위 망치): 산 울타리 설치·이동·철거 → 세이브 (2026-10-26)
         playerFacilities: facilityStateOf(nextCareer),
@@ -529,6 +550,15 @@ async function main(): Promise<void> {
         // 발동할 스토리가 있으면 그것이 먼저다 (뉴스·팝업은 스토리가 끝날 때까지 기다린다, 2026-10-25).
         onShown: () => {
           refreshMenuLocks();
+          if (waterRefundNotice > 0) {
+            const amount = waterRefundNotice;
+            waterRefundNotice = 0;
+            void import('./ui/skyDialog').then(({ alertSky }) =>
+              alertSky(
+                `탐험 업그레이드 '수분 보충'이 '동료 모집'으로 바뀌었습니다.\n산 만큼 ${amount.toLocaleString('ko-KR')}G를 돌려드렸습니다.`,
+              ),
+            );
+          }
           void maybeStartStory();
           refreshMatchDay();
           scheduleWeeklyNews();
@@ -687,7 +717,7 @@ async function main(): Promise<void> {
     const season = seasonNameOf(after.player.season);
     const day = after.player.day;
     void sound.playSfx('turn');
-    let explorationReturn: ExplorationReturn | null = null;
+    let explorationReturns: ExplorationReturn[] = [];
     let hatcheryHatches: HatchedEgg[] = [];
     await runDayTransition(season, day, async () => {
       let next = after;
@@ -710,7 +740,7 @@ async function main(): Promise<void> {
         // 월요일(1·8·15일)이면 이번 주 리그·날씨·경제 뉴스, 계절 1일이면 챔피언 뉴스까지.
         next = ensureWeeklyNews(next, settings, rosterByKey);
         const grades = await loadItemGrades();
-        const returned = resolveExploration(
+        const returned = resolveExplorations(
           next,
           grades,
           rosterByKey,
@@ -719,7 +749,7 @@ async function main(): Promise<void> {
         );
         if (returned) {
           next = returned.career;
-          explorationReturn = returned.result;
+          explorationReturns = returned.results;
         }
         const hatch = hatchDueEggs(next, rosterByKey);
         next = hatch.career;
@@ -732,7 +762,7 @@ async function main(): Promise<void> {
       refreshMenuLocks();
       farm?.setRanchAnimals(next.ranch?.animals ?? []);
       // 알이 부화했거나 탐험에서 돌아왔으면 목장 포켓몬을 다시 세운다 (탐험 중에는 목장에 없다, 2026-10-26)
-      if (hatcheryHatches.length > 0 || explorationReturn) farm?.refreshPartners(partyMons(next, rosterByKey));
+      if (hatcheryHatches.length > 0 || explorationReturns.length > 0) farm?.refreshPartners(partyMons(next, rosterByKey));
       try {
         await store.save(next);
       } catch (error) {
@@ -745,7 +775,7 @@ async function main(): Promise<void> {
       if (farm?.isVisible()) void maybeStartStory();
       // 목장이 이미 보이는 흐름(훈련·아르바이트)에서도 월요일 뉴스가 뜨게 한다.
       scheduleWeeklyNews();
-      if (explorationReturn) scheduleExplorationReturn(explorationReturn);
+      for (const result of explorationReturns) scheduleExplorationReturn(result);
       scheduleEarlyDischargePopup();
       if (hatcheryHatches.length > 0) queueHatcheryHatches(hatcheryHatches);
     });
@@ -2814,7 +2844,8 @@ async function main(): Promise<void> {
 
   /** 탐험 귀환 팝업은 뉴스가 먼저 뜬 뒤에 보여 준다. */
   function scheduleExplorationReturn(result: ExplorationReturn): void {
-    pendingExplorationReturn = result;
+    if (!explorationReturnQueue.includes(result)) explorationReturnQueue.push(result);
+    pendingExplorationReturn = explorationReturnQueue[0] ?? null;
     if (explorationReturnTimer) window.clearTimeout(explorationReturnTimer);
     explorationReturnTimer = window.setTimeout(() => maybeShowExplorationReturn(), 900);
   }
@@ -2838,7 +2869,8 @@ async function main(): Promise<void> {
       explorationReturnTimer = window.setTimeout(() => maybeShowExplorationReturn(), 750);
       return;
     }
-    pendingExplorationReturn = null;
+    explorationReturnQueue = explorationReturnQueue.filter((entry) => entry !== result);
+    pendingExplorationReturn = explorationReturnQueue[0] ?? null;
     explorationReturnOpening = true;
     const mon = activeCareer.owned.find((entry) => entry.id === result.monId);
     const entry = mon ? rosterByKey.get(mon.speciesKey) : undefined;
@@ -2864,6 +2896,8 @@ async function main(): Promise<void> {
           onClose: () => {
             explorationReturnPopup = null;
             home.setPaused(false);
+            // 같은 날 돌아온 다른 탐험이 있으면 이어서
+            if (pendingExplorationReturn) scheduleExplorationReturn(pendingExplorationReturn);
           },
         });
         explorationReturnPopup = popup;
@@ -3706,7 +3740,7 @@ async function main(): Promise<void> {
     const home = farm;
     const store = activeStore;
     if (!current || !home || !store || explorationHub || anyScreenOpen()) return;
-    if (current.exploration) {
+    if (!canSendMoreExploration(current)) {
       const { confirmSky } = await import('./ui/skyDialog');
       await confirmSky(
         '탐험 중인 포켓몬이 돌아와야 다시 보낼 수 있습니다.',
@@ -3790,7 +3824,7 @@ async function main(): Promise<void> {
   function refreshMenuLocks(): void {
     farm?.setItemBlocked(
       '탐험',
-      activeCareer?.exploration ? '탐험 중인 포켓몬이 돌아오면 다시 보낼 수 있습니다.' : '',
+      activeCareer && !canSendMoreExploration(activeCareer) ? '탐험 중인 포켓몬이 돌아오면 다시 보낼 수 있습니다.' : '',
     );
     // 2026-10-26: 카지노는 하루 한 번 — 이용한 날은 칸 자체를 흑백으로 잠근다 (다음 날 풀린다)
     farm?.setItemDisabled(
