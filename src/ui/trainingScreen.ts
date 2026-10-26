@@ -50,6 +50,7 @@ import { turnCostIcon } from './battleLobby';
 import { el } from './dom';
 import { skyButton, useSkyArt } from './skyDialog';
 import { GROUND_Y, pickMonList, STAGE_SCALE, StageView } from './stageScene';
+import { frontSpriteEl } from './story/frontSprite';
 import './battleLobby.css';
 import './trainingScreen.css';
 
@@ -394,11 +395,12 @@ export class TrainingScreen {
       }
       name.append(el('span', 'training-team-lv', ` Lv.${mon.level}`));
       const order = el('span', 'training-team-order', String(index + 1));
-      const portrait = document.createElement('img');
-      portrait.className = 'training-team-mon';
-      portrait.src = portraitUrl(entry, mon.shiny, mon.gender === 'female');
-      portrait.alt = '';
-      portrait.draggable = false;
+      // 여러 마리 훈련도 한 마리 훈련처럼 도트 스프라이트로 (2026-10-26: 초상화로 뜨던 문제). 샌드백 쪽(오른쪽)을 본다
+      const portrait = frontSpriteEl(entry, 3, mon.shiny, mon.gender === 'female', {
+        row: 2,
+        fitHeight: this.squad.length === 2 ? 116 : 84,
+      });
+      portrait.classList.add('training-team-mon');
       portrait.style.animationDelay = `${index * 0.09}s`;
       const bag = document.createElement('img');
       bag.className = 'training-team-bag';

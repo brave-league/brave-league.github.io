@@ -26,6 +26,13 @@
 - 코드: `src/app/tutorial.ts`, `src/ui/tutorialDialog.ts`·`.css`(대화창·배너·`tutorial-backdrop`), `src/ui/friendlyScreen.ts`(`tutorial` 옵션), `src/main.ts`(`runTutorial`·`runTutorialBattle`·`tutorialHold`, 맵은 `기본`으로 바꿨다 복원).
 - 검증: `tutorial-intro` 25 · `tutorial-pick` 17 · `tutorial-battle` 22 · `starter-flow` 34(다음으로→튜토리얼 진입·튜토리얼 중 세이브 1마리), `typecheck`·`build`. 캡처 `tutorial-intro.png`·`tutorial-pick.png`·`tutorial-explain.png`·`tutorial-practice.png`·`tutorial-battle.png`·`starter-flow.png`.
 
+## 2026-10-26 센터 회복 목록 스크롤 · 여러 마리 훈련 스프라이트
+
+- **센터 회복 목록**: 포켓몬을 누르면 화면 전체를 다시 그리면서 목록이 맨 위로 튀었다. 같은 단계를 다시 그릴 때는 `.center-list`의 `scrollTop`을 이어 간다(`centerScreen.ts` `renderedPhase`).
+- **여러 마리 훈련**: 줄마다 정지된 초상화였다. 이제 한 마리 훈련처럼 **도트 스프라이트(Idle, 샌드백 쪽인 오른쪽을 봄)**로 보인다.
+  - 스토리 카드의 `frontSpriteEl`에 `row`(방향 줄)와 `fitHeight` 옵션을 더해 같이 쓴다. CSS는 `src/ui/story/frontSprite.css`로 옮겼다.
+- 검증: `probe/center-scroll-team-sprite.setup.js` 7개 항목 통과(스크롤 892 유지·선택 표시, 2마리 줄 모두 스프라이트·오른쪽·줄 안). 캡처 `center-scroll-team-sprite.png`.
+
 ## 2026-10-26 정규 리그 경기 (버튼이 안 뜨던 버그)
 
 - **원인**: 경기 버튼(`refreshMatchDay`)은 친선전과 리그 결승만 알았다. 내 정규 리그 7경기(여름·겨울 2·4·6·9·11·13·16일)는 **직접 치르는 흐름이 아예 없었고**, 20일에 `simulatePlayerSeason`이 레벨 비교로 자동 처리했다.

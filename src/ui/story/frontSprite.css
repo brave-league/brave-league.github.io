@@ -1,0 +1,26 @@
+/* 포켓몬 도트 한 칸 (src/ui/story/frontSprite.ts). 스토리 선택지 카드 · 훈련 여러 마리 줄에서 쓴다. --row-y = 방향 줄 */
+.story-front-sprite {
+  position: relative;
+  display: inline-block;
+  image-rendering: pixelated;
+}
+.story-front-sheet {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  background-repeat: no-repeat;
+  background-position: 0 var(--row-y, 0px);
+  image-rendering: pixelated;
+  animation-name: story-front-idle;
+  animation-iteration-count: infinite;
+}
+@keyframes story-front-idle {
+  from { background-position: 0 var(--row-y, 0px); }
+  to { background-position: calc(-1 * var(--sheet-w)) var(--row-y, 0px); }
+}
+.story-front-portrait {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+}

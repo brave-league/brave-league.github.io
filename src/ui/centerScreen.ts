@@ -88,6 +88,9 @@ export class CenterScreen {
     this.close();
   };
 
+  /** 마지막으로 그린 단계 (같은 단계를 다시 그릴 때만 목록 스크롤을 이어 간다) */
+  private renderedPhase: string | null = null;
+
   private render(): void {
     const panel = el('section', 'center-panel art-card-panel');
     const head = el('header', 'center-head');
@@ -162,7 +165,13 @@ export class CenterScreen {
     }
     if (this.notice) body.append(el('p', 'center-notice', this.notice));
     panel.append(head, body);
+    // 같은 목록을 다시 그릴 때(포켓몬을 골랐을 때 등)는 스크롤 위치를 그대로 둔다 (2026-10-26: 맨 위로 튀던 문제)
+    const oldList = this.root.querySelector<HTMLElement>('.center-list');
+    const keepScroll = oldList && this.renderedPhase === this.phase ? oldList.scrollTop : 0;
     this.root.replaceChildren(panel);
+    this.renderedPhase = this.phase;
+    const list = panel.querySelector<HTMLElement>('.center-list');
+    if (list && keepScroll) list.scrollTop = keepScroll;
   }
 
   /** 참고 그림처럼 그림이 크게 보이는 선택 카드. 누르면 그 서비스의 포켓몬 고르기로 간다. */

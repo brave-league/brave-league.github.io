@@ -1,0 +1,38 @@
+{
+  "checks": {
+    "scrollable": true,
+    "scrollKept": true,
+    "rowSelected": true,
+    "teamStrips": true,
+    "spritesNotPortraits": true,
+    "facingRight": true,
+    "fitsStrip": true
+  },
+  "info": {
+    "scroll": {
+      "before": 892,
+      "max": 892,
+      "after": 892
+    },
+    "picked": 3,
+    "team": [
+      {
+        "tag": "SPAN",
+        "cls": "story-front-sprite training-team-mon",
+        "w": 93,
+        "h": 116,
+        "sheet": ":5174/assets/sprite/0001/Idle-Anim.png\")",
+        "row": "-80px"
+      },
+      {
+        "tag": "SPAN",
+        "cls": "story-front-sprite training-team-mon",
+        "w": 96,
+        "h": 96,
+        "sheet": ":5174/assets/sprite/0007/Idle-Anim.png\")",
+        "row": "-64px"
+      }
+    ]
+  },
+  "failed": []
+}

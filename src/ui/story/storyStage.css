@@ -268,31 +268,6 @@
 }
 
 /* 정면 도트 */
-.story-front-sprite {
-  position: relative;
-  display: inline-block;
-  image-rendering: pixelated;
-}
-.story-front-sheet {
-  position: absolute;
-  left: 0;
-  top: 0;
-  transform-origin: 0 0;
-  background-repeat: no-repeat;
-  background-position: 0 0;
-  image-rendering: pixelated;
-  animation-name: story-front-idle;
-  animation-iteration-count: infinite;
-}
-@keyframes story-front-idle {
-  from { background-position: 0 0; }
-  to { background-position: calc(-1 * var(--sheet-w)) 0; }
-}
-.story-front-portrait {
-  width: 96px;
-  height: 96px;
-  object-fit: contain;
-}
 
 /* 아이템 획득 팝업 */
 .story-item-overlay {

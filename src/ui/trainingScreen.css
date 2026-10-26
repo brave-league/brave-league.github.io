@@ -755,6 +755,8 @@
   image-rendering: pixelated;
   transform-origin: 50% 100%;
 }
+/* 도트 스프라이트(frontSpriteEl)는 크기를 스스로 정한다 — 자리(왼쪽·바닥)만 여기서 (2026-10-26) */
+.training-team-strip .training-team-mon.story-front-sprite { position: absolute; }
 .training-team-stack.is-two .training-team-mon { width: 116px; height: 116px; left: 38px; bottom: 18px; }
 .training-team-stack.is-three .training-team-mon { width: 84px; height: 84px; left: 24px; bottom: 14px; }
 .training-team-bag {
