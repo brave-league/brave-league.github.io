@@ -295,6 +295,8 @@ async function main(): Promise<void> {
   let freeBattleMapRestore: MapDef | null = null;
   /** 투기장 결과 창 (뜬 동안은 다시 띄우지 않는다) */
   let arenaResult: HTMLElement | null = null;
+  /** 지하 투기장 배틀 중 내가 건 쪽 (0 = 레드·왼쪽, 1 = 블루·오른쪽). 항복하면 이쪽이 진다. 투기장 밖에서는 null */
+  let arenaPickSide: 0 | 1 | null = null;
   /** 지금 프리배틀 중인지 (Esc·R 로 선택 화면에 돌아가거나 리셋하지 않게) */
   let careerBattle = false;
   // ---- 스토리 (2026-10-25, src/ui/story) ----
@@ -306,8 +308,6 @@ async function main(): Promise<void> {
   let storyFrozen = false;
   /** 스토리 예외 규칙 (부상 없음·회복 턴 무소모·사파리 고정 …). 스토리가 끝나면 기본값 */
   let storyRules: StoryRules = { ...DEFAULT_RULES, safariSpecies: [] };
-  /** 날짜가 바뀐 뒤 처음 목장이 보일 때 'dayStart' 스토리를 본다 */
-  let pendingDayStart = false;
   /** 스토리 사건 구독 (safari-done · heal-done · arena-done · ranch-collect · free-battle-done) */
   const storyListeners = new Map<string, Set<(detail?: string) => void>>();
   function emitStory(event: string, detail?: string): void {
@@ -677,8 +677,6 @@ async function main(): Promise<void> {
       } catch (error) {
         console.warn('날짜 전환 결과를 저장하지 못했습니다.', error);
       }
-      // 이번에 목장이 보이면 '하루 시작' 스토리를 먼저 본다
-      pendingDayStart = true;
       await work();
       refreshMatchDay();
       // 목장이 이미 보이는 흐름(날짜 넘기기·훈련·아르바이트)은 onShown 이 다시 불리지 않아
@@ -1678,20 +1676,19 @@ async function main(): Promise<void> {
       const pick = (): StoryDef | null => {
         const career = activeCareer;
         if (!career) return null;
-        const dayStart = pendingDayStart ? data.pickStory(stories, career, 'dayStart') : null;
+        // 2026-10-26: '하루 시작' 스토리는 날이 바뀐 뒤 '처음 한 번'만 봤는데, 그때 조건(뉴스를 닫은 뒤 등)이
+        // 아직 안 맞으면 그날 다시는 기회가 없었다 (봄 1일 훈련 튜토리얼이 안 뜨던 원인).
+        // 이제 그날 조건이 맞는 첫 순간에 뜬다 — 목장 스토리보다 먼저. 한 번만/하루 한 번은 storyEligible 이 막는다.
+        const dayStart = data.pickStory(stories, career, 'dayStart');
         return dayStart ?? data.pickStory(stories, career, 'home');
       };
-      if (!pick()) {
-        pendingDayStart = false;
-        return false;
-      }
+      if (!pick()) return false;
       // 로딩 막·날짜 연출·다른 창이 걷힐 때까지 기다린다 (최대 30초)
       for (let i = 0; i < 150 && !homeIdleForStory(); i++) {
         await new Promise((resolve) => window.setTimeout(resolve, 200));
       }
       if (!homeIdleForStory()) return false;
       picked = pick();
-      pendingDayStart = false;
     } catch (error) {
       console.warn('스토리 조건을 확인하지 못했습니다.', error);
       return false;
@@ -1844,12 +1841,14 @@ async function main(): Promise<void> {
     const select = request.select;
     // 내 목장 포켓몬에서 고르는 경기 (2026-10-26, 친선전처럼)
     const fromParty = select?.source === 'party';
+    // 대여 경기에서 첫 파트너도 후보에 넣는지 (끄면 대여만, 2026-10-26 전투 튜토리얼)
+    const rentalWithStarter = select?.withStarter !== false;
     if (select && !fromParty) {
       const now = new Date();
       for (const key of select.rentals) {
         if (rentals.length >= select.rentalCount) break;
         const entry = rosterByKey.get(key);
-        if (!entry || key === starter?.speciesKey || rentals.some((mon) => mon.speciesKey === key)) continue;
+        if (!entry || (rentalWithStarter && key === starter?.speciesKey) || rentals.some((mon) => mon.speciesKey === key)) continue;
         const level = Math.max(1, Math.floor(select.rentalLevel) || 5);
         rentals.push(level === 5 ? createStarterOwned(entry, now) : createWildOwned(entry, level, now));
       }
@@ -1890,7 +1889,7 @@ async function main(): Promise<void> {
     let picks: OwnedPokemon[];
     let closePick: (() => void) | null = null;
     if (select) {
-      const pool = fromParty ? partyMons(current, rosterByKey) : [...(starter ? [starter] : []), ...rentals];
+      const pool = fromParty ? partyMons(current, rosterByKey) : [...(starter && rentalWithStarter ? [starter] : []), ...rentals];
       // 새 시리즈(첫 판)면 지난 스쿼드를 잊는다
       if (!request.series || request.series.results.length === 0) storySeriesSquad = null;
       const seriesSquad = (all: OwnedPokemon[]): OwnedPokemon[] =>
@@ -3789,6 +3788,8 @@ async function main(): Promise<void> {
         const side = (mon: typeof red): TeamPick => ({ members: [pickOf(mon.owned)], control: 'ai', autoSend: true, mega: 'auto' });
         try {
           await switchScreen(async () => {
+            // 항복하면 내가 건 쪽이 진다 (레드 = 왼쪽 0, 블루 = 오른쪽 1)
+            arenaPickSide = pick === 'red' ? 0 : 1;
             await startBattle(side(red), side(blue), () => void finishArena(pick, bet, odds, sponsor?.name ?? ''));
             screen.close();
             arenaScreen = null;
@@ -3817,6 +3818,7 @@ async function main(): Promise<void> {
     sponsor = '',
   ): Promise<void> {
     if (arenaResult) return;
+    arenaPickSide = null;
     const casino = await import('./app/casino');
     const { showArenaResult } = await import('./ui/casinoLobby');
     const store = activeStore;
@@ -4256,15 +4258,19 @@ async function main(): Promise<void> {
     const { confirmSky } = await import('./ui/skyDialog');
     const controller = new AbortController();
     surrenderAbort = controller;
+    // 지하 투기장은 양쪽 모두 AI 이고 내가 건 쪽이 '내 편'이다: 항복하면 건 쪽이 진다(판돈을 잃는다)
+    const loser = arenaPickSide ?? 0;
     const yes = await confirmSky(
-      '정말로 항복하시겠습니까?',
+      arenaPickSide !== null
+        ? `항복하면 예측한 ${arenaPickSide === 0 ? '레드' : '블루'} 팀이 진 것으로 처리되어 판돈을 잃습니다.\n정말로 항복하시겠습니까?`
+        : '정말로 항복하시겠습니까?',
       document.body,
       { yes: '예', no: '아니오' },
       controller.signal,
     );
     if (surrenderAbort === controller) surrenderAbort = null;
     if (yes && game && !game.over) {
-      game.surrender();
+      game.surrender(loser);
       surrenderButton.hidden = true;
     }
   };

@@ -710,15 +710,19 @@ export class StoryEditor {
     save.player = { ...save.player, rank: this.preview.rank };
     const select = step.select ?? null;
     const rental = select && (select.source ?? 'rental') !== 'party';
-    const pool = [...save.owned];
+    // 대여 경기에서 첫 파트너를 빼면(withStarter=false) 대여 포켓몬만
+    const withStarter = !rental || select?.withStarter !== false;
+    const pool = withStarter ? [...save.owned] : [];
     if (rental && select) {
+      const rentals: typeof pool = [];
       for (const key of select.rentals) {
-        if (pool.length - 1 >= select.rentalCount) break;
+        if (rentals.length >= select.rentalCount) break;
         const entry = this.byKey.get(key);
-        if (!entry || key === starterEntry.key || pool.some((mon) => mon.speciesKey === key)) continue;
+        if (!entry || (withStarter && key === starterEntry.key) || rentals.some((mon) => mon.speciesKey === key)) continue;
         const level = Math.max(1, Math.floor(select.rentalLevel) || 5);
-        pool.push(level === 5 ? career.createStarterOwned(entry) : career.createWildOwned(entry, level));
+        rentals.push(level === 5 ? career.createStarterOwned(entry) : career.createWildOwned(entry, level));
       }
+      pool.push(...rentals);
     }
     const members = step.team
       .map((mon) => {

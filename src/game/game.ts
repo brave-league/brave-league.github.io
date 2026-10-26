@@ -937,11 +937,15 @@ export class Game implements Battle {
   // ---- 팀과 교체 ----
 
   /** 항복: 플레이어(0번) 패배로 즉시 종료한다. 결과는 기존 onFinish 흐름을 탄다. */
-  surrender(): void {
+  /**
+   * 항복: loser 쪽이 진다 (기본 0 = 왼쪽 플레이어). 2026-10-26: 지하 투기장처럼 내 쪽이 오른쪽일 수 있어
+   * 늘 오른쪽이 이기던 문제를 고쳤다 — 부르는 쪽이 항복하는 편을 알려 준다.
+   */
+  surrender(loser: Side = 0): void {
     if (this.over) return;
     this.over = true;
     this.timeUp = false;
-    this.winnerSide = 1;
+    this.winnerSide = loser === 0 ? 1 : 0;
     this.overTicks = 0;
   }
 

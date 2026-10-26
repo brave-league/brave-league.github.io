@@ -11,7 +11,8 @@ export type StoryRank = '주니어' | '슈퍼' | '하이퍼' | '마스터' | '�
 /**
  * 발동 시점.
  * - home: 목장이 보이고 다른 창·팝업이 없을 때 (조건을 만족하면 바로)
- * - dayStart: 날짜가 바뀐 직후 목장에 돌아왔을 때 (그날 처음 한 번)
+ * - dayStart: 하루 시작 — 그날 목장이 조용하고 조건이 맞는 첫 순간 (목장 스토리보다 먼저).
+ *   2026-10-26: 예전엔 '날이 바뀐 뒤 처음 한 번'만 봐서, 그때 조건(뉴스를 닫은 뒤 등)이 안 맞으면 그날 사라졌다.
  * - event: 게임 코드가 이름으로 부를 때만 (예: 'new-game' — 스타터를 고른 직후, 전투 튜토리얼 시험)
  * - manual: 자동으로 발동하지 않는다 (생성기 미리보기·다른 스토리에서만)
  */
@@ -331,10 +332,15 @@ export interface StoryBattleSelect {
   pickMin?: number;
   /** party 일 때 [기권하기] 버튼 (기본 켬). 기권하면 패배(시리즈면 남은 판 모두 패배), 변수 @forfeit = yes */
   allowForfeit?: boolean;
-  /** 대여 후보 roster key (순서대로, 스타터와 같은 종은 건너뜀) */
+  /** 대여 후보 roster key (순서대로, 스타터를 함께 넣으면 스타터와 같은 종은 건너뜀) */
   rentals: string[];
   rentalCount: number;
   rentalLevel: number;
+  /**
+   * rental 일 때 첫 파트너도 고를 후보에 넣는다 (기본 켬). 끄면 대여 포켓몬만 (2026-10-26: 전투 튜토리얼은
+   * 무엇을 골랐든 불·물·풀 대여 6마리). 끄면 스타터와 같은 종도 대여에 들어간다.
+   */
+  withStarter?: boolean;
 }
 
 export interface StoryDef {

@@ -5,6 +5,8 @@
     "examBackdrop": true,
     "examPickGuide": true,
     "examSixMons": true,
+    "examStarterNotInPool": true,
+    "examFixedRentals": true,
     "rentalsNotInSave": true,
     "examBattle3v3": true,
     "examNoSurrender": true,
@@ -52,7 +54,8 @@
     "day1": true,
     "storyDone": true,
     "rulesReset": true,
-    "newsAfterStory": true
+    "newsAfterStory": true,
+    "trainingAfterNews": true
   },
   "info": {
     "lines": [
@@ -68,6 +71,14 @@
       "그럼 열심히 해 봐, 테스터!"
     ],
     "pickHint": "<div class=\"story-guide-hint is-top\"><span class=\"story-guide-mark\">!</span><p class=\"story-guide-text\">출전할 포켓몬 3마리를 고른 뒤 [출전]을 누르세요.\n[작전]을 눌러 작전을 정해 줄 수도 있습니다.</p></div>",
+    "examCards": [
+      "파이리Lv.5",
+      "꼬부기Lv.5",
+      "이상해씨Lv.5",
+      "브케인Lv.5",
+      "리아코Lv.5",
+      "치코리타Lv.5"
+    ],
     "switchHint": "3번 벤치의 이상해씨를 맵(필드)에 끌어다 놓아 교체하세요.",
     "examFinished": true,
     "cards": [
@@ -113,6 +124,35 @@
     "inventory": {
       "charcoal": 1,
       "milk": 1
+    },
+    "eligible": [
+      "tutorial-exam:event:false",
+      "tutorial-village:manual:false",
+      "tutorial-training:dayStart:true",
+      "tutorial-explore:dayStart:false",
+      "story-5:dayStart:false",
+      "story-6:dayStart:false",
+      "story-7:dayStart:false",
+      "story-8:dayStart:false"
+    ],
+    "storyState": {
+      "running": true,
+      "checking": false,
+      "frozen": true
+    },
+    "overlays": [],
+    "afterNews": {
+      "dialog": "유리촌뜨기, 리그 준비는",
+      "running": true,
+      "news": {
+        "w": "1:1",
+        "s": "1:1"
+      },
+      "day": 1,
+      "done": [
+        "tutorial-exam",
+        "tutorial-village"
+      ]
     }
   },
   "failed": []

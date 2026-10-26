@@ -58,7 +58,7 @@
           "id": "t1-008",
           "kind": "say",
           "speaker": "시험관",
-          "text": "대여 포켓몬 다섯 마리를 드리겠습니다.\n출전할 세 마리를 골라 주십시오."
+          "text": "대여 포켓몬 여섯 마리를 드리겠습니다.\n출전할 세 마리를 골라 주십시오."
         },
         {
           "id": "t1-009",
@@ -123,15 +123,13 @@
               "0004",
               "0007",
               "0001",
-              "0152",
               "0155",
               "0158",
-              "0252",
-              "0255",
-              "0258"
+              "0152"
             ],
-            "rentalCount": 5,
-            "rentalLevel": 5
+            "rentalCount": 6,
+            "rentalLevel": 5,
+            "withStarter": false
           },
           "counterLead": true,
           "wait": false,

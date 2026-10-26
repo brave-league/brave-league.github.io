@@ -1399,14 +1399,20 @@ export function stepForm(step: StoryStep, context: FormContext): HTMLElement {
             pick.pick = Math.max(1, Math.min(3, value ?? 3));
             change();
           }, { min: 1, max: 3 })),
+          checkbox('첫 파트너도 후보에 넣기 (끄면 대여 포켓몬만)', pick.withStarter !== false, (value) => {
+            pick.withStarter = value ? undefined : false;
+            const max = value ? 5 : 6;
+            if (pick.rentalCount > max) pick.rentalCount = max;
+            context.rerender();
+          }),
           row('대여 후보 (포켓몬 번호, 줄마다)', linesInput(pick.rentals, (value) => {
             pick.rentals = value;
             change();
-          }, 3), '스타터와 같은 종은 건너뜁니다.'),
+          }, 3), pick.withStarter !== false ? '스타터와 같은 종은 건너뜁니다.' : '앞에서부터 대여 수만큼 씁니다.'),
           row('대여 수', numberInput(pick.rentalCount, (value) => {
-            pick.rentalCount = Math.max(0, Math.min(5, value ?? 0));
+            pick.rentalCount = Math.max(0, Math.min(pick.withStarter !== false ? 5 : 6, value ?? 0));
             change();
-          }, { min: 0, max: 5 })),
+          }, { min: 0, max: pick.withStarter !== false ? 5 : 6 })),
           row('대여 레벨', numberInput(pick.rentalLevel, (value) => {
             pick.rentalLevel = Math.max(1, Math.min(100, value ?? 5));
             change();
@@ -1684,7 +1690,7 @@ export function triggerForm(story: StoryDef, context: FormContext): HTMLElement 
   form.append(
     row('발동 시점', select([
       option('home', '목장이 조용할 때 (조건이 맞으면 바로)'),
-      option('dayStart', '날짜가 바뀐 직후 목장에 돌아왔을 때'),
+      option('dayStart', '하루 시작 (그날 조건이 맞는 첫 순간, 목장 스토리보다 먼저)'),
       option('event', '게임 사건 (코드가 이름으로 부를 때)'),
       option('manual', '자동 발동 안 함 (미리보기 전용)'),
     ], trigger.timing, (value) => {

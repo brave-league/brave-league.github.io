@@ -91,6 +91,12 @@
   info.pickHint = document.querySelector('.story-guide-hint')?.outerHTML?.slice(0, 300);
   checks.examPickGuide = Boolean(await until(hint('출전할 포켓몬 3마리'), 3000));
   checks.examSixMons = vs?.querySelectorAll('.friendly-card').length === 6;
+  // 2026-10-26: 고른 스타터는 후보에 없고, 무엇을 골랐든 불·물·풀 대여 6마리 (1·2세대 스타터)
+  const starterId = career()?.owned[0]?.id;
+  const cardIds = [...(vs?.querySelectorAll('.friendly-card') ?? [])].map((card) => card.dataset.id);
+  info.examCards = [...(vs?.querySelectorAll('.friendly-card .friendly-name') ?? [])].map((node) => node.textContent);
+  checks.examStarterNotInPool = Boolean(starterId) && !cardIds.includes(starterId);
+  checks.examFixedRentals = ['파이리', '꼬부기', '이상해씨', '브케인', '리아코', '치코리타'].every((name) => info.examCards.some((text) => text.startsWith(name)));
   checks.rentalsNotInSave = career()?.owned.length === 1;
   [...(vs?.querySelectorAll('.friendly-card') ?? [])].slice(0, 3).forEach((card) => card.click());
   await wait(250);
@@ -331,6 +337,22 @@
   checks.newsAfterStory = Boolean(news);
   info.inventory = saved.inventory;
   if (window.__stopAfterPick) return done();
+  // 봄 1일 뉴스를 닫으면 유리의 훈련 튜토리얼 (2026-10-26 보고: 세이브 초기화 뒤 안 뜸)
+  for (let i = 0; i < 10 && document.querySelector('.news-overlay'); i++) {
+    document.querySelector('.news-overlay [data-news="close"]')?.click();
+    await wait(300);
+  }
+  const yuri = await until(() => /유리/.test(dialog()?.querySelector('.story-dialog-tag')?.textContent ?? '') ? dialog() : null, 15000);
+  {
+    const data = await import('/src/app/story/storyData.ts');
+    const { stories } = await data.loadStories();
+    const c = window.__pbl.career;
+    info.eligible = stories.map((s) => `${s.id}:${s.trigger.timing}:${data.storyEligible(s, c, s.trigger.timing, s.trigger.event ?? '')}`);
+    info.storyState = { ...window.__pbl.story, rules: undefined };
+    info.overlays = [...document.querySelectorAll('.day-transition, .sky-dialog-backdrop, .settings-overlay, .home-match-notice, .tactics-dialog, .news-overlay, [class*="popup"]:not([hidden])')].map((n) => n.className).slice(0, 8);
+  }
+  info.afterNews = { dialog: dialog()?.textContent?.slice(0, 60), running: window.__pbl.story?.running, news: window.__pbl.career?.news && { w: window.__pbl.career.news.lastWeekKey, s: window.__pbl.career.news.lastSeenKey }, day: window.__pbl.career?.player.day, done: Object.keys(window.__pbl.career?.story?.done ?? {}) };
+  checks.trainingAfterNews = Boolean(yuri);
   return done();
   } catch (error) {
     info.error = String(error && error.stack || error);

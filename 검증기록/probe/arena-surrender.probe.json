@@ -1,0 +1,19 @@
+{
+  "checks": {
+    "surrenderShown": true,
+    "messageNamesPick": true,
+    "pickedSideLoses": true,
+    "notWin": true,
+    "betLost": true
+  },
+  "info": {
+    "message": "항복하면 예측한 블루 팀이 진 것으로 처리되어 판돈을 잃습니다.\n정말로 항복하시겠습니까?",
+    "winner": 0,
+    "title": "아쉽게도 빗나갔다…",
+    "money": {
+      "bet": 500,
+      "final": 2500
+    }
+  },
+  "failed": []
+}
