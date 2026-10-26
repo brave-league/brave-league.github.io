@@ -26,6 +26,13 @@
 - 코드: `src/app/tutorial.ts`, `src/ui/tutorialDialog.ts`·`.css`(대화창·배너·`tutorial-backdrop`), `src/ui/friendlyScreen.ts`(`tutorial` 옵션), `src/main.ts`(`runTutorial`·`runTutorialBattle`·`tutorialHold`, 맵은 `기본`으로 바꿨다 복원).
 - 검증: `tutorial-intro` 25 · `tutorial-pick` 17 · `tutorial-battle` 22 · `starter-flow` 34(다음으로→튜토리얼 진입·튜토리얼 중 세이브 1마리), `typecheck`·`build`. 캡처 `tutorial-intro.png`·`tutorial-pick.png`·`tutorial-explain.png`·`tutorial-practice.png`·`tutorial-battle.png`·`starter-flow.png`.
 
+## 2026-10-26 스토리 '한 번만' · 세이브 초기화
+
+- **증상**: 스토리 생성기에서 '한 번만'으로 둔 스토리가 세이브 초기화 뒤 다시 뜨지 않음.
+- **원인**: 완료 기록은 `career.story.done`에 있는데, 로그인 사용자의 초기화에서 `SyncedCareerStore.delete`가 **클라우드 삭제 오류를 로그만 남기고 넘어갔다**. 다음 로그인의 `sync()`는 로컬이 없고 클라우드에 옛 세이브가 있으면 **그대로 복원**하므로, once 스토리 `done`이 되살아났다.
+- **수정**: 초기화 표시 `localStorage['pbl.save-reset-pending']`를 두고, 표시가 있으면 `sync()`가 **클라우드 복원을 건너뛰고 remote 삭제를 재시도한 뒤 null**을 반환한다. 새 세이브 저장 시 표시를 지운다. `createCareer`는 `story: { active: null, done: {} }`로 시작한다.
+- 검증: `story-reset` 9(새 세이브 비어 있음·once 발동/완료 차단·초기화 후 재발동·클라우드 복원 차단·표시 유지/해제·정상 복원), `typecheck`·`build`. 캡처 `story-reset.png`.
+
 ## 2026-10-25 전투 HUD 정리 · BGM 단일 재생
 
 - **조작 안내 제거**: 배틀 화면 타이머 아래에 그리던 흰색 안내 문구(`교체: 옆줄 아이콘을…`, `R 다시 시작…`, F1 카메라 정보)를 `renderer.ts`에서 전부 삭제했다. 해당 그리기 코드·`HELP_Y`·`drawCameraInfo`도 없앴다.

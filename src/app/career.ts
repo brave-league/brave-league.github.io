@@ -55,6 +55,8 @@ export function createCareer(options: CreateCareerOptions): CareerSaveV1 {
       standings: {},
     },
     flags: {},
+    // 스토리 '한 번만' 완료 기록은 세이브(스토리 진행)에만 둔다 — 새 세이브는 항상 비어 있다.
+    story: { active: null, done: {} },
     news: { items: [], lastWeekKey: '', lastSeenKey: '', champion: '레드' },
     training: { gear: 0, safety: 0, space: 0 },
     center: { facility: 0, nurse: 0 },

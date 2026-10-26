@@ -1,0 +1,14 @@
+{
+  "checks": {
+    "freshStoryEmpty": true,
+    "onceAppearsFresh": true,
+    "onceBlockedAfterDone": true,
+    "resetFreshEmpty": true,
+    "onceAppearsAfterReset": true,
+    "resetBlocksCloudRestore": true,
+    "resetKeyKeptUntilSave": true,
+    "resetKeyClearedOnSave": true,
+    "normalCloudRestore": true
+  },
+  "failed": []
+}

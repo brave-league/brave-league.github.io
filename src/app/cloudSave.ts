@@ -17,6 +17,33 @@ import {
 } from './save';
 import { supabase } from './supabase';
 
+/** 세이브 초기화 직후 표시. 클라우드의 옛 세이브를 sync 가 되살리지 않게 한다 (2026-10-26 버그 수정). */
+const RESET_PENDING_KEY = 'pbl.save-reset-pending';
+
+export function markSaveReset(): void {
+  try {
+    localStorage.setItem(RESET_PENDING_KEY, '1');
+  } catch {
+    // 저장소를 못 쓰면 표시는 생략한다 (로컬 삭제는 그대로 진행).
+  }
+}
+
+export function clearSaveReset(): void {
+  try {
+    localStorage.removeItem(RESET_PENDING_KEY);
+  } catch {
+    // noop
+  }
+}
+
+function saveResetPending(): boolean {
+  try {
+    return localStorage.getItem(RESET_PENDING_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
 export interface RemoteSave {
   career: CareerSaveV1;
   revision: number;
@@ -166,10 +193,14 @@ export class SyncedCareerStore implements CareerStore {
   async save(career: CareerSaveV1, slot = DEFAULT_SLOT): Promise<void> {
     const stamped = touchCareer(career);
     await this.local.save(stamped, slot);
+    // 새 세이브를 만들었으니 '초기화 직후' 표시는 지운다.
+    clearSaveReset();
     await this.push(stamped, slot);
   }
 
   async delete(slot = DEFAULT_SLOT): Promise<void> {
+    // 초기화 도중 클라우드 삭제가 실패해도, 다음 sync 가 옛 세이브를 되살리지 않게 표시한다.
+    markSaveReset();
     await this.local.delete(slot);
     this.pending.delete(slot);
     try {
@@ -214,6 +245,15 @@ export class SyncedCareerStore implements CareerStore {
 
     if (!local && !remote) return null;
     if (!local && remote) {
+      // 세이브 초기화 직후에는 클라우드의 옛 세이브(스토리 '한 번만' 완료 포함)를 복원하지 않는다.
+      if (saveResetPending()) {
+        try {
+          await this.remote.delete(slot);
+        } catch (error) {
+          console.warn('초기화한 클라우드 세이브를 지우지 못했습니다', error);
+        }
+        return null;
+      }
       await this.local.save(remote.career, slot);
       return remote.career;
     }

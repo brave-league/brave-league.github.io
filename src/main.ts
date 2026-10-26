@@ -9,7 +9,7 @@ import { ASSET_BASE, loadMegaForms, loadRoster, portraitUrl, type RosterEntry } 
 import { loadHeadlessSpriteSet, loadSpriteSet } from './assets/spriteSet';
 import { preloadVfx } from './assets/vfx';
 import { createAuthService } from './app/auth';
-import { SupabaseCareerStore, SyncedCareerStore } from './app/cloudSave';
+import { SupabaseCareerStore, SyncedCareerStore, clearSaveReset } from './app/cloudSave';
 import {
   buildOfOwned,
   createStarterCareer,
@@ -4049,6 +4049,8 @@ async function main(): Promise<void> {
                   flags: { ...created.flags, tutorialStarted: true, starterId: created.party[0] ?? '' },
                 });
                 await store.save(next);
+                // 새 세이브가 만들어졌으니 세이브 초기화 표시를 지운다 (게스트 로컬 저장 포함).
+                clearSaveReset();
                 // 스타터 화면을 닫고, 목장은 열지 않은 채 전투 튜토리얼로 넘어간다 (2026-10-25 사용자 지시).
                 // 페이드아웃으로 덮은 짧은 사이에 화면을 바꿔 잡다한 화면(선택 화면 등)이 비치지 않게 한다.
                 const veil = blackVeil('is-fast');
