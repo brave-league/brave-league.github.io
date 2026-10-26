@@ -1,0 +1,28 @@
+{
+  "checks": {
+    "aboveplus": true,
+    "label": true,
+    "setsMax": true,
+    "disabledAtMax": true,
+    "reenabled": true
+  },
+  "info": {
+    "rects": {
+      "max": [
+        709,
+        490,
+        63,
+        26
+      ],
+      "plus": [
+        716,
+        522,
+        48,
+        48
+      ]
+    },
+    "expected": 2000,
+    "bet": 2000
+  },
+  "failed": []
+}

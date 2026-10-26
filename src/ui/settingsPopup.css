@@ -81,3 +81,12 @@
 }
 .settings-reset:hover { background: #fff0ee; }
 .settings-reset:active { transform: translateY(1px); }
+
+/* 복구 코드 (2026-10-26) */
+.settings-repair { display: flex; flex-direction: column; gap: 4px; padding: 10px 2px 2px; border-top: 1px dashed rgba(130, 109, 76, 0.3); }
+.settings-repair-row { display: flex; align-items: center; gap: 8px; }
+.settings-repair-label { flex: none; color: #5b4c37; font-family: var(--font-ui); font-size: 15px; }
+.settings-repair-input { flex: 1 1 auto; min-width: 0; height: 32px; padding: 0 10px; border: 1px solid #c9b48f; border-radius: 8px; background: #fff; color: #1b2447; font-family: var(--font-text); font-size: 14px; }
+.settings-repair-apply { flex: none; height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: #2f7b5c; color: #fff; font-family: var(--font-ui); font-size: 14px; cursor: pointer; }
+.settings-repair-apply:disabled { opacity: 0.5; cursor: default; }
+.settings-repair-message { min-height: 1.4em; margin: 0; color: #6f6047; font-family: var(--font-text); font-size: 12.5px; line-height: 1.4; white-space: pre-line; }

@@ -65,6 +65,8 @@ export class ArenaScreen {
   private readonly amount = el('span', 'arena-amt');
   private readonly minus = el('button', 'arena-step', '−');
   private readonly plus = el('button', 'arena-step', '+');
+  /** + 위의 '최대치': 걸 수 있는 최대 금액으로 (2026-10-26) */
+  private readonly maxButton = el('button', 'arena-max', '최대치');
   private readonly start = el('button', 'arena-start', '예측 시작');
   private readonly toast = el('div', 'arena-toast');
   private toastTimer = 0;
@@ -221,7 +223,18 @@ export class ArenaScreen {
     this.plus.dataset.action = 'plus';
     this.plus.setAttribute('aria-label', `${BET_STEP} G 늘리기`);
     this.plus.addEventListener('click', () => this.step(BET_STEP));
-    row.append(this.minus, this.amount, this.plus, this.info());
+    this.maxButton.type = 'button';
+    this.maxButton.dataset.action = 'max';
+    this.maxButton.setAttribute('aria-label', '걸 수 있는 최대 금액으로');
+    this.maxButton.addEventListener('click', () => {
+      if (this.busy) return;
+      this.bet = clampBet(maxBet(this.options.player), this.options.player);
+      this.refresh();
+    });
+    // + 버튼 바로 위에 '최대치' (줄 높이는 그대로 두려고 위로 띄운다)
+    const plusWrap = el('span', 'arena-step-wrap');
+    plusWrap.append(this.maxButton, this.plus);
+    row.append(this.minus, this.amount, plusWrap, this.info());
     this.start.type = 'button';
     this.start.dataset.action = 'start';
     this.start.addEventListener('click', () => void this.begin());
@@ -278,6 +291,7 @@ export class ArenaScreen {
     this.amount.dataset.bet = String(this.bet);
     this.minus.disabled = this.busy || this.bet <= BET_MIN || max === 0;
     this.plus.disabled = this.busy || this.bet >= max;
+    this.maxButton.disabled = this.busy || max === 0 || this.bet >= max;
     this.start.disabled = this.busy || max === 0;
     for (const team of ['red', 'blue'] as ArenaTeam[]) {
       const card = this.cards[team];

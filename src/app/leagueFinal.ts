@@ -10,7 +10,7 @@ import { LEAGUE_KO, rosterFor } from './league';
 import { buildStandings, playerLeague, STANDINGS_PLAYER_KEY, type StandingsTeam } from './standings';
 import { rankOf } from './ranks';
 import { withUpdatedAt } from './career';
-import { absoluteDay } from './gameTime';
+import { absoluteDay, seasonNameOf } from './gameTime';
 
 export type FinalGameResult = 'W' | 'L' | 'D';
 export interface FinalSeries {
@@ -151,6 +151,47 @@ export function ensureLeagueFinal(
     return next;
   }
   return withUpdatedAt({ ...next, league: { ...next.league, final } });
+}
+
+/** 복구 코드 'final' 을 이 리그 시즌에 이미 썼는지 (세이브마다 리그 시즌당 한 번) */
+const REPAIR_FINAL_FLAG = (season: number): string => `repair:final:${season}`;
+
+/**
+ * 복구 코드 'final' (2026-10-26): 예전 코드로 정규 경기가 자동 처리돼 결승을 직접 치르지 못하고 날짜가 지나간 세이브를
+ * 그 리그 시즌 20일 낮(결승날)로 되돌리고 결승을 다시 짠다. 코드를 넣은 그 세이브에만 적용된다.
+ * 안전장치 — 아래가 모두 맞을 때만 고치고, 아니면 이유를 돌려준다:
+ *  - 마지막 리그 시즌(여름·겨울) 기록이 있다
+ *  - 그 시즌 결승날(20일)이 이미 지났다 (그 시즌 21일 이후, 또는 다음 계절)
+ *  - 내가 그 결승을 치르지 않았다 (결승이 없거나, 나 없이 CPU 끼리 치렀다)
+ *  - 그 시즌 순위표에서 내가 1·2위다
+ *  - 이 시즌에 아직 코드를 쓰지 않았다
+ * 포켓몬·돈·가방은 그대로 두고 날짜만 되돌린다.
+ */
+export function repairMissedFinal(
+  career: CareerSaveV1,
+  settings: LeagueSettings,
+): { career: CareerSaveV1 } | { reason: string } {
+  const season = career.league.season;
+  const name = typeof season === 'number' ? seasonNameOf(season) : null;
+  if (typeof season !== 'number' || (name !== '여름' && name !== '겨울')) return { reason: '복구할 리그 기록이 없습니다.' };
+  if (career.flags[REPAIR_FINAL_FLAG(season)]) return { reason: '이 세이브는 이미 복구 코드를 사용했습니다.' };
+  const { player } = career;
+  const passed = player.season > season || (player.season === season && player.day > 20);
+  if (!passed) return { reason: '아직 결승날이 지나지 않았습니다. 결승날(20일)에 홈 오른쪽 아래 경기 버튼으로 치를 수 있습니다.' };
+  const final = career.league.final;
+  if (final?.playerIn) return { reason: '이미 결승에 올라 있거나 결승을 치렀습니다.' };
+  if (!topTwo(career, settings).some((team) => team.id === STANDINGS_PLAYER_KEY)) {
+    return { reason: '지난 리그에서 1·2위가 아니어서 복구할 결승이 없습니다.' };
+  }
+  let next: CareerSaveV1 = {
+    ...career,
+    player: { ...player, season, day: 20, period: '낮', dayLabel: undefined },
+    league: { ...career.league, final: undefined },
+    flags: { ...career.flags, [REPAIR_FINAL_FLAG(season)]: true },
+  };
+  next = ensureLeagueFinal(next, settings);
+  if (!next.league.final?.playerIn || next.league.final.played) return { reason: '결승을 다시 짜지 못했습니다.' };
+  return { career: withUpdatedAt(next) };
 }
 
 export function finalReady(career: CareerSaveV1): LeagueFinalState | null {

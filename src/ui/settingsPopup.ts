@@ -12,6 +12,8 @@ export interface SettingsPopupOptions {
   soundOnly?: boolean;
   onTitle?: () => void | Promise<void>;
   onReset?: () => void | Promise<void>;
+  /** 복구 코드를 넣었을 때 (2026-10-26). 결과 문구를 돌려준다. 없으면 입력칸을 만들지 않는다 */
+  onRepairCode?: (code: string) => Promise<string>;
 }
 
 export class SettingsPopup {
@@ -91,8 +93,57 @@ export class SettingsPopup {
     reset.addEventListener('click', () => void this.confirmReset());
 
     panel.append(head, body);
+    if (!soundOnly && this.options.onRepairCode) panel.append(this.repairRow());
     if (!soundOnly) panel.append(actions, reset);
     this.root.replaceChildren(panel);
+  }
+
+  /** 복구 코드 입력칸 (안내받은 유저만 쓴다) */
+  private repairRow(): HTMLElement {
+    const wrap = el('div', 'settings-repair');
+    const row = el('div', 'settings-repair-row');
+    const label = el('label', 'settings-repair-label', '복구 코드');
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'settings-repair-input';
+    input.id = 'settings-repair-code';
+    input.dataset.setting = 'repair-code';
+    input.autocomplete = 'off';
+    input.spellcheck = false;
+    input.maxLength = 32;
+    input.placeholder = '안내받은 코드를 입력하세요';
+    label.setAttribute('for', input.id);
+    const apply = el('button', 'settings-repair-apply', '적용');
+    apply.type = 'button';
+    apply.dataset.action = 'settings-repair';
+    const message = el('p', 'settings-repair-message');
+    message.setAttribute('role', 'status');
+    const submit = async (): Promise<void> => {
+      const code = input.value.trim();
+      if (!code || this.busy) return;
+      this.busy = true;
+      apply.disabled = true;
+      try {
+        message.textContent = await this.options.onRepairCode!(code);
+      } catch (error) {
+        message.textContent = `복구하지 못했습니다: ${(error as Error).message}`;
+      } finally {
+        this.busy = false;
+        apply.disabled = false;
+      }
+    };
+    apply.addEventListener('click', () => void submit());
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        void submit();
+      }
+      // 입력 중 키가 목장(이동 키 등)으로 번지지 않게
+      event.stopPropagation();
+    });
+    row.append(label, input, apply);
+    wrap.append(row, message);
+    return wrap;
   }
 
   private slider(key: keyof MasterAudio, label: string): HTMLElement {

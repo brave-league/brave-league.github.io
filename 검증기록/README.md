@@ -26,6 +26,26 @@
 - 코드: `src/app/tutorial.ts`, `src/ui/tutorialDialog.ts`·`.css`(대화창·배너·`tutorial-backdrop`), `src/ui/friendlyScreen.ts`(`tutorial` 옵션), `src/main.ts`(`runTutorial`·`runTutorialBattle`·`tutorialHold`, 맵은 `기본`으로 바꿨다 복원).
 - 검증: `tutorial-intro` 25 · `tutorial-pick` 17 · `tutorial-battle` 22 · `starter-flow` 34(다음으로→튜토리얼 진입·튜토리얼 중 세이브 1마리), `typecheck`·`build`. 캡처 `tutorial-intro.png`·`tutorial-pick.png`·`tutorial-explain.png`·`tutorial-practice.png`·`tutorial-battle.png`·`starter-flow.png`.
 
+## 2026-10-26 복구 코드 'final' (놓친 리그 결승 되돌리기)
+
+- **사정**: 한 유저가 리그를 직접 치를 수 없던 때부터 진행하다 중간에 패치를 받았다. 리그는 1위였지만 결승날 결승이 뜨지 않았고, 가을 1일로 넘어갔다. 지금 코드에서는 20일에 결승이 정상으로 뜬다(`probe/final-day20.setup.js` 2개 항목 통과). 그래서 열어 둔 창에서 예전 코드가 20일을 처리했다가 나중에 새 코드로 보정된 경우로 본다.
+- **복구 코드**: 모든 세이브에 자동으로 돌지 않고, **설정 창의 '복구 코드' 칸에 `final`을 넣은 세이브에만** 적용된다. 확인 창을 거친 뒤 그 리그 시즌 20일 낮(결승날)로 날짜만 되돌리고 결승을 다시 짠다. 포켓몬·돈·가방은 그대로다.
+- **안전장치** (`leagueFinal.ts` `repairMissedFinal`):
+  - 지난 리그(여름·겨울) 기록이 있어야 한다.
+  - 그 결승날이 지났어야 한다.
+  - 내가 결승을 치르지 않았어야 한다(결승이 없거나, 나 없이 CPU끼리 치렀다).
+  - 그 시즌 1·2위여야 한다.
+  - 리그 시즌당 한 번만 쓸 수 있다(`repair:final:<시즌>`).
+  - 아니면 이유만 알려 주고 아무것도 바꾸지 않는다.
+- 검증:
+  - `probe/repair-final.setup.js` 11개 항목 통과(다른 세이브는 그대로·1·2위 아님·결승 전·틀린 코드·여름 20일 낮으로·결승 다시 짬·진행 그대로·두 번째 거절·결승 버튼·HUD 여름 20일).
+  - 설정 창 모양 `repair-final-ui.png`.
+
+## 2026-10-26 지하 투기장 '최대치' 버튼
+
+- 배팅 금액 `+` 버튼 바로 위에 **'최대치'** 버튼을 넣었다. 누르면 걸 수 있는 최대 금액(`maxBet`: 등급 한도와 가진 돈 중 작은 쪽, 500G 단위)이 된다. 이미 최대면 꺼진다. 줄 높이를 바꾸지 않으려고 위로 띄우고, 위 안내 글자와 겹치지 않게 간격을 22px 늘렸다.
+- 검증: `probe/arena-max.setup.js` 5개 항목 통과(+ 바로 위·문구·최대 금액 2,000G·최대에서 꺼짐·내리면 다시 켜짐). 캡처 `arena-max.png`.
+
 ## 2026-10-26 승급해도 목장 땅이 안 넓어지던 버그 · 일정표 시상 지움
 
 - **원인**: 목장 땅(`layout.field`)과 시점 범위는 목장을 **처음 만들 때의 등급**(`options.rank`)으로만 정해졌다. 승급해도 HUD 등급만 바뀌었다. 다시 불러오면 넓어졌지만, 같은 세션에서는 그대로였다.

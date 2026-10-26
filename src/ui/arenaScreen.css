@@ -326,6 +326,8 @@
 .arena-bet-label {
   color: #cfc6a8;
   font-size: 16px;
+  /* + 위 '최대치' 버튼(26px)이 글자와 겹치지 않게 띄운다 */
+  margin-bottom: 22px;
 }
 .arena-bet-row {
   display: flex;
@@ -344,6 +346,33 @@
   cursor: pointer;
 }
 .arena-step:disabled {
+  border-color: #5a5030;
+  color: #5a5030;
+  cursor: default;
+}
+.arena-step-wrap {
+  position: relative;
+  display: inline-flex;
+}
+/* + 버튼 바로 위 '최대치' (2026-10-26) */
+.arena-max {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  translate: -50% 0;
+  height: 26px;
+  padding: 0 10px;
+  border: 2px solid #ffd84a;
+  border-radius: 999px;
+  background: #1b1406;
+  color: #ffd84a;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.arena-max:hover:not(:disabled) { background: #3a2c08; }
+.arena-max:disabled {
   border-color: #5a5030;
   color: #5a5030;
   cursor: default;

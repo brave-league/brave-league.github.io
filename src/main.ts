@@ -142,6 +142,7 @@ import {
   finalTrainer,
   leagueName,
   promotePlayerRank,
+  repairMissedFinal,
   recordFinalGame,
   setFinalSquad,
 } from './app/leagueFinal';
@@ -498,6 +499,8 @@ async function main(): Promise<void> {
           }
           window.location.reload();
         },
+        // 설정 > 복구 코드 (2026-10-26): 안내받은 유저만 쓴다
+        onRepairCode: (code) => applyRepairCode(code),
         // 홈 바로가기: 가방(설정 톱니바퀴 아래) · 일정(HUD 왼쪽)
         onOpenBag: () => void openBag(),
         onOpenSchedule: () => void openSchedule(),
@@ -1355,6 +1358,38 @@ async function main(): Promise<void> {
       console.warn('리그 기록 보정을 저장하지 못했습니다', error);
     }
     return next;
+  }
+
+  /**
+   * 설정 > 복구 코드 (2026-10-26). 코드를 넣은 그 세이브에만 적용된다.
+   * - final: 예전 코드로 결승을 놓치고 날짜가 지나간 세이브를 그 리그 결승날(20일 낮)로 되돌리고 결승을 다시 짠다 (leagueFinal.ts repairMissedFinal).
+   */
+  async function applyRepairCode(code: string): Promise<string> {
+    if (code.trim().toLowerCase() !== 'final') return '올바르지 않은 복구 코드입니다.';
+    const current = activeCareer;
+    const store = activeStore;
+    const home = farm;
+    if (!current || !store || !home) return '세이브를 찾지 못했습니다.';
+    if (storyRunning || careerBattle || anyScreenOpen()) return '지금은 쓸 수 없습니다. 목장 화면에서 다시 시도해 주세요.';
+    const result = repairMissedFinal(current, await leagueSettings());
+    if ('reason' in result) return result.reason;
+    const target = result.career.player;
+    const { confirmSky } = await import('./ui/skyDialog');
+    const ok = await confirmSky(
+      `${yearOf(target.season)}년차 ${seasonNameOf(target.season)} 20일(결승날) 낮으로 돌아가 놓친 결승을 치릅니다.
+포켓몬·돈·가방은 그대로입니다. 진행하시겠습니까?`,
+      document.body,
+      { yes: '예', no: '아니오' },
+    );
+    if (!ok) return '취소했습니다.';
+    if (activeCareer !== current) return '그사이 세이브가 바뀌었습니다. 다시 시도해 주세요.';
+    activeCareer = result.career;
+    await store.save(result.career);
+    home.setHudState(hudStateOf(result.career));
+    home.refreshPartners(partyMons(result.career, rosterByKey));
+    refreshMatchDay();
+    refreshMenuLocks();
+    return '결승날로 돌아왔습니다! 홈 오른쪽 아래 결승 버튼으로 치를 수 있습니다.';
   }
 
   /** 정규 리그 경기 (3판 2선) 출전 화면. 결승과 같은 화면·같은 이번 시즌 스쿼드를 쓴다. */
