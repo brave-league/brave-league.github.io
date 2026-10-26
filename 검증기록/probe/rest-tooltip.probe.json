@@ -1,0 +1,27 @@
+{
+  "checks": {
+    "hospResting": true,
+    "tiredResting": true,
+    "healthyWalks": true,
+    "faintImgShown": true,
+    "getsUpWhenHealed": true,
+    "tooltipShown": true,
+    "tooltipOnScreen": true,
+    "tooltipHides": true
+  },
+  "info": {
+    "anims": {
+      "hosp": "Faint",
+      "tired": "Faint",
+      "ok": "Walk",
+      "faintStyle": "once"
+    },
+    "tip": "노말할퀴기물리위력 40 · 명중 100 · PP 35추가 효과 없음.",
+    "tipRect": {
+      "x": 809,
+      "y": 540,
+      "w": 179
+    }
+  },
+  "failed": []
+}

@@ -16,6 +16,7 @@ import { GENDER_SYMBOLS } from '../game/gender';
 import { ownedStats } from '../app/career';
 import type { OwnedPokemon } from '../shared/types';
 import { el } from './dom';
+import { attachMoveTooltip } from './moveTooltip';
 import './monInfoPanel.css';
 
 /** 육각형 꼭짓점 순서: HP(위) → 공격(오른쪽 위) → 방어(오른쪽 아래) → 스피드(아래) → 특수방어(왼쪽 아래) → 특수공격(왼쪽 위) */
@@ -159,6 +160,8 @@ function moveRow(id: string, pp: number | undefined): HTMLElement {
   icon.draggable = false;
   const maxPp = move?.pp ?? 0;
   row.append(icon, el('span', 'mi-move-name', move?.ko ?? id), el('span', 'mi-move-pp', `${pp ?? maxPp}/${maxPp}`));
+  // 마우스를 올리면 기술 설명 (2026-10-26)
+  attachMoveTooltip(row, id);
   return row;
 }
 

@@ -70,6 +70,12 @@ interface DevHomeMon {
   owned?: OwnedPokemon;
 }
 
+/** 입원 중이거나 피로도 100(행동불가)이라 목장에서 걷지 않고 쉬는지 (2026-10-26) */
+function isResting(mon: DevHomeMon): boolean {
+  const owned = mon.owned;
+  return Boolean(owned && ((owned.hospitalTurns ?? 0) > 0 || (owned.fatigue ?? 0) >= 100));
+}
+
 /** 포켓몬을 누르고 뗄 때 '클릭'으로 보는 한계: 움직인 거리(화면 px)와 누른 시간 */
 const CLICK_MOVE = 6;
 const CLICK_MS = 350;
@@ -97,6 +103,8 @@ interface MonMotion {
   idleImg: HTMLImageElement | null;
   walkImg: HTMLImageElement | null;
   hurtImg: HTMLImageElement | null;
+  /** 쓰러짐/잠 모션 (입원·피로 100 으로 쉬는 동안, 2026-10-26) */
+  faintImg: HTMLImageElement | null;
   animName: AnimName | null;
   anim: Anim | null;
   /** 배틀과 같은 틱(1/60초) 단위 재생 위치. */
@@ -1351,6 +1359,7 @@ export class DevHomeScreen {
       idleImg: null,
       walkImg: null,
       hurtImg: null,
+      faintImg: null,
       animName: null,
       anim: null,
       animTick: 0,
@@ -1447,18 +1456,20 @@ export class DevHomeScreen {
     const idleImg = this.makeAnimImage(data.set.anims.Idle);
     const walkImg = this.makeAnimImage(data.set.anims.Walk);
     const hurtImg = this.makeAnimImage(data.set.anims.Hurt);
+    const faintImg = this.makeAnimImage(data.set.anims.Faint);
     motion.idleImg = idleImg;
     motion.walkImg = walkImg;
     motion.hurtImg = hurtImg;
+    motion.faintImg = faintImg;
     motion.artEl.classList.remove('is-fallback');
     motion.artEl.removeAttribute('aria-hidden');
     motion.artEl.style.backgroundImage = '';
     motion.artEl.style.backgroundSize = '';
     motion.artEl.style.backgroundPosition = '';
     motion.artEl.style.backgroundRepeat = '';
-    motion.artEl.replaceChildren(walkImg, idleImg, hurtImg);
+    motion.artEl.replaceChildren(walkImg, idleImg, hurtImg, faintImg);
     motion.animName = null;
-    const name: AnimName = motion.dragging ? 'Hurt' : motion.mode === 'walk' ? 'Walk' : 'Idle';
+    const name: AnimName = motion.dragging ? 'Hurt' : isResting(motion.mon) ? 'Faint' : motion.mode === 'walk' ? 'Walk' : 'Idle';
     this.switchAnim(motion, name);
     this.paint(motion, true);
     this.updateBubble(motion);
@@ -1524,7 +1535,12 @@ export class DevHomeScreen {
     }
     const total = Math.max(1, anim.meta.totalTicks);
     const next = motion.animTick + 1;
-    motion.animTick = next >= total ? 0 : next;
+    // 쉬는 모션: 잠(Sleep)은 계속 숨쉬듯 되풀이, 쓰러짐(Faint)은 한 번 재생하고 마지막 칸(누운 채)에 멈춘다
+    if (motion.animName === 'Faint' && next >= total && motion.data?.set.faintStyle !== 'loop') {
+      motion.animTick = total - 1;
+    } else {
+      motion.animTick = next >= total ? 0 : next;
+    }
     this.setAnimFrame(motion);
   }
 
@@ -1551,19 +1567,21 @@ export class DevHomeScreen {
   private paint(motion: MonMotion, force = false): void {
     const data = motion.data;
     const anim = motion.anim;
-    if (!data || !anim || !motion.idleImg || !motion.walkImg || !motion.hurtImg) return;
+    if (!data || !anim || !motion.idleImg || !motion.walkImg || !motion.hurtImg || !motion.faintImg) return;
     const active =
       motion.animName === 'Hurt'
         ? motion.hurtImg
-        : motion.animName === 'Walk'
-          ? motion.walkImg
-          : motion.idleImg;
+        : motion.animName === 'Faint'
+          ? motion.faintImg
+          : motion.animName === 'Walk'
+            ? motion.walkImg
+            : motion.idleImg;
     // 잡혀 있는 동안은 정면(0행) 피격, 평소에는 이동 방향 행.
     const row = motion.dragging ? 0 : motion.dir < anim.rows ? motion.dir : 0;
     const frame = motion.frame;
 
     if (force || motion.paintedAnim !== motion.animName) {
-      for (const img of [motion.idleImg, motion.walkImg, motion.hurtImg]) {
+      for (const img of [motion.idleImg, motion.walkImg, motion.hurtImg, motion.faintImg]) {
         img.style.display = img === active ? 'block' : 'none';
       }
       active.style.width = `${anim.image.naturalWidth * data.scale}px`;
@@ -1634,6 +1652,21 @@ export class DevHomeScreen {
       this.paint(motion);
       return;
     }
+    // 입원 중이거나 피로도 100(행동불가)이면 걷지 않고 제자리에서 잠/쓰러짐 모션 (2026-10-26)
+    if (isResting(motion.mon)) {
+      if (motion.mode !== 'idle') {
+        motion.mode = 'idle';
+        motion.targetX = motion.mon.x;
+        motion.targetY = motion.mon.y;
+        this.save();
+      }
+      this.switchAnim(motion, 'Faint');
+      this.advanceAnim(motion, dt);
+      this.paint(motion);
+      return;
+    }
+    // 다 나았으면 일어나서 잠깐 쉬었다가 다시 걷는다
+    if (motion.animName === 'Faint') this.startIdle(motion, now);
     if (motion.mode === 'idle') {
       if (now >= motion.idleUntil) this.startWalk(motion);
     } else {
