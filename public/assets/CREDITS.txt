@@ -5987,6 +5987,22 @@ Male variant: head and mane edited from supplied female walking sheet; original 
 2023-01-21 21:55:44.332006	<@!576876006636519434>	OLD	PMDCollab_1	Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,RearUp,Swing,Double,Rotate,Hop
 2023-09-03 07:03:18.111763	<@!356635814668664832>	CUR	PMDCollab_2	Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,RearUp,Swing,Double,Rotate,Hop
 
+[sprite/0745/0001]
+2022-07-20 19:38:50.496066	<@!544245909639397378>	CUR	PMDCollab_1	Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,SpAttack,Swing,Double,Rotate,Hop,QuickStrike
+
+[sprite-shiny/0745/0001/0001]
+2022-07-25 05:28:03.353225	<@!662304890143375391>	CUR	PMDCollab_1	Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,SpAttack,Swing,Double,Rotate,Hop,QuickStrike
+
+[sprite/0745/0002]
+2023-08-31 09:17:04.080310	<@!356635814668664832>	CUR	PMDCollab_2	Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,RearUp,Swing,Double,Rotate,Hop
+2023-09-02 17:32:36.291979	<@!356635814668664832>	CUR	PMDCollab_2	Idle,Walk,Hurt,Attack,Charge,Shoot,RearUp,Swing,Double,Hop
+2023-10-14 00:43:15.384998	<@!356635814668664832>	CUR	PMDCollab_2	Attack,Charge,Shoot,Swing,Hop,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint
+2023-11-06 22:05:16.912888	<@!356635814668664832>	CUR	PMDCollab_2	Idle,Shoot,RearUp,Double,Hop,Pose,DeepBreath
+
+[sprite-shiny/0745/0002/0001]
+2023-09-03 07:03:26.776381	<@!356635814668664832>	CUR	PMDCollab_2	Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,RearUp,Swing,Double,Rotate,Hop
+2023-11-06 23:47:53.277950	<@!356635814668664832>	CUR	PMDCollab_2	Idle,Attack,Charge,Shoot,RearUp,Swing,Double,Hop,EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint
+
 [sprite/0746]
 2024-06-21 18:16:02.537043	<@!544245909639397378>	CUR	CC_BY-NC_4	Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,Sing,Swing,Double,Rotate,Hop
 

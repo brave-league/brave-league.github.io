@@ -75,7 +75,7 @@ import { MegaButton } from './ui/megaButton';
 import { MoveDemo } from './ui/moveDemo';
 import { MoveLearnPanel } from './ui/moveLearnPanel';
 import { EvolvePanel } from './ui/evolvePanel';
-import { evolutionTarget, evolveOwned, snoozeNotice } from './app/evolution';
+import { evolutionTarget, evolveOwned, setEvolutionPeriod, snoozeNotice } from './app/evolution';
 import { applyActionFatigue, canParticipate, injuryHpScale, injuryStages, participationBlockReason } from './app/fatigue';
 import { battleExpMultiplier, battleFatigueCost, battleGroupUnlocked } from './app/battleUpgrades';
 import { buyInventoryItem, equipInventoryItem, sellInventoryItem, unequipItem } from './app/inventory';
@@ -696,6 +696,8 @@ async function main(): Promise<void> {
   /** 세이브 → 목장 위 HUD 값 (계절·년차·날·때·등급·돈). 계절 이름·년차는 계절 차례(player.season)에서 나온다. */
   function hudStateOf(career: CareerSaveV1) {
     const { player } = career;
+    // 시간대 진화(이브이·루가루암 등) 판정이 지금 시간대를 보게 한다 (2026-10-26)
+    setEvolutionPeriod(player.period);
     return {
       season: seasonNameOf(player.season),
       year: yearOf(player.season),

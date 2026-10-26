@@ -1,0 +1,31 @@
+{
+  "checks": {
+    "formsInRoster": true,
+    "rockruffDay": true,
+    "rockruffNight": true,
+    "rockruffDusk": true,
+    "rockruffLowLevel": true,
+    "eeveeLowFriendship": true,
+    "eeveeDay": true,
+    "eeveeNight": true,
+    "eeveeFairy": true,
+    "eeveeStoneFirst": true,
+    "cosmoem": true,
+    "riolu": true,
+    "pichu": true,
+    "levelEvoUnchanged": true,
+    "evolveUsesSavePeriod": true,
+    "midnightSprite": true,
+    "midnightPortrait": true,
+    "duskSprite": true,
+    "duskPortrait": true
+  },
+  "info": {
+    "forms": [
+      "0745-0001 루가루암(한밤중의 모습) Rock keeneye,vitalspirit,noguard",
+      "0745-0002 루가루암(황혼의 모습) Rock toughclaws"
+    ],
+    "evolved": "루가루암(한밤중의 모습) ability=keeneye"
+  },
+  "failed": []
+}

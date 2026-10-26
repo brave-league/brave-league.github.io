@@ -61,6 +61,83 @@ const ITEM_EVOLUTION_GENDER: Record<string, 'male' | 'female'> = {
   'dawnstone:snorunt': 'female',
 };
 
+/**
+ * 시간대·친밀도로 갈리는 진화 (2026-10-26 사용자 지시). 진화 전 dataId → 후보 (위에서부터 먼저 맞는 것).
+ * 이 표에 있는 종은 pokemon_exp.json 의 레벨 진화 대신 이 표만 본다. 시간대는 게임의 낮·황혼·밤.
+ * - 루가루암: 낮 = 한낮의 모습, 밤 = 한밤중의 모습, 황혼 = 황혼의 모습 (원작의 '마이페이스' 조건은 없다)
+ * - 이브이: 친밀도 160 + 페어리 기술 → 님피아 / 친밀도 160 + 낮·황혼 → 에브이 / 밤 → 블래키 (진화의 돌이 우선)
+ * - 코스모움: 낮·황혼 → 솔가레오, 밤 → 루나아라
+ * - 친밀도 진화(피츄·리오르 등): 친밀도 160 (+ 원작의 낮/밤 조건)
+ */
+export const FRIENDSHIP_EVOLVE_MIN = 160;
+type DayPeriod = '낮' | '황혼' | '밤';
+interface SpecialEvolution {
+  to: string;
+  level?: number;
+  friendship?: number;
+  periods?: DayPeriod[];
+  /** 페어리 타입 기술을 하나 이상 알고 있어야 한다 (님피아) */
+  fairyMove?: boolean;
+}
+const F = FRIENDSHIP_EVOLVE_MIN;
+const SPECIAL_EVOLUTIONS: Record<string, SpecialEvolution[]> = {
+  rockruff: [
+    { to: 'lycanroc', level: 25, periods: ['낮'] },
+    { to: 'lycanrocmidnight', level: 25, periods: ['밤'] },
+    { to: 'lycanrocdusk', level: 25, periods: ['황혼'] },
+  ],
+  cosmoem: [
+    { to: 'solgaleo', level: 53, periods: ['낮', '황혼'] },
+    { to: 'lunala', level: 53, periods: ['밤'] },
+  ],
+  eevee: [
+    { to: 'sylveon', friendship: F, fairyMove: true },
+    { to: 'espeon', friendship: F, periods: ['낮', '황혼'] },
+    { to: 'umbreon', friendship: F, periods: ['밤'] },
+  ],
+  pichu: [{ to: 'pikachu', friendship: F }],
+  cleffa: [{ to: 'clefairy', friendship: F }],
+  igglybuff: [{ to: 'jigglypuff', friendship: F }],
+  golbat: [{ to: 'crobat', friendship: F }],
+  chansey: [{ to: 'blissey', friendship: F }],
+  togepi: [{ to: 'togetic', friendship: F }],
+  azurill: [{ to: 'marill', friendship: F }],
+  buneary: [{ to: 'lopunny', friendship: F }],
+  woobat: [{ to: 'swoobat', friendship: F }],
+  swadloon: [{ to: 'leavanny', friendship: F }],
+  munchlax: [{ to: 'snorlax', friendship: F }],
+  riolu: [{ to: 'lucario', friendship: F, periods: ['낮', '황혼'] }],
+  budew: [{ to: 'roselia', friendship: F, periods: ['낮', '황혼'] }],
+  chingling: [{ to: 'chimecho', friendship: F, periods: ['밤'] }],
+  snom: [{ to: 'frosmoth', friendship: F, periods: ['밤'] }],
+};
+
+/** 지금 게임 시간대 (진화 판정용). 화면이 HUD 를 갱신할 때·진화시킬 때 맞춘다 */
+let evolutionPeriod: DayPeriod = '낮';
+export function setEvolutionPeriod(period: string | null | undefined): void {
+  if (period === '낮' || period === '황혼' || period === '밤') evolutionPeriod = period;
+}
+
+/** 시간대·친밀도 진화표로 진화할 종. 표에 없는 종이면 undefined, 표에 있지만 지금 조건이 안 맞으면 null */
+function specialEvolutionTarget(
+  entry: RosterEntry,
+  mon: OwnedPokemon,
+  byKey: Map<string, RosterEntry>,
+): RosterEntry | null | undefined {
+  const rules = SPECIAL_EVOLUTIONS[entry.dataId ?? ''];
+  if (!rules) return undefined;
+  const friendship = Math.floor(mon.friendship ?? 0);
+  for (const rule of rules) {
+    if (rule.level !== undefined && mon.level < rule.level) continue;
+    if (rule.friendship !== undefined && friendship < rule.friendship) continue;
+    if (rule.periods && !rule.periods.includes(evolutionPeriod)) continue;
+    if (rule.fairyMove && !mon.moves.some((id) => DATA.moves[id]?.type === 'Fairy')) continue;
+    const target = [...byKey.values()].find((candidate) => candidate.dataId === rule.to && candidate.available);
+    if (target) return target;
+  }
+  return null;
+}
+
 /** 지닌 도구로 진화할 종 (없으면 null) */
 function itemEvolutionTarget(
   entry: RosterEntry,
@@ -94,6 +171,8 @@ export function evolutionTarget(
 ): RosterEntry | null {
   const itemTarget = itemEvolutionTarget(entry, mon, byKey);
   if (itemTarget) return itemTarget;
+  const special = specialEvolutionTarget(entry, mon, byKey);
+  if (special !== undefined) return special;
   const options = expProfileOf(entry).evo ?? [];
   if (options.length === 0) return null;
   let stats: ReturnType<typeof ownedStats> | null = null;
@@ -193,6 +272,7 @@ export function evolveOwned(
   const from = source ? byKey.get(source.speciesKey) : undefined;
   if (!source || !from) return null;
   const before = normalizeOwned(source, from);
+  setEvolutionPeriod(career.player.period);
   const itemTarget = itemEvolutionTarget(from, before, byKey);
   const to = evolutionTarget(from, before, byKey);
   if (!to) return null;

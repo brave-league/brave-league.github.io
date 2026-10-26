@@ -65,6 +65,9 @@ const FORM_SUFFIXES = [
   // 플라엣테(영원의 꽃): 같은 번호의 다른 꽃 폼이 아니라 tracker 폼 폴더 이름이 Eternal 인 한 모습이다.
   // (원작에서는 영원의 꽃 플라엣테만 메가진화할 수 있어서, 메가진화 전 모습으로 이 폼을 쓴다 — 아래 MEGA_BASE_FORMS)
   ['-eternal', 'Eternal'],
+  // 루가루암 한밤중·황혼의 모습 (2026-10-26): tracker 폼 폴더 0745/0001 Midnight · 0745/0002 Dusk
+  ['-midnight', 'Midnight'],
+  ['-dusk', 'Dusk'],
 ];
 // 폼 접미사가 가리키는 tracker 폼 이름. 폼마다 스프라이트 폴더가 따로 있어서 기본 모습 그림으로는 쓰지 않는다.
 const FORM_NAMES = FORM_SUFFIXES.map(([, name]) => name);
