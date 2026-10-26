@@ -1365,6 +1365,357 @@
           "kind": "end"
         }
       ]
+    },
+    {
+      "id": "tutorial-training",
+      "title": "튜토리얼3 · 훈련 (유리)",
+      "enabled": true,
+      "priority": 90,
+      "repeat": "once",
+      "trigger": {
+        "timing": "home",
+        "seasons": [
+          "봄"
+        ],
+        "yearMin": 1,
+        "yearMax": 1,
+        "dayMin": 1,
+        "requires": [
+          "tutorial-village"
+        ],
+        "newsSeen": true
+      },
+      "steps": [
+        {
+          "id": "tt-001",
+          "kind": "checkpoint",
+          "name": "훈련",
+          "restore": "home"
+        },
+        {
+          "id": "tt-002",
+          "kind": "say",
+          "speaker": "유리",
+          "text": "촌뜨기, 리그 준비는 잘 하고 있어?"
+        },
+        {
+          "id": "tt-003",
+          "kind": "say",
+          "speaker": "유리",
+          "text": "포켓몬의 레벨을 올리는 것과 별개로 훈련도 꾸준히 시키는 게 좋을거야."
+        },
+        {
+          "id": "tt-004",
+          "kind": "say",
+          "speaker": "유리",
+          "text": "뭐? 오로라가 안 가르쳐 줬다고?"
+        },
+        {
+          "id": "tt-005",
+          "kind": "say",
+          "speaker": "유리",
+          "text": "…하, 됐어. 내가 가르쳐 줄게."
+        },
+        {
+          "id": "tt-006",
+          "kind": "check",
+          "check": "canTrain",
+          "variable": "canTrain"
+        },
+        {
+          "id": "tt-007",
+          "kind": "branch",
+          "variable": "canTrain",
+          "cases": [
+            {
+              "value": "no",
+              "label": "훈련불가"
+            }
+          ],
+          "otherwise": ""
+        },
+        {
+          "id": "tt-008",
+          "kind": "system",
+          "text": "훈련 탭을 눌러서 트레이닝을 클릭하세요."
+        },
+        {
+          "id": "tt-009",
+          "kind": "guide",
+          "text": "훈련 탭을 클릭하세요.",
+          "target": ".home-menu-item[data-menu=\"training\"] > .home-menu-button"
+        },
+        {
+          "id": "tt-010",
+          "kind": "guide",
+          "text": "트레이닝을 누르세요.",
+          "target": ".home-menu-row[data-item=\"트레이닝\"]",
+          "until": {
+            "kind": "appear",
+            "selector": ".sky-scene.is-training"
+          }
+        },
+        {
+          "id": "tt-011",
+          "kind": "system",
+          "text": "훈련시킬 포켓몬을 고른 후, 훈련을 시작해보세요."
+        },
+        {
+          "id": "tt-012",
+          "kind": "waitFor",
+          "text": "훈련시킬 포켓몬을 고르고 [다음] → [훈련 시작]을 누르세요.",
+          "until": {
+            "kind": "appear",
+            "selector": ".sky-scene.is-training[data-phase=\"result\"]"
+          },
+          "allow": [
+            ".sky-scene.is-training"
+          ],
+          "deny": [
+            ".sky-scene.is-training [data-action=\"quit\"]",
+            ".sky-scene.is-training [data-action=\"open-upgrade\"]"
+          ]
+        },
+        {
+          "id": "tt-013",
+          "kind": "system",
+          "text": "훈련을 시키면 노력치를 받으며, 원하는 능력치에 투자할 수 있습니다."
+        },
+        {
+          "id": "tt-014",
+          "kind": "waitFor",
+          "text": "노력치를 원하는 능력치에 나눠 준 뒤 [완료] → [닫기]를 누르세요.",
+          "until": {
+            "kind": "gone",
+            "selector": ".training-backdrop"
+          },
+          "allow": [
+            ".sky-scene.is-training"
+          ]
+        },
+        {
+          "id": "tt-015",
+          "kind": "checkpoint",
+          "name": "훈련 뒤",
+          "restore": "home"
+        },
+        {
+          "id": "tt-016",
+          "kind": "goto",
+          "label": "마무리"
+        },
+        {
+          "id": "tt-017",
+          "kind": "label",
+          "name": "훈련불가"
+        },
+        {
+          "id": "tt-018",
+          "kind": "say",
+          "speaker": "유리",
+          "text": "…지금은 훈련할 수 있는 포켓몬이 없잖아. 다음에 꼭 시켜 봐."
+        },
+        {
+          "id": "tt-019",
+          "kind": "label",
+          "name": "마무리"
+        },
+        {
+          "id": "tt-020",
+          "kind": "say",
+          "speaker": "유리",
+          "text": "{플레이어}, 이번 주 토요일에 주니어 리그 친선전이 있다고 들었어."
+        },
+        {
+          "id": "tt-021",
+          "kind": "say",
+          "speaker": "유리",
+          "text": "포켓몬을 최소 3마리는 준비해놓는 게 좋을거야."
+        },
+        {
+          "id": "tt-022",
+          "kind": "say",
+          "speaker": "유리",
+          "text": "그럼 이만. 잘 해봐."
+        }
+      ]
+    },
+    {
+      "id": "tutorial-explore",
+      "title": "튜토리얼4 · 탐험 (카일)",
+      "enabled": true,
+      "priority": 85,
+      "repeat": "once",
+      "trigger": {
+        "timing": "home",
+        "seasons": [
+          "봄"
+        ],
+        "yearMin": 1,
+        "yearMax": 1,
+        "dayMin": 2,
+        "requires": [
+          "tutorial-training"
+        ]
+      },
+      "steps": [
+        {
+          "id": "te-001",
+          "kind": "checkpoint",
+          "name": "탐험",
+          "restore": "home"
+        },
+        {
+          "id": "te-002",
+          "kind": "say",
+          "speaker": "카일",
+          "text": "{플레이어}, 오랜만이야."
+        },
+        {
+          "id": "te-003",
+          "kind": "say",
+          "speaker": "카일",
+          "text": "혹시 탐험 기능은 이용하고 있어?"
+        },
+        {
+          "id": "te-004",
+          "kind": "check",
+          "check": "explored",
+          "variable": "explored"
+        },
+        {
+          "id": "te-005",
+          "kind": "branch",
+          "variable": "explored",
+          "cases": [
+            {
+              "value": "yes",
+              "label": "설명"
+            }
+          ],
+          "otherwise": ""
+        },
+        {
+          "id": "te-006",
+          "kind": "say",
+          "speaker": "카일",
+          "text": "뭐? 오로라가 안 가르쳐 줬다고?"
+        },
+        {
+          "id": "te-007",
+          "kind": "say",
+          "speaker": "카일",
+          "text": "외출 탭을 눌러서 탐험을 누르면 포켓몬을 탐험에 내보낼 수 있어."
+        },
+        {
+          "id": "te-008",
+          "kind": "check",
+          "check": "canExplore",
+          "variable": "canExplore"
+        },
+        {
+          "id": "te-009",
+          "kind": "branch",
+          "variable": "canExplore",
+          "cases": [
+            {
+              "value": "no",
+              "label": "보낼포켓몬없음"
+            }
+          ],
+          "otherwise": ""
+        },
+        {
+          "id": "te-010",
+          "kind": "guide",
+          "text": "외출 탭을 눌러 탐험을 클릭하세요.",
+          "target": ".home-menu-item[data-menu=\"outing\"] > .home-menu-button"
+        },
+        {
+          "id": "te-011",
+          "kind": "guide",
+          "text": "탐험을 누르세요.",
+          "target": ".home-menu-row[data-item=\"탐험\"]",
+          "until": {
+            "kind": "appear",
+            "selector": ".explore-card[data-explore=\"simple\"]"
+          }
+        },
+        {
+          "id": "te-012",
+          "kind": "guide",
+          "text": "쉬운 탐험을 보내봅시다. [간단한 탐험]을 클릭하세요.",
+          "target": ".explore-card[data-explore=\"simple\"]",
+          "until": {
+            "kind": "appear",
+            "selector": ".explore-team"
+          }
+        },
+        {
+          "id": "te-013",
+          "kind": "guide",
+          "text": "포켓몬 한 마리를 골라 탐험에 내보냅니다.",
+          "target": ".explore-team",
+          "allow": [
+            ".explore-member"
+          ],
+          "until": {
+            "kind": "event",
+            "event": "exploration-sent"
+          }
+        },
+        {
+          "id": "te-014",
+          "kind": "checkpoint",
+          "name": "탐험 보냄",
+          "restore": "home"
+        },
+        {
+          "id": "te-015",
+          "kind": "goto",
+          "label": "설명"
+        },
+        {
+          "id": "te-016",
+          "kind": "label",
+          "name": "보낼포켓몬없음"
+        },
+        {
+          "id": "te-017",
+          "kind": "say",
+          "speaker": "카일",
+          "text": "어… 이런, 지금은 탐험을 갈 수 있는 포켓몬이 없나봐."
+        },
+        {
+          "id": "te-018",
+          "kind": "label",
+          "name": "설명"
+        },
+        {
+          "id": "te-019",
+          "kind": "say",
+          "speaker": "카일",
+          "text": "탐험에서 돌아온 포켓몬은 아이템과 경험사탕을 들고오고, 가끔 포켓몬 알도 가져오곤 해."
+        },
+        {
+          "id": "te-020",
+          "kind": "say",
+          "speaker": "카일",
+          "text": "어려운 탐험일수록 희귀한 물건을 가져올 확률이 높다네."
+        },
+        {
+          "id": "te-021",
+          "kind": "say",
+          "speaker": "카일",
+          "text": "그나저나, 드디어 이번주가 내 리그 승급 심사야."
+        },
+        {
+          "id": "te-022",
+          "kind": "say",
+          "speaker": "카일",
+          "text": "꼭 붙을게. 응원해 줘, 트레이너!"
+        }
+      ]
     }
   ]
 }

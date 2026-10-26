@@ -262,6 +262,11 @@
       "files": [
         "Stat Rise Up.mp3"
       ]
+    },
+    "bgm:arena-battle": {
+      "files": [
+        "24. Battle_ _Trainer_.mp3"
+      ]
     }
   }
 }

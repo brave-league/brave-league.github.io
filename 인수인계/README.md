@@ -29,6 +29,28 @@
 - 함께 고친 것: 가이드는 대상이 화면에 뜰 때까지 먼저 기다린다(화면을 불러오는 사이 '사라짐' 조건이 바로 참이 되던 문제). 모든 곳을 허용한 기다리기(배틀 자유 진행)에서는 숫자키를 막지 않는다(교체·쓰러진 뒤 대체 투입이 키로 안 되던 문제).
 - 검증: probe `tutorial2-flow` **52검사 통과**(시험 대여 미저장·VS 6마리·교체 가능 시점 설명·추천 벤치 강조·교체 실습·배속 안내 위치·자동 진행·숫자키 대체 투입·결과·튜토리얼2 전체). `typecheck` 통과.
 
+## 최근 작업 (2026-10-26 밤): 부상 팝업 옛 문구 · 메가스톤 '메가진화 모습 없음' 오표시
+
+- **부상 팝업**: "회복 수단은 아직 없습니다…"(센터 생기기 전 문구) → "포켓몬센터에서 입원시키면 퇴원할 때 부상이 낫습니다." (`src/ui/injuryPopup.ts`, 주석도 고침)
+- **메가스톤 설명**: 원인 = 커밋 f0db9877 에서 `public/assets/data/items.json` 을 다른 형식(`name`·`desc`·`sv`·`megaEvolves` 있는 판)으로 바꾸며 게임이 읽는 **`mega`(메가 모습 roster 키)** 가 빠졌다. `megaFormKey()` 가 늘 null → 모든 메가스톤 설명이 "이 게임에는 메가진화하는 모습(스프라이트)이 없어서 효과가 없다", 상태 'blocked'. 배틀 메가진화는 `mega.json` 을 써서 실제로는 됐다.
+  - 고침: `items.json` 메가스톤 89개에 `mega` 를 `mega.json` 기준으로 되돌림 + `loadGameData` 가 `mega.json` 을 읽어 빠진 `mega` 를 채움(같은 일 재발 방지).
+  - 지금도 '없음'으로 나오는 건 스프라이트가 없는 3개뿐: 마기라스나이트(magearnite)·냐오닉스나이트(meowsticite)·싸리용나이트(tatsugirinite).
+- 검증: probe `mega-injury-text` 5검사, `bugfix-1026` 24 통과. `typecheck`·`build`.
+
+## 최근 작업 (2026-10-26 밤): 훈련·탐험 튜토리얼 (스토리 데이터)
+
+> 계획: `자료/계획/훈련탐험튜토.txt`. 스토리 생성기에서 대사·조건을 고칠 수 있다.
+
+- **`tutorial-training` (유리)**: 발동 = 목장(home) · 첫 봄(1년차) · 1일부터 · `tutorial-village` 끝난 뒤 · **이번 주 뉴스를 닫은 뒤**. 대사 4줄 → 훈련 가능 확인(없으면 짧은 대사로 건너뜀) → 훈련 탭·트레이닝 가이드 → 고르고 훈련 시작(그만두기·업그레이드 막음) → 결과에서 "노력치" 안내 → 노력치 투자·닫기 → 유리 마무리 3줄. 체크포인트 '훈련'·'훈련 뒤'.
+- **`tutorial-explore` (카일)**: 발동 = 목장 · 첫 봄 · 2일부터 · `tutorial-training` 끝난 뒤. 탐험해 본 적 있으면 설명으로 바로, 없으면 "오로라가 안 가르쳐 줬다고?" → 외출·탐험·간단한 탐험 가이드 → 포켓몬 골라 보내기(`exploration-sent`). 보낼 포켓몬이 없으면(입원·피로 100 등) 카일 대사로 넘어간다. 마무리 4줄.
+- **엔진 추가**:
+  - 발동 조건 `newsSeen`(이번 주 뉴스를 닫은 뒤에만) — 생성기 체크박스. 주간 뉴스를 닫으면 `maybeStartStory()`를 다시 부른다.
+  - 스텝 **게임 상태 확인** `{ kind: 'check', check, variable }`: `explored`·`canExplore`·`canTrain`(yes/no)·`partyCount`(숫자) → [변수로 분기]와 함께.
+  - 사건 `exploration-sent`, 세이브 플래그 `exploredOnce`(탐험을 보내면 켜짐).
+  - 일요일 휴일 잠금은 스토리 재생 중에는 걸지 않는다(일요일에 탐험 가이드가 막히지 않게).
+- 스토리 데이터는 scratchpad 의 `build-train-explore-story.cjs` 로 만들어 `stories.json` 의 마을 튜토리얼 뒤에 넣었다.
+- 검증: probe `tutorial-train-explore.setup.js` 4경우 — training 11(뉴스 먼저·뉴스 뒤 시작·그만두기 막힘·결과·노력치 안내·노력치 증가·마무리·턴 사용), explore 7, explored 6, noMon 6 통과. `tutorial2-flow` 53 · `bugfix-1026` 24 통과. `typecheck`·`build`.
+
 ## 최근 작업 (2026-10-26 밤): 시간대·친밀도 진화 · 루가루암 한밤중/황혼
 
 - **루가루암 폼 추가**: `../자료/포켓몬 목록.txt`에 `Lycanroc-midnight`·`Lycanroc-dusk` 두 줄, `scripts/copy-assets.mjs` `FORM_SUFFIXES`에 `-midnight`→Midnight(`0745/0001`), `-dusk`→Dusk(`0745/0002`). 로스터 키 `0745-0001`(한밤중, 의기양양/노가드)·`0745-0002`(황혼, 단단한발톱). 스프라이트·이로치·초상화·박스 아이콘 포함.

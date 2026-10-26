@@ -5,7 +5,7 @@
 import { ASSET_BASE } from '../../assets/roster';
 import type { CareerSaveV1, StoryActive, StoryProgress } from '../../shared/types';
 import { withUpdatedAt } from '../career';
-import { absoluteDay, periodOf, seasonNameOf, weekdayOf, yearOf } from '../gameTime';
+import { absoluteDay, periodOf, seasonNameOf, weekdayOf, weekOf, yearOf } from '../gameTime';
 import { rankOf } from '../ranks';
 import {
   DEFAULT_RULES,
@@ -285,6 +285,12 @@ export function storyEligible(
   }
   for (const id of trigger.requires ?? []) {
     if (!progress.done?.[id]) return false;
+  }
+  if (trigger.newsSeen) {
+    // 이번 주(계절:주차) 뉴스가 나왔고 그것을 닫았을 때
+    const key = `${player.season}:${weekOf(Math.max(0, Math.floor(player.day) || 0))}`;
+    const news = career.news;
+    if (!news || news.lastWeekKey !== key || news.lastSeenKey !== key) return false;
   }
   return true;
 }

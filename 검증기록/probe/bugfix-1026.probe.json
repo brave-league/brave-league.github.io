@@ -33,8 +33,8 @@
     "winner": 1,
     "resultClass": null,
     "visibleTop": "friendly-meta",
-    "mapDuringResult": "꽃밭",
-    "mapStill": "꽃밭"
+    "mapDuringResult": "기본",
+    "mapStill": "기본"
   },
   "failed": []
 }

@@ -444,7 +444,9 @@ async function main(): Promise<void> {
         onOpenSchedule: () => void openSchedule(),
         onMenuSelect: (menuId, label) => {
           // 일요일에는 배틀과 외출을 열지 않는다 (2026-10-25: 배틀도 잠금)
+          // 스토리(튜토리얼 가이드) 중에는 잠그지 않는다 — 일요일에 탐험 튜토리얼이 막히지 않게 (2026-10-26)
           if (
+            !storyRunning &&
             activeCareer &&
             isHoliday(activeCareer) &&
             (HOLIDAY_BLOCKED_MENUS as readonly string[]).includes(menuId)
@@ -2685,6 +2687,8 @@ async function main(): Promise<void> {
           void activeStore?.save(next).catch((error) => console.warn('뉴스 확인 상태를 저장하지 못했습니다.', error));
         }
         home?.setPaused(false);
+        // 뉴스를 닫은 뒤에만 나오는 스토리가 있으면 이어서 (훈련 튜토리얼: 봄 1일 뉴스 뒤, 2026-10-26)
+        if (markSeenOnClose) void maybeStartStory();
       },
     });
     newsPopup = popup;
@@ -3258,12 +3262,15 @@ async function main(): Promise<void> {
       byKey: rosterByKey,
       onSend: async (kind, monId) => {
         if (!activeCareer) throw new Error('세이브를 찾지 못했습니다.');
-        const next = sendExploration(activeCareer, monId, kind);
-        if (!next) throw new Error('지금은 탐험을 보낼 수 없습니다.');
+        const sent = sendExploration(activeCareer, monId, kind);
+        if (!sent) throw new Error('지금은 탐험을 보낼 수 없습니다.');
+        // 탐험을 한 번이라도 보냈다는 표시 (탐험 튜토리얼 분기, 2026-10-26)
+        const next = sent.flags.exploredOnce ? sent : { ...sent, flags: { ...sent.flags, exploredOnce: true } };
         activeCareer = next;
         home.refreshPartners(partyMons(next, rosterByKey));
         await store.save(next);
         refreshExplorationLock();
+        emitStory('exploration-sent', kind);
         return next;
       },
       onSave: async (career) => {

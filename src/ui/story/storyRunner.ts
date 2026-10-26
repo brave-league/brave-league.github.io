@@ -18,6 +18,7 @@ import { withUpdatedAt } from '../../app/career';
 import { enemyOwned } from '../../app/titleMatch';
 import { seasonNameOf } from '../../app/gameTime';
 import { DATA } from '../../game/data';
+import { canParticipate } from '../../app/fatigue';
 import { TYPE_HELD_ITEMS } from '../../game/items';
 import type { CareerSaveV1, OwnedPokemon } from '../../shared/types';
 import {
@@ -40,6 +41,7 @@ import {
   type StoryReward,
   type StoryRules,
   type StoryBattleSelect,
+  type StoryCheckKind,
   type StoryStep,
   type StoryUntil,
 } from '../../app/story/storyTypes';
@@ -476,6 +478,9 @@ export class StoryRunner {
       case 'setVar':
         this.vars[step.variable] = this.text(step.value);
         return null;
+      case 'check':
+        this.vars[step.variable] = checkGame(this.career(), step.check);
+        return null;
       case 'flag': {
         const career = this.career();
         const raw = step.value;
@@ -775,5 +780,24 @@ export class StoryRunner {
       this.guard.hideHint();
       this.guard.setPolicy(BLOCK_ALL);
     }
+  }
+}
+
+/** 게임 상태 확인 스텝 (2026-10-26): yes/no 또는 숫자 문자열 */
+function checkGame(career: CareerSaveV1, check: StoryCheckKind): string {
+  const party = career.party
+    .map((id) => career.owned.find((mon) => mon.id === id))
+    .filter((mon): mon is OwnedPokemon => Boolean(mon));
+  switch (check) {
+    case 'explored':
+      return career.flags.exploredOnce || career.exploration ? 'yes' : 'no';
+    case 'canExplore':
+      return !career.exploration && party.some((mon) => canParticipate(mon)) ? 'yes' : 'no';
+    case 'canTrain':
+      return party.some((mon) => canParticipate(mon)) ? 'yes' : 'no';
+    case 'partyCount':
+      return String(party.length);
+    default:
+      return '';
   }
 }

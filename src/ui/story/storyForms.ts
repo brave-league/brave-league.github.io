@@ -323,6 +323,8 @@ export function defaultStep(kind: StoryStepKind, characters: readonly StoryChara
       return { id, kind, variable: 'choice', cases: [{ value: 'a', label: '' }], otherwise: '' };
     case 'setVar':
       return { id, kind, variable: 'var', value: '' };
+    case 'check':
+      return { id, kind, check: 'explored', variable: 'explored' };
     case 'flag':
       return { id, kind, key: 'story:flag', value: 'true' };
     case 'bgm':
@@ -412,6 +414,8 @@ export function stepSummary(step: StoryStep, byKey: Map<string, RosterEntry>): s
       return `${step.variable}: ${step.cases.map((entry) => `${entry.value}→${entry.label}`).join(', ')}${step.otherwise ? ` / 그 밖→${step.otherwise}` : ''}`;
     case 'setVar':
       return `${step.variable} = ${step.value}`;
+    case 'check':
+      return `${step.variable} ← ${CHECK_LABELS[step.check] ?? step.check}`;
     case 'flag':
       return `${step.key} = ${step.value}`;
     case 'bgm':
@@ -851,6 +855,18 @@ export function stepForm(step: StoryStep, context: FormContext): HTMLElement {
           step.value = value;
           change();
         }), '{플레이어} 같은 치환을 쓸 수 있습니다.'),
+      );
+      break;
+    case 'check':
+      form.append(
+        row('확인할 것', select(Object.entries(CHECK_LABELS).map(([value, label]) => option(value, label)), step.check, (value) => {
+          step.check = value as typeof step.check;
+          change();
+        }), '결과는 yes / no (목장 포켓몬 수는 숫자). [변수로 분기]로 갈라 쓰세요.'),
+        row('넣을 변수', textInput(step.variable, (value) => {
+          step.variable = value;
+          change();
+        })),
       );
       break;
     case 'flag':
@@ -1378,6 +1394,10 @@ export function triggerForm(story: StoryDef, context: FormContext): HTMLElement 
       trigger.partyMin = value;
       change();
     }, { min: 0, allowEmpty: true })),
+    checkbox('이번 주 뉴스를 닫은 뒤에만 (월요일 뉴스 다음에 재생)', Boolean(trigger.newsSeen), (value) => {
+      trigger.newsSeen = value || undefined;
+      change();
+    }),
     row('세이브 플래그', textInput(trigger.flag?.key ?? '', (value) => {
       trigger.flag = value ? { key: value, value: trigger.flag?.value ?? '' } : null;
       change();
@@ -1389,3 +1409,11 @@ export function triggerForm(story: StoryDef, context: FormContext): HTMLElement 
   );
   return form;
 }
+
+/** 게임 상태 확인 스텝의 항목 이름 (2026-10-26) */
+const CHECK_LABELS: Record<string, string> = {
+  explored: '탐험을 보내 본 적 있음',
+  canExplore: '지금 탐험 보낼 포켓몬 있음',
+  canTrain: '지금 훈련·경기에 나갈 포켓몬 있음',
+  partyCount: '목장 포켓몬 수',
+};

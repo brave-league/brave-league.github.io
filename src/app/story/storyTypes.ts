@@ -47,7 +47,18 @@ export interface StoryTrigger {
   flag?: { key: string; value?: string } | null;
   /** 이 스토리를 모두 끝냈어야 한다 */
   requires?: string[];
+  /** 이번 주 뉴스를 닫은 뒤에만 (2026-10-26, 훈련 튜토리얼: 봄 1일 뉴스 뒤) */
+  newsSeen?: boolean;
 }
+
+/**
+ * 게임 상태 확인 스텝이 변수에 넣는 값 (2026-10-26).
+ * - explored: 탐험을 한 번이라도 보냈거나 지금 탐험 중이면 yes
+ * - canExplore: 지금 탐험을 보낼 수 있는 목장 포켓몬이 있으면 yes (이미 탐험 중이면 no)
+ * - canTrain: 지금 훈련·경기에 나갈 수 있는 목장 포켓몬이 있으면 yes
+ * - partyCount: 목장 포켓몬 수 (숫자)
+ */
+export type StoryCheckKind = 'explored' | 'canExplore' | 'canTrain' | 'partyCount';
 
 /** 대사 한 줄에서 쓸 수 있는 글자 치환 (storyData.ts renderText)
  *  {플레이어} {스타터} {상대} {아이템} {var:이름} 그리고 조사 (이)가 (을)를 (은)는 (과)와 (으)로 (아)야 */
@@ -174,6 +185,8 @@ export type StoryStep = StepBase &
     | { kind: 'branch'; variable: string; cases: { value: string; label: string }[]; otherwise?: string }
     /** 스토리 변수 */
     | { kind: 'setVar'; variable: string; value: string }
+    /** 게임 상태를 확인해 변수에 넣는다 (yes/no 또는 숫자) — 변수로 분기와 함께 쓴다 */
+    | { kind: 'check'; check: StoryCheckKind; variable: string }
     /** 세이브 flags (스토리 밖에서도 남는 값) */
     | { kind: 'flag'; key: string; value: string }
     /** 배경음 바꾸기 (bgm = 카테고리 id, 'stop' = 멈춤, 'home' = 목장) */
@@ -373,6 +386,7 @@ export const STEP_KINDS: { kind: StoryStepKind; ko: string; group: string }[] = 
   { kind: 'goto', ko: '표지로 이동', group: '흐름' },
   { kind: 'branch', ko: '변수로 분기', group: '흐름' },
   { kind: 'setVar', ko: '변수 넣기', group: '흐름' },
+  { kind: 'check', ko: '게임 상태 확인', group: '흐름' },
   { kind: 'flag', ko: '세이브 플래그', group: '흐름' },
   { kind: 'checkpoint', ko: '체크포인트', group: '흐름' },
   { kind: 'chain', ko: '다른 스토리로 이어서', group: '흐름' },

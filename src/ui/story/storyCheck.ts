@@ -29,6 +29,7 @@ export const STORY_EVENTS: { id: string; ko: string }[] = [
   { id: 'free-battle-done', ko: '프리배틀 결과를 닫았다 (win/lose/draw)' },
   { id: 'arena-done', ko: '지하 투기장 결과를 닫았다 (win/lose/draw)' },
   { id: 'heal-done', ko: '포켓몬센터 회복을 마쳤다' },
+  { id: 'exploration-sent', ko: '탐험을 보냈다 (탐험 종류)' },
   { id: 'battle-switch-ready', ko: '스토리 배틀: 처음 교체할 수 있게 됨' },
   { id: 'battle-switched', ko: '스토리 배틀: 내가 교체함' },
   { id: 'battle-done', ko: '스토리 배틀이 끝남 (win/lose/draw)' },
@@ -167,6 +168,9 @@ export function checkStory(story: StoryDef, context: StoryCheckContext): StoryIs
         break;
       case 'setVar':
         if (!step.variable) add('error', index, '변수 이름이 비었습니다.');
+        break;
+      case 'check':
+        if (!step.variable) add('error', index, '결과를 넣을 변수 이름이 비었습니다.');
         break;
       case 'flag':
         if (!step.key) add('error', index, '플래그 이름이 비었습니다.');
