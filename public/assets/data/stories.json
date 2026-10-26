@@ -1821,7 +1821,7 @@
           "봄"
         ],
         "dayMin": 9,
-        "dayMax": null,
+        "dayMax": 9,
         "periods": [
           "낮"
         ],
@@ -1906,8 +1906,8 @@
       "repeat": "once",
       "trigger": {
         "timing": "dayStart",
-        "dayMin": 13,
-        "dayMax": null,
+        "dayMin": 11,
+        "dayMax": 11,
         "periods": [
           "낮"
         ],
@@ -1917,7 +1917,9 @@
         "seasons": [
           "봄"
         ],
-        "weekdays": []
+        "weekdays": [],
+        "yearMin": 1,
+        "yearMax": 1
       },
       "steps": [
         {
@@ -2089,8 +2091,10 @@
           "봄"
         ],
         "dayMin": 17,
-        "dayMax": null,
-        "periods": [],
+        "dayMax": 17,
+        "periods": [
+          "낮"
+        ],
         "yearMin": 1,
         "yearMax": 1,
         "weekdays": [],
