@@ -1,0 +1,38 @@
+{
+  "checks": {
+    "heldItemEvolutions": true,
+    "sneaselNightOnly": true,
+    "gligarNightOnly": true,
+    "hisuiSneaselDay": true,
+    "oldStillWorks": true,
+    "shopTab": true
+  },
+  "info": {
+    "rows": [
+      "롱스톤 + metalcoat (낮) → 강철톤",
+      "스라크 + metalcoat (낮) → 핫삼",
+      "시드라 + dragonscale (낮) → 킹드라",
+      "폴리곤 + upgrade (낮) → 폴리곤2",
+      "폴리곤2 + dubiousdisc (낮) → 폴리곤Z",
+      "코뿌리 + protector (낮) → 거대코뿌리",
+      "에레브 + electirizer (낮) → 에레키블",
+      "마그마 + magmarizer (낮) → 마그마번",
+      "미라몽 + reapercloth (낮) → 야느와르몽",
+      "슈륙챙이 + kingsrock (낮) → 왕구리",
+      "야돈 + kingsrock (낮) → 야도킹",
+      "가라르야돈 + galaricacuff (낮) → 가라르야도란",
+      "가라르야돈 + galaricawreath (낮) → 가라르야도킹",
+      "레어코일 + thunderstone (낮) → 자포코일",
+      "포푸니 + razorclaw (밤) → 포푸니라",
+      "포푸니 + razorclaw (낮) → 없음 ✗",
+      "글라이거 + razorfang (밤) → 글라이온",
+      "글라이거 + razorfang (황혼) → 없음 ✗",
+      "히스이포푸니 + razorclaw (낮) → 포푸니크",
+      "히스이포푸니 + razorclaw (밤) → 없음 ✗",
+      "피카츄 + thunderstone (낮) → 라이츄",
+      "윤겔라 + linkingcord (낮) → 후딘"
+    ],
+    "missing": []
+  },
+  "failed": []
+}

@@ -32,7 +32,16 @@ const LINKING_CORD_EVOLUTIONS: Record<string, string> = {
  */
 const ITEM_EVOLUTIONS: Record<string, Record<string, string>> = {
   linkingcord: LINKING_CORD_EVOLUTIONS,
-  thunderstone: { pikachu: 'raichu', eevee: 'jolteon', eelektrik: 'eelektross', charjabug: 'vikavolt', tadbulb: 'bellibolt' },
+  // 레어코일·코코파스: 8세대부터 천둥의돌로 진화 (2026-10-26 사용자 보고: 레어코일에 천둥의돌을 지녀도 진화 표시가 없었다)
+  thunderstone: {
+    pikachu: 'raichu',
+    eevee: 'jolteon',
+    eelektrik: 'eelektross',
+    charjabug: 'vikavolt',
+    tadbulb: 'bellibolt',
+    magneton: 'magnezone',
+    nosepass: 'probopass',
+  },
   firestone: { vulpix: 'ninetales', growlithe: 'arcanine', eevee: 'flareon', pansear: 'simisear', capsakid: 'scovillain' },
   waterstone: { poliwhirl: 'poliwrath', shellder: 'cloyster', staryu: 'starmie', eevee: 'vaporeon', lombre: 'ludicolo', panpour: 'simipour' },
   leafstone: { gloom: 'vileplume', weepinbell: 'victreebel', exeggcute: 'exeggutor', nuzleaf: 'shiftry', pansage: 'simisage', eevee: 'leafeon' },
@@ -54,6 +63,27 @@ const ITEM_EVOLUTIONS: Record<string, Record<string, string>> = {
   metalalloy: { duraludon: 'archaludon' },
   auspiciousarmor: { charcadet: 'armarouge' },
   maliciousarmor: { charcadet: 'ceruledge' },
+  // 원작에서 '도구를 지니고 통신교환'으로 진화하는 포켓몬 — 이 게임에는 교환이 없어 지니면 진화한다 (2026-10-26 사용자 지시)
+  metalcoat: { onix: 'steelix', scyther: 'scizor' },
+  dragonscale: { seadra: 'kingdra' },
+  upgrade: { porygon: 'porygon2' },
+  dubiousdisc: { porygon2: 'porygonz' },
+  protector: { rhydon: 'rhyperior' },
+  electirizer: { electabuzz: 'electivire' },
+  magmarizer: { magmar: 'magmortar' },
+  reapercloth: { dusclops: 'dusknoir' },
+  kingsrock: { poliwhirl: 'politoed', slowpoke: 'slowking' },
+  galaricacuff: { slowpokegalar: 'slowbrogalar' },
+  galaricawreath: { slowpokegalar: 'slowkinggalar' },
+  // 원작은 지니고 밤에 레벨업 (포푸니 → 포푸니라, 글라이거 → 글라이온). 히스이 포푸니는 낮에 → 오로스 (ITEM_EVOLUTION_PERIODS)
+  razorclaw: { sneasel: 'weavile', sneaselhisui: 'sneasler' },
+  razorfang: { gligar: 'gliscor' },
+};
+/** 도구 진화의 시간대 조건 (도구:진화 전 → 그 시간대에만). 시간대는 게임의 낮·황혼·밤 */
+const ITEM_EVOLUTION_PERIODS: Record<string, DayPeriod[]> = {
+  'razorclaw:sneasel': ['밤'],
+  'razorfang:gligar': ['밤'],
+  'razorclaw:sneaselhisui': ['낮', '황혼'],
 };
 /** 도구 진화의 성별 조건 (도구:진화 전 → 성별) */
 const ITEM_EVOLUTION_GENDER: Record<string, 'male' | 'female'> = {
@@ -150,6 +180,8 @@ function itemEvolutionTarget(
   if (!targetDataId) return null;
   const gender = ITEM_EVOLUTION_GENDER[`${mon.item}:${from}`];
   if (gender && mon.gender !== gender) return null;
+  const periods = ITEM_EVOLUTION_PERIODS[`${mon.item}:${from}`];
+  if (periods && !periods.includes(evolutionPeriod)) return null;
   return [...byKey.values()].find((candidate) => candidate.dataId === targetDataId && candidate.available) ?? null;
 }
 

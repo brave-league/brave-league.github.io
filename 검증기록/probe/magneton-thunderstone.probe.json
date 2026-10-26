@@ -1,0 +1,32 @@
+{
+  "checks": {
+    "magnetonToMagnezone": true,
+    "nosepassToProbopass": true,
+    "noItemNoEvolve": true
+  },
+  "info": {
+    "magneton": {
+      "name": "레어코일",
+      "item": "thunderstone",
+      "target": "자포코일",
+      "notices": [
+        "evolve"
+      ]
+    },
+    "nosepass": {
+      "name": "코코파스",
+      "item": "thunderstone",
+      "target": "대코파스",
+      "notices": [
+        "evolve"
+      ]
+    },
+    "magnetonNoItem": {
+      "name": "레어코일",
+      "item": null,
+      "target": null,
+      "notices": []
+    }
+  },
+  "failed": []
+}

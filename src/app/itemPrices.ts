@@ -21,6 +21,9 @@ export const EVOLUTION_ITEM_IDS = new Set([
   'icestone', 'leafstone', 'maliciousarmor', 'masterpieceteacup', 'metalalloy', 'moonstone',
   'ovalstone', 'prismscale', 'shinystone', 'sunstone', 'sweetapple', 'syrupyapple', 'tartapple',
   'thunderstone', 'unremarkableteacup', 'waterstone', 'linkingcord',
+  // 통신교환 진화 도구 — 이 게임에서는 지니면 진화 (2026-10-26). 배틀 효과도 있는 왕의징표석·금속코트·예리한손톱·예리한이빨은 '배틀' 탭에 둔다
+  'dragonscale', 'upgrade', 'dubiousdisc', 'protector', 'electirizer', 'magmarizer', 'reapercloth',
+  'galaricacuff', 'galaricawreath',
 ]);
 
 export function isEvolutionItem(id: string): boolean {

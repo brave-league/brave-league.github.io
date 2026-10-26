@@ -26,6 +26,17 @@
 - 코드: `src/app/tutorial.ts`, `src/ui/tutorialDialog.ts`·`.css`(대화창·배너·`tutorial-backdrop`), `src/ui/friendlyScreen.ts`(`tutorial` 옵션), `src/main.ts`(`runTutorial`·`runTutorialBattle`·`tutorialHold`, 맵은 `기본`으로 바꿨다 복원).
 - 검증: `tutorial-intro` 25 · `tutorial-pick` 17 · `tutorial-battle` 22 · `starter-flow` 34(다음으로→튜토리얼 진입·튜토리얼 중 세이브 1마리), `typecheck`·`build`. 캡처 `tutorial-intro.png`·`tutorial-pick.png`·`tutorial-explain.png`·`tutorial-practice.png`·`tutorial-battle.png`·`starter-flow.png`.
 
+## 2026-10-26 레어코일·코코파스 천둥의돌 진화
+
+- 레어코일에 천둥의돌을 지녀도 진화 표시가 뜨지 않았다. `ITEM_EVOLUTIONS.thunderstone`에 레어코일 → 자포코일, 코코파스 → 대코파스(8세대부터 천둥의돌)가 빠져 있었다. 둘을 더했다.
+- **통신교환 도구 진화도 '지니면 진화'로 넣었다** (사용자 지시): 이 게임에는 교환이 없어서다.
+  - 롱스톤·스라크(금속코트), 시드라(용의비늘), 폴리곤(업그레이드), 폴리곤2(괴상한패치), 코뿌리(프로텍터)
+  - 에레브(에레키부스터), 마그마(마그마부스터), 미라몽(영계의천), 수륙챙이·야돈(왕의징표석), 가라르 야돈(가라두구팔찌 → 야도란 / 머리장식 → 야도킹)
+  - 시간대 조건이 있는 것(`ITEM_EVOLUTION_PERIODS`): 포푸니 + 예리한손톱은 **밤**, 글라이거 + 예리한이빨은 **밤**, 히스이 포푸니 + 예리한손톱은 **낮·황혼**.
+  - 상점: 진화에만 쓰는 도구(용의비늘·업그레이드·괴상한패치·프로텍터·에레키부스터·마그마부스터·영계의천·가라두구 둘)는 '진화' 탭으로 옮겼다. 배틀 효과도 있는 왕의징표석·금속코트·예리한손톱·예리한이빨은 '배틀' 탭에 그대로 둔다.
+  - 검증: `probe/trade-item-evo.setup.js` 6개 항목 통과(14가지 진화·시간대 3종·기존 피카츄/윤겔라·상점 탭).
+- 검증: `probe/magneton-thunderstone.setup.js` 3개 항목 통과(레어코일 → 자포코일·코코파스 → 대코파스 진화 알림, 도구 없으면 없음).
+
 ## 2026-10-26 복구 코드 'final' (놓친 리그 결승 되돌리기)
 
 - **사정**: 한 유저가 리그를 직접 치를 수 없던 때부터 진행하다 중간에 패치를 받았다. 리그는 1위였지만 결승날 결승이 뜨지 않았고, 가을 1일로 넘어갔다. 지금 코드에서는 20일에 결승이 정상으로 뜬다(`probe/final-day20.setup.js` 2개 항목 통과). 그래서 열어 둔 창에서 예전 코드가 20일을 처리했다가 나중에 새 코드로 보정된 경우로 본다.
