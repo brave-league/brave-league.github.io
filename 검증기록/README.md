@@ -26,6 +26,14 @@
 - 코드: `src/app/tutorial.ts`, `src/ui/tutorialDialog.ts`·`.css`(대화창·배너·`tutorial-backdrop`), `src/ui/friendlyScreen.ts`(`tutorial` 옵션), `src/main.ts`(`runTutorial`·`runTutorialBattle`·`tutorialHold`, 맵은 `기본`으로 바꿨다 복원).
 - 검증: `tutorial-intro` 25 · `tutorial-pick` 17 · `tutorial-battle` 22 · `starter-flow` 34(다음으로→튜토리얼 진입·튜토리얼 중 세이브 1마리), `typecheck`·`build`. 캡처 `tutorial-intro.png`·`tutorial-pick.png`·`tutorial-explain.png`·`tutorial-practice.png`·`tutorial-battle.png`·`starter-flow.png`.
 
+## 2026-10-26 부상 랭크가 거꾸로 적용되던 버그
+
+- **증상**: 부상(팔·다리·머리·몸통·등)은 그 능력치 -2랭크여야 하는데, 배틀에서는 **+2랭크(×2)**로 들어갔다. 다친 포켓몬이 오히려 세졌다.
+- **원인**: `injuryStages`는 -2를 담아 넘기는데, `Pokemon.stat()`이 그것을 **빼서**(`stages - injury`) +2가 됐다. 이제 더한다.
+- 허리 부상(전투 최대 HP ×0.8)은 원래 맞게 적용되고 있었다. 세이브 → 배틀(`pickOf` → `Game` → `Pokemon`)로 부상이 넘어가는 경로도 확인했다.
+- 참고: 급소일 때 내 쪽 마이너스 랭크를 무시하는 규칙은 배틀 랭크만 보고, 부상 랭크는 그대로 적용된다(부상은 몸 상태라서). 천진 특성은 원래처럼 랭크를 모두 무시하므로 부상 랭크도 보지 않는다.
+- 검증: `probe/injury-battle.setup.js` 5개 항목 통과(리자몽 Lv.50: 공격 ×0.5, 스피드 ×0.5, 방어 그대로, 최대 HP ×0.8, 공격 랭크 +1과 합쳐 ×0.66). 고치기 전에는 공격·스피드가 ×2로 나왔다.
+
 ## 2026-10-26 탐험 '동료 모집' · 트레이닝 기본 선택 해제 · 여러 마리 결과
 
 - **동료 모집** (탐험 업그레이드 `수분 보충` 자리): "탐험에 보낼 수 있는 포켓몬의 수를 늘립니다." Lv.0 기본값, Lv.1 +1 (10,000G), Lv.2 +2 (20,000G).

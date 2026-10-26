@@ -1164,7 +1164,8 @@ export class Pokemon {
   stat(key: BattleStat, ignoreStages = false): number {
     const effect = effectOf(this);
     const injury = (this.injuryStages as Partial<Record<BattleStat, number>>)[key] ?? 0;
-    const stage = Math.max(-6, Math.min(6, this.stages[key] - injury));
+    // 부상 랭크는 이미 음수(-2)로 들어 있으므로 더한다 (2026-10-26: 빼서 오히려 +2 랭크가 되던 버그)
+    const stage = Math.max(-6, Math.min(6, this.stages[key] + injury));
     let value = this.stats[key] * (ignoreStages ? 1 : stageMultiplier(stage));
     if (key === 'spe' && this.ailment === 'par' && !effect.ignoreParSpeed) value *= 0.5;
     // 순풍: 이 쪽의 스피드가 2배가 된다 (이동 속도와 기술 발동 시간이 같이 빨라진다).

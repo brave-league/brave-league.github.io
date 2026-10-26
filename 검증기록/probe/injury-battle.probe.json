@@ -1,0 +1,42 @@
+{
+  "checks": {
+    "armHalvesAttack": true,
+    "legHalvesSpeed": true,
+    "untouchedDefense": true,
+    "waistHp80": true,
+    "stacksWithBoost": true
+  },
+  "info": {
+    "healthy": {
+      "atk": 104,
+      "spe": 120,
+      "def": 98,
+      "spa": 129,
+      "maxHp": 153,
+      "hp": 153,
+      "stages": {},
+      "atkPlus1": 156
+    },
+    "hurt": {
+      "atk": 52,
+      "spe": 60,
+      "def": 98,
+      "spa": 129,
+      "maxHp": 122,
+      "hp": 122,
+      "stages": {
+        "atk": -2,
+        "spe": -2
+      },
+      "atkPlus1": 69
+    },
+    "ratios": {
+      "atk": 0.5,
+      "spe": 0.5,
+      "def": 1,
+      "maxHp": 0.8,
+      "atkPlus1": 0.66
+    }
+  },
+  "failed": []
+}
