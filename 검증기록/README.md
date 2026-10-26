@@ -26,6 +26,18 @@
 - 코드: `src/app/tutorial.ts`, `src/ui/tutorialDialog.ts`·`.css`(대화창·배너·`tutorial-backdrop`), `src/ui/friendlyScreen.ts`(`tutorial` 옵션), `src/main.ts`(`runTutorial`·`runTutorialBattle`·`tutorialHold`, 맵은 `기본`으로 바꿨다 복원).
 - 검증: `tutorial-intro` 25 · `tutorial-pick` 17 · `tutorial-battle` 22 · `starter-flow` 34(다음으로→튜토리얼 진입·튜토리얼 중 세이브 1마리), `typecheck`·`build`. 캡처 `tutorial-intro.png`·`tutorial-pick.png`·`tutorial-explain.png`·`tutorial-practice.png`·`tutorial-battle.png`·`starter-flow.png`.
 
+## 2026-10-26 상점 '시설' 탭 · 건축 모드(망치)
+
+- **상점**: `시설` 탭에서 울타리를 판다. 소형 1,000G · 중형 3,000G · 대형 5,000G (`src/app/facilityItems.ts`의 `FENCE_PRICES`, `item_prices.json`에 값이 있으면 그쪽이 우선). 카드에는 등급 대신 `보유 N`. 탐험 보상 후보에서는 뺐다.
+- **가방**: `시설` 탭. 반값에 팔 수만 있고(지니게 하기 없음), `equipInventoryItem`도 시설·알을 거부한다.
+- **건축 모드**: 홈 왼쪽 위 톱니바퀴 아래 망치 `ui/home/hammer.webp`(`자료/ui/hammer.webp`를 `copy-assets`가 복사)를 누르면 망치 오른쪽에 판이 열린다(가방 아이콘은 망치 바로 아래로 내렸다). 판에는 가진 울타리(크기별 보유 수), 재질 12종(설치할 때 무료로 고름), `[설치] [이동] [철거] [닫기]`가 있다.
+  - 설치/이동/철거를 고르면 **판은 숨고 위쪽 가운데에 얇은 띠만 남는다**. 띠에는 하는 일과 `[돌아가기]`가 보이고, 우클릭·Esc·`[돌아가기]`를 누르면 판으로 돌아간다. 판에서 Esc나 `[닫기]`를 누르면 건축 모드가 끝난다.
+  - 설치하면 가방에서 하나 빠지고 `career.facilities.placed`에 들어간다. 철거하면 가방으로 돌아온다(되돌리기 알림 없음).
+  - 등급별 기본 울타리(`home_layout.json` structures)는 옮기거나 철거할 수 없고, 플레이어 목장은 `home_layout`에 쓰지 않는다.
+  - 상점에서 사거나 가방에서 팔면 목장의 보유 수가 바로 바뀐다(`setPlayerFacilities`).
+- 코드: `src/app/farmFacilities.ts`(세이브 규칙), `src/ui/playerBuildPanel.ts`·`.css`, `src/ui/devHomeScreen.ts`(`createPlayerBuild`·`startBuildAction`·`leaveBuildAction`·`playerPlace`·`playerRemove`), `src/main.ts`(`facilityStateOf`·`onFacilityChange`).
+- 검증: `probe/farm-build.setup.js` 22개 항목 통과(상점 탭 목록 확인용 선택자는 이 기록 뒤에 고침). 구매·가방 판매·망치·판 숨김/띠·설치·Esc 복귀·이동·기본 울타리 보호·철거·`home_layout` 미변경을 확인했다. 캡처 `farm-build.png`(설치 중), `farm-build-panel.png`(판).
+
 ## 2026-10-26 스토리 '한 번만' · 세이브 초기화
 
 - **증상**: 스토리 생성기에서 '한 번만'으로 둔 스토리가 세이브 초기화 뒤 다시 뜨지 않음.

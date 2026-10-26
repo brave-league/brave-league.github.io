@@ -38,3 +38,7 @@
 .shop-overlay[data-layout="c"] .shop-item-figure img { width: 34px; height: 34px; }
 .shop-overlay[data-layout="c"] .shop-item-title strong { font-size: 13px; }
 .shop-overlay[data-layout="c"] .shop-item-desc { font-size: 9.5px; -webkit-line-clamp: 2; min-height: 24px; }
+
+/* 시설 탭 (2026-10-26): 보유 수 */
+.shop-item-owned { flex: none; padding: 1px 7px; border-radius: 999px; background: #e9f4ff; color: #10308a; font-family: var(--font-ui); font-size: 11px; font-weight: 800; }
+.shop-item.is-facility .shop-item-desc { -webkit-line-clamp: 3; }

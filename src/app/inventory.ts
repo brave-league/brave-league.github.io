@@ -2,6 +2,7 @@
 import type { CareerSaveV1 } from '../shared/types';
 import { withUpdatedAt } from './career';
 import { isItemEvolutionItem, withNotice } from './evolution';
+import { isFacilityItem } from './facilityItems';
 
 export interface InventoryEntry {
   id: string;
@@ -70,6 +71,8 @@ export function sellInventoryItem(career: CareerSaveV1, id: string, price: numbe
 /** 가방 아이템 하나를 목장 포켓몬에게 지니게 한다. 그 포켓몬이 원래 지니던 도구는 가방으로 돌아온다. */
 export function equipInventoryItem(career: CareerSaveV1, itemId: string, monId: string): CareerSaveV1 | null {
   if (!inventoryOf(career)[itemId]) return null;
+  // 지닐 수 없는 것(알·소모품·기술머신·목장 시설)은 건넬 수 없다 (2026-10-26)
+  if (isFacilityItem(itemId) || itemId === 'egg') return null;
   const mon = career.owned.find((entry) => entry.id === monId);
   if (!mon) return null;
   if (mon.item === itemId) return career;

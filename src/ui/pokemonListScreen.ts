@@ -395,7 +395,11 @@ export class PokemonListScreen {
     });
     head.append(close);
     const list = el('div', 'pl-picker-list');
-    const items = inventoryEntries(this.career);
+    // 지닐 수 있는 도구만 (알·소모품·기술머신·시설은 빼고, 2026-10-26)
+    const items = inventoryEntries(this.career).filter((item) => {
+      const kind = DATA.items[item.id]?.kind;
+      return kind === 'held' || kind === 'berry' || kind === 'megaStone';
+    });
     if (items.length === 0) list.append(el('p', 'pl-empty', '가방에 도구가 없습니다. 상점에서 구매해 보세요.'));
     for (const item of items) {
       const info = DATA.items[item.id];

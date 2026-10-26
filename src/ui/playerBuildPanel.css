@@ -1,0 +1,170 @@
+/* 플레이어 목장 건축 모드 (2026-10-26, src/ui/playerBuildPanel.ts) */
+.player-build {
+  /* 망치(왼쪽 위 톱니바퀴 아래) 오른쪽에 연다 */
+  position: absolute;
+  left: 76px;
+  top: 72px;
+  z-index: 30;
+  width: 430px;
+  max-height: calc(100% - 160px);
+  overflow-y: auto;
+  padding: 14px 16px 16px;
+  border: 2px solid #e1d3ba;
+  border-radius: 18px;
+  background: rgba(255, 252, 245, 0.97);
+  box-shadow: 0 14px 34px rgba(30, 24, 12, 0.32);
+  color: #1b2447;
+  font-family: var(--font-ui);
+}
+.player-build[hidden] { display: none; }
+.player-build-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.player-build-title { margin: 0; font-size: 22px; }
+.player-build-sub { margin: 2px 0 0; color: #7b6b52; font-family: var(--font-text); font-size: 12px; }
+.player-build-close {
+  flex: none;
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid #c9b48f;
+  border-radius: 999px;
+  background: #fff;
+  color: #5b4c37;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  cursor: pointer;
+}
+.player-build-label {
+  margin: 10px 0 5px;
+  color: #6f6047;
+  font-family: var(--font-text);
+  font-size: 12px;
+  font-weight: 700;
+}
+.player-build-items { display: flex; flex-direction: column; gap: 6px; }
+.player-build-item {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border: 2px solid #eadfcd;
+  border-radius: 12px;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+.player-build-item.is-selected { border-color: #2f7b5c; background: #edf8f1; }
+.player-build-item.is-empty { opacity: 0.55; }
+.player-build-item img { width: 44px; height: 44px; object-fit: contain; image-rendering: pixelated; }
+.player-build-item-text { display: flex; flex-direction: column; min-width: 0; }
+.player-build-item-text strong { font-size: 15px; }
+.player-build-item-text span { color: #7b6b52; font-family: var(--font-text); font-size: 11.5px; }
+.player-build-count { color: #2f6d54; font-size: 13px; font-weight: 800; }
+.player-build-materials {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+}
+.player-build-material {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 2px 3px;
+  border: 2px solid #eadfcd;
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+}
+.player-build-material.is-selected { border-color: #2f7b5c; background: #edf8f1; }
+.player-build-material img { width: 36px; height: 36px; object-fit: contain; image-rendering: pixelated; }
+.player-build-material span { color: #5b4c37; font-family: var(--font-text); font-size: 10px; white-space: nowrap; }
+.player-build-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+.player-build-action {
+  height: 40px;
+  border: 0;
+  border-radius: 999px;
+  background: #2f7b5c;
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(47, 123, 92, 0.25);
+}
+.player-build-action.is-move { background: #2f7fd8; box-shadow: 0 4px 10px rgba(47, 127, 216, 0.25); }
+.player-build-action.is-remove { background: #c4483b; box-shadow: 0 4px 10px rgba(196, 72, 59, 0.25); }
+.player-build-action:disabled { opacity: 0.4; cursor: default; box-shadow: none; }
+.player-build-notice { margin: 8px 0 0; color: #b23a3a; font-family: var(--font-text); font-size: 12.5px; }
+
+/* 하는 중 띠: 땅을 가리지 않게 화면 위쪽 가운데에 얇게 */
+.player-build-bar {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  z-index: 30;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 70%;
+  padding: 6px 8px 6px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 999px;
+  background: rgba(20, 26, 48, 0.88);
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+.player-build-bar[hidden] { display: none; }
+.player-build-bar-icon { font-size: 15px; }
+.player-build-bar-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.player-build-back {
+  flex: none;
+  height: 30px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: #ffd27a;
+  color: #3a2a06;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* 망치: 설정 톱니바퀴 아래(원래 가방 자리), 가방은 그 바로 아래로 (2026-10-26 사용자 지시) */
+.home-hammer {
+  position: absolute;
+  left: 13px;
+  top: 72px;
+  z-index: 7;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.dev-home-screen.has-hammer .home-hud-bag { top: 130px; }
+.home-hammer img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.home-hammer:hover img { filter: brightness(1.08) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3)); }
+.home-hammer.is-active img { filter: drop-shadow(0 0 6px #ffd27a); }
+.home-hammer:focus-visible { outline: 2px solid #ffe680; outline-offset: 2px; border-radius: 8px; }

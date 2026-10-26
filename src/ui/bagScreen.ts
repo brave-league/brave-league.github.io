@@ -41,7 +41,7 @@ export class BagScreen {
   readonly root: HTMLElement;
   private career: CareerSaveV1;
   private sort: BagSort = 'recent';
-  private tab: 'all' | 'battle' | 'evolution' | 'berry' | 'megaStone' | 'egg' | 'consumable' = 'all';
+  private tab: 'all' | 'battle' | 'evolution' | 'berry' | 'megaStone' | 'egg' | 'consumable' | 'facility' = 'all';
   private busy = false;
   private notice = '';
   private equipItem: string | null = null;
@@ -102,6 +102,8 @@ export class BagScreen {
       ['megaStone', '메가스톤'],
       ['egg', '알'],
       ['consumable', '소모품'],
+      // 목장 시설 (2026-10-26): 설치하지 않은 울타리. 반값에 판다
+      ['facility', '시설'],
     ] as const) {
       const button = el('button', `bag-tab${this.tab === id ? ' is-active' : ''}`, label);
       button.type = 'button';
@@ -139,7 +141,9 @@ export class BagScreen {
             ? '알은 알 부화장에서 사용합니다.'
             : this.tab === 'consumable'
               ? '소모품은 포켓몬에게 바로 사용합니다.'
-              : '판매가는 상점가의 반값입니다.',
+              : this.tab === 'facility'
+                ? '설치하지 않은 시설입니다. 홈 왼쪽 위 망치로 설치하고, 판매가는 상점가의 반값입니다.'
+                : '판매가는 상점가의 반값입니다.',
       ),
     );
     const headRow = el('div', 'bag-tab-row');
@@ -157,7 +161,9 @@ export class BagScreen {
             ? '알이 없습니다. 탐험에서 포켓몬이 알을 가져올 수 있습니다.'
             : this.tab === 'consumable'
               ? '소모품이 없습니다. 목장에서 생산물을 받아 보세요.'
-              : '이 분류에 아이템이 없습니다. 상점에서 구매해 보세요.',
+              : this.tab === 'facility'
+                ? "가진 시설이 없습니다. 상점 '시설' 탭에서 울타리를 살 수 있습니다. (설치한 시설은 건축 모드에서 철거하면 여기로 돌아옵니다)"
+                : '이 분류에 아이템이 없습니다. 상점에서 구매해 보세요.',
         ),
       );
     } else {
@@ -201,6 +207,7 @@ export class BagScreen {
     if (this.tab === 'berry') return info.kind === 'berry';
     if (this.tab === 'egg') return info.kind === 'egg';
     if (this.tab === 'consumable') return info.kind === 'consumable' || info.kind === 'tm';
+    if (this.tab === 'facility') return info.kind === 'facility';
     return info.kind === 'megaStone';
   }
 
@@ -221,7 +228,8 @@ export class BagScreen {
     const body = el('div', 'bag-item-body');
     const title = el('div', 'bag-item-title');
     title.append(el('strong', '', info?.ko ?? id));
-    if (info?.kind !== 'egg' && !isConsumable(id)) title.append(itemGradeBadge(grade));
+    const isFacility = info?.kind === 'facility';
+    if (info?.kind !== 'egg' && !isConsumable(id) && !isFacility) title.append(itemGradeBadge(grade));
     body.append(title, el('span', 'bag-item-desc', info?.koDesc ?? ''));
     const isEgg = info?.kind === 'egg';
     const isUseItem = isConsumable(id);
@@ -266,7 +274,9 @@ export class BagScreen {
       sell.dataset.sell = id;
       sell.disabled = this.busy || price <= 0;
       sell.addEventListener('click', () => void this.sell(id));
-      buttons.append(hold, sell);
+      // 시설(울타리)은 포켓몬에게 지니게 할 수 없다 — 판매만
+      if (isFacility) buttons.append(sell);
+      else buttons.append(hold, sell);
       side.append(buttons);
     }
     row.append(icon, body, side);

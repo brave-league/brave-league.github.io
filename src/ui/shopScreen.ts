@@ -9,13 +9,15 @@ import { itemGradeBadge } from './itemGradeBadge';
 import { skyButton } from './skyDialog';
 import './shopScreen.css';
 
-type ShopTab = 'battle' | 'evolution' | 'berry' | 'megaStone';
+type ShopTab = 'battle' | 'evolution' | 'berry' | 'megaStone' | 'facility';
 
 const TABS: { id: ShopTab; ko: string }[] = [
   { id: 'battle', ko: '배틀' },
   { id: 'evolution', ko: '진화' },
   { id: 'berry', ko: '나무열매' },
   { id: 'megaStone', ko: '메가스톤' },
+  // 목장 시설 (2026-10-26): 울타리 소형·중형·대형
+  { id: 'facility', ko: '시설' },
 ];
 
 export interface ShopScreenOptions {
@@ -107,7 +109,18 @@ export class ShopScreen {
       });
       sorts.append(button);
     }
-    toolbar.append(sorts, el('span', 'shop-hint', this.tab === 'megaStone' && this.sort === 'price' ? '메가스톤은 도감번호순입니다.' : ''));
+    toolbar.append(
+      sorts,
+      el(
+        'span',
+        'shop-hint',
+        this.tab === 'facility'
+          ? "산 울타리는 가방 '시설'에 들어갑니다. 홈 왼쪽 위 망치(건축 모드)로 설치하세요."
+          : this.tab === 'megaStone' && this.sort === 'price'
+            ? '메가스톤은 도감번호순입니다.'
+            : '',
+      ),
+    );
     const list = el('div', 'shop-list');
     const items = Object.entries(DATA.items)
       .filter(([id, info]) => this.inTab(id, info))
@@ -121,6 +134,7 @@ export class ShopScreen {
 
   private inTab(id: string, info: (typeof DATA.items)[string]): boolean {
     if (isMonsterBallItem(id)) return false;
+    if (this.tab === 'facility') return info.kind === 'facility';
     if (this.tab === 'battle') return info.kind === 'held' && !isEvolutionItem(id);
     if (this.tab === 'evolution') return isEvolutionItem(id);
     if (this.tab === 'berry') return info.kind === 'berry';
@@ -150,8 +164,16 @@ export class ShopScreen {
     card.dataset.item = id;
     const figure = el('div', 'shop-item-figure');
     figure.append(itemIconEl(id));
+    if (info?.kind === 'facility') card.classList.add('is-facility');
     const title = el('div', 'shop-item-title');
-    title.append(el('strong', '', info?.ko ?? id), itemGradeBadge(grade));
+    title.append(el('strong', '', info?.ko ?? id));
+    if (info?.kind === 'facility') {
+      // 시설은 등급 대신 지금 가진 수 (가방에 있는 것)
+      const owned = this.career.inventory?.[id] ?? 0;
+      if (owned > 0) title.append(el('span', 'shop-item-owned', `보유 ${owned}`));
+    } else {
+      title.append(itemGradeBadge(grade));
+    }
     const desc = el('p', 'shop-item-desc', info?.koDesc ?? '');
     const foot = el('div', 'shop-item-foot');
     foot.append(el('span', 'shop-item-price', price > 0 ? `${price.toLocaleString('ko-KR')}G` : '판매 안 함'));

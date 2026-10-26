@@ -2,11 +2,15 @@
 // 그림은 자료/item/<도구 id>.png 로 넣고 npm run assets 를 돌리면 public/assets/item 으로 복사된다.
 // (그림을 넣기 전에도 코드는 그대로 둔다: 없는 그림은 조용히 건너뛴다.)
 import { ASSET_BASE } from './roster';
+import { FENCE_ICON_PACK } from '../app/facilityItems';
 
 /** 그림 파일 경로 (public/assets/item/<id>.png). 도구 id 는 data/items.json 의 키와 같다. */
 export function itemIconUrl(id: string): string {
   // 알은 도구 그림 대신 부화장 둥지 그림을 쓴다 (자료/ui/부화장, 2026-10-24).
   if (id === 'egg') return `${ASSET_BASE}ui/hatchery/egg-in.png`;
+  // 목장 울타리는 갈색 목재 울타리 그림 (2026-10-26)
+  const fence = FENCE_ICON_PACK[id];
+  if (fence) return `${ASSET_BASE}ui/home/fence/wood/fence_${fence}.png`;
   return `${ASSET_BASE}item/${id}.png`;
 }
 

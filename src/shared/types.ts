@@ -417,6 +417,20 @@ export interface CareerSaveV1 {
   ranch?: RanchState;
   /** 스토리 진행 (2026-10-25) */
   story?: StoryProgress;
+  /** 플레이어가 목장에 설치한 시설 (2026-10-26, src/app/farmFacilities.ts). 가진 것(설치 전)은 가방 아이템 */
+  facilities?: { placed: PlacedFacility[] };
+}
+
+export type PlacedFacilitySize = 's' | 'm' | 'l';
+
+/** 목장에 놓은 울타리 하나. col·row 는 땅 격자(96 세계 px)의 왼쪽 위 칸 (src/ui/homeFacilities.ts) */
+export interface PlacedFacility {
+  id: string;
+  size: PlacedFacilitySize;
+  /** 울타리 재질 id (homeFacilities FENCE_MATERIALS) */
+  fence: string;
+  col: number;
+  row: number;
 }
 
 export type ExplorationKind = 'simple' | 'normal' | 'hard';

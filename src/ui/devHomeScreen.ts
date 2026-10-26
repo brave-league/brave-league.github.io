@@ -31,6 +31,7 @@ import { RANKS, rankOf, type Rank } from '../app/ranks';
 import { ranchKindOf } from '../app/ranch';
 import { itemIconEl } from '../assets/itemIcon';
 import { HomeBuildPanel, type BuildMode, type BuildSelection } from './homeBuildPanel';
+import { PlayerBuildPanel, type PlayerBuildAction } from './playerBuildPanel';
 import { HomeMenu } from './homeMenu';
 import { SettingsPopup } from './settingsPopup';
 import {
@@ -51,11 +52,13 @@ import {
   settle,
   type Facility,
   type FacilityParts,
+  type FacilitySize,
+  type FenceId,
 } from './homeFacilities';
 import { SEASON_MAP_IMAGE, seasonMapUrl } from './mapBackground';
 import { POBRE_SIZE, PobreHud, type PobreHudState, type PobrePeriod, type PobreSeason } from './pobreHud';
 import { createDevOwned } from '../app/career';
-import type { OwnedPokemon, PokemonNoticeKind, RanchAnimal, RanchAnimalKind } from '../shared/types';
+import type { OwnedPokemon, PlacedFacility, PokemonNoticeKind, RanchAnimal, RanchAnimalKind } from '../shared/types';
 import { MonInfoPanel } from './monInfoPanel';
 import { PobreHudSettings } from './pobreHudSettings';
 import './devHomeScreen.css';
@@ -227,6 +230,18 @@ export interface HomeMatchState {
   onStart: () => void;
 }
 
+/** 플레이어 목장 시설: 설치해 둔 것(세이브)과 가방의 크기별 울타리 수 (2026-10-26) */
+export interface PlayerFacilityState {
+  placed: PlacedFacility[];
+  owned: Record<FacilitySize, number>;
+}
+
+/** 건축 모드에서 플레이어가 한 일 (main.ts 가 세이브에 반영한다) */
+export type PlayerFacilityChange =
+  | { kind: 'place'; facility: PlacedFacility }
+  | { kind: 'remove'; id: string }
+  | { kind: 'move'; id: string; col: number; row: number };
+
 export interface DevHomeOptions {
   /**
    * safari = 사파리존 화면: 플레이어 목장처럼 개발용 UI·저장이 없고, 지도는 사파리 맵 그림,
@@ -271,6 +286,13 @@ export interface DevHomeOptions {
   onCollectRanchProduct?: (productId: string) => Promise<RanchAnimal[] | null>;
   homeLayout?: HomeLayoutSettings;
   rank?: string;
+  /** player: 플레이어가 산·설치한 울타리 (2026-10-26) */
+  playerFacilities?: PlayerFacilityState;
+  /**
+   * player: 건축 모드(왼쪽 위 망치)에서 설치·이동·철거했을 때. 세이브에 반영하고 새 상태를 돌려준다 (null = 못 함).
+   * 있을 때만 망치가 생긴다.
+   */
+  onFacilityChange?: (change: PlayerFacilityChange) => PlayerFacilityState | null;
 }
 
 /** 때 → 조명 이름 (CSS 선택자에 한글을 쓰지 않으려고) */
@@ -346,6 +368,13 @@ export class DevHomeScreen {
   /** 'none' = 평소, 'build' = 미리보기를 따라 클릭으로 설치, 'floor' = 클릭한 목장의 바닥 바꾸기, 'remove' = 클릭으로 철거 */
   private buildMode: 'none' | BuildMode = 'none';
   private movingFacilityId: string | null = null;
+  /** 플레이어 건축 모드 (망치) — 플레이어 목장에서 onFacilityChange 가 있을 때만 */
+  private playerBuild: PlayerBuildPanel | null = null;
+  private hammerButton: HTMLButtonElement | null = null;
+  private playerBuildAction: PlayerBuildAction | null = null;
+  /** 플레이어가 놓은 시설 id (등급별로 미리 깔린 울타리는 옮기거나 철거할 수 없다) */
+  private readonly playerFacilityIds = new Set<string>();
+  private onFacilityChange?: (change: PlayerFacilityChange) => PlayerFacilityState | null;
   private readonly ghost: HTMLElement;
   private readonly ghostFloor: HTMLImageElement;
   private readonly ghostFence: HTMLImageElement;
@@ -669,6 +698,11 @@ export class DevHomeScreen {
     // 플레이어 목장은 개발용 배치(시설·포켓몬·시점)를 쓰지 않는다: 빈 목장, 처음 시점.
     // 사파리존에는 영구 설치 가구를 절대 두지 않는다 (2026-10-24).
     this.facilities = this.safari ? [] : [...this.homeLayout.structures];
+    if (this.player && !this.safari && options.onFacilityChange) {
+      this.onFacilityChange = options.onFacilityChange;
+      this.createPlayerBuild();
+      this.applyPlayerFacilities(options.playerFacilities ?? { placed: [], owned: { s: 0, m: 0, l: 0 } });
+    }
     this.renderFacilities();
     if (this.player) {
       if (this.safari) this.camera.reset();
@@ -2436,7 +2470,7 @@ export class DevHomeScreen {
     event.preventDefault();
     // 설치/철거 중 오른쪽 클릭 = 끝내기.
     if (event.button === 2 && this.buildMode !== 'none') {
-      this.setBuildOpen(false);
+      this.leaveBuildAction();
       return;
     }
     this.camera.stopInertia();
@@ -2551,6 +2585,12 @@ export class DevHomeScreen {
     if (!down) return;
     if (event.code === 'Escape' && this.buildMode !== 'none') {
       event.preventDefault();
+      this.leaveBuildAction();
+      return;
+    }
+    // 플레이어 건축 판이 떠 있으면 Esc = 건축 모드 끝
+    if (event.code === 'Escape' && this.playerBuild?.open) {
+      event.preventDefault();
       this.setBuildOpen(false);
       return;
     }
@@ -2590,8 +2630,173 @@ export class DevHomeScreen {
     for (const part of [parts.floor, parts.back, parts.front]) if (part) this.facilityLayer.append(part);
   }
 
+  // ── 플레이어 건축 모드 (망치, 2026-10-26) ───────────────────────────
+  // 판에서 설치/이동/철거를 고르면 판은 숨고 위쪽 띠만 남는다 (땅을 가리지 않게).
+  // 우클릭·Esc·띠의 [돌아가기] = 판으로. 판의 [닫기]·Esc = 건축 모드 끝.
+
+  /** 왼쪽 위 톱니바퀴 아래 망치(가방은 그 아래로 내린다)와 건축 판 */
+  private createPlayerBuild(): void {
+    const panel = new PlayerBuildPanel({
+      onAction: (action) => this.startBuildAction(action),
+      onClose: () => this.setBuildOpen(false),
+      onBack: () => this.leaveBuildAction(),
+    });
+    this.playerBuild = panel;
+    const hammer = document.createElement('button');
+    hammer.type = 'button';
+    hammer.className = 'home-hammer';
+    hammer.dataset.homeHammer = '';
+    hammer.title = '건축 모드';
+    hammer.setAttribute('aria-label', '건축 모드');
+    hammer.setAttribute('aria-expanded', 'false');
+    const image = document.createElement('img');
+    image.src = `${ASSET_BASE}ui/home/hammer.webp`;
+    image.alt = '';
+    image.draggable = false;
+    hammer.append(image);
+    // 지도 드래그·포켓몬 클릭으로 번지지 않게 막는다.
+    hammer.addEventListener('pointerdown', (event) => event.stopPropagation());
+    hammer.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      this.setBuildOpen(!panel.open && this.playerBuildAction === null);
+    });
+    this.hammerButton = hammer;
+    this.root.classList.add('has-hammer');
+    this.root.append(hammer, panel.el, panel.bar);
+  }
+
+  /** 세이브의 시설로 지도 위 시설을 다시 짠다: 등급별 기본 울타리 + 플레이어가 놓은 것 */
+  private applyPlayerFacilities(state: PlayerFacilityState): void {
+    const presets = this.homeLayout.structures;
+    const presetIds = new Set(presets.map((facility) => facility.id));
+    const placed: Facility[] = state.placed
+      .filter((entry) => !presetIds.has(entry.id))
+      .map((entry) => ({ id: entry.id, size: entry.size, fence: entry.fence as FenceId, floor: null, col: entry.col, row: entry.row }));
+    this.facilities = [...presets, ...placed];
+    this.setPlayerState(state);
+  }
+
+  private setPlayerState(state: PlayerFacilityState): void {
+    this.playerFacilityIds.clear();
+    for (const entry of state.placed) this.playerFacilityIds.add(entry.id);
+    this.playerBuild?.setState(state.owned, state.placed.length);
+  }
+
+  /**
+   * main.ts: 상점에서 사거나 가방에서 판 뒤처럼 세이브의 시설이 바뀌었을 때.
+   * 하던 설치/이동/철거는 판으로 돌린다.
+   */
+  setPlayerFacilities(state: PlayerFacilityState): void {
+    if (!this.playerBuild) return;
+    this.applyPlayerFacilities(state);
+    this.renderFacilities();
+    this.settleMons();
+    if (this.playerBuildAction) this.leaveBuildAction();
+  }
+
+  private startBuildAction(action: PlayerBuildAction): void {
+    const panel = this.playerBuild;
+    if (!panel) return;
+    const selection = panel.getSelection();
+    if (action === 'build' && panel.ownedOf(selection.size) <= 0) {
+      panel.setNotice('가방에 이 크기 울타리가 없습니다. 상점 \'시설\' 탭에서 사 주세요.');
+      return;
+    }
+    if (action !== 'build' && this.playerFacilityIds.size === 0) {
+      panel.setNotice('직접 설치한 시설이 없습니다.');
+      return;
+    }
+    this.playerBuildAction = action;
+    this.movingFacilityId = null;
+    this.setBuildMode(action, { ...selection, floor: null });
+    this.refreshBuildBar();
+  }
+
+  /** 하던 일을 그만두고 판으로 돌아간다 (플레이어). 개발 홈은 설치 판을 닫는다. */
+  private leaveBuildAction(): void {
+    if (!this.playerBuild) {
+      this.setBuildOpen(false);
+      return;
+    }
+    // 옮길 시설을 집은 채라면 먼저 내려놓기만 취소한다.
+    if (this.playerBuildAction === 'move' && this.movingFacilityId) {
+      this.movingFacilityId = null;
+      this.refreshBuildBar();
+      this.updateBuildHover();
+      return;
+    }
+    this.playerBuildAction = null;
+    this.movingFacilityId = null;
+    this.setBuildMode('none');
+    this.playerBuild.showPanel();
+  }
+
+  private refreshBuildBar(): void {
+    const panel = this.playerBuild;
+    const action = this.playerBuildAction;
+    if (!panel || !action) return;
+    const back = '우클릭·Esc';
+    if (action === 'build') {
+      const { size } = panel.getSelection();
+      const name = { s: '소형', m: '중형', l: '대형' }[size];
+      panel.showBar(`${name} 울타리 설치 · 빈 땅 클릭 · 남은 ${panel.ownedOf(size)}개 · ${back}`);
+    } else if (action === 'move') {
+      panel.showBar(
+        this.movingFacilityId ? `옮길 자리를 클릭 · 우클릭 = 집기 취소` : `옮길 시설을 클릭 · ${back}`,
+      );
+    } else {
+      panel.showBar(`철거할 시설을 클릭 (가방으로 돌아갑니다) · ${back}`);
+    }
+  }
+
+  private playerPlace(facility: Facility): void {
+    const panel = this.playerBuild;
+    if (!panel || panel.ownedOf(facility.size) <= 0) return;
+    const state = this.onFacilityChange?.({
+      kind: 'place',
+      facility: { id: facility.id, size: facility.size, fence: facility.fence, col: facility.col, row: facility.row },
+    });
+    if (!state) return;
+    this.setPlayerState(state);
+    this.addFacility(facility);
+    // 다 썼으면 판으로 돌아간다.
+    if (panel.ownedOf(facility.size) <= 0) {
+      panel.setNotice('가진 울타리를 모두 설치했습니다.');
+      this.leaveBuildAction();
+      return;
+    }
+    this.refreshBuildBar();
+    this.updateBuildHover();
+  }
+
+  private playerRemove(facility: Facility): void {
+    const state = this.onFacilityChange?.({ kind: 'remove', id: facility.id });
+    if (!state) return;
+    this.setPlayerState(state);
+    this.removeFacility(facility);
+    this.settleMons();
+    if (this.playerFacilityIds.size === 0) {
+      this.leaveBuildAction();
+      return;
+    }
+    this.updateBuildHover();
+  }
+
   /** 설치 판 열기/닫기. 열면 설치 모드, 닫으면 평소로. 포켓몬 목록 판과는 하나만 열린다. */
   private setBuildOpen(open: boolean): void {
+    if (this.playerBuild) {
+      // 플레이어: 판만 열고, 설치/이동/철거는 판에서 고른 뒤에 시작한다.
+      if (open) this.closeInfo();
+      this.playerBuildAction = null;
+      this.movingFacilityId = null;
+      if (open) this.playerBuild.showPanel();
+      else this.playerBuild.hideAll();
+      this.hammerButton?.classList.toggle('is-active', open);
+      this.hammerButton?.setAttribute('aria-expanded', String(open));
+      this.setBuildMode('none');
+      return;
+    }
     if (open && !this.picker.hidden) this.setPickerOpen(false);
     this.buildPanel.el.hidden = !open;
     this.buildButton.setAttribute('aria-expanded', String(open));
@@ -2681,12 +2886,17 @@ export class DevHomeScreen {
   }
 
   private buildCandidate(world: Point): Facility {
-    const selection = this.buildPanel.getSelection();
+    const selection = this.playerBuild ? { ...this.playerBuild.getSelection(), floor: null } : this.buildPanel.getSelection();
     return { id: '', ...selection, ...cellForCenter(world, selection.size) };
   }
 
   private facilityAt(world: Point): Facility | null {
-    return this.facilities.find((f) => contains(facilityRect(f), world)) ?? null;
+    // 플레이어는 자기가 놓은 것만 옮기거나 철거한다.
+    return (
+      this.facilities.find(
+        (f) => (!this.playerBuild || this.playerFacilityIds.has(f.id)) && contains(facilityRect(f), world),
+      ) ?? null
+    );
   }
 
   /** 설치/철거 모드에서 빈 땅을 (드래그 없이) 클릭했을 때 */
@@ -2699,18 +2909,26 @@ export class DevHomeScreen {
         const target = this.facilityAt(world);
         if (target) {
           this.movingFacilityId = target.id;
+          this.refreshBuildBar();
           this.updateBuildHover();
         }
         return;
       }
       const candidate = { ...source, ...cellForCenter(world, source.size) };
       if (!canPlace(candidate, this.facilities.filter((facility) => facility.id !== source.id))) return;
+      if (this.playerBuild) {
+        const state = this.onFacilityChange?.({ kind: 'move', id: source.id, col: candidate.col, row: candidate.row });
+        if (!state) return;
+        this.setPlayerState(state);
+      }
       this.facilities = this.facilities.map((facility) =>
         facility.id === source.id ? { ...facility, col: candidate.col, row: candidate.row } : facility,
       );
       this.movingFacilityId = null;
       this.renderFacilities();
       this.persistStructures();
+      if (this.playerBuild) this.settleMons();
+      this.refreshBuildBar();
       this.updateBuildHover();
       return;
     }
@@ -2718,9 +2936,17 @@ export class DevHomeScreen {
       const candidate = this.buildCandidate(world);
       if (!canPlace(candidate, this.facilities)) return;
       this.seq += 1;
+      if (this.playerBuild) {
+        this.playerPlace({ ...candidate, id: `p-${Date.now().toString(36)}-${this.seq.toString(36)}` });
+        return;
+      }
       this.addFacility({ ...candidate, id: `f-${Date.now().toString(36)}-${this.seq.toString(36)}` });
     } else if (this.buildMode === 'remove') {
       const target = this.facilityAt(world);
+      if (target && this.playerBuild) {
+        this.playerRemove(target);
+        return;
+      }
       if (target) this.removeFacility(target);
     } else if (this.buildMode === 'floor') {
       const target = this.facilityAt(world);
@@ -2731,6 +2957,8 @@ export class DevHomeScreen {
 
   /** 설치한 구조물을 플레이어 목장에도 남는 영구 구조물로 저장한다. */
   private persistStructures(): void {
+    // 플레이어 목장은 개발용 배치(home_layout)를 절대 고치지 않는다 — 플레이어 시설은 세이브(onFacilityChange)로 간다.
+    if (this.player) return;
     this.homeLayout.structures = [...this.facilities];
     saveHomeLayout(this.homeLayout);
   }
@@ -2750,7 +2978,8 @@ export class DevHomeScreen {
     this.persistStructures();
     // 없어진 목장 안에 있던 포켓몬은 그 자리에서 그대로 밖의 포켓몬이 된다.
     for (const motion of this.motions.values()) if (motion.walkHome?.id === facility.id) motion.walkHome = null;
-    this.showUndo(facility);
+    // 플레이어는 철거하면 가방으로 돌아가므로 되돌리기 알림이 없다.
+    if (!this.player) this.showUndo(facility);
   }
 
   /** 놓아 둔 목장의 바닥만 바꾼다 ('없음' 이면 바닥을 걷어 낸다). 울타리·자리·포켓몬은 그대로. */

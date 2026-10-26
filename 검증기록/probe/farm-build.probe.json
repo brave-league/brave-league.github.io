@@ -1,0 +1,123 @@
+{
+  "checks": {
+    "shopFacilityTab": false,
+    "bought": true,
+    "farmKnowsOwned": true,
+    "hammerShown": true,
+    "panelOpens": true,
+    "panelHiddenWhileBuilding": true,
+    "placed": true,
+    "stillBuilding": true,
+    "escBackToPanel": true,
+    "panelHiddenWhileMoving": true,
+    "picked": true,
+    "moved": true,
+    "presetNotPickable": true,
+    "removed": true,
+    "backToPanelWhenNoneLeft": true,
+    "noUndoToast": true,
+    "layoutUntouched": true,
+    "closed": true,
+    "bagFacilityTab": true,
+    "bagNoHold": true,
+    "sold": true,
+    "farmCountAfterSell": true
+  },
+  "info": {
+    "shopItems": [
+      "박스",
+      "가방",
+      "포켓몬 목록",
+      "트레이닝",
+      "순위표",
+      "뉴스",
+      "포켓몬센터",
+      "목장",
+      "알 부화장",
+      "날짜 넘기기",
+      "도구",
+      "사파리존",
+      "아르바이트",
+      "카지노",
+      "탐험",
+      "fence_s",
+      "fence_m",
+      "fence_l"
+    ],
+    "shopPrices": [
+      "1,000G",
+      "3,000G",
+      "5,000G"
+    ],
+    "afterBuy": {
+      "money": 15000,
+      "inv": {
+        "fence_s": 2,
+        "fence_m": 1
+      }
+    },
+    "ownedBadge": "보유 2",
+    "hammerRect": {
+      "x": 16,
+      "y": 588,
+      "width": 56,
+      "height": 56
+    },
+    "barText": "🔨소형 울타리 설치 — 빈 땅을 클릭 (남은 2개) · 우클릭·Esc = 돌아가기돌아가기",
+    "spot": {
+      "p": {
+        "x": 380,
+        "y": 300
+      },
+      "col": 8,
+      "row": 2
+    },
+    "afterPlace": {
+      "placed": [
+        {
+          "id": "p-mvox6vll-2",
+          "size": "s",
+          "fence": "stone",
+          "col": 8,
+          "row": 2
+        }
+      ],
+      "inv": {
+        "fence_s": 1,
+        "fence_m": 1
+      }
+    },
+    "afterMove": [
+      {
+        "id": "p-mvox6vll-2",
+        "size": "s",
+        "fence": "stone",
+        "col": 14,
+        "row": 2
+      }
+    ],
+    "presetCount": 1,
+    "bagItems": [
+      "박스",
+      "가방",
+      "포켓몬 목록",
+      "트레이닝",
+      "순위표",
+      "뉴스",
+      "포켓몬센터",
+      "목장",
+      "알 부화장",
+      "날짜 넘기기",
+      "도구",
+      "사파리존",
+      "아르바이트",
+      "카지노",
+      "탐험",
+      "fence_s",
+      "fence_m"
+    ]
+  },
+  "failed": [
+    "shopFacilityTab"
+  ]
+}

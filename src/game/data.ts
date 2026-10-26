@@ -7,6 +7,7 @@ import { applyDamage } from './damage';
 import { applyAilmentFx } from './ailmentFx';
 import { loadExpData } from './exp';
 import { STATS } from './stats';
+import { FENCE_ITEM_INFO } from '../app/facilityItems';
 
 export interface TypeInfo {
   ko: string;
@@ -23,7 +24,7 @@ export interface ItemInfo {
   ko: string;
   koDesc: string;
   /** held = 일반 도구, berry = 나무열매, megaStone = 메가스톤, egg = 포켓몬 알 */
-  kind: 'held' | 'berry' | 'megaStone' | 'egg' | 'consumable' | 'tm';
+  kind: 'held' | 'berry' | 'megaStone' | 'egg' | 'consumable' | 'tm' | 'facility';
   /** 포켓몬 챔피언스에서 쓸 수 있는 도구인지 */
   champions: boolean;
   /**
@@ -227,6 +228,10 @@ export async function loadGameData(): Promise<void> {
     kind: 'egg',
     champions: false,
   };
+  // 목장 시설 (2026-10-26): 상점 '시설' 탭의 울타리. 가방 '시설' 탭에 들어가고 건축 모드에서 설치한다
+  for (const [id, info] of Object.entries(FENCE_ITEM_INFO)) {
+    DATA.items[id] = { ko: info.ko, koDesc: info.koDesc, kind: 'facility', champions: false };
+  }
   DATA.weights = weights;
   const { types: typeVfx, moves: moveVfx, common, ranges, styles, tuning, dropFrom } = vfx.settings;
   DATA.vfx = { sheets: vfx.sheets, map: { types: typeVfx, moves: moveVfx, common } };

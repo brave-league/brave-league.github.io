@@ -79,6 +79,7 @@ import { evolutionTarget, evolveOwned, setEvolutionPeriod, snoozeNotice } from '
 import { applyActionFatigue, canParticipate, injuryHpScale, injuryStages, participationBlockReason } from './app/fatigue';
 import { battleExpMultiplier, battleFatigueCost, battleGroupUnlocked } from './app/battleUpgrades';
 import { buyInventoryItem, equipInventoryItem, sellInventoryItem, unequipItem } from './app/inventory';
+import { isFacilityItem, moveFence, ownedFences, placedFacilities, placeFence, removeFence } from './app/farmFacilities';
 import { toggleFavorite } from './app/favorites';
 import { setOwnedMoves } from './app/moveEdit';
 import { setOwnedTactics } from './app/tacticsEdit';
@@ -419,6 +420,21 @@ async function main(): Promise<void> {
         rank: nextCareer.player.rank,
         ranchAnimals: nextCareer.ranch?.animals ?? [],
         homeLayout,
+        // 건축 모드(왼쪽 위 망치): 산 울타리 설치·이동·철거 → 세이브 (2026-10-26)
+        playerFacilities: facilityStateOf(nextCareer),
+        onFacilityChange: (change) => {
+          if (!activeCareer || !activeStore) return null;
+          const next =
+            change.kind === 'place'
+              ? placeFence(activeCareer, change.facility)
+              : change.kind === 'remove'
+                ? removeFence(activeCareer, change.id)
+                : moveFence(activeCareer, change.id, change.col, change.row);
+          if (!next) return null;
+          activeCareer = next;
+          void activeStore.save(next).catch((error) => console.warn('시설을 저장하지 못했습니다', error));
+          return facilityStateOf(next);
+        },
         onCollectRanchProduct: async (productId) => {
           if (!activeCareer) return null;
           const next = collectRanchProducts(activeCareer, productId);
@@ -512,6 +528,7 @@ async function main(): Promise<void> {
     if (!created) {
       farm.refreshPartners(partyMons(nextCareer, rosterByKey));
       farm.setHudState(hudStateOf(nextCareer));
+      farm.setPlayerFacilities(facilityStateOf(nextCareer));
     }
     farm.show();
     refreshExplorationLock();
@@ -695,6 +712,11 @@ async function main(): Promise<void> {
     const portrait = career.player.portrait;
     if (portrait) return `${ASSET_BASE}ui/character/${portrait}-portrait.png`;
     return profile?.avatarUrl ?? null;
+  }
+
+  /** 세이브 → 목장 시설 (설치한 울타리 · 가방의 크기별 울타리 수, 2026-10-26) */
+  function facilityStateOf(career: CareerSaveV1) {
+    return { placed: placedFacilities(career), owned: ownedFences(career) };
   }
 
   /** 세이브 → 목장 위 HUD 값 (계절·년차·날·때·등급·돈). 계절 이름·년차는 계절 차례(player.season)에서 나온다. */
@@ -3430,6 +3452,7 @@ async function main(): Promise<void> {
         if (!next) throw new Error('판매할 수 없습니다.');
         activeCareer = next;
         home.setHudState(hudStateOf(next));
+        if (isFacilityItem(id)) home.setPlayerFacilities(facilityStateOf(next));
         await store.save(next);
         return next;
       },
@@ -3483,6 +3506,7 @@ async function main(): Promise<void> {
         if (!next) throw new Error('돈이 부족하거나 판매하지 않는 아이템입니다.');
         activeCareer = next;
         home.setHudState(hudStateOf(next));
+        if (isFacilityItem(id)) home.setPlayerFacilities(facilityStateOf(next));
         await store.save(next);
         return next;
       },

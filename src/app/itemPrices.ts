@@ -1,4 +1,5 @@
 import { ASSET_BASE } from '../assets/roster';
+import { FENCE_PRICES } from './facilityItems';
 
 export type ItemPrices = Record<string, number>;
 
@@ -43,7 +44,7 @@ export const ITEM_GRADES: { id: ItemGrade; ko: string }[] = [
 
 /** 메가스톤은 기본 유니크, 나머지는 일반. */
 export function defaultItemGrade(
-  kind: 'held' | 'berry' | 'megaStone' | 'egg' | 'consumable' | 'tm',
+  kind: 'held' | 'berry' | 'megaStone' | 'egg' | 'consumable' | 'tm' | 'facility',
 ): ItemGrade {
   return kind === 'megaStone' ? 'unique' : 'normal';
 }
@@ -67,16 +68,17 @@ export async function loadItemGrades(): Promise<ItemGrades> {
 export async function loadItemPrices(): Promise<ItemPrices> {
   try {
     const response = await fetch(`${ASSET_BASE}data/item_prices.json?t=${Date.now()}`, { cache: 'no-store' });
-    if (!response.ok) return {};
+    if (!response.ok) return { ...FENCE_PRICES };
     const parsed = (await response.json()) as Partial<ItemPrices>;
-    const prices: ItemPrices = {};
+    // 목장 시설(울타리) 기본 가격 — 파일에 따로 적어 두면 그 값이 먼저다 (2026-10-26)
+    const prices: ItemPrices = { ...FENCE_PRICES };
     for (const [id, value] of Object.entries(parsed)) {
       const price = Number(value);
       if (Number.isFinite(price) && price >= 0 && price <= 10_000_000) prices[id] = Math.round(price);
     }
     return prices;
   } catch {
-    return {};
+    return { ...FENCE_PRICES };
   }
 }
 

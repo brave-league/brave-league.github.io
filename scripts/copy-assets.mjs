@@ -2305,6 +2305,11 @@ copy(
   path.join(SRC, 'ui', 'calander.webp'),
   path.join(OUT, 'ui', 'home', 'calander.webp'),
 );
+// 건축 모드 망치 (홈 왼쪽 아래, 2026-10-26)
+copy(
+  path.join(SRC, 'ui', 'hammer.webp'),
+  path.join(OUT, 'ui', 'home', 'hammer.webp'),
+);
 // 전투 튜토리얼 시험관 캐릭터 (자료/캐릭터, 2026-10-25)
 copy(
   path.join(SRC, '캐릭터', 'elete.webp'),

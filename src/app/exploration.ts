@@ -174,12 +174,14 @@ export function resolveExploration(
     .filter(
       ([id, info]) =>
         id !== 'egg' &&
+        // 목장 시설(울타리)은 탐험 보상이 아니다 (2026-10-26)
+        info.kind !== 'facility' &&
         !isMonsterBallItem(id) &&
         !isExpCandy(id) &&
         (grades[id] ?? (info.kind === 'megaStone' ? 'unique' : 'normal')) === grade,
     )
     .map(([id]) => id);
-  if (candidates.length === 0) candidates = Object.keys(DATA.items).filter((id) => id !== 'egg' && !isMonsterBallItem(id) && !isExpCandy(id));
+  if (candidates.length === 0) candidates = Object.keys(DATA.items).filter((id) => id !== 'egg' && DATA.items[id]?.kind !== 'facility' && !isMonsterBallItem(id) && !isExpCandy(id));
   if (candidates.length === 0) return null;
   const itemId = candidates[Math.min(candidates.length - 1, Math.floor(rng() * candidates.length))];
   const gotEgg = rng() < explorationEggChance(career, state.kind);
