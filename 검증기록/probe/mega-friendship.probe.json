@@ -1,0 +1,19 @@
+{
+  "checks": {
+    "allStonesHaveNote": true,
+    "otherItemsUntouched": true,
+    "battleTextHasNote": true,
+    "canEquipBelow200": true,
+    "noMegaAt199": true,
+    "megaAt200": true,
+    "oldSaveWithoutFriendshipBlocked": true
+  },
+  "info": {
+    "stoneCount": 92,
+    "sample": "리자몽에게 지니게 하면 배틀 중 메가리자몽X로 메가진화할 수 있다. 친밀도 200이상인 포켓몬만 사용할 수 있습니다.",
+    "mega199": null,
+    "mega200": "0006-0001",
+    "megaOldSave": null
+  },
+  "failed": []
+}

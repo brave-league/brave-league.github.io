@@ -151,6 +151,8 @@ interface MoveSettings extends VfxMap {
 }
 
 export const STRUGGLE_ID = 'struggle';
+/** 메가스톤 설명 끝에 붙이는 안내 (2026-10-26) */
+export const MEGA_FRIENDSHIP_NOTE = '친밀도 200이상인 포켓몬만 사용할 수 있습니다.';
 
 export const DATA = {
   moves: {} as Record<string, MoveDef>,
@@ -220,6 +222,11 @@ export async function loadGameData(): Promise<void> {
   for (const [id, item] of Object.entries(DATA.items)) {
     if (item.kind !== 'megaStone' || item.mega) continue;
     item.mega = megaForms[id]?.form?.key ?? null;
+  }
+  // 메가스톤은 지닐 수는 있어도 친밀도 200 이상이어야 메가진화한다 (2026-10-26, 판정은 main.ts megaOf)
+  for (const item of Object.values(DATA.items)) {
+    if (item.kind !== 'megaStone' || (item.koDesc ?? '').includes(MEGA_FRIENDSHIP_NOTE)) continue;
+    item.koDesc = `${(item.koDesc ?? '').trim()} ${MEGA_FRIENDSHIP_NOTE}`.trim();
   }
   // 탐험에서 얻는 알. 상점·도구 데이터에는 없고 가방의 '알' 분류에서만 쓴다.
   DATA.items.egg = {

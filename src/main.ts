@@ -766,7 +766,8 @@ async function main(): Promise<void> {
       build: buildOfOwned(entry, normalized),
       shiny: normalized.shiny,
       gender: normalized.gender,
-      friendship: normalized.friendship,
+      // 친밀도가 없는 옛 세이브 개체도 0으로 보고 메가진화 조건(200 이상)을 건너뛰지 않게 한다
+      friendship: normalized.friendship ?? 0,
       injuryStages: injuryStages(normalized),
       injuryHpScale: injuryHpScale(normalized),
     };
@@ -4502,6 +4503,8 @@ async function main(): Promise<void> {
         camera,
         fx,
         startBattle,
+        /** 메가진화 판정 확인용 (세이브 개체 → 메가 모습, 친밀도 200 미만이면 null) */
+        megaOfOwned: (mon: OwnedPokemon) => megaOf(pickOf(mon), true),
         demo,
         select,
         auth,

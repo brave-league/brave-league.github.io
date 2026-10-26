@@ -26,6 +26,12 @@
 - 코드: `src/app/tutorial.ts`, `src/ui/tutorialDialog.ts`·`.css`(대화창·배너·`tutorial-backdrop`), `src/ui/friendlyScreen.ts`(`tutorial` 옵션), `src/main.ts`(`runTutorial`·`runTutorialBattle`·`tutorialHold`, 맵은 `기본`으로 바꿨다 복원).
 - 검증: `tutorial-intro` 25 · `tutorial-pick` 17 · `tutorial-battle` 22 · `starter-flow` 34(다음으로→튜토리얼 진입·튜토리얼 중 세이브 1마리), `typecheck`·`build`. 캡처 `tutorial-intro.png`·`tutorial-pick.png`·`tutorial-explain.png`·`tutorial-practice.png`·`tutorial-battle.png`·`starter-flow.png`.
 
+## 2026-10-26 메가스톤 친밀도 안내
+
+- 메가스톤 92종의 설명(`koDesc`, 상점·가방·지닌 도구 목록) 끝에 **"친밀도 200이상인 포켓몬만 사용할 수 있습니다."**를 붙였다(`src/game/data.ts` `MEGA_FRIENDSHIP_NOTE`). 배틀 도구 설명(`megaStoneText`)도 같은 문구로 바꿨다.
+- 친밀도와 상관없이 지니게 할 수 있다. 메가진화는 `main.ts megaOf`가 친밀도 200 이상일 때만 허용한다. 친밀도 값이 없는 옛 세이브 개체는 그동안 이 판정을 건너뛰었는데, 이제 `pickOf`가 0으로 넘겨서 막힌다.
+- 검증: `probe/mega-friendship.setup.js` 7개 항목 통과. 199는 메가진화 없음, 200은 메가리자몽X, 친밀도 없음은 막힘을 확인했다. 개발 훅 `__pbl.megaOfOwned`을 추가했다.
+
 ## 2026-10-26 상점 '시설' 탭 · 건축 모드(망치)
 
 - **상점**: `시설` 탭에서 울타리를 판다. 소형 1,000G · 중형 3,000G · 대형 5,000G (`src/app/facilityItems.ts`의 `FENCE_PRICES`, `item_prices.json`에 값이 있으면 그쪽이 우선). 카드에는 등급 대신 `보유 N`. 탐험 보상 후보에서는 뺐다.

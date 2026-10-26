@@ -692,7 +692,7 @@ const MEGA_STONE_ONLY_FORMS: Record<string, string> = {
 /** 메가스톤의 실제 동작 설명 (수치는 STATS, 흐름은 Game.requestMega 를 따른다) */
 function megaStoneText(id: string): string {
   if (megaFormKey(id) === null) {
-    return `지니게 해도 이 게임에는 메가진화하는 모습(스프라이트)이 없어서 효과가 없다. 메가진화하려면 친밀도가 200 이상이어야 한다.`;
+    return `지니게 해도 이 게임에는 메가진화하는 모습(스프라이트)이 없어서 효과가 없다. 친밀도 200이상인 포켓몬만 사용할 수 있습니다.`;
   }
   const only = MEGA_STONE_ONLY_FORMS[id];
   return (
@@ -700,7 +700,7 @@ function megaStoneText(id: string): string {
     '지니게 한 포켓몬이 이 스톤으로 메가진화할 수 있으면, 배틀 중 왼쪽의 메가진화 아이콘으로 ' +
     '한 번 메가진화한다. 모습·타입·종족값·특성이 바뀌고, HP·랭크·상태이상·기술은 그대로 이어진다. ' +
     '한 배틀에서 팀의 한 마리만 메가진화할 수 있고, 스톤은 메가진화한 뒤에도 지니고 있다. ' +
-    '친밀도가 200 이상이어야 메가진화할 수 있다.'
+    '친밀도 200이상인 포켓몬만 사용할 수 있습니다.'
   );
 }
 
