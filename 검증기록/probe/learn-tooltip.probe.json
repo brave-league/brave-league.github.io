@@ -1,0 +1,14 @@
+{
+  "checks": {
+    "replaceListShown": true,
+    "tipShown": true,
+    "tipInside": true,
+    "tipOnTop": true,
+    "tipAboveScene": true,
+    "tipHides": true
+  },
+  "info": {
+    "tip": "불꽃불꽃세례특수위력 40 · 명중 100 · PP 2510% 확률로 상대를 화상 (10초마다 최대 HP 의 1/16 피해, 물리 기술로 주는 피해 절반) 상태로 만든다."
+  },
+  "failed": []
+}

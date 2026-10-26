@@ -8,6 +8,7 @@ import { DATA } from '../game/data';
 import { moveDescription } from '../game/moveText';
 import type { OwnedPokemon } from '../shared/types';
 import { el } from './dom';
+import { attachMoveTooltip } from './moveTooltip';
 import { skyButton, useSkyArt } from './skyDialog';
 import './battleLobby.css';
 
@@ -182,6 +183,8 @@ export class MoveLearnPanel {
       type.style.background = DATA.types[move.type]?.color ?? '#666';
       const label = el('span', 'sky-move-pick-name', move.ko);
       button.append(type, label, el('span', 'sky-move-pick-pp', `PP ${this.mon.pp[index] ?? 0}/${move.pp}`));
+      // 잊을 기술을 고를 때 마우스를 올리면 그 기술 설명 (2026-10-26)
+      attachMoveTooltip(button, id);
       button.addEventListener('click', () => void this.learn(newId, index));
       grid.append(button);
     });
