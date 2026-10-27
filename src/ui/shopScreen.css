@@ -42,3 +42,8 @@
 /* 시설 탭 (2026-10-26): 보유 수 */
 .shop-item-owned { flex: none; padding: 1px 7px; border-radius: 999px; background: #e9f4ff; color: #10308a; font-family: var(--font-ui); font-size: 11px; font-weight: 800; }
 .shop-item.is-facility .shop-item-desc { -webkit-line-clamp: 3; }
+
+/* 가구·바닥 타일 (2026-10-27) */
+.shop-decor-img { max-width: 72px; max-height: 64px; object-fit: contain; image-rendering: pixelated; }
+.shop-decor-swatch { display: block; width: 56px; height: 56px; border-radius: 8px; background-size: 112px 112px; image-rendering: pixelated; }
+.shop-item.is-decor .shop-item-foot { gap: 6px; }

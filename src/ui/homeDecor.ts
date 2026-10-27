@@ -30,15 +30,21 @@ function sizeImage(img: HTMLImageElement, def: FurnitureDef): void {
 export type DecorTool =
   | { kind: 'place'; item: string }
   | { kind: 'remove' }
+  | { kind: 'move' }
   | { kind: 'paint'; theme: string }
-  | { kind: 'erase' };
+  | { kind: 'erase' }
+  | { kind: 'move-floor' };
 
 /** 클릭 한 번이 하려는 일 (main.ts 가 세이브에 반영한다) */
 export type DecorPick =
   | { kind: 'place'; item: string; col: number; row: number }
   | { kind: 'remove'; uid: string }
+  | { kind: 'move'; uid: string; col: number; row: number }
   | { kind: 'paint'; theme: string; col: number; row: number }
-  | { kind: 'erase'; col: number; row: number };
+  | { kind: 'erase'; col: number; row: number }
+  | { kind: 'move-floor'; from: { col: number; row: number }; col: number; row: number }
+  /** 건축 판 [구매]: 가구 id 또는 'floor:<테마>' (지도 클릭이 아니다) */
+  | { kind: 'buy'; key: string; count: number };
 
 export function furnitureUrl(def: FurnitureDef): string {
   return `${ASSET_BASE}ui/furniture/${def.file}`;
@@ -62,6 +68,8 @@ export class HomeDecor {
   readonly layer: HTMLElement;
   private state: DecorState = { owned: {}, placed: [], floors: {} };
   private tool: DecorTool | null = null;
+  /** [이동] 중 집어 든 것 */
+  private holding: { uid: string } | { cell: { col: number; row: number } } | null = null;
   private readonly ghost: HTMLElement;
   private readonly ghostImg: HTMLImageElement;
   private readonly mark: HTMLElement;
@@ -95,12 +103,33 @@ export class HomeDecor {
 
   setTool(tool: DecorTool | null): void {
     this.tool = tool;
+    this.holding = null;
     this.ghost.hidden = true;
     this.mark.hidden = true;
   }
 
   get activeTool(): DecorTool | null {
     return this.tool;
+  }
+
+  /** [이동] 중 무언가를 집어 들었는지 */
+  get isHolding(): boolean {
+    return this.holding !== null;
+  }
+
+  /** 집어 든 것을 내려놓기만 취소한다 (도구는 그대로) */
+  dropHolding(): void {
+    this.holding = null;
+  }
+
+  /** 책상 위에 올린 물건들 (책상을 옮길 때 같이 간다) */
+  private ridersOf(entry: PlacedDecor): string[] {
+    const box = footprint(entry);
+    const def = furnitureDef(entry.item);
+    if (!box || !def || !furnitureSurface(def)) return [];
+    return this.state.placed
+      .filter((other) => other.uid !== entry.uid && furnitureKind(furnitureDef(other.item)!) === 'small' && footprint(other) && inside(footprint(other)!, box))
+      .map((other) => other.uid);
   }
 
   /** 포켓몬이 지나갈 수 없는 곳 (세계 px) */
@@ -199,12 +228,16 @@ export class HomeDecor {
     this.ghost.hidden = true;
     this.mark.hidden = true;
     if (!tool || !world) return;
-    if (tool.kind === 'place') {
-      const def = furnitureDef(tool.item);
+    const held = tool.kind === 'move' && this.holding && 'uid' in this.holding
+      ? this.state.placed.find((entry) => entry.uid === (this.holding as { uid: string }).uid) ?? null
+      : null;
+    if (tool.kind === 'place' || held) {
+      const def = furnitureDef(held ? held.item : (tool as { item: string }).item);
       if (!def) return;
       const { col, row } = gridCellAt(world, def.w, def.h);
       const box = gridCellRect(col, row, def.w, def.h);
-      const ok = placeBlock(this.state, def, col, row, grid) === null;
+      const except = held ? new Set([held.uid, ...this.ridersOf(held)]) : undefined;
+      const ok = placeBlock(this.state, def, col, row, grid, except) === null;
       this.ghost.hidden = false;
       this.ghost.className = `home-decor-ghost ${ok ? 'is-ok' : 'is-bad'}`;
       Object.assign(this.ghost.style, { left: `${box.left}px`, top: `${box.top}px`, width: `${box.right - box.left}px`, height: `${box.bottom - box.top}px` });
@@ -221,7 +254,9 @@ export class HomeDecor {
       this.ghost.dataset.row = String(row);
       return;
     }
-    if (tool.kind === 'paint') {
+    const heldCell = tool.kind === 'move-floor' && this.holding && 'cell' in this.holding ? this.holding.cell : null;
+    if (tool.kind === 'paint' || heldCell) {
+      const theme = heldCell ? this.state.floors[floorKey(heldCell.col, heldCell.row)] : (tool as { theme: string }).theme;
       const { col, row } = gridCellAt(world);
       const box = gridCellRect(col, row);
       this.ghost.hidden = false;
@@ -233,13 +268,13 @@ export class HomeDecor {
       this.ghostImg.style.height = `${GRID}px`;
       this.ghostImg.style.left = '0px';
       this.ghostImg.style.top = '0px';
-      tileStyle(this.ghostImg, tool.theme, col, row);
+      tileStyle(this.ghostImg, theme, col, row);
       return;
     }
-    const target = tool.kind === 'remove' ? this.itemAt(world) : null;
+    const target = tool.kind === 'remove' || tool.kind === 'move' ? this.itemAt(world) : null;
     const box = target
       ? gridCellRect(target.col, target.row, furnitureDef(target.item)!.w, furnitureDef(target.item)!.h)
-      : tool.kind === 'erase' && this.state.floors[floorKey(gridCellAt(world).col, gridCellAt(world).row)]
+      : (tool.kind === 'erase' || tool.kind === 'move-floor') && this.state.floors[floorKey(gridCellAt(world).col, gridCellAt(world).row)]
         ? gridCellRect(gridCellAt(world).col, gridCellAt(world).row)
         : null;
     if (!box) return;
@@ -276,6 +311,23 @@ export class HomeDecor {
     }
     if (tool.kind === 'paint') return { kind: 'paint', theme: tool.theme, ...gridCellAt(world) };
     if (tool.kind === 'erase') return { kind: 'erase', ...gridCellAt(world) };
+    if (tool.kind === 'move-floor') {
+      const cell = gridCellAt(world);
+      if (this.holding && 'cell' in this.holding) return { kind: 'move-floor', from: this.holding.cell, ...cell };
+      if (this.state.floors[floorKey(cell.col, cell.row)]) this.holding = { cell };
+      return null;
+    }
+    if (tool.kind === 'move') {
+      if (this.holding && 'uid' in this.holding) {
+        const entry = this.state.placed.find((other) => other.uid === (this.holding as { uid: string }).uid);
+        const def = entry && furnitureDef(entry.item);
+        if (!entry || !def) return null;
+        return { kind: 'move', uid: entry.uid, ...gridCellAt(world, def.w, def.h) };
+      }
+      const target = this.itemAt(world);
+      if (target) this.holding = { uid: target.uid };
+      return null;
+    }
     const target = this.itemAt(world);
     return target ? { kind: 'remove', uid: target.uid } : null;
   }

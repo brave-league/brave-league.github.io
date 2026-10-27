@@ -140,7 +140,7 @@ import { ensureLeagueSeason, LEAGUE_FINAL_DAY, leagueRoundDays } from './app/lea
 import { rebuildLeagueStandings } from './app/leagueStandings';
 import { simulateCpuDay } from './app/leagueSim';
 import { migrateSeasonLength } from './app/seasonMigration';
-import { awardTrophy, backfillTrophies, decorOf, eraseFloor, paintFloor, placeDecor, removeDecor } from './app/decor';
+import { awardTrophy, backfillTrophies, buyDecor, buyFloorTiles, decorOf, eraseFloor, moveDecor, moveFloor, paintFloor, placeDecor, removeDecor } from './app/decor';
 import { declineLeague, leagueEntryDue, registerLeague, rosterDue, rosterIds } from './app/leagueEntry';
 import { leagueOfRank, playerLeague } from './app/standings';
 import {
@@ -554,15 +554,24 @@ async function main(): Promise<void> {
           if (!activeCareer || !activeStore) return { error: '세이브를 찾지 못했습니다.' };
           const before = activeCareer;
           let next: CareerSaveV1 | null = null;
-          if (pick.kind === 'place' || pick.kind === 'paint') {
+          if (pick.kind === 'remove') next = removeDecor(before, pick.uid);
+          else if (pick.kind === 'erase') next = eraseFloor(before, pick.col, pick.row);
+          else {
             const result =
               pick.kind === 'place'
                 ? placeDecor(before, pick.item, pick.col, pick.row, grid)
-                : paintFloor(before, pick.theme, pick.col, pick.row, grid);
+                : pick.kind === 'paint'
+                  ? paintFloor(before, pick.theme, pick.col, pick.row, grid)
+                  : pick.kind === 'move'
+                    ? moveDecor(before, pick.uid, pick.col, pick.row, grid)
+                    : pick.kind === 'move-floor'
+                      ? moveFloor(before, pick.from, pick.col, pick.row, grid)
+                      : pick.key.startsWith('floor:')
+                        ? buyFloorTiles(before, pick.key.slice(6), pick.count)
+                        : buyDecor(before, pick.key, pick.count);
             if ('error' in result) return result;
             next = result.career;
-          } else if (pick.kind === 'remove') next = removeDecor(before, pick.uid);
-          else next = eraseFloor(before, pick.col, pick.row);
+          }
           if (!next) return { error: '여기에는 없습니다.' };
           activeCareer = next;
           farm?.setHudState(hudStateOf(next));
@@ -627,6 +636,7 @@ async function main(): Promise<void> {
           if (menuId === 'pokemon' && label === '포켓몬 목록') void openPokemonList();
           if (menuId === 'shop' && label === '도구') void openShop('tools');
           if (menuId === 'shop' && label === '시설') void openShop('facility');
+          if (menuId === 'shop' && label === '가구') void openShop('furniture');
           if (menuId === 'outing' && label === '탐험') void openExploration();
           if (menuId === 'training' && label === '트레이닝') void openTraining();
           if (menuId === 'training' && label === '연구소') void openLab();
@@ -682,8 +692,9 @@ async function main(): Promise<void> {
       farm.setHudState(hudStateOf(nextCareer));
       farm.setPlayerFacilities(facilityStateOf(nextCareer));
     }
-    // 바닥 타일·가구 (2026-10-27)
+    // 바닥 타일·가구 · 가축 울타리 재질 (2026-10-27)
     farm.setDecor(decorOf(nextCareer), nextCareer.player.money);
+    farm.setPenFence(nextCareer.ranch?.fence);
     farm.show();
     refreshMenuLocks();
     if (created) warmHomeAssets(nextCareer, rosterByKey);
@@ -4364,7 +4375,7 @@ async function main(): Promise<void> {
   }
 
   /** 상점: 도구(배틀/진화/나무열매/메가스톤) 또는 시설(울타리) 구매. */
-  async function openShop(section: 'tools' | 'facility' = 'tools'): Promise<void> {
+  async function openShop(section: 'tools' | 'facility' | 'furniture' = 'tools'): Promise<void> {
     const current = activeCareer;
     const home = farm;
     const store = activeStore;
@@ -4389,6 +4400,17 @@ async function main(): Promise<void> {
         if (isFacilityItem(id)) home.setPlayerFacilities(facilityStateOf(next));
         await store.save(next);
         return next;
+      },
+      // 가구·바닥 타일 → 건축 모드 보관함 (2026-10-27)
+      onBuyDecor: async (key, count) => {
+        if (!activeCareer) throw new Error('세이브를 찾지 못했습니다.');
+        const result = key.startsWith('floor:') ? buyFloorTiles(activeCareer, key.slice(6), count) : buyDecor(activeCareer, key, count);
+        if ('error' in result) throw new Error(result.error);
+        activeCareer = result.career;
+        home.setHudState(hudStateOf(result.career));
+        home.setDecor(decorOf(result.career), result.career.player.money);
+        await store.save(result.career);
+        return result.career;
       },
       onClose: () => {
         shopScreen = null;
@@ -4538,6 +4560,7 @@ async function main(): Promise<void> {
           activeCareer = next;
           home.setHudState(hudStateOf(next));
           home.setRanchAnimals(next.ranch?.animals ?? []);
+          home.setPenFence(next.ranch?.fence);
           await store.save(next);
         },
         onClose: () => {

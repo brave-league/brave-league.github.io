@@ -149,3 +149,22 @@
 .hatchery-ranch-buy { min-width: 130px; height: 38px; border: 0; border-radius: 999px; background: #2f7b5c; color: #fff; font-family: var(--font-ui); font-size: 17px; font-weight: 800; cursor: pointer; box-shadow: 0 5px 12px rgba(47,123,92,.24); }
 .hatchery-ranch-buy:hover:not(:disabled) { background: #3a9270; }
 .hatchery-ranch-buy:disabled { opacity: .42; cursor: default; box-shadow: none; }
+
+/* 운영 > 목장 [울타리변경] (2026-10-27) */
+.hatchery-fence-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.hatchery-fence {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px;
+  border: 2px solid #e1d3ba;
+  border-radius: 12px;
+  background: #fff;
+  color: #1b2447;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  cursor: pointer;
+}
+.hatchery-fence img { width: 96px; height: 96px; image-rendering: pixelated; }
+.hatchery-fence.is-selected { border-color: #2f7fd8; box-shadow: inset 0 0 0 2px #2f7fd8; }

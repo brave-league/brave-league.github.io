@@ -30,6 +30,7 @@ import {
 } from '../app/ranch';
 import type { CareerSaveV1, RanchAnimalKind } from '../shared/types';
 import { el } from './dom';
+import { FENCE_MATERIALS, fenceUrl } from './homeFacilities';
 import { skyButton, useSkyArt } from './skyDialog';
 import { UpgradePanel } from './upgradePanel';
 import './choiceCards.css';
@@ -55,7 +56,7 @@ interface RanchCardAnim {
 export class HatcheryScreen {
   readonly root: HTMLElement;
   private career: CareerSaveV1;
-  private phase: 'slots' | 'upgrade' = 'slots';
+  private phase: 'slots' | 'upgrade' | 'fence' = 'slots';
   private readonly tab: 'ranch' | 'eggs';
   private upgradeCategory: HatcheryUpgradeId = 'temperature';
   private notice = '';
@@ -98,7 +99,7 @@ export class HatcheryScreen {
     if (event.key !== 'Escape') return;
     event.preventDefault();
     event.stopPropagation();
-    if (this.phase === 'upgrade') {
+    if (this.phase === 'upgrade' || this.phase === 'fence') {
       this.phase = 'slots';
       this.notice = '';
       this.render();
@@ -106,6 +107,42 @@ export class HatcheryScreen {
     }
     this.close();
   };
+
+  /** 가축 대형 울타리 재질 고르기 (12재질) */
+  private fenceView(): HTMLElement {
+    const current = this.career.ranch?.fence ?? 'wood';
+    const grid = el('div', 'hatchery-fence-grid');
+    for (const material of FENCE_MATERIALS) {
+      const button = el('button', `hatchery-fence${material.id === current ? ' is-selected' : ''}`);
+      button.type = 'button';
+      button.dataset.fence = material.id;
+      const img = document.createElement('img');
+      img.src = fenceUrl(material.id, 's');
+      img.alt = '';
+      img.draggable = false;
+      button.append(img, el('span', '', material.ko));
+      button.disabled = this.busy;
+      button.addEventListener('click', () => void this.pickFence(material.id));
+      grid.append(button);
+    }
+    return grid;
+  }
+
+  private async pickFence(id: string): Promise<void> {
+    if (this.busy) return;
+    const ranch = { animals: this.career.ranch?.animals ?? [], ...this.career.ranch, fence: id };
+    const next = { ...this.career, ranch, updatedAt: new Date().toISOString() };
+    this.busy = true;
+    try {
+      await this.options.onSave(next);
+      this.career = next;
+      this.notice = '';
+      this.phase = 'slots';
+    } finally {
+      this.busy = false;
+      this.render();
+    }
+  }
 
   private render(): void {
     if (this.cardRaf) window.cancelAnimationFrame(this.cardRaf);
@@ -117,9 +154,11 @@ export class HatcheryScreen {
     const ranchCount = this.career.ranch?.animals.length ?? 0;
     const pending = readyRanchProducts(this.career).reduce((sum, row) => sum + row.count, 0);
     const title =
-      this.phase === 'upgrade' ? '알 부화장 업그레이드' : this.tab === 'ranch' ? '목장' : '알 부화장';
+      this.phase === 'upgrade' ? '알 부화장 업그레이드' : this.phase === 'fence' ? '울타리 변경' : this.tab === 'ranch' ? '목장' : '알 부화장';
     const sub =
-      this.phase === 'upgrade'
+      this.phase === 'fence'
+        ? '가축을 키우는 대형 울타리의 모양을 고릅니다.'
+        : this.phase === 'upgrade'
         ? `부화 시설을 업그레이드합니다. · 소지금 ${this.career.player.money.toLocaleString('ko-KR')}G`
         : this.tab === 'ranch'
           ? `동물 ${ranchCount}마리 · 생산 대기 ${pending}개 · 보유 알 ${inventoryOf(this.career).egg ?? 0}개`
@@ -130,6 +169,27 @@ export class HatcheryScreen {
       el('p', 'hatchery-sub', sub),
     );
     const actions = el('div', 'hatchery-head-actions');
+    // 목장: 가축 대형 울타리 재질 바꾸기 (2026-10-27, 건축 모드와 무관)
+    if (this.phase === 'slots' && this.tab === 'ranch') {
+      const fence = skyButton('울타리변경');
+      fence.dataset.action = 'ranch-fence-open';
+      fence.addEventListener('click', () => {
+        this.phase = 'fence';
+        this.notice = '';
+        this.render();
+      });
+      actions.append(fence);
+    }
+    if (this.phase === 'fence') {
+      const back = skyButton('돌아가기');
+      back.dataset.action = 'hatchery-back';
+      back.addEventListener('click', () => {
+        this.phase = 'slots';
+        this.notice = '';
+        this.render();
+      });
+      actions.append(back);
+    }
     if (this.phase === 'slots' && this.tab === 'eggs') {
       const up = skyButton('업그레이드');
       up.dataset.action = 'hatchery-upgrade-open';
@@ -156,7 +216,8 @@ export class HatcheryScreen {
     head.append(titles, actions);
 
     const body = el('div', `hatchery-body is-${this.phase}`);
-    if (this.phase === 'slots' && this.tab === 'ranch') body.append(this.ranchView());
+    if (this.phase === 'fence') body.append(this.fenceView());
+    else if (this.phase === 'slots' && this.tab === 'ranch') body.append(this.ranchView());
     else if (this.phase === 'slots') body.append(this.slots());
     else {
       body.append(

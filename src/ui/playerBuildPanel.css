@@ -86,7 +86,9 @@
 .player-build-material span { color: #5b4c37; font-family: var(--font-text); font-size: 10px; white-space: nowrap; }
 .player-build-actions {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* 버튼 수(울타리 3 · 바닥·가구 4)에 맞춰 한 줄로 */
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 8px;
   margin-top: 12px;
 }
@@ -244,3 +246,19 @@
 .player-build-furn img { height: 44px; max-width: 80px; object-fit: contain; image-rendering: pixelated; }
 .player-build-furn-name { max-width: 100%; overflow: hidden; font-size: 11px; white-space: nowrap; text-overflow: ellipsis; }
 .player-build-furn-price { color: #b07a00; font-size: 11px; }
+/* 개수 배지 · 가진 게 없으면 흑백 · [구매] (2026-10-27) */
+.player-build-floor, .player-build-furn { position: relative; }
+.player-build-badge {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  color: #1b2447;
+  font-family: var(--font-ui);
+  font-size: 11px;
+}
+.player-build-floor.is-unowned .player-build-swatch,
+.player-build-furn.is-unowned img { filter: grayscale(1); opacity: 0.55; }
+.player-build-floor.is-unowned .player-build-badge,
+.player-build-furn.is-unowned .player-build-badge { color: #a39a88; }
+.player-build-action.is-buy { border-color: #b07a00; background: #f2c14e; color: #3d2a00; }
+.player-build-action.is-buy:disabled { background: #efe2bf; color: #a39270; }

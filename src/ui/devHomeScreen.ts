@@ -46,6 +46,7 @@ import {
   createFloorPart,
   facilityRect,
   FACILITY_SIZES,
+  FENCE_MATERIALS,
   GRID,
   GRID_COLS,
   GRID_ROWS,
@@ -404,6 +405,8 @@ export class DevHomeScreen {
   private onDecorChange?: (pick: DecorPick, grid: DecorGrid) => { decor: DecorState; money: number } | { error: string };
   /** 바닥 타일·가구 (플레이어 목장만, 2026-10-27) */
   private decorView: HomeDecor | null = null;
+  /** 가축 대형 울타리 재질 (null = 기본) */
+  private penFence: FenceId | null = null;
   private exploringOf?: () => Array<{ owned: OwnedPokemon; daysLeft: number }>;
   private readonly ghost: HTMLElement;
   private readonly ghostFloor: HTMLImageElement;
@@ -2756,6 +2759,7 @@ export class DevHomeScreen {
       onClose: () => this.setBuildOpen(false),
       onBack: () => this.leaveBuildAction(),
       onDecorTool: (tool) => this.startDecorTool(tool),
+      onDecorBuy: (key) => this.decorBuy(key),
     });
     this.playerBuild = panel;
     this.decorView = new HomeDecor(this.world);
@@ -2785,7 +2789,7 @@ export class DevHomeScreen {
 
   /** 세이브의 시설로 지도 위 시설을 다시 짠다: 등급별 기본 울타리 + 플레이어가 놓은 것 */
   private applyPlayerFacilities(state: PlayerFacilityState): void {
-    const presets = this.homeLayout.structures;
+    const presets = this.homeLayout.structures.map((facility) => (this.penFence ? { ...facility, fence: this.penFence } : facility));
     const presetIds = new Set(presets.map((facility) => facility.id));
     const placed: Facility[] = state.placed
       .filter((entry) => !presetIds.has(entry.id))
@@ -2798,6 +2802,19 @@ export class DevHomeScreen {
     this.playerFacilityIds.clear();
     for (const entry of state.placed) this.playerFacilityIds.add(entry.id);
     this.playerBuild?.setState(state.owned, state.placed.length);
+  }
+
+  /** main.ts: 가축 대형 울타리(개발자가 깐 기본 울타리) 재질 — 운영 > 목장 [울타리변경] (2026-10-27) */
+  setPenFence(fence: string | undefined): void {
+    if (!this.playerBuild) return;
+    const presets = new Map(this.homeLayout.structures.map((facility) => [facility.id, facility]));
+    const material = FENCE_MATERIALS.some((m) => m.id === fence) ? (fence as FenceId) : null;
+    this.penFence = material;
+    this.facilities = this.facilities.map((facility) => {
+      const preset = presets.get(facility.id);
+      return preset ? { ...facility, fence: material ?? preset.fence } : facility;
+    });
+    this.renderFacilities();
   }
 
   /** main.ts: 세이브의 꾸미기(바닥·가구·보관함)와 가진 돈 (2026-10-27) */
@@ -2838,26 +2855,50 @@ export class DevHomeScreen {
     const panel = this.playerBuild;
     if (!tool || !panel) return;
     const back = '우클릭·Esc';
+    const holding = this.decorView?.isHolding ?? false;
     const text =
       tool.kind === 'place'
         ? `가구 놓기 · 칸 클릭 · ${back}`
         : tool.kind === 'paint'
-          ? `바닥 깔기 · 칸 클릭 (한 칸 100G) · ${back}`
+          ? `바닥 깔기 · 칸 클릭 · ${back}`
           : tool.kind === 'erase'
-            ? `걷을 바닥 칸 클릭 · ${back}`
-            : `철거할 가구 클릭 (보관함으로) · ${back}`;
+            ? `걷을 바닥 칸 클릭 (보관함으로) · ${back}`
+            : tool.kind === 'move'
+              ? holding ? '옮길 자리를 클릭 · 우클릭 = 집기 취소' : `옮길 가구를 클릭 · ${back}`
+              : tool.kind === 'move-floor'
+                ? holding ? '옮길 칸을 클릭 · 우클릭 = 집기 취소' : `옮길 바닥 타일을 클릭 · ${back}`
+                : `철거할 가구 클릭 (보관함으로) · ${back}`;
     panel.showBar(notice ? `${notice} · ${text}` : text);
+  }
+
+  /** 건축 판 [구매]: 가구 id 또는 'floor:<테마>' 한 개를 보관함으로 */
+  private decorBuy(key: string): void {
+    if (!this.onDecorChange || !this.decorView) return;
+    const result = this.onDecorChange({ kind: 'buy', key, count: 1 }, this.decorGrid());
+    if ('error' in result) {
+      this.playerBuild?.setNotice(result.error);
+      return;
+    }
+    this.decorView.setState(result.decor);
+    this.playerBuild?.setDecor(result.decor, result.money);
   }
 
   private decorClick(world: Point): void {
     const pick = this.decorView?.pick(world);
-    if (!pick || !this.onDecorChange) return;
+    if (!pick) {
+      // [이동]에서 집어 들었을 때
+      this.refreshDecorBar();
+      this.updateBuildHover();
+      return;
+    }
+    if (!this.onDecorChange) return;
     const result = this.onDecorChange(pick, this.decorGrid());
     if ('error' in result) {
       this.refreshDecorBar(result.error);
       return;
     }
     this.decorView!.setState(result.decor);
+    this.decorView!.dropHolding();
     this.playerBuild?.setDecor(result.decor, result.money);
     this.settleMons();
     this.refreshDecorBar();
@@ -2901,6 +2942,12 @@ export class DevHomeScreen {
       return;
     }
     // 바닥·가구 도구를 쓰는 중이면 판으로
+    if (this.decorView?.isHolding) {
+      this.decorView.dropHolding();
+      this.refreshDecorBar();
+      this.updateBuildHover();
+      return;
+    }
     if (this.decorView?.activeTool) {
       this.decorView.setTool(null);
       this.setBuildMode('none');

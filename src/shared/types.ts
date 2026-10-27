@@ -330,6 +330,8 @@ export interface RanchAnimal {
 
 export interface RanchState {
   animals: RanchAnimal[];
+  /** 가축 대형 울타리의 재질 (운영 > 목장 [울타리변경], 2026-10-27). 없으면 기본(나무) */
+  fence?: string;
 }
 
 export interface HatcheryUpgrades {

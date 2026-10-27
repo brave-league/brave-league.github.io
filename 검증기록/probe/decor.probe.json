@@ -1,37 +1,55 @@
 {
   "checks": {
     "trophyOwned": true,
+    "catalog": true,
     "backfill": true,
     "backfillOnce": true,
     "backfillChampion": true,
-    "catalog": true,
     "tabs": true,
-    "trophyTab": true,
-    "deskPlaced": true,
-    "dollOnDesk": true,
+    "unownedGray": true,
+    "placeDisabled": true,
+    "decorButtons": true,
+    "notOwnedBlocked": true,
+    "bought": true,
+    "deskAndDoll": true,
     "chairBlocked": true,
-    "blockNotice": true,
     "chairOnMat": true,
-    "floorPaid": true,
-    "floorRendered": true,
-    "obstacles": true,
+    "moveDeskWithDoll": true,
+    "tileNeedsOwn": true,
+    "tilesLaid": true,
+    "tileMoved": true,
+    "eraseToStorage": true,
     "layers": true,
+    "obstacles": true,
     "trophyPlaced": true,
     "removeDeskWithDoll": true,
-    "reuseOwned": true
+    "shopFurnitureTabs": true,
+    "shopBuyFurniture": true,
+    "shopTiles": true,
+    "shopBuyTiles": true,
+    "fenceButton": true,
+    "fenceGrid": true,
+    "penFence": true
   },
   "info": {
-    "backfill": [
-      "super"
-    ],
-    "bar": "다른 가구와 겹칩니다. · 가구 놓기 · 칸 클릭 · 우클릭·Esc",
-    "obstacles": 2,
-    "z": {
-      "mat": 2,
-      "desk": 730,
-      "doll": 731,
-      "floor": "0"
-    }
+    "buttons": "놓기,이동,철거,구매",
+    "moveBar": "옮길 자리를 클릭 · 우클릭 = 집기 취소",
+    "moved": {
+      "desk": {
+        "uid": "dmvqp6jyw0",
+        "item": "f049",
+        "col": 20,
+        "row": 7
+      },
+      "doll": {
+        "uid": "dmvqp6jyy1",
+        "item": "f101",
+        "col": 21,
+        "row": 8
+      }
+    },
+    "shopTabs": "매트,의자,책상,쿠션,포스터,화분,인형,큰 인형,장식품",
+    "pen": "http://127.0.0.1:5174/assets/ui/home/fence/stone/fence_256.png"
   },
   "failed": []
 }

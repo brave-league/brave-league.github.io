@@ -1,7 +1,7 @@
 // 목장 꾸미기: 바닥 타일 · 가구 · 트로피 (2026-10-27, 자료/계획/가구시스템.txt). 목록은 src/app/furnitureCatalog.ts.
-// - 저장: career.decor = { owned: 보관함(가구 id → 개수), placed: 놓은 가구, floors: 'col,row' → 바닥 테마 }
-// - 바닥 타일: 한 칸에 100G. 같은 칸에 다른 테마를 깔면 바꿔 깔고(100G), 지우면 돌려받지 않는다.
-// - 가구: 보관함에 있으면 그것을 쓰고, 없으면 그 자리에서 산다(값을 낸다). 철거하면 보관함으로 (책상이면 위의 물건도 같이).
+// - 저장: career.decor = { owned: 보관함(가구 id · 'floor:<테마>' → 개수), placed: 놓은 가구, floors: 'col,row' → 바닥 테마 }
+// - 2026-10-27 사용자 지시: 가구·바닥 타일은 사서(상점 > 가구 · 시설, 또는 건축 판 [구매]) 보관함에 두고, 가진 것만 놓는다.
+//   바닥 타일 한 장 100G. 걷거나 철거하면 보관함으로 (책상이면 위의 물건도 같이). 가구·타일 모두 [이동]할 수 있다.
 // - 칸 = 목장 격자(울타리와 같은 96 세계 px). 울타리 띠 위에는 놓을 수 없고, 울타리 안쪽과 바깥에 걸쳐 놓을 수도 없다.
 // - 층 규칙은 furnitureCatalog.ts (매트 · 작은 물건 · 그 밖). 화면이 격자와 울타리 칸을 넘겨 준다 (src/ui/homeDecor.ts).
 import type { CareerSaveV1, DecorState, PlacedDecor } from '../shared/types';
@@ -34,6 +34,8 @@ export function decorOf(career: CareerSaveV1): DecorState {
 }
 
 export const floorKey = (col: number, row: number): string => `${col},${row}`;
+/** 보관함의 바닥 타일 키 */
+export const floorItem = (theme: string): string => `floor:${theme}`;
 
 export function footprint(entry: Pick<PlacedDecor, 'item' | 'col' | 'row'>): CellRect | null {
   const def = furnitureDef(entry.item);
@@ -59,9 +61,10 @@ function regionOf(rect: CellRect, grid: DecorGrid): string | null {
 }
 
 /** 책상 위에 놓인 작은 물건인지 (그 책상을 돌려준다) */
-function deskUnder(state: DecorState, rect: CellRect, except?: string): PlacedDecor | null {
+function deskUnder(state: DecorState, rect: CellRect, except?: string | ReadonlySet<string>): PlacedDecor | null {
+  const skip = (uid: string): boolean => (typeof except === 'string' ? uid === except : Boolean(except?.has(uid)));
   for (const entry of state.placed) {
-    if (entry.uid === except) continue;
+    if (skip(entry.uid)) continue;
     const def = furnitureDef(entry.item);
     const box = footprint(entry);
     if (def && box && furnitureSurface(def) && inside(rect, box)) return entry;
@@ -70,11 +73,19 @@ function deskUnder(state: DecorState, rect: CellRect, except?: string): PlacedDe
 }
 
 /** 이 가구를 (col, row) 에 놓을 수 없는 까닭. 놓을 수 있으면 null */
-export function placeBlock(state: DecorState, def: FurnitureDef, col: number, row: number, grid: DecorGrid, except?: string): string | null {
+export function placeBlock(
+  state: DecorState,
+  def: FurnitureDef,
+  col: number,
+  row: number,
+  grid: DecorGrid,
+  except?: string | ReadonlySet<string>,
+): string | null {
   const rect = { col, row, w: def.w, h: def.h };
   if (!regionOf(rect, grid)) return '울타리에 걸치거나 땅 밖입니다.';
   const kind = furnitureKind(def);
-  const others = state.placed.filter((entry) => entry.uid !== except);
+  const skip = (uid: string): boolean => (typeof except === 'string' ? uid === except : Boolean(except?.has(uid)));
+  const others = state.placed.filter((entry) => !skip(entry.uid));
   const hits = others
     .map((entry) => ({ entry, def: furnitureDef(entry.item), box: footprint(entry) }))
     .filter((hit): hit is { entry: PlacedDecor; def: FurnitureDef; box: CellRect } => Boolean(hit.def && hit.box) && overlaps(rect, hit.box!));
@@ -100,7 +111,30 @@ function withDecor(career: CareerSaveV1, state: DecorState): CareerSaveV1 {
   return withUpdatedAt({ ...career, decor: state });
 }
 
-/** 가구를 놓는다: 보관함에 있으면 그것을, 없으면 산다 */
+/** 가구를 산다 (보관함으로). 트로피처럼 팔지 않는 것은 못 산다 */
+export function buyDecor(career: CareerSaveV1, itemId: string, count = 1): { career: CareerSaveV1 } | { error: string } {
+  const def = furnitureDef(itemId);
+  if (!def || def.price <= 0) return { error: '팔지 않는 물건입니다.' };
+  const n = Math.max(1, Math.floor(count));
+  const cost = def.price * n;
+  if (career.player.money < cost) return { error: `돈이 부족합니다 (${cost.toLocaleString('ko-KR')}G).` };
+  const state = decorOf(career);
+  state.owned[itemId] = (state.owned[itemId] ?? 0) + n;
+  return { career: withDecor({ ...career, player: { ...career.player, money: career.player.money - cost } }, state) };
+}
+
+/** 바닥 타일을 산다 (한 장 100G, 보관함으로) */
+export function buyFloorTiles(career: CareerSaveV1, theme: string, count = 1): { career: CareerSaveV1 } | { error: string } {
+  const n = Math.max(1, Math.floor(count));
+  const cost = FLOOR_TILE_PRICE * n;
+  if (career.player.money < cost) return { error: `돈이 부족합니다 (${cost.toLocaleString('ko-KR')}G).` };
+  const state = decorOf(career);
+  const key = floorItem(theme);
+  state.owned[key] = (state.owned[key] ?? 0) + n;
+  return { career: withDecor({ ...career, player: { ...career.player, money: career.player.money - cost } }, state) };
+}
+
+/** 가구를 놓는다: 보관함에 있는 것만 */
 export function placeDecor(
   career: CareerSaveV1,
   itemId: string,
@@ -111,17 +145,50 @@ export function placeDecor(
   const def = furnitureDef(itemId);
   if (!def) return { error: '없는 가구입니다.' };
   const state = decorOf(career);
+  if ((state.owned[itemId] ?? 0) <= 0) return { error: '보관함에 없습니다. [구매]로 먼저 사 주세요.' };
   const block = placeBlock(state, def, col, row, grid);
   if (block) return { error: block };
-  const owned = state.owned[itemId] ?? 0;
-  let money = career.player.money;
-  if (owned > 0) state.owned[itemId] = owned - 1;
-  else if (def.price <= 0) return { error: '가진 것이 없습니다.' };
-  else if (money < def.price) return { error: `돈이 부족합니다 (${def.price.toLocaleString('ko-KR')}G).` };
-  else money -= def.price;
-  if (state.owned[itemId] === 0) delete state.owned[itemId];
+  state.owned[itemId] -= 1;
+  if (state.owned[itemId] <= 0) delete state.owned[itemId];
   state.placed.push({ uid: newUid(), item: itemId, col, row });
-  return { career: withDecor({ ...career, player: { ...career.player, money } }, state) };
+  return { career: withDecor(career, state) };
+}
+
+/** 책상 위에 올린 물건들 */
+function itemsOnDesk(state: DecorState, desk: PlacedDecor): PlacedDecor[] {
+  const def = furnitureDef(desk.item);
+  const box = footprint(desk);
+  if (!def || !box || !furnitureSurface(def)) return [];
+  return state.placed.filter((entry) => {
+    const other = furnitureDef(entry.item);
+    const rect = footprint(entry);
+    return entry.uid !== desk.uid && other && rect && furnitureKind(other) === 'small' && inside(rect, box);
+  });
+}
+
+/** 가구 옮기기 (책상이면 위의 물건도 같이) */
+export function moveDecor(
+  career: CareerSaveV1,
+  uid: string,
+  col: number,
+  row: number,
+  grid: DecorGrid,
+): { career: CareerSaveV1 } | { error: string } {
+  const state = decorOf(career);
+  const target = state.placed.find((entry) => entry.uid === uid);
+  const def = target && furnitureDef(target.item);
+  if (!target || !def) return { error: '옮길 가구가 없습니다.' };
+  if (target.col === col && target.row === row) return { career };
+  const riders = itemsOnDesk(state, target);
+  const block = placeBlock(state, def, col, row, grid, new Set([uid, ...riders.map((entry) => entry.uid)]));
+  if (block) return { error: block };
+  const dc = col - target.col;
+  const dr = row - target.row;
+  const moving = new Set(riders.map((entry) => entry.uid));
+  state.placed = state.placed.map((entry) =>
+    entry.uid === uid ? { ...entry, col, row } : moving.has(entry.uid) ? { ...entry, col: entry.col + dc, row: entry.row + dr } : entry,
+  );
+  return { career: withDecor(career, state) };
 }
 
 /** 철거: 보관함으로. 책상이면 위에 올린 물건도 같이 */
@@ -146,7 +213,7 @@ export function removeDecor(career: CareerSaveV1, uid: string): CareerSaveV1 | n
   return withDecor(career, state);
 }
 
-/** 바닥 타일 한 칸 깔기 (같은 테마면 그대로) */
+/** 바닥 타일 한 칸 깔기: 보관함의 타일을 쓴다. 다른 테마가 깔려 있으면 그 타일은 보관함으로 */
 export function paintFloor(
   career: CareerSaveV1,
   theme: string,
@@ -158,18 +225,44 @@ export function paintFloor(
   const state = decorOf(career);
   const key = floorKey(col, row);
   if (state.floors[key] === theme) return { career };
-  if (career.player.money < FLOOR_TILE_PRICE) return { error: `돈이 부족합니다 (${FLOOR_TILE_PRICE}G).` };
+  const item = floorItem(theme);
+  if ((state.owned[item] ?? 0) <= 0) return { error: '이 바닥 타일이 보관함에 없습니다. [구매]로 먼저 사 주세요.' };
+  const old = state.floors[key];
+  if (old) state.owned[floorItem(old)] = (state.owned[floorItem(old)] ?? 0) + 1;
+  state.owned[item] -= 1;
+  if (state.owned[item] <= 0) delete state.owned[item];
   state.floors[key] = theme;
-  return { career: withDecor({ ...career, player: { ...career.player, money: career.player.money - FLOOR_TILE_PRICE } }, state) };
+  return { career: withDecor(career, state) };
 }
 
-/** 바닥 타일 걷기 (돌려받지 않는다) */
+/** 바닥 타일 걷기 (보관함으로) */
 export function eraseFloor(career: CareerSaveV1, col: number, row: number): CareerSaveV1 | null {
   const state = decorOf(career);
   const key = floorKey(col, row);
-  if (!state.floors[key]) return null;
+  const theme = state.floors[key];
+  if (!theme) return null;
   delete state.floors[key];
+  state.owned[floorItem(theme)] = (state.owned[floorItem(theme)] ?? 0) + 1;
   return withDecor(career, state);
+}
+
+/** 바닥 타일 옮기기 (빈 칸으로만) */
+export function moveFloor(
+  career: CareerSaveV1,
+  from: { col: number; row: number },
+  col: number,
+  row: number,
+  grid: DecorGrid,
+): { career: CareerSaveV1 } | { error: string } {
+  const state = decorOf(career);
+  const theme = state.floors[floorKey(from.col, from.row)];
+  if (!theme) return { error: '옮길 바닥 타일이 없습니다.' };
+  if (from.col === col && from.row === row) return { career };
+  if (!regionOf({ col, row, w: 1, h: 1 }, grid)) return { error: '울타리 위나 땅 밖에는 깔 수 없습니다.' };
+  if (state.floors[floorKey(col, row)]) return { error: '이미 바닥 타일이 깔린 칸입니다.' };
+  delete state.floors[floorKey(from.col, from.row)];
+  state.floors[floorKey(col, row)] = theme;
+  return { career: withDecor(career, state) };
 }
 
 /** 리그 트로피를 보관함에 (1·2위, 브레이브는 1위만 — 부르는 쪽이 정한다) */
