@@ -225,13 +225,16 @@ export class ConsumablePanel {
 
   private targetList(): HTMLElement {
     const list = el('div', 'consumable-targets');
-    if (this.career.owned.length === 0) {
+    // 박스에 맡긴 포켓몬은 목록에 넣지 않는다 (2026-10-27 사용자 지시)
+    const boxed = new Set(this.career.boxes.flat());
+    const mons = this.career.owned.filter((mon) => !boxed.has(mon.id));
+    if (mons.length === 0) {
       list.append(el('p', 'consumable-empty', '포켓몬이 없습니다.'));
       return list;
     }
     const multi = this.options.itemId !== 'movemc';
     if (multi) list.append(el('p', 'consumable-owned', `가진 개수 ${this.owned}개`));
-    for (const mon of this.career.owned) {
+    for (const mon of mons) {
       const entry = this.options.byKey.get(mon.speciesKey);
       if (!entry) continue;
       const row = el('button', 'consumable-target');

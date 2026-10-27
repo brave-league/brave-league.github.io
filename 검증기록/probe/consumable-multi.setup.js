@@ -1,4 +1,4 @@
-// 가방 튼튼밀크·푹신한털 사용 창: 줄마다 [−] 개수 [+] · [사용] · [최대치까지 사용], 쓴 뒤에도 창 유지·스크롤 유지 (2026-10-27)
+// 가방 튼튼밀크·푹신한털 사용 창 (박스 포켓몬은 목록에서 뺀다): 줄마다 [−] 개수 [+] · [사용] · [최대치까지 사용], 쓴 뒤에도 창 유지·스크롤 유지 (2026-10-27)
 // 실행: PBL_SHOW_LOGIN=1 npx electron scripts/shot-main.cjs 검증기록/probe/consumable-multi.png 1280 720 검증기록/probe/consumable-multi.setup.js 300
 (async () => {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -16,6 +16,10 @@
     const base = c.owned[0];
     // 12마리: 마지막 마리가 피로 50 (밀크 3개면 0), 친밀도 200 (털 3개면 255)
     c.owned = Array.from({ length: 12 }, (_, i) => ({ ...base, id: `${base.id}-${i}`, fatigue: i === 11 ? 50 : 0, friendship: i === 11 ? 200 : 255 }));
+    // 13번째는 박스에 (목록에 안 나와야 한다)
+    c.owned.push({ ...base, id: `${base.id}-boxed`, fatigue: 60, friendship: 0 });
+    c.party = c.owned.slice(0, 12).map((m) => m.id);
+    c.boxes = [[`${base.id}-boxed`]];
     c.inventory = { milk: 10, pluffyfur: 10 };
     c.inventoryOrder = ['milk', 'pluffyfur'];
     const store = new LocalCareerStore(guestDbName());
@@ -36,6 +40,7 @@
     const last = () => [...document.querySelectorAll('.consumable-target.is-multi')].pop();
     const body = () => document.querySelector('.consumable-body');
     checks.rows = document.querySelectorAll('.consumable-target.is-multi').length === 12;
+    checks.boxedHidden = !document.querySelector(`.consumable-target[data-mon="${base.id}-boxed"]`);
     checks.buttons = [...last().querySelectorAll('button')].map((b) => b.textContent).join() === '−,+,사용,최대치까지 사용';
     checks.offRowDisabled = document.querySelector('.consumable-target.is-multi .consumable-use-one').disabled === true;
     body().scrollTop = 99999;

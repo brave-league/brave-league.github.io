@@ -1,6 +1,7 @@
 {
   "checks": {
     "rows": true,
+    "boxedHidden": true,
     "buttons": true,
     "offRowDisabled": true,
     "countClamped": true,
