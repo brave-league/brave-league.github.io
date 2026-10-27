@@ -180,6 +180,35 @@ export function awardTrophy(career: CareerSaveV1, league: LeagueId): CareerSaveV
   return withDecor(career, state);
 }
 
+const TROPHY_BACKFILL_FLAG = 'trophyBackfill:v1';
+const RANK_LEAGUES: Record<string, LeagueId[]> = {
+  슈퍼: ['junior'],
+  하이퍼: ['junior', 'super'],
+  마스터: ['junior', 'super', 'hyper'],
+  브레이브: ['junior', 'super', 'hyper', 'master'],
+  챔피언: ['junior', 'super', 'hyper', 'master', 'brave'],
+};
+
+/**
+ * 트로피 기능 전에 리그를 이기고 올라온 세이브 (2026-10-27, 세이브마다 한 번):
+ * 등급보다 아래 리그는 1·2위로 올라온 것이므로 그 트로피를, 챔피언이면 브레이브 트로피까지 보관함에 넣는다.
+ * 이미 가지고 있거나(보관함·목장) 놓은 트로피는 더 주지 않는다.
+ */
+export function backfillTrophies(career: CareerSaveV1, rank: string): { career: CareerSaveV1; added: LeagueId[] } {
+  if (career.flags[TROPHY_BACKFILL_FLAG]) return { career, added: [] };
+  const state = decorOf(career);
+  const added: LeagueId[] = [];
+  for (const league of RANK_LEAGUES[rank] ?? []) {
+    const id = TROPHY_ID[league];
+    const have = (state.owned[id] ?? 0) + state.placed.filter((entry) => entry.item === id).length;
+    if (have > 0) continue;
+    state.owned[id] = 1;
+    added.push(league);
+  }
+  const flagged = { ...career, flags: { ...career.flags, [TROPHY_BACKFILL_FLAG]: true } };
+  return { career: added.length > 0 ? withDecor(flagged, state) : withUpdatedAt(flagged), added };
+}
+
 /** 포켓몬이 지나갈 수 없는 칸 사각형 (매트·쿠션·책상 위 물건은 빼고) */
 export function decorObstacles(state: DecorState): CellRect[] {
   const out: CellRect[] = [];

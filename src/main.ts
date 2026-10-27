@@ -140,7 +140,7 @@ import { ensureLeagueSeason, LEAGUE_FINAL_DAY, leagueRoundDays } from './app/lea
 import { rebuildLeagueStandings } from './app/leagueStandings';
 import { simulateCpuDay } from './app/leagueSim';
 import { migrateSeasonLength } from './app/seasonMigration';
-import { awardTrophy, decorOf, eraseFloor, paintFloor, placeDecor, removeDecor } from './app/decor';
+import { awardTrophy, backfillTrophies, decorOf, eraseFloor, paintFloor, placeDecor, removeDecor } from './app/decor';
 import { declineLeague, leagueEntryDue, registerLeague, rosterDue, rosterIds } from './app/leagueEntry';
 import { leagueOfRank, playerLeague } from './app/standings';
 import {
@@ -475,6 +475,14 @@ async function main(): Promise<void> {
       if (migrated !== nextCareer) {
         nextCareer = migrated;
         await store.save(nextCareer).catch((error) => console.warn('새 달력으로 옮긴 세이브를 저장하지 못했습니다', error));
+      }
+    }
+    // 트로피 기능 전에 리그를 이기고 올라온 세이브: 등급 아래 리그 트로피를 한 번 넣어 준다 (2026-10-27)
+    {
+      const backfill = backfillTrophies(nextCareer, rankOf(nextCareer.player.rank));
+      if (backfill.career !== nextCareer) {
+        nextCareer = backfill.career;
+        await store.save(nextCareer).catch((error) => console.warn('트로피를 저장하지 못했습니다', error));
       }
     }
     nextCareer = await fixAutoLeagueLosses(nextCareer, store);

@@ -23,6 +23,14 @@
     // 트로피: 주니어 2위 → 받음 · 브레이브 2위 → 규칙상 main 이 주지 않음 (여기선 함수만)
     const withTrophy = decor.awardTrophy(c, 'junior');
     checks.trophyOwned = withTrophy.decor.owned.trophy_junior === 1;
+    // 트로피 기능 전 세이브: 하이퍼 등급 → 주니어·슈퍼 트로피, 이미 가진 주니어는 더 주지 않음, 두 번째는 그대로
+    const hyper = { ...withTrophy, player: { ...withTrophy.player, rank: '하이퍼' } };
+    const back = decor.backfillTrophies(hyper, '하이퍼');
+    info.backfill = back.added;
+    checks.backfill = back.added.join() === 'super' && back.career.decor.owned.trophy_junior === 1 && back.career.decor.owned.trophy_super === 1;
+    checks.backfillOnce = decor.backfillTrophies(back.career, '하이퍼').added.length === 0;
+    const champ = decor.backfillTrophies(c, '챔피언');
+    checks.backfillChampion = champ.added.join() === 'junior,super,hyper,master,brave';
     checks.catalog = cat.FURNITURE.length === 159 && cat.furnitureDef('f049')?.name === '낡은책상' && cat.furnitureDef('f101')?.name === '피카츄인형';
     const store = new LocalCareerStore(guestDbName());
     await store.delete(0).catch(() => {});

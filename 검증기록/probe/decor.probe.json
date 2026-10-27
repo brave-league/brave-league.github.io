@@ -1,6 +1,9 @@
 {
   "checks": {
     "trophyOwned": true,
+    "backfill": true,
+    "backfillOnce": true,
+    "backfillChampion": true,
     "catalog": true,
     "tabs": true,
     "trophyTab": true,
@@ -18,6 +21,9 @@
     "reuseOwned": true
   },
   "info": {
+    "backfill": [
+      "super"
+    ],
     "bar": "다른 가구와 겹칩니다. · 가구 놓기 · 칸 클릭 · 우클릭·Esc",
     "obstacles": 2,
     "z": {
