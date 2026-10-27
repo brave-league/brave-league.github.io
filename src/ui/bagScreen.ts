@@ -176,8 +176,12 @@ export class BagScreen {
     if (this.useItem && isConsumable(this.useItem)) this.root.append(this.usePanel(this.useItem));
   }
 
+  /** 열려 있는 사용 창 (가방을 다시 그려도 같은 창을 붙여, 목록·스크롤이 그대로다 — 2026-10-27) */
+  private consumablePanel: { itemId: string; root: HTMLElement } | null = null;
+
   private usePanel(itemId: ConsumableId): HTMLElement {
-    return new ConsumablePanel({
+    if (this.consumablePanel?.itemId === itemId) return this.consumablePanel.root;
+    const panelRoot = new ConsumablePanel({
       itemId,
       career: this.career,
       byKey: this.options.byKey,
@@ -186,16 +190,25 @@ export class BagScreen {
       onDone: (next, message) => {
         this.career = next;
         this.useItem = null;
+        this.consumablePanel = null;
         this.notice = message;
         this.render();
         // 사용 결과를 팝업으로도 보여 준다 (2026-10-26)
         void alertSky(message, this.root, { icon: itemIconEl(itemId) });
       },
+      // 창을 닫지 않고 쓴 뒤: 가방 개수만 맞춰 두고, 창을 닫을 때 다시 그린다
+      onUsed: (next, message) => {
+        this.career = next;
+        this.notice = message;
+      },
       onClose: () => {
         this.useItem = null;
+        this.consumablePanel = null;
         this.render();
       },
     }).root;
+    this.consumablePanel = { itemId, root: panelRoot };
+    return panelRoot;
   }
 
   private inTab(id: string): boolean {

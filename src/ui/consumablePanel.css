@@ -124,3 +124,38 @@
 }
 .consumable-back:hover, .consumable-cancel:hover { background: #f7eddc; }
 .consumable-close:focus-visible, .consumable-target:focus-visible, .consumable-move:focus-visible, .consumable-current:focus-visible, .consumable-back:focus-visible, .consumable-cancel:focus-visible { outline: 3px solid #ffe680; outline-offset: 2px; }
+
+/* 개수 조절 · [사용] · [최대치까지 사용] (2026-10-27) */
+.consumable-owned { margin: 0 0 6px; color: #6f6047; font-size: 13px; }
+.consumable-target.is-multi { box-sizing: border-box; cursor: default; }
+.consumable-target.is-multi .consumable-target-text { flex: 1 1 auto; }
+.consumable-target.is-multi.is-off { opacity: 0.5; }
+.consumable-use { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.consumable-step {
+  width: 28px;
+  height: 28px;
+  border: 1px solid #c9b48f;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 16px;
+  cursor: pointer;
+}
+.consumable-count { min-width: 22px; text-align: center; font-size: 15px; }
+.consumable-use-one,
+.consumable-use-max {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid #2f7fd8;
+  border-radius: 999px;
+  background: #2f7fd8;
+  color: #fff;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.consumable-use-max { border-color: #b07a00; background: #f2c14e; color: #3d2a00; }
+.consumable-step:disabled,
+.consumable-use-one:disabled,
+.consumable-use-max:disabled { opacity: 0.45; cursor: default; }
+.consumable-foot .consumable-notice { flex: 1 1 auto; align-self: center; margin: 0; }
+.consumable-notice.is-ok { color: #2e7d32; }

@@ -1,0 +1,30 @@
+{
+  "checks": {
+    "rows": true,
+    "buttons": true,
+    "offRowDisabled": true,
+    "countClamped": true,
+    "scrollAfterStep": true,
+    "used2": true,
+    "stillOpen": true,
+    "scrollKept": true,
+    "ownedLine": true,
+    "maxUsed1": true,
+    "maxNowDisabled": true,
+    "bagQty": true,
+    "furMax": true
+  },
+  "info": {
+    "scrolled": 368,
+    "after2": {
+      "fatigue": 10,
+      "milk": 8
+    },
+    "notice": "5피로도 0−1+사용최대치까지 사용파이리 Lv.",
+    "fur": {
+      "friendship": 255,
+      "fur": 7
+    }
+  },
+  "failed": []
+}

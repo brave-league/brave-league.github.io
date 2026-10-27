@@ -1,8 +1,12 @@
 // 가방 소모품 사용 창 (2026-10-24): 튼튼밀크·푹신한털·기술머신·경험사탕(2026-10-26).
 // 대상 선택 → (기술머신이면) 기술 선택 → 4칸이면 교체 기술 선택.
+// 2026-10-27 사용자 지시: 튼튼밀크·푹신한털·경험사탕은 목록 줄마다 [−] 개수 [+] · [사용] · [최대치까지 사용].
+//   쓴 뒤에도 창이 닫히지 않고 목록 스크롤도 그대로다 (결과는 아래 안내 줄에).
 import { itemIconEl } from '../assets/itemIcon';
 import { portraitUrl, type RosterEntry } from '../assets/roster';
 import { atExpCap, EXP_CANDY, isExpCandy, tmMovesFor, type ConsumableId } from '../app/consumables';
+import { FRIENDSHIP_ITEM } from '../app/friendship';
+import { inventoryOf } from '../app/inventory';
 import { DATA } from '../game/data';
 import type { CareerSaveV1, OwnedPokemon } from '../shared/types';
 import { el } from './dom';
@@ -20,6 +24,8 @@ export interface ConsumablePanelOptions {
     replaceIndex: number | null,
   ) => Promise<CareerSaveV1>;
   onDone: (career: CareerSaveV1, message: string) => void;
+  /** 창을 닫지 않고 쓴 뒤 (튼튼밀크·푹신한털·경험사탕) */
+  onUsed?: (career: CareerSaveV1, message: string) => void;
   onClose: () => void;
 }
 
@@ -32,8 +38,13 @@ export class ConsumablePanel {
   private pendingMove: string | null = null;
   private busy = false;
   private notice = '';
+  private noticeOk = false;
+  private career: CareerSaveV1;
+  /** 줄마다 고른 개수 */
+  private counts = new Map<string, number>();
 
   constructor(private readonly options: ConsumablePanelOptions) {
+    this.career = options.career;
     this.root = el('div', 'consumable-overlay');
     this.root.setAttribute('role', 'dialog');
     this.root.setAttribute('aria-modal', 'true');
@@ -84,13 +95,16 @@ export class ConsumablePanel {
     close.addEventListener('click', () => this.close());
     head.append(icon, heading, close);
 
+    // 목록 스크롤을 그대로 둔다 (쓴 뒤 다시 그려도 맨 위로 올라가지 않게)
+    const scroll = this.root.querySelector('.consumable-body')?.scrollTop ?? 0;
     const body = el('div', 'consumable-body');
     if (this.step === 'target') body.append(this.targetList());
     else if (this.step === 'move') body.append(this.moveList());
     else body.append(this.replaceList());
-    if (this.notice) body.append(el('p', 'consumable-notice', this.notice));
 
     const foot = el('footer', 'consumable-foot');
+    // 안내 줄은 아래 고정칸에 (목록을 내려 둔 채로도 결과가 보이게 — 2026-10-27)
+    if (this.notice) foot.append(el('p', `consumable-notice${this.noticeOk ? ' is-ok' : ''}`, this.notice));
     if (this.step !== 'target') {
       const back = el('button', 'consumable-back', this.step === 'replace' ? '기술 다시 고르기' : '대상 다시 고르기');
       back.type = 'button';
@@ -115,6 +129,94 @@ export class ConsumablePanel {
     foot.append(cancel);
     panel.append(head, body, foot);
     this.root.replaceChildren(panel);
+    body.scrollTop = scroll;
+  }
+
+  private get owned(): number {
+    return inventoryOf(this.career)[this.options.itemId] ?? 0;
+  }
+
+  /** 이 포켓몬에게 쓸 수 있는 최대 개수 (가진 개수 안에서) */
+  private maxFor(mon: OwnedPokemon): number {
+    const itemId = this.options.itemId;
+    let need = this.owned;
+    if (itemId === 'milk') need = Math.ceil(Math.max(0, Math.floor(mon.fatigue) || 0) / 20);
+    else if (itemId === 'pluffyfur') need = Math.ceil((255 - Math.max(0, Math.min(255, Math.floor(mon.friendship ?? 0)))) / FRIENDSHIP_ITEM);
+    return Math.max(0, Math.min(this.owned, need));
+  }
+
+  /** 개수 조절 · [사용] · [최대치까지 사용] (밀크·털·사탕) */
+  private useControls(mon: OwnedPokemon, disabled: boolean): HTMLElement {
+    const box = el('div', 'consumable-use');
+    const max = this.maxFor(mon);
+    const count = Math.max(1, Math.min(max || 1, this.counts.get(mon.id) ?? 1));
+    const minus = el('button', 'consumable-step', '−');
+    minus.type = 'button';
+    minus.dataset.step = 'minus';
+    minus.disabled = disabled || this.busy || count <= 1;
+    const value = el('span', 'consumable-count', String(count));
+    const plus = el('button', 'consumable-step', '+');
+    plus.type = 'button';
+    plus.dataset.step = 'plus';
+    plus.disabled = disabled || this.busy || count >= max;
+    const set = (n: number): void => {
+      this.counts.set(mon.id, n);
+      this.render();
+    };
+    minus.addEventListener('click', () => set(count - 1));
+    plus.addEventListener('click', () => set(count + 1));
+    const use = el('button', 'consumable-use-one', '사용');
+    use.type = 'button';
+    use.dataset.action = 'consumable-use';
+    use.disabled = disabled || this.busy || max <= 0;
+    use.addEventListener('click', () => void this.useMany(mon, count));
+    const all = el('button', 'consumable-use-max', '최대치까지 사용');
+    all.type = 'button';
+    all.dataset.action = 'consumable-use-max';
+    all.disabled = disabled || this.busy || max <= 0;
+    all.title = max > 0 ? `${max}개 사용` : '';
+    all.addEventListener('click', () => void this.useMany(mon, max));
+    box.append(minus, value, plus, use, all);
+    return box;
+  }
+
+  /** 같은 포켓몬에게 n 개를 차례로 쓴다 (도중에 더 못 쓰게 되면 거기서 멈춘다) */
+  private async useMany(mon: OwnedPokemon, count: number): Promise<void> {
+    if (this.busy || count <= 0) return;
+    this.busy = true;
+    this.notice = '';
+    this.noticeOk = false;
+    this.render();
+    const itemId = this.options.itemId;
+    const before = this.career.owned.find((entry) => entry.id === mon.id) ?? mon;
+    let used = 0;
+    let error = '';
+    for (let i = 0; i < count; i++) {
+      try {
+        this.career = await this.options.use(itemId, mon.id, null, null);
+        used += 1;
+      } catch (reason) {
+        error = reason instanceof Error ? reason.message : '사용하지 못했습니다.';
+        break;
+      }
+    }
+    this.busy = false;
+    this.counts.delete(mon.id);
+    this.noticeOk = used > 0;
+    const after = this.career.owned.find((entry) => entry.id === mon.id);
+    const name = mon.nickname || this.options.byKey.get(mon.speciesKey)?.ko || '포켓몬';
+    if (used === 0) {
+      this.notice = error || '사용하지 못했습니다.';
+    } else {
+      const n = used > 1 ? ` ${used}개` : '';
+      this.notice = isExpCandy(itemId)
+        ? `${name}: ${candyMessage(`${this.itemName}${n}`, EXP_CANDY[itemId] * used, before, after)}`
+        : itemId === 'milk'
+          ? `${name}에게 튼튼밀크${n}를 사용해 피로도가 ${Math.max(0, Math.floor(before.fatigue) || 0)} → ${Math.max(0, Math.floor(after?.fatigue ?? 0) || 0)} 이 되었습니다.`
+          : `${name}에게 푹신한털${n}을 사용해 친밀도가 ${Math.floor(before.friendship ?? 0)} → ${Math.floor(after?.friendship ?? 0)} 이 되었습니다.`;
+      this.options.onUsed?.(this.career, this.notice);
+    }
+    if (this.root.isConnected) this.render();
   }
 
   private targetEntry(): RosterEntry | undefined {
@@ -123,11 +225,13 @@ export class ConsumablePanel {
 
   private targetList(): HTMLElement {
     const list = el('div', 'consumable-targets');
-    if (this.options.career.owned.length === 0) {
+    if (this.career.owned.length === 0) {
       list.append(el('p', 'consumable-empty', '포켓몬이 없습니다.'));
       return list;
     }
-    for (const mon of this.options.career.owned) {
+    const multi = this.options.itemId !== 'movemc';
+    if (multi) list.append(el('p', 'consumable-owned', `가진 개수 ${this.owned}개`));
+    for (const mon of this.career.owned) {
       const entry = this.options.byKey.get(mon.speciesKey);
       if (!entry) continue;
       const row = el('button', 'consumable-target');
@@ -151,7 +255,7 @@ export class ConsumablePanel {
         text.append(el('span', '', `친밀도 ${friendship}`));
         row.disabled = friendship >= 255;
       } else if (isExpCandy(this.options.itemId)) {
-        const capped = atExpCap(this.options.career, entry, mon);
+        const capped = atExpCap(this.career, entry, mon);
         text.append(el('span', '', capped ? '레벨 제한에 닿음' : '경험치를 받을 수 있음'));
         row.disabled = capped;
       } else {
@@ -160,14 +264,18 @@ export class ConsumablePanel {
         row.disabled = moves.length === 0;
       }
       row.append(img, text);
+      if (multi) {
+        // 줄 전체를 누르는 대신 오른쪽 조절칸으로 쓴다
+        const line = el('div', `consumable-target is-multi${row.disabled ? ' is-off' : ''}`);
+        line.dataset.mon = mon.id;
+        line.append(img, text, this.useControls(mon, row.disabled || this.owned <= 0));
+        list.append(line);
+        continue;
+      }
       row.addEventListener('click', () => {
         this.target = mon;
-        if (this.options.itemId === 'movemc') {
-          this.step = 'move';
-          this.render();
-        } else {
-          void this.use(null);
-        }
+        this.step = 'move';
+        this.render();
       });
       list.append(row);
     }
