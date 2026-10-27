@@ -1,7 +1,7 @@
 // 운영 > 일정 (2026-10-21 사용자 지시): 지금 계절 21일 달력.
 // 7칸 × 3줄, 앞에 1·2·3주차. 칸 오른쪽 위에 작게 월~일. 일요일만 빨강, 일정 칸은 파란 테두리 + 내용, 오늘은 ▶/오늘 표시.
 import { seasonNameOf, weekdayOf, yearOf } from '../app/gameTime';
-import type { ScheduleEvent } from '../app/schedule';
+import { seasonPhase, type ScheduleEvent } from '../app/schedule';
 import type { CareerSaveV1 } from '../shared/types';
 import { el } from './dom';
 import './scheduleScreen.css';
@@ -109,7 +109,11 @@ export class ScheduleScreen {
     const season = seasonNameOf(player.season);
     const head = el('header', 'schedule-head');
     const title = el('div', 'schedule-title-wrap');
-    title.append(el('p', 'schedule-kicker', 'SCHEDULE'), el('h1', 'schedule-title', '일정'));
+    // 맨 위 왼쪽에 크게 프리시즌/정규시즌 (2026-10-27 사용자 지시). 'SCHEDULE · 일정' 은 그 위 한 줄로 작게
+    const phase = seasonPhase(player.season);
+    const phaseEl = el('h1', `schedule-phase ${phase === '프리시즌' ? 'is-pre' : 'is-regular'}`, phase);
+    phaseEl.dataset.seasonPhase = phase;
+    title.append(el('p', 'schedule-kicker', 'SCHEDULE · 일정'), phaseEl);
     const meta = el('div', 'schedule-meta');
     const line = el('p', 'schedule-meta-line');
     line.append(

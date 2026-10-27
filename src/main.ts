@@ -506,6 +506,9 @@ async function main(): Promise<void> {
         // 홈 바로가기: 가방(설정 톱니바퀴 아래) · 일정(HUD 왼쪽)
         onOpenBag: () => void openBag(),
         onOpenSchedule: () => void openSchedule(),
+        // HUD 왼쪽 순위표·뉴스 아이콘 (2026-10-27, 운영 탭에서 옮김)
+        onOpenStandings: () => void openStandings(),
+        onOpenNews: () => void openNewsArchive(),
         onMenuSelect: (menuId, label) => {
           // 일요일에는 배틀과 외출을 열지 않는다 (2026-10-25: 배틀도 잠금)
           // 스토리(튜토리얼 가이드) 중에는 잠그지 않는다 — 일요일에 탐험 튜토리얼이 막히지 않게 (2026-10-26)
@@ -524,8 +527,6 @@ async function main(): Promise<void> {
             return;
           }
           if (menuId === 'battle') void openBattleHub();
-          if (menuId === 'manage' && label === '순위표') void openStandings();
-          if (menuId === 'manage' && label === '뉴스') void openNewsArchive();
           if (menuId === 'manage' && label === '포켓몬센터') void openCenter();
           if (menuId === 'manage' && label === '목장') void openHatchery('ranch');
           if (menuId === 'manage' && label === '알 부화장') void openHatchery('eggs');

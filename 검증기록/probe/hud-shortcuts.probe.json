@@ -1,44 +1,100 @@
 {
   "checks": {
-    "bagExists": true,
-    "calendarExists": true,
-    "bagImage": true,
-    "calendarImage": true,
-    "calendarLabel": true,
-    "bagBelowGear": true,
-    "calendarLeftOfHud": true,
-    "calendarNearTop": true,
-    "noScheduleInManage": true,
+    "threeIcons": true,
+    "order": true,
+    "leftOfHud": true,
+    "onScreen": true,
+    "labels": true,
+    "labelsBelow": true,
+    "thickOutline": true,
+    "imagesLoaded": true,
+    "manageFour": true,
+    "standingsOpens": true,
+    "newsOpens": true,
     "scheduleOpens": true,
-    "scheduleCloses": true,
-    "bagOpens": true,
-    "bagCloses": true
+    "phaseSpring": true,
+    "phaseNoOverlap": true
   },
-  "failed": [],
-  "boxes": {
-    "hud": {
-      "left": 1000.47998046875,
-      "top": 4,
-      "right": 1276,
-      "bottom": 174.24000549316406
+  "info": {
+    "rects": {
+      "news": {
+        "l": 782,
+        "t": 8,
+        "r": 848,
+        "b": 87
+      },
+      "standings": {
+        "l": 854,
+        "t": 8,
+        "r": 920,
+        "b": 87
+      },
+      "calendar": {
+        "l": 926,
+        "t": 8,
+        "r": 992,
+        "b": 87
+      },
+      "hud": {
+        "l": 1000,
+        "t": 4,
+        "r": 1276,
+        "b": 174
+      }
     },
-    "gear": {
-      "left": 10,
-      "top": 8,
-      "right": 64,
-      "bottom": 62
-    },
-    "bag": {
-      "left": 13,
-      "top": 72,
-      "right": 61,
-      "bottom": 120
-    },
-    "calendar": {
-      "left": 932.484375,
-      "top": 10,
-      "right": 992.484375,
-      "bottom": 70
+    "labels": [
+      {
+        "text": "뉴스",
+        "below": true,
+        "stroke": "4px",
+        "loaded": true
+      },
+      {
+        "text": "순위표",
+        "below": true,
+        "stroke": "4px",
+        "loaded": true
+      },
+      {
+        "text": "일정",
+        "below": true,
+        "stroke": "4px",
+        "loaded": true
+      }
+    ],
+    "manageRows": [
+      "포켓몬센터",
+      "목장",
+      "알 부화장",
+      "날짜 넘기기"
+    ],
+    "phase": "프리시즌",
+    "schedRects": {
+      "phase": {
+        "l": 134,
+        "t": 77,
+        "r": 404,
+        "b": 112
+      },
+      "meta": {
+        "l": 553,
+        "t": 40,
+        "r": 727,
+        "b": 149
+      },
+      "exit": {
+        "l": 1106,
+        "t": 40,
+        "r": 1238,
+        "b": 100
+      },
+      "board": {
+        "l": 38,
+        "t": 180,
+        "r": 1242,
+        "b": 636
+      }
     }
-  }
+  },
+  "failed": []
 }

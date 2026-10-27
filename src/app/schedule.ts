@@ -34,6 +34,12 @@ function leagueForRank(rank: string | null | undefined): LeagueId {
   }
 }
 
+/** 계절 구분 (2026-10-27): 친선전이 있는 봄·가을 = 프리시즌, 리그가 열리는 여름·겨울 = 정규시즌 */
+export function seasonPhase(season: number): '프리시즌' | '정규시즌' {
+  const name = seasonNameOf(season);
+  return name === '봄' || name === '가을' ? '프리시즌' : '정규시즌';
+}
+
 export function seasonEvents(career: CareerSaveV1, friendlyPlans: FriendlyWeekPlan[] = []): ScheduleEvent[] {
   const season = seasonNameOf(career.player.season);
   if (season === '봄' || season === '가을') {

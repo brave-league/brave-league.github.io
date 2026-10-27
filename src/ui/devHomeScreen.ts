@@ -268,6 +268,10 @@ export interface DevHomeOptions {
   onOpenBag?: () => void;
   /** player: HUD 왼쪽 일정 아이콘을 눌렀을 때 */
   onOpenSchedule?: () => void;
+  /** player: HUD 왼쪽 순위표 아이콘 (2026-10-27, 운영 탭에서 옮김) */
+  onOpenStandings?: () => void;
+  /** player: HUD 왼쪽 뉴스 아이콘 (2026-10-27, 운영 탭에서 옮김) */
+  onOpenNews?: () => void;
   /** 경기일 낮/황혼에 잠긴 탭을 눌렀을 때 (친선전 안내 팝업) */
   onMenuBlocked?: (menuId: string) => void;
   /** 목장이 다시 보일 때마다 (경기일 버튼·메뉴 잠금 갱신) */
@@ -303,6 +307,10 @@ export interface DevHomeOptions {
    */
   onFacilityChange?: (change: PlayerFacilityChange) => PlayerFacilityState | null;
 }
+
+/** HUD 왼쪽 바로가기 아이콘 칸 폭·사이 (devHomeScreen.css .home-hud-shortcut 과 같게) */
+const HUD_SHORTCUT_W = 66;
+const HUD_SHORTCUT_GAP = 6;
 
 /** 때 → 조명 이름 (CSS 선택자에 한글을 쓰지 않으려고) */
 const PERIOD_LIGHT: Record<PobrePeriod, string> = { 낮: 'day', 황혼: 'dusk', 밤: 'night' };
@@ -423,11 +431,14 @@ export class DevHomeScreen {
   private readonly onMenuSelect?: (menuId: string, label: string) => void;
   private readonly onOpenBag?: () => void;
   private readonly onOpenSchedule?: () => void;
+  private readonly onOpenStandings?: () => void;
+  private readonly onOpenNews?: () => void;
   private readonly onMenuBlocked?: (menuId: string) => void;
   private readonly onShown?: () => void;
   private readonly menu?: HomeMenu;
   /** player: HUD 왼쪽 일정 바로가기 (가방은 CSS 고정 자리) */
-  private hudCalendar: HTMLButtonElement | null = null;
+  /** HUD 왼쪽 바로가기: HUD 쪽부터 일정 · 순위표 · 뉴스 (2026-10-27) */
+  private hudShortcuts: HTMLButtonElement[] = [];
   private matchButton: HTMLButtonElement | null = null;
   private matchLabel: HTMLElement | null = null;
   private matchSub: HTMLElement | null = null;
@@ -491,6 +502,8 @@ export class DevHomeScreen {
     this.onMenuSelect = options.onMenuSelect;
     this.onOpenBag = options.onOpenBag;
     this.onOpenSchedule = options.onOpenSchedule;
+    this.onOpenStandings = options.onOpenStandings;
+    this.onOpenNews = options.onOpenNews;
     this.onMenuBlocked = options.onMenuBlocked;
     this.onShown = options.onShown;
     this.onLearnMoves = options.onLearnMoves;
@@ -632,7 +645,7 @@ export class DevHomeScreen {
     if (!this.player) new PobreHudSettings(hud, this.root);
     // 플레이어 목장: 설정 톱니바퀴 아래 가방, HUD 왼쪽 일정 바로가기.
     // 개발 홈은 커리어 세이브가 없어 열 대상이 없으므로 콜백이 있을 때만 만든다.
-    if (this.player && !this.safari && (this.onOpenBag || this.onOpenSchedule)) {
+    if (this.player && !this.safari && (this.onOpenBag || this.onOpenSchedule || this.onOpenStandings || this.onOpenNews)) {
       this.createHudShortcuts();
     }
     // 플레이어 목장: HUD 는 세이브 값 (첫 시작은 봄 0일 · 낮 · 주니어 · 500G)
@@ -1090,39 +1103,54 @@ export class DevHomeScreen {
       });
       this.root.append(bag);
     }
-    if (this.onOpenSchedule) {
-      const calendar = document.createElement('button');
-      calendar.type = 'button';
-      calendar.className = 'home-hud-calendar';
-      calendar.dataset.homeHudCalendar = '';
-      calendar.setAttribute('aria-label', '일정 열기');
-      const image = document.createElement('img');
-      image.src = `${ASSET_BASE}ui/home/calander.webp`;
-      image.alt = '';
-      image.draggable = false;
-      const label = document.createElement('span');
-      label.className = 'home-hud-calendar-label';
-      label.textContent = '일정';
-      calendar.append(image, label);
-      calendar.addEventListener('pointerdown', (event) => event.stopPropagation());
-      calendar.addEventListener('click', (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        this.onOpenSchedule?.();
-      });
-      this.hudCalendar = calendar;
-      this.root.append(calendar);
+    // HUD 왼쪽 바로가기 (2026-10-27): HUD 쪽부터 일정 · 순위표 · 뉴스. 글자는 그림 바로 밑에 두꺼운 도트 글씨(테두리)로.
+    // 일정의 data-home-hud-calendar 는 스토리 가이드가 가리키므로 그대로 둔다.
+    const shortcuts: Array<[string, string, string, string, (() => void) | undefined]> = [
+      ['calendar', 'calander.webp', '일정', '일정 열기', this.onOpenSchedule],
+      ['standings', 'standings.webp', '순위표', '순위표 열기', this.onOpenStandings],
+      ['news', 'news.webp', '뉴스', '뉴스 열기', this.onOpenNews],
+    ];
+    for (const [kind, image, label, aria, open] of shortcuts) {
+      if (!open) continue;
+      this.hudShortcuts.push(this.hudShortcut(kind, image, label, aria, open));
     }
     this.placeHudCalendar();
   }
 
-  /** HUD 의 자리·배율이 바뀌어도 달력 아이콘이 따라가게 한다 (플레이어 목장은 기본 배치 고정). */
+  /** HUD 왼쪽 바로가기 아이콘 하나 (그림 + 바로 밑 글자) */
+  private hudShortcut(kind: string, image: string, label: string, aria: string, open: () => void): HTMLButtonElement {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = `home-hud-shortcut home-hud-${kind}`;
+    button.dataset[`homeHud${kind[0].toUpperCase()}${kind.slice(1)}`] = '';
+    button.setAttribute('aria-label', aria);
+    const img = document.createElement('img');
+    img.src = `${ASSET_BASE}ui/home/${image}`;
+    img.alt = '';
+    img.draggable = false;
+    const text = document.createElement('span');
+    text.className = 'home-hud-shortcut-label';
+    text.textContent = label;
+    button.append(img, text);
+    // 지도 드래그·포켓몬 클릭으로 번지지 않게 막는다.
+    button.addEventListener('pointerdown', (event) => event.stopPropagation());
+    button.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      open();
+    });
+    this.root.append(button);
+    return button;
+  }
+
+  /** HUD 의 자리·배율이 바뀌어도 바로가기 아이콘이 따라가게 한다: HUD 바로 왼쪽부터 일정 · 순위표 · 뉴스 */
   private placeHudCalendar(): void {
     const { right, top, scale } = this.hud.getLayout();
-    if (this.hudCalendar) {
-      // HUD 왼쪽: HUD 오른쪽 여백 + HUD 폭 + 8px
-      this.hudCalendar.style.right = `${right + POBRE_SIZE.width * scale + 8}px`;
-      this.hudCalendar.style.top = `${top + 6}px`;
+    let edge = right + POBRE_SIZE.width * scale + 8;
+    for (const button of this.hudShortcuts) {
+      button.style.right = `${edge}px`;
+      button.style.top = `${top + 4}px`;
+      edge += HUD_SHORTCUT_W + HUD_SHORTCUT_GAP;
     }
   }
 

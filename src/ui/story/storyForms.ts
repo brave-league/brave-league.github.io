@@ -315,11 +315,13 @@ export const TARGET_PRESETS: { label: string; selector: string }[] = [
     label: `홈 메뉴 · ${label}`,
     selector: `.home-menu-item[data-menu="${['pokemon', 'training', 'manage', 'shop', 'battle', 'outing'][index]}"] > .home-menu-button`,
   })),
-  ...['박스', '가방', '포켓몬 목록', '트레이닝', '순위표', '뉴스', '포켓몬센터', '목장', '알 부화장', '도구', '사파리존', '아르바이트', '카지노', '탐험'].map(
+  ...['박스', '가방', '포켓몬 목록', '트레이닝', '포켓몬센터', '목장', '알 부화장', '도구', '사파리존', '아르바이트', '카지노', '탐험'].map(
     (label) => ({ label: `하위 메뉴 · ${label}`, selector: `.home-menu-row[data-item="${label}"]` }),
   ),
   { label: '목장 · 가방 아이콘', selector: '[data-home-hud-bag]' },
   { label: '목장 · 일정 아이콘', selector: '[data-home-hud-calendar]' },
+  { label: '목장 · 순위표 아이콘', selector: '[data-home-hud-standings]' },
+  { label: '목장 · 뉴스 아이콘', selector: '[data-home-hud-news]' },
   { label: '목장 · 설정 톱니', selector: '[data-home-settings]' },
   { label: '목장 · 밀탱크 말풍선', selector: '.home-ranch-bubbles [data-product="milk"]' },
   { label: '목장 · 메리프 말풍선', selector: '.home-ranch-bubbles [data-product="pluffyfur"]' },

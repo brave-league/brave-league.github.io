@@ -26,6 +26,16 @@
 - 코드: `src/app/tutorial.ts`, `src/ui/tutorialDialog.ts`·`.css`(대화창·배너·`tutorial-backdrop`), `src/ui/friendlyScreen.ts`(`tutorial` 옵션), `src/main.ts`(`runTutorial`·`runTutorialBattle`·`tutorialHold`, 맵은 `기본`으로 바꿨다 복원).
 - 검증: `tutorial-intro` 25 · `tutorial-pick` 17 · `tutorial-battle` 22 · `starter-flow` 34(다음으로→튜토리얼 진입·튜토리얼 중 세이브 1마리), `typecheck`·`build`. 캡처 `tutorial-intro.png`·`tutorial-pick.png`·`tutorial-explain.png`·`tutorial-practice.png`·`tutorial-battle.png`·`starter-flow.png`.
 
+## 2026-10-27 운영 탭 정리 · 일정표 프리시즌/정규시즌
+
+- **운영 탭**: 6칸(그림 최대)이 꽉 차 있었다. 순위표·뉴스를 빼서 **HUD 왼쪽 아이콘**으로 옮겼다. 그림은 `자료/ui/순위표.webp`·`뉴스.webp`(→ `ui/home/standings.webp`·`news.webp`). 이제 운영은 포켓몬센터·목장·알 부화장·날짜 넘기기 4칸이다.
+- **HUD 바로가기**: HUD 바로 왼쪽부터 일정·순위표·뉴스 순이다. 글자는 그림 **바로 밑**에 두꺼운 도트 글씨(흰 글자, 4px 남색 테두리)로 둔다. 그림 칸은 62px로 같게 하고, 달력만 조금 작게(안쪽 여백) 줄여 셋의 크기를 맞췄다. 일정은 스토리 가이드가 가리키는 `data-home-hud-calendar`를 유지하고, 새로 `data-home-hud-standings`·`data-home-hud-news`를 두었다(스토리 생성기 대상 목록에도 추가).
+- **일정표**: 왼쪽 위 `SCHEDULE · 일정` 아래에 크게 **프리시즌**(봄·가을, 초록) / **정규시즌**(여름·겨울, 노랑)을 쓴다(`schedule.ts` `seasonPhase`). 가운데 `N년차 · 계절`·[나가기]·달력과 겹치지 않는다.
+- 검증:
+  - `probe/hud-shortcuts.setup.js` 14개 항목 통과(아이콘 3개 순서·HUD 왼쪽·글자 아래·테두리·그림·운영 4칸·순위표/뉴스/일정 열림·프리시즌·겹침 없음).
+  - 캡처 `hud-shortcuts-farm.png`·`-spring.png`·`-summer.png`.
+  - 다시 돌린 검사: `schedule-no-award` 2·`casino-day-lock` 5 통과.
+
 ## 2026-10-27 예전 리그 세이브: 결승이 일괄적으로 안 뜨고 승점이 어긋남
 
 - **원인 1 (결승)**: 새 리그 시즌을 만들 때(`ensureLeagueSeason`) 경기표·순위표는 새로 만들었지만, **지난 시즌 결승(`league.final`)은 남겨 두었다.** 그래서 20일에 `ensureLeagueFinal`이 "결승이 이미 있다"며 넘어갔다. 리그를 한 번이라도 지난 유저는 다음 리그부터 결승이 생기지 않았다. `probe/stale-final.setup.js`로 재현했다(고치기 전 실패).
