@@ -1,5 +1,6 @@
 // 트레이너 승급 팝업 (2026-10-24): 시상식이 끝난 뒤 홈에서 표시.
 import { sound } from '../app/sound';
+import { RANK_TABLE, rankOf } from '../app/ranks';
 import { el } from './dom';
 import './promotionPopup.css';
 
@@ -73,6 +74,7 @@ export class PromotionPopup {
     if (this.data.champion) {
       body.append(
         el('p', 'promotion-popup-line', `• 포켓몬의 레벨 제한이 Lv.${this.data.levelCap}까지 상승했다!`),
+        el('p', 'promotion-popup-line', `• 사파리존에 Lv.${RANK_TABLE[rankOf(this.data.rank)].safariMax}까지의 포켓몬이 등장한다!`),
         el('p', 'promotion-popup-special', '앞으로도 목표를 향해 달려나가자!'),
       );
     } else {
@@ -80,6 +82,8 @@ export class PromotionPopup {
         el('p', 'promotion-popup-line', `• 포켓몬의 레벨 제한이 Lv.${this.data.levelCap}까지 상승했다!`),
         el('p', 'promotion-popup-line', `• 목장 수용가능 포켓몬이 ${this.data.capacity}마리로 늘어났다!`),
         el('p', 'promotion-popup-line', '• 목장의 땅이 더 커졌다!'),
+        // 사파리 야생 레벨 상한 (2026-10-27)
+        el('p', 'promotion-popup-line', `• 사파리존에 Lv.${RANK_TABLE[rankOf(this.data.rank)].safariMax}까지의 포켓몬이 등장한다!`),
       );
       if (this.data.unlockedGroup) {
         body.append(el('p', 'promotion-popup-line', `• 프리배틀에서 ${this.data.unlockedGroup}배틀이 해금됐다!`));

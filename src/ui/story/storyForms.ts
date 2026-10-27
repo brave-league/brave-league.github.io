@@ -20,6 +20,8 @@ import {
 import { learnableMoveIds } from '../../app/story/storyData';
 import { DAYS_PER_SEASON, DAYS_PER_WEEK } from '../../app/gameTime';
 import { LEAGUE_FINAL_DAY } from '../../app/leagueFixtures';
+import { FURNITURE } from '../../app/furnitureCatalog';
+import { FLOOR_THEMES } from '../homeFacilities';
 import { el } from '../dom';
 import { STORY_EVENTS } from './storyCheck';
 
@@ -1505,8 +1507,11 @@ export function stepForm(step: StoryStep, context: FormContext): HTMLElement {
         option('exp', '경험치'),
         option('friendship', '친밀도'),
         option('fatigue', '피로도 (음수 = 회복)'),
+        option('facility', '시설 (울타리)'),
+        option('furniture', '가구·바닥 타일'),
       ], reward.kind, (value) => {
-        step.reward = { kind: value as typeof reward.kind, amount: value === 'money' ? 1000 : value === 'exp' ? 100 : 1, item: value === 'item' ? 'oranberry' : undefined, mon: value === 'pokemon' ? defaultMon() : undefined };
+        const item = value === 'item' ? 'oranberry' : value === 'facility' ? 'fence_s' : value === 'furniture' ? FURNITURE[0].id : undefined;
+        step.reward = { kind: value as typeof reward.kind, amount: value === 'money' ? 1000 : value === 'exp' ? 100 : 1, item, mon: value === 'pokemon' ? defaultMon() : undefined };
         context.rerender();
       })));
       if (reward.kind === 'item') {
@@ -1515,8 +1520,25 @@ export function stepForm(step: StoryStep, context: FormContext): HTMLElement {
           change();
         })));
       }
+      if (reward.kind === 'facility') {
+        const fences = Object.entries(DATA.items).filter(([, info]) => info.kind === 'facility').map(([id, info]) => option(id, info.ko ?? id));
+        form.append(row('시설', select(fences, reward.item ?? 'fence_s', (value) => {
+          reward.item = value;
+          change();
+        })));
+      }
+      if (reward.kind === 'furniture') {
+        const entries = [
+          ...FURNITURE.map((def) => option(def.id, `${def.category} · ${def.name}`)),
+          ...FLOOR_THEMES.map((theme) => option(`floor:${theme.id}`, `바닥 타일 · ${theme.ko}`)),
+        ];
+        form.append(row('가구·바닥 타일', searchInput(reward.item ?? '', entries, (value) => {
+          reward.item = value;
+          change();
+        }), '건축 모드(망치) 보관함에 들어갑니다'));
+      }
       if (reward.kind !== 'pokemon') {
-        form.append(row(reward.kind === 'item' || reward.kind === 'egg' ? '개수' : '양', numberInput(reward.amount ?? 1, (value) => {
+        form.append(row(reward.kind === 'item' || reward.kind === 'egg' || reward.kind === 'facility' || reward.kind === 'furniture' ? '개수' : '양', numberInput(reward.amount ?? 1, (value) => {
           reward.amount = value ?? 0;
           change();
         })));

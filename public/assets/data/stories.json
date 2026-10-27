@@ -2151,6 +2151,121 @@
           "kind": "end"
         }
       ]
+    },
+    {
+      "id": "story-9",
+      "title": "오로라의 가구선물",
+      "enabled": true,
+      "priority": 0,
+      "repeat": "once",
+      "trigger": {
+        "timing": "home",
+        "ranks": [
+          "슈퍼"
+        ],
+        "phases": [
+          "프리시즌"
+        ],
+        "dayMin": 2,
+        "dayMax": 2,
+        "periods": [
+          "낮"
+        ]
+      },
+      "steps": [
+        {
+          "id": "smvqphzh21",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "",
+          "text": "{플레이어}, 슈퍼 리그로 승급했다며!",
+          "effect": "jump"
+        },
+        {
+          "id": "smvqpk2rf2",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "",
+          "text": "너라면 해낼 줄 알았어."
+        },
+        {
+          "id": "smvqpkeo03",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "",
+          "text": "그래서 이 오로라님이 선물을 하나 준비했단 말씀!"
+        },
+        {
+          "id": "smvqpkwjb4",
+          "kind": "give",
+          "reward": {
+            "kind": "item",
+            "item": "oranberry",
+            "amount": 1
+          },
+          "popup": true
+        }
+      ]
+    },
+    {
+      "id": "story-9-copy",
+      "title": "오로라의 가구선물 (복사)",
+      "enabled": false,
+      "priority": 0,
+      "repeat": "once",
+      "trigger": {
+        "timing": "home",
+        "ranks": [
+          "슈퍼"
+        ],
+        "phases": [
+          "프리시즌"
+        ],
+        "dayMin": 2,
+        "dayMax": 2,
+        "periods": [
+          "낮"
+        ]
+      },
+      "steps": [
+        {
+          "id": "smvqphzh21",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "",
+          "text": "{플레이어}, 안녕!"
+        }
+      ]
+    },
+    {
+      "id": "story-9-copy-copy",
+      "title": "오로라의 가구선물 (복사) (복사)",
+      "enabled": false,
+      "priority": 0,
+      "repeat": "once",
+      "trigger": {
+        "timing": "home",
+        "ranks": [
+          "슈퍼"
+        ],
+        "phases": [
+          "프리시즌"
+        ],
+        "dayMin": 2,
+        "dayMax": 2,
+        "periods": [
+          "낮"
+        ]
+      },
+      "steps": [
+        {
+          "id": "smvqphzh21",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "",
+          "text": "{플레이어}, 안녕!"
+        }
+      ]
     }
   ]
 }

@@ -12,6 +12,9 @@
 import type { RosterEntry } from '../../assets/roster';
 import { itemIconUrl } from '../../assets/itemIcon';
 import { addInventory } from '../../app/inventory';
+import { addDecorOwned } from '../../app/decor';
+import { furnitureDef } from '../../app/furnitureCatalog';
+import { FLOOR_THEMES } from '../homeFacilities';
 import { addCaught } from '../../app/safariCatch';
 import { adjustFriendship } from '../../app/friendship';
 import { applyBattleResult } from '../../app/freeBattle';
@@ -748,6 +751,28 @@ export class StoryRunner {
         this.vars['@item'] = ko;
         icon = id;
         title = this.text(`아이템 '${ko}'(을)를 획득했다!${qty > 1 ? ` ×${qty}` : ''}`);
+        break;
+      }
+      case 'facility': {
+        const id = reward.item || 'fence_s';
+        const qty = Math.max(1, amount || 1);
+        next = addInventory(career, id, qty);
+        const ko = DATA.items[id]?.ko ?? id;
+        this.vars['@item'] = ko;
+        icon = id;
+        title = this.text(`시설 '${ko}'(을)를 획득했다!${qty > 1 ? ` ×${qty}` : ''}`);
+        break;
+      }
+      case 'furniture': {
+        const key = reward.item ?? '';
+        const theme = key.startsWith('floor:') ? FLOOR_THEMES.find((entry) => `floor:${entry.id}` === key) : undefined;
+        const def = furnitureDef(key);
+        if (!def && !theme) throw new Error('줄 가구를 정하지 못했습니다.');
+        const qty = Math.max(1, amount || 1);
+        next = addDecorOwned(career, key, qty);
+        const ko = def ? def.name : `${theme!.ko} 바닥 타일`;
+        this.vars['@item'] = ko;
+        title = this.text(`'${ko}'(을)를 획득했다!${qty > 1 ? ` ×${qty}` : ''} (건축 모드 보관함)`);
         break;
       }
       case 'money':

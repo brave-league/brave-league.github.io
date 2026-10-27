@@ -3021,6 +3021,9 @@ async function main(): Promise<void> {
       if (!farm) return;
       farm.setHudState(hudStateOf(next));
       farm.setRanchAnimals(next.ranch?.animals ?? []);
+      // 스토리 보상 가구·울타리 (2026-10-27)
+      if (before?.decor !== next.decor) farm.setDecor(decorOf(next), next.player.money);
+      if (before?.inventory !== next.inventory) farm.setPlayerFacilities(facilityStateOf(next));
       // 파티가 바뀌었을 때만 다시 세운다 (보상 포켓몬 등)
       const ids = (career: CareerSaveV1 | null) =>
         (career?.party ?? []).map((id) => `${id}:${career?.owned.find((mon) => mon.id === id)?.speciesKey ?? ''}`).join(',');

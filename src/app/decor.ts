@@ -265,6 +265,13 @@ export function moveFloor(
   return { career: withDecor(career, state) };
 }
 
+/** 보관함에 그냥 넣는다 (스토리 보상 등): 가구 id 또는 'floor:<테마>' */
+export function addDecorOwned(career: CareerSaveV1, key: string, count = 1): CareerSaveV1 {
+  const state = decorOf(career);
+  state.owned[key] = (state.owned[key] ?? 0) + Math.max(1, Math.floor(count));
+  return withDecor(career, state);
+}
+
 /** 리그 트로피를 보관함에 (1·2위, 브레이브는 1위만 — 부르는 쪽이 정한다) */
 export function awardTrophy(career: CareerSaveV1, league: LeagueId): CareerSaveV1 {
   const state = decorOf(career);

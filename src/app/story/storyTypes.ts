@@ -123,11 +123,12 @@ export interface StoryRules {
   noSurrender: boolean;
 }
 
-export type StoryRewardKind = 'item' | 'money' | 'pokemon' | 'egg' | 'exp' | 'friendship' | 'fatigue';
+/** facility = 시설(울타리, 가방), furniture = 가구·바닥 타일(건축 모드 보관함) — 2026-10-27 */
+export type StoryRewardKind = 'item' | 'money' | 'pokemon' | 'egg' | 'exp' | 'friendship' | 'fatigue' | 'facility' | 'furniture';
 
 export interface StoryReward {
   kind: StoryRewardKind;
-  /** item: 도구 id 또는 '@스타터타입도구' (스타터 첫 타입의 1.2배 도구) */
+  /** item: 도구 id 또는 '@스타터타입도구' (스타터 첫 타입의 1.2배 도구) · facility: 울타리 아이템 id · furniture: 가구 id 또는 'floor:<테마>' */
   item?: string;
   /** item·money·exp·friendship·fatigue 의 양 (fatigue 는 음수면 회복) */
   amount?: number;

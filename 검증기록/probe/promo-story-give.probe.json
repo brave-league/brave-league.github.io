@@ -1,0 +1,23 @@
+{
+  "checks": {
+    "superSafari": true,
+    "braveSafari": true,
+    "championSafari": true,
+    "addDecorOwned": true,
+    "formKinds": true
+  },
+  "info": {
+    "super": [
+      "• 포켓몬의 레벨 제한이 Lv.30까지 상승했다!",
+      "• 목장 수용가능 포켓몬이 9마리로 늘어났다!",
+      "• 목장의 땅이 더 커졌다!",
+      "• 사파리존에 Lv.20까지의 포켓몬이 등장한다!"
+    ],
+    "runner": "function",
+    "formOptions": [
+      "시설 (울타리)",
+      "가구·바닥 타일"
+    ]
+  },
+  "failed": []
+}
