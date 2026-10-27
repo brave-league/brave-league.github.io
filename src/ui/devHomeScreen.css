@@ -1699,3 +1699,58 @@ body.dev-home-open .select {
     linear-gradient(to bottom, rgba(255, 255, 255, 0.34) 1px, transparent 1px);
   background-size: var(--home-grid-size, 96px) var(--home-grid-size, 96px);
 }
+
+/* 목장 꾸미기 (2026-10-27, src/ui/homeDecor.ts): 쌓임 맥락을 만들지 않아 가구가 포켓몬과 세로 위치로 앞뒤를 다툰다.
+   조명 필터는 층이 아니라 조각마다 건다 (층에 걸면 쌓임 맥락이 생긴다). */
+.home-decor {
+  position: absolute;
+  inset: 0;
+  z-index: auto;
+  pointer-events: none;
+}
+.home-decor-floor,
+.home-decor-item {
+  position: absolute;
+  display: block;
+  max-width: none;
+  image-rendering: pixelated;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  user-select: none;
+  filter: var(--home-light-filter, none);
+}
+.home-decor-floor {
+  z-index: 0;
+}
+.home-decor-ghost {
+  position: absolute;
+  z-index: 100000;
+  pointer-events: none;
+  outline: 4px solid rgba(80, 200, 120, 0.9);
+  background: rgba(80, 200, 120, 0.12);
+}
+.home-decor-ghost.is-bad {
+  outline-color: rgba(230, 70, 60, 0.9);
+  background: rgba(230, 70, 60, 0.15);
+}
+.home-decor-ghost img {
+  position: absolute;
+  max-width: none;
+  image-rendering: pixelated;
+  background-repeat: no-repeat;
+  opacity: 0.85;
+}
+.home-decor-mark {
+  position: absolute;
+  z-index: 100000;
+  pointer-events: none;
+  outline: 4px solid rgba(230, 70, 60, 0.95);
+  background: rgba(230, 70, 60, 0.18);
+}
+/* 바닥·가구를 놓는 동안 포켓몬을 누르지 않는다 (클릭이 칸으로 가게) */
+.dev-home-screen.is-decorating .dev-home-mon {
+  pointer-events: none;
+}
+.dev-home-screen.is-decorating .dev-home-world {
+  cursor: copy;
+}

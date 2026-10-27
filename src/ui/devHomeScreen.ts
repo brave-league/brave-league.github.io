@@ -45,7 +45,10 @@ import {
   createFacilityParts,
   createFloorPart,
   facilityRect,
+  FACILITY_SIZES,
   GRID,
+  GRID_COLS,
+  GRID_ROWS,
   fenceUrl,
   floorUrl,
   homeOf,
@@ -58,9 +61,11 @@ import {
   type FenceId,
 } from './homeFacilities';
 import { SEASON_MAP_IMAGE, seasonMapUrl } from './mapBackground';
+import { HomeDecor, inObstacle, pushOutOfRects, type DecorPick, type DecorTool } from './homeDecor';
+import type { DecorGrid } from '../app/decor';
 import { POBRE_SIZE, PobreHud, type PobreHudState, type PobrePeriod, type PobreSeason } from './pobreHud';
 import { createDevOwned } from '../app/career';
-import type { OwnedPokemon, PlacedFacility, PokemonNoticeKind, RanchAnimal, RanchAnimalKind } from '../shared/types';
+import type { DecorState, OwnedPokemon, PlacedFacility, PokemonNoticeKind, RanchAnimal, RanchAnimalKind } from '../shared/types';
 import { MonInfoPanel } from './monInfoPanel';
 import { PobreHudSettings } from './pobreHudSettings';
 import './devHomeScreen.css';
@@ -308,6 +313,8 @@ export interface DevHomeOptions {
    * 있을 때만 망치가 생긴다.
    */
   onFacilityChange?: (change: PlayerFacilityChange) => PlayerFacilityState | null;
+  /** 목장 꾸미기 (2026-10-27): 바닥·가구 클릭 한 번을 세이브에 반영하고 새 상태(또는 못 한 까닭)를 돌려준다 */
+  onDecorChange?: (pick: DecorPick, grid: DecorGrid) => { decor: DecorState; money: number } | { error: string };
 }
 
 /** HUD 왼쪽 바로가기 아이콘 칸 폭·사이 (devHomeScreen.css .home-hud-shortcut 과 같게) */
@@ -385,7 +392,7 @@ export class DevHomeScreen {
   private readonly buildPanel: HomeBuildPanel;
   private readonly buildButton: HTMLButtonElement;
   /** 'none' = 평소, 'build' = 미리보기를 따라 클릭으로 설치, 'floor' = 클릭한 목장의 바닥 바꾸기, 'remove' = 클릭으로 철거 */
-  private buildMode: 'none' | BuildMode = 'none';
+  private buildMode: 'none' | BuildMode | 'decor' = 'none';
   private movingFacilityId: string | null = null;
   /** 플레이어 건축 모드 (망치) — 플레이어 목장에서 onFacilityChange 가 있을 때만 */
   private playerBuild: PlayerBuildPanel | null = null;
@@ -394,6 +401,9 @@ export class DevHomeScreen {
   /** 플레이어가 놓은 시설 id (등급별로 미리 깔린 울타리는 옮기거나 철거할 수 없다) */
   private readonly playerFacilityIds = new Set<string>();
   private onFacilityChange?: (change: PlayerFacilityChange) => PlayerFacilityState | null;
+  private onDecorChange?: (pick: DecorPick, grid: DecorGrid) => { decor: DecorState; money: number } | { error: string };
+  /** 바닥 타일·가구 (플레이어 목장만, 2026-10-27) */
+  private decorView: HomeDecor | null = null;
   private exploringOf?: () => Array<{ owned: OwnedPokemon; daysLeft: number }>;
   private readonly ghost: HTMLElement;
   private readonly ghostFloor: HTMLImageElement;
@@ -728,6 +738,7 @@ export class DevHomeScreen {
     this.facilities = this.safari ? [] : [...this.homeLayout.structures];
     if (this.player && !this.safari && options.onFacilityChange) {
       this.onFacilityChange = options.onFacilityChange;
+      this.onDecorChange = options.onDecorChange;
       this.createPlayerBuild();
       this.applyPlayerFacilities(options.playerFacilities ?? { placed: [], owned: { s: 0, m: 0, l: 0 } });
     }
@@ -1794,9 +1805,11 @@ export class DevHomeScreen {
         const step = Math.min(distance, (motion.speed * dt) / 1000);
         const wanted = { x: motion.mon.x + (dx / distance) * step, y: motion.mon.y + (dy / distance) * step };
         // 울타리·땅 끝은 벽: 속한 목장 안쪽 / 목장 밖으로 붙잡고, 막혔으면 그 자리에서 쉰다.
-        const next = motion.walkHome
+        let next = motion.walkHome
           ? constrainInside(wanted, motion.walkHome)
           : constrainOutside(wanted, this.facilities, this.layout.field);
+        // 가구는 벽: 들어가려 하면 그 자리에 선다 (2026-10-27)
+        if (this.decorView && inObstacle(next, this.decorView.obstacles())) next = { x: motion.mon.x, y: motion.mon.y };
         motion.mon.x = next.x;
         motion.mon.y = next.y;
         this.placeMonEl(motion.el, next.x, next.y);
@@ -2742,8 +2755,10 @@ export class DevHomeScreen {
       onAction: (action) => this.startBuildAction(action),
       onClose: () => this.setBuildOpen(false),
       onBack: () => this.leaveBuildAction(),
+      onDecorTool: (tool) => this.startDecorTool(tool),
     });
     this.playerBuild = panel;
+    this.decorView = new HomeDecor(this.world);
     const hammer = document.createElement('button');
     hammer.type = 'button';
     hammer.className = 'home-hammer';
@@ -2785,6 +2800,70 @@ export class DevHomeScreen {
     this.playerBuild?.setState(state.owned, state.placed.length);
   }
 
+  /** main.ts: 세이브의 꾸미기(바닥·가구·보관함)와 가진 돈 (2026-10-27) */
+  setDecor(state: DecorState, money: number): void {
+    if (!this.decorView) return;
+    this.decorView.setState(state);
+    this.playerBuild?.setDecor(state, money);
+    this.settleMons();
+  }
+
+  /** 울타리 칸 사각형 (꾸미기 규칙이 쓴다) */
+  private decorGrid(): DecorGrid {
+    return {
+      cols: GRID_COLS,
+      rows: GRID_ROWS,
+      fences: this.facilities.map((f) => ({ col: f.col, row: f.row, w: FACILITY_SIZES[f.size].cells, h: FACILITY_SIZES[f.size].cells })),
+    };
+  }
+
+  /** 울타리를 놓을 수 있는가: 다른 울타리와 겹치지 않고, 바닥 타일·가구를 띠로 덮지 않는다 */
+  private fenceFits(candidate: Pick<Facility, 'size' | 'col' | 'row'>, others: readonly Facility[]): boolean {
+    if (!canPlace(candidate, others)) return false;
+    const cells = FACILITY_SIZES[candidate.size].cells;
+    return !this.decorView?.blocksFence({ col: candidate.col, row: candidate.row, w: cells, h: cells });
+  }
+
+  private startDecorTool(tool: DecorTool): void {
+    if (!this.playerBuild || !this.decorView) return;
+    this.playerBuildAction = null;
+    this.movingFacilityId = null;
+    this.decorView.setTool(tool);
+    this.setBuildMode('decor');
+    this.refreshDecorBar();
+  }
+
+  private refreshDecorBar(notice = ''): void {
+    const tool = this.decorView?.activeTool;
+    const panel = this.playerBuild;
+    if (!tool || !panel) return;
+    const back = '우클릭·Esc';
+    const text =
+      tool.kind === 'place'
+        ? `가구 놓기 · 칸 클릭 · ${back}`
+        : tool.kind === 'paint'
+          ? `바닥 깔기 · 칸 클릭 (한 칸 100G) · ${back}`
+          : tool.kind === 'erase'
+            ? `걷을 바닥 칸 클릭 · ${back}`
+            : `철거할 가구 클릭 (보관함으로) · ${back}`;
+    panel.showBar(notice ? `${notice} · ${text}` : text);
+  }
+
+  private decorClick(world: Point): void {
+    const pick = this.decorView?.pick(world);
+    if (!pick || !this.onDecorChange) return;
+    const result = this.onDecorChange(pick, this.decorGrid());
+    if ('error' in result) {
+      this.refreshDecorBar(result.error);
+      return;
+    }
+    this.decorView!.setState(result.decor);
+    this.playerBuild?.setDecor(result.decor, result.money);
+    this.settleMons();
+    this.refreshDecorBar();
+    this.updateBuildHover();
+  }
+
   /**
    * main.ts: 상점에서 사거나 가방에서 판 뒤처럼 세이브의 시설이 바뀌었을 때.
    * 하던 설치/이동/철거는 판으로 돌린다.
@@ -2819,6 +2898,13 @@ export class DevHomeScreen {
   private leaveBuildAction(): void {
     if (!this.playerBuild) {
       this.setBuildOpen(false);
+      return;
+    }
+    // 바닥·가구 도구를 쓰는 중이면 판으로
+    if (this.decorView?.activeTool) {
+      this.decorView.setTool(null);
+      this.setBuildMode('none');
+      this.playerBuild.showPanel();
       return;
     }
     // 옮길 시설을 집은 채라면 먼저 내려놓기만 취소한다.
@@ -2892,6 +2978,7 @@ export class DevHomeScreen {
       if (open) this.closeInfo();
       this.playerBuildAction = null;
       this.movingFacilityId = null;
+      this.decorView?.setTool(null);
       if (open) this.playerBuild.showPanel();
       else this.playerBuild.hideAll();
       this.hammerButton?.classList.toggle('is-active', open);
@@ -2906,11 +2993,12 @@ export class DevHomeScreen {
     else this.setBuildMode('none');
   }
 
-  private setBuildMode(mode: 'none' | BuildMode, selection?: BuildSelection): void {
+  private setBuildMode(mode: 'none' | BuildMode | 'decor', selection?: BuildSelection): void {
     this.buildMode = mode;
     this.root.classList.toggle('is-building', mode === 'build');
     this.root.classList.toggle('is-removing', mode === 'remove');
     this.root.classList.toggle('is-flooring', mode === 'floor');
+    this.root.classList.toggle('is-decorating', mode === 'decor');
     // 바닥 변경은 노란 강조, 철거는 빨간 강조 (같은 요소)
     this.highlight.classList.toggle('is-floor', mode === 'floor');
     if (mode === 'build' && selection) {
@@ -2928,6 +3016,13 @@ export class DevHomeScreen {
     const pointer = this.lastPointer;
     const world = pointer ? this.camera.screenToWorld(pointer) : null;
     const overUi = pointer ? this.pointerOverUi(pointer) : true;
+    if (this.buildMode === 'decor') {
+      this.ghost.hidden = true;
+      this.highlight.hidden = true;
+      this.decorView?.hover(world && !overUi ? world : null, this.decorGrid());
+      return;
+    }
+    this.decorView?.hover(null, this.decorGrid());
     const moving = this.buildMode === 'move'
       ? this.facilities.find((facility) => facility.id === this.movingFacilityId) ?? null
       : null;
@@ -2945,7 +3040,7 @@ export class DevHomeScreen {
         this.ghostFloor.src = floorUrl(moving.floor, moving.size);
         maskFloorToFence(this.ghostFloor, moving.fence, moving.size);
       }
-      const ok = canPlace(candidate, this.facilities.filter((facility) => facility.id !== moving.id));
+      const ok = this.fenceFits(candidate, this.facilities.filter((facility) => facility.id !== moving.id));
       this.ghost.classList.toggle('is-ok', ok);
       this.ghost.classList.toggle('is-bad', !ok);
       this.ghost.dataset.col = String(candidate.col);
@@ -2958,7 +3053,7 @@ export class DevHomeScreen {
       this.ghost.style.top = `${rect.top}px`;
       this.ghost.style.width = `${rect.right - rect.left}px`;
       this.ghost.style.height = `${rect.bottom - rect.top}px`;
-      const ok = canPlace(candidate, this.facilities);
+      const ok = this.fenceFits(candidate, this.facilities);
       this.ghost.classList.toggle('is-ok', ok);
       this.ghost.classList.toggle('is-bad', !ok);
       this.ghost.dataset.col = String(candidate.col);
@@ -3005,6 +3100,10 @@ export class DevHomeScreen {
   private buildClick(screen: Point): void {
     if (this.pointerOverUi(screen)) return;
     const world = this.camera.screenToWorld(screen);
+    if (this.buildMode === 'decor') {
+      this.decorClick(world);
+      return;
+    }
     if (this.buildMode === 'move') {
       const source = this.facilities.find((facility) => facility.id === this.movingFacilityId);
       if (!source) {
@@ -3017,7 +3116,7 @@ export class DevHomeScreen {
         return;
       }
       const candidate = { ...source, ...cellForCenter(world, source.size) };
-      if (!canPlace(candidate, this.facilities.filter((facility) => facility.id !== source.id))) return;
+      if (!this.fenceFits(candidate, this.facilities.filter((facility) => facility.id !== source.id))) return;
       if (this.playerBuild) {
         const state = this.onFacilityChange?.({ kind: 'move', id: source.id, col: candidate.col, row: candidate.row });
         if (!state) return;
@@ -3036,7 +3135,7 @@ export class DevHomeScreen {
     }
     if (this.buildMode === 'build') {
       const candidate = this.buildCandidate(world);
-      if (!canPlace(candidate, this.facilities)) return;
+      if (!this.fenceFits(candidate, this.facilities)) return;
       this.seq += 1;
       if (this.playerBuild) {
         this.playerPlace({ ...candidate, id: `p-${Date.now().toString(36)}-${this.seq.toString(36)}` });
@@ -3123,8 +3222,11 @@ export class DevHomeScreen {
 
   /** 목장이 새로 생긴 뒤 모든 포켓몬의 자리를 맞춘다 (울타리 위에 있던 포켓몬은 가까운 안/밖으로). */
   private settleMons(): void {
+    const obstacles = this.decorView?.obstacles() ?? [];
     for (const mon of this.mons) {
-      const spot = settle(mon, this.facilities);
+      let spot = settle(mon, this.facilities);
+      // 가구 위에 서 있게 되면 옆으로 비킨다 (2026-10-27)
+      if (obstacles.length > 0 && inObstacle(spot, obstacles)) spot = settle(pushOutOfRects(spot, obstacles, this.layout.field), this.facilities);
       mon.x = spot.x;
       mon.y = spot.y;
       const motion = this.motions.get(mon.id);

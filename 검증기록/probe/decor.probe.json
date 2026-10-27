@@ -1,0 +1,31 @@
+{
+  "checks": {
+    "trophyOwned": true,
+    "catalog": true,
+    "tabs": true,
+    "trophyTab": true,
+    "deskPlaced": true,
+    "dollOnDesk": true,
+    "chairBlocked": true,
+    "blockNotice": true,
+    "chairOnMat": true,
+    "floorPaid": true,
+    "floorRendered": true,
+    "obstacles": true,
+    "layers": true,
+    "trophyPlaced": true,
+    "removeDeskWithDoll": true,
+    "reuseOwned": true
+  },
+  "info": {
+    "bar": "다른 가구와 겹칩니다. · 가구 놓기 · 칸 클릭 · 우클릭·Esc",
+    "obstacles": 2,
+    "z": {
+      "mat": 2,
+      "desk": 730,
+      "doll": 731,
+      "floor": "0"
+    }
+  },
+  "failed": []
+}

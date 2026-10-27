@@ -420,6 +420,8 @@ export interface CareerSaveV1 {
   hatcheryUpgrades?: HatcheryUpgrades;
   /** 스폰서 계약 (2026-10-27, src/app/sponsor.ts). 프리시즌+정규시즌 한 묶음마다 새로 */
   sponsor?: SponsorState;
+  /** 목장 꾸미기: 바닥 타일·가구·트로피 (2026-10-27, src/app/decor.ts) */
+  decor?: DecorState;
   /** 리그 출전 등록·로스터 (2026-10-27, src/app/leagueEntry.ts) */
   leagueEntry?: LeagueEntryState;
   /** 스폰서 업그레이드 (슬롯 확장 0~2) */
@@ -445,6 +447,24 @@ export interface PlacedFacility {
 }
 
 export type ExplorationKind = 'simple' | 'normal' | 'hard';
+
+/** 목장에 놓은 가구 하나 (칸 = 목장 격자, src/app/decor.ts) */
+export interface PlacedDecor {
+  uid: string;
+  /** 가구 id (src/app/furnitureCatalog.ts) */
+  item: string;
+  col: number;
+  row: number;
+}
+
+/** 목장 꾸미기 (2026-10-27) */
+export interface DecorState {
+  /** 보관함: 가구 id → 개수 (철거한 것·트로피) */
+  owned: Record<string, number>;
+  placed: PlacedDecor[];
+  /** 바닥 타일: 'col,row' → 바닥 테마 id */
+  floors: Record<string, string>;
+}
 
 /** 리그 출전 등록 (2026-10-27, src/app/leagueEntry.ts) */
 export interface LeagueEntryState {

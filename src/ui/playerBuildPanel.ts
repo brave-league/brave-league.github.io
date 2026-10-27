@@ -3,7 +3,11 @@
 // - 설치/이동/철거를 고르면 판은 숨고, 땅을 가리지 않게 화면 위쪽에 얇은 띠만 남는다(무엇을 하는 중인지 + [돌아가기]).
 //   우클릭·Esc·[돌아가기] = 판으로 돌아가기. 판에서 Esc·[닫기] = 건축 모드 끝.
 // 지도 위 미리보기·클릭 처리는 devHomeScreen.ts 가 하고, 이 판은 고른 값과 하려는 일만 알려 준다.
-import { FACILITY_SIZE_ORDER, FACILITY_SIZES, FENCE_MATERIALS, fenceUrl, type FacilitySize, type FenceId } from './homeFacilities';
+// 2026-10-27: 탭 [울타리] [바닥] [가구] — 바닥 타일(칸당 100G)·가구(보관함에 없으면 놓을 때 산다, src/app/decor.ts).
+import { FACILITY_SIZE_ORDER, FACILITY_SIZES, FENCE_MATERIALS, FLOOR_THEMES, fenceUrl, type FacilitySize, type FenceId } from './homeFacilities';
+import { FLOOR_TILE_PRICE, FURNITURE, FURNITURE_CATEGORIES, furnitureDef, type FurnitureCategory } from '../app/furnitureCatalog';
+import type { DecorState } from '../shared/types';
+import { floorTilesUrl, furnitureUrl, type DecorTool } from './homeDecor';
 import { el } from './dom';
 import './playerBuildPanel.css';
 
@@ -15,6 +19,7 @@ export interface PlayerBuildSelection {
 }
 
 const ITEM_NAME: Record<FacilitySize, string> = { s: '소형 울타리', m: '중형 울타리', l: '대형 울타리' };
+type BuildTab = 'fence' | 'floor' | 'decor';
 const STORAGE_KEY = 'pbl-player-build-v1';
 
 function loadSelection(): PlayerBuildSelection {
@@ -39,6 +44,12 @@ export class PlayerBuildPanel {
   private selection = loadSelection();
   private notice = '';
   private readonly barText = el('span', 'player-build-bar-text');
+  private tab: BuildTab = 'fence';
+  private decor: DecorState = { owned: {}, placed: [], floors: {} };
+  private money = 0;
+  private floorTheme: string = FLOOR_THEMES[0].id;
+  private category: FurnitureCategory = '매트';
+  private item: string = FURNITURE.find((def) => def.category === '매트')?.id ?? FURNITURE[0].id;
 
   constructor(
     private readonly options: {
@@ -48,6 +59,8 @@ export class PlayerBuildPanel {
       onClose: () => void;
       /** 띠의 [돌아가기] */
       onBack: () => void;
+      /** 바닥·가구 도구를 골랐을 때 (2026-10-27) */
+      onDecorTool?: (tool: DecorTool) => void;
     },
   ) {
     this.el.hidden = true;
@@ -86,6 +99,13 @@ export class PlayerBuildPanel {
   setState(owned: Record<FacilitySize, number>, placedCount: number): void {
     this.owned = { ...owned };
     this.placedCount = placedCount;
+    if (this.open) this.render();
+  }
+
+  /** 꾸미기 상태와 가진 돈 (판에 보관함·값을 보인다) */
+  setDecor(decor: DecorState, money: number): void {
+    this.decor = decor;
+    this.money = money;
     if (this.open) this.render();
   }
 
@@ -132,15 +152,142 @@ export class PlayerBuildPanel {
     this.render();
   }
 
-  private render(): void {
+  private tabs(): HTMLElement {
+    const nav = el('nav', 'player-build-tabs');
+    for (const [id, label] of [['fence', '울타리'], ['floor', '바닥'], ['decor', '가구']] as [BuildTab, string][]) {
+      const button = el('button', `player-build-tab${this.tab === id ? ' is-active' : ''}`, label);
+      button.type = 'button';
+      button.dataset.buildTab = id;
+      button.addEventListener('click', () => {
+        this.tab = id;
+        this.notice = '';
+        this.render();
+      });
+      nav.append(button);
+    }
+    return nav;
+  }
+
+  private head(sub: string): HTMLElement {
     const head = el('header', 'player-build-head');
     const titles = el('div', 'player-build-titles');
-    titles.append(el('h2', 'player-build-title', '건축 모드'), el('p', 'player-build-sub', `설치한 시설 ${this.placedCount}개 · 시설은 상점 > 시설에서 삽니다`));
+    titles.append(el('h2', 'player-build-title', '건축 모드'), el('p', 'player-build-sub', sub));
     const close = el('button', 'player-build-close', '닫기');
     close.type = 'button';
     close.dataset.action = 'build-close';
     close.addEventListener('click', () => this.options.onClose());
     head.append(titles, close);
+    return head;
+  }
+
+  private decorAction(label: string, tool: DecorTool, disabled = false, hint = ''): HTMLButtonElement {
+    const button = el('button', `player-build-action is-${tool.kind === 'place' || tool.kind === 'paint' ? 'build' : 'remove'}`, label);
+    button.type = 'button';
+    button.dataset.decorAction = tool.kind;
+    button.disabled = disabled;
+    if (hint) button.title = hint;
+    button.addEventListener('click', () => this.options.onDecorTool?.(tool));
+    return button;
+  }
+
+  private renderFloor(): void {
+    const grid = el('div', 'player-build-floors');
+    for (const theme of FLOOR_THEMES) {
+      const button = el('button', `player-build-floor${this.floorTheme === theme.id ? ' is-selected' : ''}`);
+      button.type = 'button';
+      button.dataset.floorTheme = theme.id;
+      const swatch = el('span', 'player-build-swatch');
+      swatch.style.backgroundImage = `url("${floorTilesUrl(theme.id)}")`;
+      button.append(swatch, el('span', '', theme.ko));
+      button.addEventListener('click', () => {
+        this.floorTheme = theme.id;
+        this.notice = '';
+        this.render();
+      });
+      grid.append(button);
+    }
+    const actions = el('div', 'player-build-actions');
+    const laid = Object.keys(this.decor.floors).length;
+    actions.append(
+      this.decorAction('깔기', { kind: 'paint', theme: this.floorTheme }, this.money < FLOOR_TILE_PRICE, `한 칸 ${FLOOR_TILE_PRICE}G`),
+      this.decorAction('걷기', { kind: 'erase' }, laid === 0, '걷은 바닥은 돌려받지 않습니다'),
+    );
+    const body: HTMLElement[] = [
+      this.head(`깔린 바닥 ${laid}칸 · 한 칸 ${FLOOR_TILE_PRICE}G · 가진 돈 ${this.money.toLocaleString('ko-KR')}G`),
+      this.tabs(),
+      el('p', 'player-build-label', '바닥 무늬 (포켓몬 한 칸 크기, 울타리 안 빈 곳에도 깔 수 있습니다)'),
+      grid,
+      actions,
+    ];
+    if (this.notice) body.push(el('p', 'player-build-notice', this.notice));
+    this.el.replaceChildren(...body);
+  }
+
+  private renderDecor(): void {
+    const owned = this.decor.owned;
+    const chips = el('div', 'player-build-cats');
+    for (const category of FURNITURE_CATEGORIES) {
+      const count = FURNITURE.filter((def) => def.category === category && (def.price > 0 || (owned[def.id] ?? 0) > 0)).length;
+      if (category === '트로피' && count === 0) continue;
+      const chip = el('button', `player-build-cat${this.category === category ? ' is-active' : ''}`, category);
+      chip.type = 'button';
+      chip.dataset.category = category;
+      chip.addEventListener('click', () => {
+        this.category = category;
+        const first = FURNITURE.find((def) => def.category === category && (def.price > 0 || (owned[def.id] ?? 0) > 0));
+        if (first) this.item = first.id;
+        this.notice = '';
+        this.render();
+      });
+      chips.append(chip);
+    }
+    const grid = el('div', 'player-build-furniture');
+    for (const def of FURNITURE) {
+      if (def.category !== this.category) continue;
+      const have = owned[def.id] ?? 0;
+      if (def.price <= 0 && have <= 0) continue;
+      const card = el('button', `player-build-furn${this.item === def.id ? ' is-selected' : ''}`);
+      card.type = 'button';
+      card.dataset.item = def.id;
+      card.title = def.name;
+      const img = document.createElement('img');
+      img.src = furnitureUrl(def);
+      img.alt = '';
+      img.loading = 'lazy';
+      img.draggable = false;
+      card.append(img, el('span', 'player-build-furn-name', def.name), el('span', 'player-build-furn-price', have > 0 ? `보관 ${have}` : `${def.price.toLocaleString('ko-KR')}G`));
+      card.addEventListener('click', () => {
+        this.item = def.id;
+        this.notice = '';
+        this.render();
+      });
+      grid.append(card);
+    }
+    const def = furnitureDef(this.item);
+    const have = def ? owned[def.id] ?? 0 : 0;
+    const affordable = Boolean(def && (have > 0 || (def.price > 0 && this.money >= def.price)));
+    const actions = el('div', 'player-build-actions');
+    actions.append(
+      this.decorAction('놓기', { kind: 'place', item: this.item }, !affordable, have > 0 ? '보관함의 것을 놓습니다' : '놓을 때 값을 냅니다'),
+      this.decorAction('철거', { kind: 'remove' }, this.decor.placed.length === 0, '놓은 가구를 보관함으로 돌려놓습니다'),
+    );
+    const stored = Object.values(owned).reduce((sum, n) => sum + n, 0);
+    const body: HTMLElement[] = [
+      this.head(`놓은 가구 ${this.decor.placed.length}개 · 보관함 ${stored}개 · 가진 돈 ${this.money.toLocaleString('ko-KR')}G`),
+      this.tabs(),
+      chips,
+      grid,
+      el('p', 'player-build-label', def ? `${def.name} · ${def.w}×${def.h}칸 · ${have > 0 ? `보관 ${have}개` : `${def.price.toLocaleString('ko-KR')}G`}` : ''),
+      actions,
+    ];
+    if (this.notice) body.push(el('p', 'player-build-notice', this.notice));
+    this.el.replaceChildren(...body);
+  }
+
+  private render(): void {
+    if (this.tab === 'floor') return this.renderFloor();
+    if (this.tab === 'decor') return this.renderDecor();
+    const head = this.head(`설치한 시설 ${this.placedCount}개 · 시설은 상점 > 시설에서 삽니다`);
 
     // 가진 울타리 (크기)
     const items = el('div', 'player-build-items');
@@ -196,6 +343,7 @@ export class PlayerBuildPanel {
 
     const body: HTMLElement[] = [
       head,
+      this.tabs(),
       el('p', 'player-build-label', '가진 울타리'),
       items,
       el('p', 'player-build-label', '재질 (설치할 때 고릅니다 · 값 같음)'),

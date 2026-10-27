@@ -24,6 +24,21 @@ const FIELD = { ...FARM_LAYOUT.field, bottom: FARM_LAYOUT.field.bottom + GRID };
 export const GRID_COLS = Math.floor((FIELD.right - FIELD.left) / GRID);
 export const GRID_ROWS = Math.floor((FIELD.bottom - FIELD.top) / GRID);
 
+/** 격자 칸 (col, row) 의 세계 사각형 (w×h 칸). 가구·바닥 타일이 쓴다 (2026-10-27, src/ui/homeDecor.ts) */
+export function gridCellRect(col: number, row: number, w = 1, h = 1): { left: number; top: number; right: number; bottom: number } {
+  const left = FIELD.left + col * GRID;
+  const top = FIELD.top + row * GRID;
+  return { left, top, right: left + w * GRID, bottom: top + h * GRID };
+}
+
+/** 세계 점이 든 격자 칸 (w×h 물건이면 커서가 가운데에 오게 왼쪽 위 칸) */
+export function gridCellAt(world: { x: number; y: number }, w = 1, h = 1): { col: number; row: number } {
+  return {
+    col: Math.floor((world.x - FIELD.left) / GRID - (w - 1) / 2),
+    row: Math.floor((world.y - FIELD.top) / GRID - (h - 1) / 2),
+  };
+}
+
 export type FacilitySize = 's' | 'm' | 'l';
 export const FACILITY_SIZES: Record<FacilitySize, { label: string; cells: number; inner: number; pack: number }> = {
   s: { label: '소형 목장', cells: 3, inner: 1, pack: 96 },

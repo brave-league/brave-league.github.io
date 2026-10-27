@@ -140,6 +140,7 @@ import { ensureLeagueSeason, LEAGUE_FINAL_DAY, leagueRoundDays } from './app/lea
 import { rebuildLeagueStandings } from './app/leagueStandings';
 import { simulateCpuDay } from './app/leagueSim';
 import { migrateSeasonLength } from './app/seasonMigration';
+import { awardTrophy, decorOf, eraseFloor, paintFloor, placeDecor, removeDecor } from './app/decor';
 import { declineLeague, leagueEntryDue, registerLeague, rosterDue, rosterIds } from './app/leagueEntry';
 import { leagueOfRank, playerLeague } from './app/standings';
 import {
@@ -540,6 +541,26 @@ async function main(): Promise<void> {
           void activeStore.save(next).catch((error) => console.warn('시설을 저장하지 못했습니다', error));
           return facilityStateOf(next);
         },
+        // 목장 꾸미기: 바닥 타일·가구 (2026-10-27, src/app/decor.ts)
+        onDecorChange: (pick, grid) => {
+          if (!activeCareer || !activeStore) return { error: '세이브를 찾지 못했습니다.' };
+          const before = activeCareer;
+          let next: CareerSaveV1 | null = null;
+          if (pick.kind === 'place' || pick.kind === 'paint') {
+            const result =
+              pick.kind === 'place'
+                ? placeDecor(before, pick.item, pick.col, pick.row, grid)
+                : paintFloor(before, pick.theme, pick.col, pick.row, grid);
+            if ('error' in result) return result;
+            next = result.career;
+          } else if (pick.kind === 'remove') next = removeDecor(before, pick.uid);
+          else next = eraseFloor(before, pick.col, pick.row);
+          if (!next) return { error: '여기에는 없습니다.' };
+          activeCareer = next;
+          farm?.setHudState(hudStateOf(next));
+          void activeStore.save(next).catch((error) => console.warn('꾸미기를 저장하지 못했습니다', error));
+          return { decor: decorOf(next), money: next.player.money };
+        },
         onCollectRanchProduct: async (productId) => {
           if (!activeCareer) return null;
           const next = collectRanchProducts(activeCareer, productId);
@@ -653,6 +674,8 @@ async function main(): Promise<void> {
       farm.setHudState(hudStateOf(nextCareer));
       farm.setPlayerFacilities(facilityStateOf(nextCareer));
     }
+    // 바닥 타일·가구 (2026-10-27)
+    farm.setDecor(decorOf(nextCareer), nextCareer.player.money);
     farm.show();
     refreshMenuLocks();
     if (created) warmHomeAssets(nextCareer, rosterByKey);
@@ -2235,6 +2258,9 @@ async function main(): Promise<void> {
         },
       },
     });
+    // 리그 트로피 가구 (2026-10-27): 1·2위가 받는다. 브레이브는 1위만
+    const trophy = winnerId === 'player' || (runnerUpId === 'player' && league !== 'brave');
+    if (trophy) career = awardTrophy(career, league);
     let promotion: import('./ui/promotionPopup').PromotionData | null = null;
     const previousRank = rankOf(current.player.rank);
     if (final.playerIn) {
@@ -2285,6 +2311,12 @@ async function main(): Promise<void> {
         careerBattle = false;
         game = null;
         fx.reset();
+        if (trophy) {
+          const { alertSky } = await import('./ui/skyDialog');
+          await alertSky(`${leagueName(league)} 트로피를 받았습니다!
+건축 모드(망치) > 가구 > 트로피에서 목장에 장식할 수 있습니다.`);
+          if (activeCareer) farm?.setDecor(decorOf(activeCareer), activeCareer.player.money);
+        }
         await openLeagueAward(award, promotion);
       },
     });

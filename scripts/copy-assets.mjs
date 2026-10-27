@@ -8,6 +8,7 @@ import { PNG } from 'pngjs';
 import { LARGE_FROM_320, SMALL_FROM_192, writeComposedFence, writeComposedFloor, writeTrimmedFence } from './fence-trim.mjs';
 import { copyBraveUi } from './brave-ui.mjs';
 import { EXCLUDED_FROM_WILD } from './excluded-dex.mjs';
+import { TROPHY_SOURCES, writeResizedPng } from './trophy-resize.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.resolve(ROOT, '..', '자료');
@@ -2292,7 +2293,21 @@ for (const season of ['spring', 'summer', 'autumn', 'winter']) {
       copy(path.join(floorRoot, group, theme, 'floor_192.png'), path.join(out, 'floor_192.png'));
       writeComposedFloor(path.join(floorRoot, group, theme, 'floor_192.png'), SMALL_FROM_192, path.join(out, 'floor_96.png'));
       writeComposedFloor(path.join(floorRoot, group, theme, 'floor_320.png'), LARGE_FROM_320, path.join(out, 'floor_256.png'));
+      // 바닥 타일 (2026-10-27): 32px 칸 4×4 시트. 한 칸씩 깔 때 (칸 열 % 4, 행 % 4) 조각을 써서 무늬를 잇는다 (src/ui/homeDecor.ts)
+      copy(path.join(floorRoot, group, theme, 'tiles_32.png'), path.join(out, 'tiles_32.png'));
     }
+  }
+}
+// 가구 (2026-10-27, 자료/가구 — 이름·가격·크기는 src/app/furnitureCatalog.ts): 비밀기지 도트 154개 + 리그 트로피 5개.
+// 트로피는 고해상도 자료/가구/트로피2 (887×1774) 를 192×384 로 줄여 trophy_<리그>.png 로 둔다 (scripts/trophy-resize.mjs).
+{
+  const furnitureDir = path.join(SRC, '..', '가구', '가구');
+  for (const file of fs.readdirSync(furnitureDir)) {
+    if (file.endsWith('.webp')) copy(path.join(furnitureDir, file), path.join(OUT, 'ui', 'furniture', 'items', file));
+  }
+  const trophyDir = path.join(SRC, '..', '가구', '트로피2');
+  for (const [league, file] of Object.entries(TROPHY_SOURCES)) {
+    writeResizedPng(path.join(trophyDir, file), path.join(OUT, 'ui', 'furniture', 'trophies', `trophy_${league}.png`), 192, 384);
   }
 }
 // 홈 화면 우측 상단 HUD 옆 바로가기 아이콘 (자료/ui, 2026-10-25): 가방·일정.
