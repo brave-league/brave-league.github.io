@@ -2007,6 +2007,13 @@
           }
         },
         {
+          "id": "smvqq4jvc2",
+          "kind": "scene",
+          "scene": "home",
+          "value": "마을",
+          "dim": 0
+        },
+        {
           "id": "smvorjcxw1",
           "kind": "say",
           "speaker": "유리",
@@ -2199,18 +2206,424 @@
           "id": "smvqpkwjb4",
           "kind": "give",
           "reward": {
-            "kind": "item",
-            "item": "oranberry",
-            "amount": 1
+            "kind": "furniture",
+            "amount": 1,
+            "item": "f114"
           },
           "popup": true
+        },
+        {
+          "id": "smvqq62dl3",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "",
+          "text": "짜잔! 귀여운 삐삐 인형이야."
+        },
+        {
+          "id": "smvqq6gmc4",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "",
+          "text": "목장 오른쪽의 망치모양 아이콘을 눌러서 설치할 수 있으니 꼭 해봐!"
+        },
+        {
+          "id": "smvqq6x025",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "",
+          "text": "그럼 다음에 보자!"
+        }
+      ]
+    },
+    {
+      "id": "story-9-copy-1",
+      "title": "오로라의 잉어킹 선물",
+      "enabled": true,
+      "priority": 0,
+      "repeat": "once",
+      "trigger": {
+        "timing": "home",
+        "ranks": [
+          "하이퍼"
+        ],
+        "phases": [
+          "프리시즌"
+        ],
+        "dayMin": 2,
+        "dayMax": 2,
+        "periods": [
+          "낮"
+        ]
+      },
+      "steps": [
+        {
+          "id": "smvqphzh21",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "",
+          "text": "{플레이어}, 하이퍼 리그 승급 축하해!",
+          "effect": "jump"
+        },
+        {
+          "id": "smvqpk2rf2",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "",
+          "text": "이제 꽤 늠름해 보이는 걸?"
+        },
+        {
+          "id": "smvqpkeo03",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "",
+          "text": "...아, 아니네. 기분 탓이었어."
+        },
+        {
+          "id": "smvqswcepc",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "",
+          "text": "오늘의 선물은 바로 바로..."
+        },
+        {
+          "id": "smvqpkwjb4",
+          "kind": "give",
+          "reward": {
+            "kind": "pokemon",
+            "amount": 1,
+            "mon": {
+              "species": "0129",
+              "level": 5,
+              "nature": "",
+              "ability": "",
+              "moves": [],
+              "item": null,
+              "iv": 31,
+              "gender": null,
+              "shiny": true
+            }
+          },
+          "popup": true
+        },
+        {
+          "id": "smvqq62dl3",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "",
+          "text": "세상에나! 황금 잉어킹이야!"
+        },
+        {
+          "id": "smvqq6gmc4",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "",
+          "text": "이 세상에는 색이 다른 포켓몬들도 가끔 존재한다나 봐."
+        },
+        {
+          "id": "smvqq6x025",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "",
+          "text": "나는 이미 내 단짝 잉어킹이 있으니까 이 아이는 너가 맡아 줘."
+        },
+        {
+          "id": "smvqt7lbw1",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "",
+          "text": "그나저나 요즘 잉어킹의 상태가 이상해."
+        },
+        {
+          "id": "smvqt813b2",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "",
+          "text": "튀어오르기도 잘 안하고... 뭔가 아픈걸까?"
+        },
+        {
+          "id": "smvqt8axi3",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "",
+          "text": "아무튼, 앞으로의 리그도 응원할게! 화이팅이야, {플레이어}!"
+        }
+      ]
+    },
+    {
+      "id": "story-9-copy-1-copy",
+      "title": "오로라 갸라도스",
+      "enabled": true,
+      "priority": 0,
+      "repeat": "once",
+      "trigger": {
+        "timing": "home",
+        "ranks": [
+          "마스터"
+        ],
+        "phases": [
+          "프리시즌"
+        ],
+        "dayMin": 2,
+        "dayMax": 2,
+        "periods": [
+          "낮"
+        ]
+      },
+      "steps": [
+        {
+          "id": "smvqphzh21",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "기본2",
+          "text": "{플레이어}, 마스터 리그에 올랐다며!",
+          "effect": "jump"
+        },
+        {
+          "id": "smvqpk2rf2",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "기본2",
+          "text": "...어? 내 잉어킹은 어디로 갔냐고?"
+        },
+        {
+          "id": "smvqtb00o4",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "기본2",
+          "text": "그게 말이야, 어제 잉어킹이 번쩍 빛나더니..."
+        },
+        {
+          "id": "smvqtbdbj5",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "기본2",
+          "text": "갸라도스가 되어버렸지 뭐야!"
+        },
+        {
+          "id": "smvqtbkol6",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "기본2",
+          "text": "그런 기념으로 승부닷!"
+        },
+        {
+          "id": "smvqtc7xb7",
+          "kind": "battle",
+          "opponent": "오로라",
+          "opponentCharacter": "오로라",
+          "team": [
+            {
+              "species": "0130",
+              "level": 50,
+              "nature": "adamant",
+              "ability": "moxie",
+              "moves": [
+                "crunch",
+                "hyperbeam",
+                "waterfall",
+                "splash"
+              ],
+              "item": "mysticwater",
+              "iv": 31,
+              "gender": "male",
+              "shiny": false
+            },
+            {
+              "species": "0272",
+              "level": 45,
+              "nature": "",
+              "ability": "",
+              "moves": [],
+              "item": null,
+              "iv": 31,
+              "gender": null,
+              "shiny": false
+            },
+            {
+              "species": "0237",
+              "level": 45,
+              "nature": "",
+              "ability": "",
+              "moves": [],
+              "item": null,
+              "iv": 31,
+              "gender": null,
+              "shiny": false
+            }
+          ],
+          "player": "starter",
+          "count": 1,
+          "map": "",
+          "bgm": "league-battle",
+          "exp": true,
+          "noFatigue": true,
+          "friendship": true,
+          "variable": "battle"
+        },
+        {
+          "id": "smvqtkkc58",
+          "kind": "scene",
+          "scene": "home",
+          "value": "마을",
+          "dim": 0
+        },
+        {
+          "id": "smvqtkqeq9",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "기본2",
+          "text": "와하하! 역시 {플레이어}와의 승부는 재밌어!"
+        },
+        {
+          "id": "smvqtl9lma",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "기본2",
+          "text": "오늘은 배틀해 준 보상으로 커다란 걸 줄게!"
+        },
+        {
+          "id": "smvqtm0icb",
+          "kind": "give",
+          "reward": {
+            "kind": "furniture",
+            "amount": 1,
+            "item": "f125"
+          },
+          "popup": true
+        },
+        {
+          "id": "smvqtnik5c",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "기본2",
+          "text": "이제 고지가 머지 않았네, {플레이어}."
+        },
+        {
+          "id": "smvqtos3pd",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "기본2",
+          "text": "최강을 노려보자고!"
+        }
+      ]
+    },
+    {
+      "id": "story-9-copy-1-copy-copy",
+      "title": "오로라 갸라도스 (복사)",
+      "enabled": true,
+      "priority": 0,
+      "repeat": "once",
+      "trigger": {
+        "timing": "home",
+        "ranks": [
+          "브레이브"
+        ],
+        "phases": [
+          "프리시즌"
+        ],
+        "dayMin": 2,
+        "dayMax": 2,
+        "periods": [
+          "낮"
+        ]
+      },
+      "steps": [
+        {
+          "id": "smvqphzh21",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "기본2",
+          "text": "{플레이어}, 결국 브레이브 리그에 도달했구나!",
+          "effect": "jump"
+        },
+        {
+          "id": "smvqpk2rf2",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "기본2",
+          "text": "유명한 사람이 잔뜩 모인다며? 장난 아니겠다!"
+        },
+        {
+          "id": "smvqtb00o4",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "기본2",
+          "text": "예전에 너랑 카지노에 가서 아무 생각없이 웃던 때가 그립네."
+        },
+        {
+          "id": "smvqtbdbj5",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "기본2",
+          "text": "...그나저나 {플레이어}, 벌써 선물을 기다리는 눈치인데?"
+        },
+        {
+          "id": "smvqtbkol6",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "기본2",
+          "text": "가끔은 플레이어도 내게 선물을 줘야하는 거 아니야?!",
+          "effect": "jump"
+        },
+        {
+          "id": "smvqtw74se",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "기본2",
+          "text": "장난이고, 이번 승급 기념 선물은 이거야."
+        },
+        {
+          "id": "smvqtkkc58",
+          "kind": "scene",
+          "scene": "home",
+          "value": "마을",
+          "dim": 0
+        },
+        {
+          "id": "smvqtxninf",
+          "kind": "give",
+          "reward": {
+            "kind": "item",
+            "amount": 30,
+            "item": "expcandym"
+          },
+          "popup": true
+        },
+        {
+          "id": "smvqtkqeq9",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "기본2",
+          "text": "짜잔! 경험치 폭탄이다!",
+          "effect": "jump"
+        },
+        {
+          "id": "smvqtl9lma",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "기본2",
+          "text": "{플레이어}, 난 진심으로 네가 챔피언이 될 수 있을거라고 생각해."
+        },
+        {
+          "id": "smvqtnik5c",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "기본2",
+          "text": "그러니까 꿈을 이뤄 줘. "
+        },
+        {
+          "id": "smvqtos3pd",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "기본2",
+          "text": "기다릴게, 미래의 챔피언!"
         }
       ]
     },
     {
       "id": "story-9-copy",
-      "title": "오로라의 가구선물 (복사)",
-      "enabled": false,
+      "title": "유리의 점검2 (복사)",
+      "enabled": true,
       "priority": 0,
       "repeat": "once",
       "trigger": {
@@ -2221,26 +2634,871 @@
         "phases": [
           "프리시즌"
         ],
-        "dayMin": 2,
-        "dayMax": 2,
-        "periods": [
-          "낮"
-        ]
+        "dayMin": 8,
+        "dayMax": 8,
+        "periods": []
       },
       "steps": [
         {
           "id": "smvqphzh21",
           "kind": "say",
-          "speaker": "오로라",
+          "speaker": "유리",
           "expression": "",
-          "text": "{플레이어}, 안녕!"
+          "text": "{플레이어}, 잘 지냈어?"
+        },
+        {
+          "id": "smvqqd23c6",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "내가 왜 왔는진 너도 알겠지."
+        },
+        {
+          "id": "smvqqd2gm7",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "시작하자고."
+        },
+        {
+          "id": "smvqrn7pr1",
+          "kind": "battle",
+          "opponent": "유리",
+          "opponentCharacter": "유리",
+          "team": [
+            {
+              "species": "0133",
+              "level": 25,
+              "nature": "careful",
+              "ability": "adaptability",
+              "moves": [
+                "takedown",
+                "protect",
+                "quickattack",
+                "yawn"
+              ],
+              "item": "silkscarf",
+              "iv": 31,
+              "gender": "female",
+              "shiny": false
+            },
+            {
+              "species": "0212",
+              "level": 25,
+              "nature": "adamant",
+              "ability": "technician",
+              "moves": [
+                "bulletpunch",
+                "swordsdance",
+                "ironhead",
+                "xscissor"
+              ],
+              "item": "metalcoat",
+              "iv": 15,
+              "gender": "male",
+              "shiny": false
+            },
+            {
+              "species": "0359",
+              "level": 25,
+              "nature": "adamant",
+              "ability": "pressure",
+              "moves": [
+                "meanlook",
+                "shadowsneak",
+                "focusenergy"
+              ],
+              "item": "blackglasses",
+              "iv": 15,
+              "gender": "female",
+              "shiny": false
+            }
+          ],
+          "player": "starter",
+          "count": 1,
+          "map": "",
+          "bgm": "league-battle",
+          "exp": true,
+          "noFatigue": true,
+          "friendship": true,
+          "variable": "battle"
+        },
+        {
+          "id": "smvqqd2l18",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "...성장 속도가 놀라운 걸."
+        },
+        {
+          "id": "smvqs5p298",
+          "kind": "scene",
+          "scene": "home",
+          "value": "마을",
+          "dim": 0
+        },
+        {
+          "id": "smvqqd2pb9",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "슬슬 진심으로 해도 될 것 같은데."
+        },
+        {
+          "id": "smvqs009u2",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "오늘은 이걸 줄게. 골라 봐."
+        },
+        {
+          "id": "smvqs0vma3",
+          "kind": "itemChoice",
+          "title": "어떤 걸 가져갈까?",
+          "style": "cards",
+          "variable": "pickedItem",
+          "popup": true,
+          "items": [
+            {
+              "item": "powerbracer",
+              "qty": 1
+            },
+            {
+              "item": "powerlens",
+              "qty": 1
+            },
+            {
+              "item": "powerweight",
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "id": "smvqs4hsr5",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "그리고 하나 더."
+        },
+        {
+          "id": "smvqs4pru6",
+          "kind": "itemChoice",
+          "title": "어떤 걸 가져갈까?",
+          "style": "cards",
+          "variable": "pickedItem",
+          "popup": true,
+          "items": [
+            {
+              "item": "poweranklet",
+              "qty": 1
+            },
+            {
+              "item": "powerband",
+              "qty": 1
+            },
+            {
+              "item": "powerbelt",
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "id": "smvqs5d1b7",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "해당 아이템을 착용시키고 포켓몬을 훈련시키면 더 빠르게 성장시킬 수 있을거야."
+        },
+        {
+          "id": "smvqs6ir59",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "아, 그리고..."
+        },
+        {
+          "id": "smvqs94p9a",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "최근 카일의 상태가 좀 이상한 것 같아."
+        },
+        {
+          "id": "smvqs9fvab",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "다음에 만나면 한번 살펴봐 줘."
+        },
+        {
+          "id": "smvqsaglwc",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "그럼 이만."
+        }
+      ]
+    },
+    {
+      "id": "story-9-copy-copy-1",
+      "title": "유리의 점검3",
+      "enabled": true,
+      "priority": 0,
+      "repeat": "once",
+      "trigger": {
+        "timing": "home",
+        "ranks": [
+          "하이퍼"
+        ],
+        "phases": [
+          "프리시즌"
+        ],
+        "dayMin": 8,
+        "dayMax": 8,
+        "periods": []
+      },
+      "steps": [
+        {
+          "id": "smvqphzh21",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "{플레이어}."
+        },
+        {
+          "id": "smvqqd23c6",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "...이제 인정할게. 솔직히 네가 여기까지 올 거라고 생각하지 못했어."
+        },
+        {
+          "id": "smvqqd2gm7",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "내가 처음으로 사람 보는 눈이 틀렸네."
+        },
+        {
+          "id": "smvqu7rnxg",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "아무튼 그건 그거고, 배틀하자."
+        },
+        {
+          "id": "smvqrn7pr1",
+          "kind": "battle",
+          "opponent": "유리",
+          "opponentCharacter": "유리",
+          "team": [
+            {
+              "species": "0133",
+              "level": 35,
+              "nature": "careful",
+              "ability": "adaptability",
+              "moves": [
+                "takedown",
+                "protect",
+                "quickattack",
+                "yawn"
+              ],
+              "item": "silkscarf",
+              "iv": 31,
+              "gender": "female",
+              "shiny": false
+            },
+            {
+              "species": "0212",
+              "level": 35,
+              "nature": "adamant",
+              "ability": "technician",
+              "moves": [
+                "bulletpunch",
+                "swordsdance",
+                "ironhead",
+                "xscissor"
+              ],
+              "item": "metalcoat",
+              "iv": 15,
+              "gender": "male",
+              "shiny": false
+            },
+            {
+              "species": "0359",
+              "level": 35,
+              "nature": "adamant",
+              "ability": "pressure",
+              "moves": [
+                "meanlook",
+                "shadowsneak",
+                "focusenergy"
+              ],
+              "item": "blackglasses",
+              "iv": 15,
+              "gender": "female",
+              "shiny": false
+            },
+            {
+              "species": "0208",
+              "level": 45,
+              "nature": "",
+              "ability": "",
+              "moves": [],
+              "item": null,
+              "iv": 31,
+              "gender": null,
+              "shiny": false
+            }
+          ],
+          "player": "starter",
+          "count": 1,
+          "map": "",
+          "bgm": "league-battle",
+          "exp": true,
+          "noFatigue": true,
+          "friendship": true,
+          "variable": "battle"
+        },
+        {
+          "id": "smvqs5p298",
+          "kind": "scene",
+          "scene": "home",
+          "value": "마을",
+          "dim": 0
+        },
+        {
+          "id": "smvqqd2l18",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "넌 참 이상해."
+        },
+        {
+          "id": "smvqqd2pb9",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "포켓몬을 다루는 걸 보면 무른 것 같다가도, 배틀에 들어가면 눈빛이 바뀐단 말이지."
+        },
+        {
+          "id": "smvqud0cki",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "아무튼, 오늘은 이걸 주러 왔어. 골라 봐."
+        },
+        {
+          "id": "smvqua74fh",
+          "kind": "itemChoice",
+          "title": "어떤 걸 가져갈까?",
+          "style": "cards",
+          "variable": "pickedItem",
+          "popup": true,
+          "items": [
+            {
+              "item": "rockyhelmet",
+              "qty": 1
+            },
+            {
+              "item": "assaultvest",
+              "qty": 1
+            },
+            {
+              "item": "lifeorb",
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "id": "smvqs4hsr5",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "전부 배틀에 도움이 되는 유용한 도구들이야."
+        },
+        {
+          "id": "smvqudluej",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "...다음엔 정말로 봐주지 않아."
+        },
+        {
+          "id": "smvqudvdak",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "진심으로 해 줄테니 각오해, {플레이어}."
+        }
+      ]
+    },
+    {
+      "id": "story-9-copy-copy-1-copy",
+      "title": "유리의 점검4",
+      "enabled": true,
+      "priority": 0,
+      "repeat": "once",
+      "trigger": {
+        "timing": "home",
+        "ranks": [
+          "마스터"
+        ],
+        "phases": [
+          "프리시즌"
+        ],
+        "dayMin": 8,
+        "dayMax": 8,
+        "periods": []
+      },
+      "steps": [
+        {
+          "id": "smvqphzh21",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "드디어."
+        },
+        {
+          "id": "smvqqd23c6",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "{플레이어}와 대등하게 싸워볼 수 있겠구나."
+        },
+        {
+          "id": "smvqqd2gm7",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "...시작하자."
+        },
+        {
+          "id": "smvqrn7pr1",
+          "kind": "battle",
+          "opponent": "유리",
+          "opponentCharacter": "유리",
+          "team": [
+            {
+              "species": "0133",
+              "level": 50,
+              "nature": "careful",
+              "ability": "adaptability",
+              "moves": [
+                "takedown",
+                "protect",
+                "quickattack",
+                "yawn"
+              ],
+              "item": "silkscarf",
+              "iv": 31,
+              "gender": "female",
+              "shiny": false
+            },
+            {
+              "species": "0212",
+              "level": 50,
+              "nature": "adamant",
+              "ability": "technician",
+              "moves": [
+                "bulletpunch",
+                "swordsdance",
+                "ironhead",
+                "xscissor"
+              ],
+              "item": "metalcoat",
+              "iv": 15,
+              "gender": "male",
+              "shiny": false
+            },
+            {
+              "species": "0359",
+              "level": 50,
+              "nature": "adamant",
+              "ability": "pressure",
+              "moves": [
+                "meanlook",
+                "shadowsneak",
+                "focusenergy"
+              ],
+              "item": "blackglasses",
+              "iv": 15,
+              "gender": "female",
+              "shiny": false
+            },
+            {
+              "species": "0208",
+              "level": 50,
+              "nature": "adamant",
+              "ability": "rockhead",
+              "moves": [
+                "earthquake",
+                "headsmash",
+                "irondefense",
+                "bodypress"
+              ],
+              "item": "rockyhelmet",
+              "iv": 15,
+              "gender": "female",
+              "shiny": false
+            },
+            {
+              "species": "0937",
+              "level": 50,
+              "nature": "adamant",
+              "ability": "weakarmor",
+              "moves": [
+                "bitterblade",
+                "bulkup",
+                "poltergeist",
+                "destinybond"
+              ],
+              "item": "leftovers",
+              "iv": 15,
+              "gender": "male",
+              "shiny": false
+            },
+            {
+              "species": "0460",
+              "level": 50,
+              "nature": "modest",
+              "ability": "snowwarning",
+              "moves": [
+                "sheercold",
+                "blizzard",
+                "icebeam"
+              ],
+              "item": "choicespecs",
+              "iv": 15,
+              "gender": "female",
+              "shiny": false
+            }
+          ],
+          "player": "starter",
+          "count": 1,
+          "map": "",
+          "bgm": "league-battle",
+          "exp": true,
+          "noFatigue": true,
+          "friendship": true,
+          "variable": "battle"
+        },
+        {
+          "id": "smvqs5p298",
+          "kind": "scene",
+          "scene": "home",
+          "value": "마을",
+          "dim": 0
+        },
+        {
+          "id": "smvqqd2l18",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "...어째서지?"
+        },
+        {
+          "id": "smvqqd2pb9",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "결과와 관계없이, 너에겐 나한테 없는 게 있어."
+        },
+        {
+          "id": "smvqud0cki",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "...우선 이걸 받아."
+        },
+        {
+          "id": "smvqus5jhn",
+          "kind": "give",
+          "reward": {
+            "kind": "money",
+            "amount": 10000
+          },
+          "popup": true
+        },
+        {
+          "id": "smvqudluej",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "마스터 리그부터는 그리 호락호락하지 않을거야."
+        },
+        {
+          "id": "smvqudvdak",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "대비를 철저히 해서 나쁠 건 없겠지."
+        },
+        {
+          "id": "smvqut8igo",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "...그럼 이만."
+        }
+      ]
+    },
+    {
+      "id": "story-9-copy-copy-1-copy-copy",
+      "title": "유리의 점검4 (복사)",
+      "enabled": true,
+      "priority": 0,
+      "repeat": "once",
+      "trigger": {
+        "timing": "home",
+        "ranks": [
+          "브레이브"
+        ],
+        "phases": [
+          "프리시즌"
+        ],
+        "dayMin": 8,
+        "dayMax": 8,
+        "periods": []
+      },
+      "steps": [
+        {
+          "id": "smvqphzh21",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "{플레이어}."
+        },
+        {
+          "id": "smvqqd23c6",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "저번 너와의 배틀 이후로 생각해봤어."
+        },
+        {
+          "id": "smvqqd2gm7",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "너에겐 있고, 나에게는 없었던 것."
+        },
+        {
+          "id": "smvquv93kq",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "{플레이어}에게 포켓몬이란 단순히 배틀을 위한 생물이 아니었구나."
+        },
+        {
+          "id": "smvquwgs3r",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "...이제는 알아. 넌 나보다 뛰어난 트레이너야."
+        },
+        {
+          "id": "smvqux7ors",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "그러니 배틀해 줘. 너라는 트레이너에 대해서 더 알고싶어."
+        },
+        {
+          "id": "smvqrn7pr1",
+          "kind": "battle",
+          "opponent": "유리",
+          "opponentCharacter": "유리",
+          "team": [
+            {
+              "species": "0133",
+              "level": 50,
+              "nature": "careful",
+              "ability": "adaptability",
+              "moves": [
+                "takedown",
+                "protect",
+                "quickattack",
+                "yawn"
+              ],
+              "item": "silkscarf",
+              "iv": 31,
+              "gender": "female",
+              "shiny": false
+            },
+            {
+              "species": "0212",
+              "level": 50,
+              "nature": "adamant",
+              "ability": "technician",
+              "moves": [
+                "bulletpunch",
+                "swordsdance",
+                "ironhead",
+                "xscissor"
+              ],
+              "item": "scizorite",
+              "iv": 15,
+              "gender": "male",
+              "shiny": false
+            },
+            {
+              "species": "0359",
+              "level": 50,
+              "nature": "adamant",
+              "ability": "pressure",
+              "moves": [
+                "meanlook",
+                "shadowsneak",
+                "focusenergy"
+              ],
+              "item": "blackglasses",
+              "iv": 15,
+              "gender": "female",
+              "shiny": false
+            },
+            {
+              "species": "0208",
+              "level": 50,
+              "nature": "adamant",
+              "ability": "rockhead",
+              "moves": [
+                "earthquake",
+                "headsmash",
+                "irondefense",
+                "bodypress"
+              ],
+              "item": "steelixite",
+              "iv": 15,
+              "gender": "female",
+              "shiny": false
+            },
+            {
+              "species": "0937",
+              "level": 50,
+              "nature": "adamant",
+              "ability": "weakarmor",
+              "moves": [
+                "bitterblade",
+                "bulkup",
+                "poltergeist",
+                "destinybond"
+              ],
+              "item": "leftovers",
+              "iv": 15,
+              "gender": "male",
+              "shiny": false
+            },
+            {
+              "species": "0460",
+              "level": 50,
+              "nature": "modest",
+              "ability": "snowwarning",
+              "moves": [
+                "sheercold",
+                "blizzard",
+                "icebeam"
+              ],
+              "item": "choicespecs",
+              "iv": 15,
+              "gender": "female",
+              "shiny": false
+            }
+          ],
+          "player": "starter",
+          "count": 1,
+          "map": "",
+          "bgm": "league-battle",
+          "exp": true,
+          "noFatigue": true,
+          "friendship": true,
+          "variable": "battle"
+        },
+        {
+          "id": "smvqs5p298",
+          "kind": "scene",
+          "scene": "home",
+          "value": "마을",
+          "dim": 0
+        },
+        {
+          "id": "smvqqd2l18",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "...그렇구나, 너에 대해서 좀 더 알게 됐어."
+        },
+        {
+          "id": "smvqv3txav",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "배틀이란 건, 생각보다 즐거운 거였을지도 모르겠네."
+        },
+        {
+          "id": "smvqqd2pb9",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "{플레이어}, 브레이브 리그에서는 대부분의 플레이어가 메가진화를 사용할거야."
+        },
+        {
+          "id": "smvqud0cki",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "너도 대비해 둬야겠지. 이걸 받아."
+        },
+        {
+          "id": "smvqus5jhn",
+          "kind": "give",
+          "reward": {
+            "kind": "money",
+            "amount": 15000
+          },
+          "popup": true
+        },
+        {
+          "id": "smvqudluej",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "상점에서 메가스톤을 구매할 수 있는 금액이야."
+        },
+        {
+          "id": "smvqudvdak",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "모든 포켓몬이 메가진화를 할 수 있는 건 아니지만, 그래도 도움이 될거야."
+        },
+        {
+          "id": "smvqut8igo",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "...{플레이어}."
+        },
+        {
+          "id": "smvqv2etct",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "너는 내가 인정하는 유일한 트레이너야."
+        },
+        {
+          "id": "smvqv2pa4u",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "챔피언이 되어 줘. {플레이어}."
         }
       ]
     },
     {
       "id": "story-9-copy-copy",
-      "title": "오로라의 가구선물 (복사) (복사)",
-      "enabled": false,
+      "title": "카일의 흑화",
+      "enabled": true,
       "priority": 0,
       "repeat": "once",
       "trigger": {
@@ -2251,8 +3509,8 @@
         "phases": [
           "프리시즌"
         ],
-        "dayMin": 2,
-        "dayMax": 2,
+        "dayMin": 14,
+        "dayMax": 14,
         "periods": [
           "낮"
         ]
@@ -2261,9 +3519,309 @@
         {
           "id": "smvqphzh21",
           "kind": "say",
-          "speaker": "오로라",
-          "expression": "",
-          "text": "{플레이어}, 안녕!"
+          "speaker": "카일",
+          "expression": "카일2",
+          "text": "...{플레이어}"
+        },
+        {
+          "id": "smvqsiowu1",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "카일2",
+          "text": "나 깨달아버렸어."
+        },
+        {
+          "id": "smvqsj0k82",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "카일2",
+          "text": "배틀에서 이기려면, 포켓몬을 도구로 써야한다는 걸 말이야."
+        },
+        {
+          "id": "smvqsjsh03",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "카일2",
+          "text": "잘 봐, 내 새로운 전술을."
+        },
+        {
+          "id": "smvqsk2sr4",
+          "kind": "battle",
+          "opponent": "카일",
+          "opponentCharacter": "카일",
+          "team": [
+            {
+              "species": "0362",
+              "level": 42,
+              "nature": "adamant",
+              "ability": "moody",
+              "moves": [
+                "explosion"
+              ],
+              "item": "rockyhelmet",
+              "iv": 0,
+              "gender": "male",
+              "shiny": false
+            },
+            {
+              "species": "0075",
+              "level": 25,
+              "nature": "",
+              "ability": "sturdy",
+              "moves": [
+                "selfdestruct"
+              ],
+              "item": null,
+              "iv": 0,
+              "gender": "male",
+              "shiny": false
+            },
+            {
+              "species": "0101",
+              "level": 30,
+              "nature": "",
+              "ability": "static",
+              "moves": [
+                "explosion"
+              ],
+              "item": null,
+              "iv": 0,
+              "gender": null,
+              "shiny": false
+            }
+          ],
+          "player": "starter",
+          "count": 1,
+          "map": "",
+          "bgm": "league-battle",
+          "exp": true,
+          "noFatigue": true,
+          "friendship": true,
+          "variable": "battle"
+        },
+        {
+          "id": "smvqsrxoz5",
+          "kind": "scene",
+          "scene": "home",
+          "value": "마을",
+          "dim": 0
+        },
+        {
+          "id": "smvqss1zh6",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "카일2",
+          "text": "봤어? 너도 봤지?"
+        },
+        {
+          "id": "smvqvjg9cz",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "카일2",
+          "text": "눈꼬마... 아니, 지금은 얼음귀신인 이 녀석이 처음으로 쓸모있어 졌다고."
+        },
+        {
+          "id": "smvqssk808",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "카일2",
+          "text": "배틀에서는 상대를 쓰러뜨리기만 하면 되는거야."
+        },
+        {
+          "id": "smvqsstjy9",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "카일2",
+          "text": "이런식으로 벌써 뱃지를 3개나 얻었어."
+        },
+        {
+          "id": "smvqst6rva",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "카일2",
+          "text": "리그가 머지 않았어. 헤헤."
+        },
+        {
+          "id": "smvqstejdb",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "카일2",
+          "text": "다음에 또 보자, {플레이어}"
+        }
+      ]
+    },
+    {
+      "id": "story-9-copy-copy-copy",
+      "title": "카일의 흑화3",
+      "enabled": true,
+      "priority": 0,
+      "repeat": "once",
+      "trigger": {
+        "timing": "home",
+        "ranks": [
+          "하이퍼"
+        ],
+        "phases": [
+          "프리시즌"
+        ],
+        "dayMin": 14,
+        "dayMax": 14,
+        "periods": [
+          "낮"
+        ]
+      },
+      "steps": [
+        {
+          "id": "smvqphzh21",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "카일2",
+          "text": "...{플레이어}, 나야."
+        },
+        {
+          "id": "smvqsiowu1",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "카일2",
+          "text": "뱃지를 벌써 5개나 모았어."
+        },
+        {
+          "id": "smvqsj0k82",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "카일2",
+          "text": "진작 이런식으로 했어야 했는데, 나도 참 멍청했네."
+        },
+        {
+          "id": "smvqsjsh03",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "카일2",
+          "text": "...뭐? 내 방식이 이상하다고?"
+        },
+        {
+          "id": "smvqvbisyw",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "카일2",
+          "text": "...너가 뭘 알아."
+        },
+        {
+          "id": "smvqvbq5ux",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "카일2",
+          "text": "리그 심사에서 운 좋게 턱걸이로 붙은 주제에, 나보다 잘난 거라곤 목장을 가진 것 밖엔 없는 주제에."
+        },
+        {
+          "id": "smvqsk2sr4",
+          "kind": "battle",
+          "opponent": "카일",
+          "opponentCharacter": "카일",
+          "team": [
+            {
+              "species": "0362",
+              "level": 42,
+              "nature": "adamant",
+              "ability": "moody",
+              "moves": [
+                "explosion"
+              ],
+              "item": "lifeorb",
+              "iv": 0,
+              "gender": "male",
+              "shiny": false
+            },
+            {
+              "species": "0075",
+              "level": 35,
+              "nature": "",
+              "ability": "sturdy",
+              "moves": [
+                "selfdestruct"
+              ],
+              "item": null,
+              "iv": 0,
+              "gender": "male",
+              "shiny": false
+            },
+            {
+              "species": "0101",
+              "level": 35,
+              "nature": "",
+              "ability": "static",
+              "moves": [
+                "explosion"
+              ],
+              "item": null,
+              "iv": 0,
+              "gender": null,
+              "shiny": false
+            },
+            {
+              "species": "0621",
+              "level": 35,
+              "nature": "adamant",
+              "ability": "roughskin",
+              "moves": [
+                "outrage"
+              ],
+              "item": "rockyhelmet",
+              "iv": 15,
+              "gender": "male",
+              "shiny": false
+            }
+          ],
+          "player": "starter",
+          "count": 1,
+          "map": "",
+          "bgm": "league-battle",
+          "exp": true,
+          "noFatigue": true,
+          "friendship": true,
+          "variable": "battle"
+        },
+        {
+          "id": "smvqsrxoz5",
+          "kind": "scene",
+          "scene": "home",
+          "value": "마을",
+          "dim": 0
+        },
+        {
+          "id": "smvqss1zh6",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "카일2",
+          "text": "..."
+        },
+        {
+          "id": "smvqssk808",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "카일2",
+          "text": "난 틀리지 않았어."
+        },
+        {
+          "id": "smvqsstjy9",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "카일2",
+          "text": "내가 뱃지를 빨리 모아서 너를 뛰어 넘을까 시샘하는 거지?"
+        },
+        {
+          "id": "smvqst6rva",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "카일2",
+          "text": "조금만 기다려, {플레이어}."
+        },
+        {
+          "id": "smvqstejdb",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "카일2",
+          "text": "금방 너를 리그에서 끌어내려 줄 테니까."
         }
       ]
     }

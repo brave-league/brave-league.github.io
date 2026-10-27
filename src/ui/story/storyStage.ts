@@ -324,8 +324,8 @@ export class StoryStage {
 
   // ---- 아이템 획득 ----
 
-  /** '아이템 ○○을 획득했다!' 팝업 (확인을 누를 때까지) */
-  itemPopup(title: string, iconId: string | null, detail = ''): Promise<void> {
+  /** '아이템 ○○을 획득했다!' 팝업 (확인을 누를 때까지). icon: 도구 id 또는 그림 요소(가구·바닥 타일·포켓몬, 2026-10-27) */
+  itemPopup(title: string, iconId: string | HTMLElement | null, detail = ''): Promise<void> {
     this.hideDialog();
     return new Promise<void>((resolve) => {
       const overlay = el('div', 'story-item-overlay');
@@ -335,7 +335,11 @@ export class StoryStage {
       useSkyArt(panel);
       panel.setAttribute('role', 'alertdialog');
       panel.setAttribute('aria-modal', 'true');
-      if (iconId) {
+      if (iconId instanceof HTMLElement) {
+        const box = el('div', 'story-item-art');
+        box.append(iconId);
+        panel.append(box);
+      } else if (iconId) {
         const icon = document.createElement('img');
         icon.className = 'story-item-icon';
         icon.src = itemIconUrl(iconId);

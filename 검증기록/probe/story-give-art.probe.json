@@ -1,0 +1,16 @@
+{
+  "checks": {
+    "furniture": true,
+    "tile": true,
+    "facility": true,
+    "pokemon": true,
+    "runnerWired": true
+  },
+  "info": {
+    "monBox": {
+      "w": 120,
+      "h": 168
+    }
+  },
+  "failed": []
+}

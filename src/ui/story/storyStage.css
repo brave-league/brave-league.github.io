@@ -363,3 +363,8 @@ body.story-shake {
   60% { translate: 6px -2px; }
   75% { translate: -3px 1px; }
 }
+
+/* 가구·바닥 타일·포켓몬 그림 (2026-10-27) */
+.story-item-art { display: flex; align-items: flex-end; justify-content: center; min-height: 72px; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5)); }
+.story-item-furniture { max-width: 120px; max-height: 120px; object-fit: contain; image-rendering: pixelated; }
+.story-item-tile { width: 72px; height: 72px; border-radius: 8px; background-size: 144px 144px; background-position: 0 0; image-rendering: pixelated; }

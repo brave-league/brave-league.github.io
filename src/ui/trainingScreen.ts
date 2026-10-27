@@ -19,8 +19,10 @@ import {
   emptyPlan,
   EV_STAT_MAX,
   evsOf,
+  evsWithPower,
   evTotal,
   pointsLeft,
+  powerBonus,
   rollTraining,
   TRAINING_GRADES,
   WEATHER_BONUS_MULTIPLIER,
@@ -57,6 +59,13 @@ import './trainingScreen.css';
 export type TrainingPhase = 'pick' | 'ready' | 'training' | 'result' | 'allocate' | 'done' | 'upgrade';
 
 const STAT_LABELS: Record<StatKey, string> = { hp: 'HP', atk: '공격', def: '방어', spa: '특수공격', spd: '특수방어', spe: '스피드' };
+
+/** 파워 시리즈 표시: '파워웨이트 HP +8' (한도에 막혀 0이면 '+0') */
+function powerTag(mon: OwnedPokemon): string | null {
+  const bonus = powerBonus(mon);
+  if (!bonus) return null;
+  return `${DATA.items[bonus.item]?.ko ?? bonus.item} ${STAT_LABELS[bonus.stat]} +${bonus.points}`;
+}
 const STEPS = [1, 5, 10] as const;
 
 /** 포켓몬이 서는 자리(가운데 x)와 샌드백 자리 */
@@ -422,6 +431,8 @@ export class TrainingScreen {
         );
         if (result.weather?.bonus) verdict.append(el('span', 'training-result-tag is-up', '날씨 2배'));
         if (result.weather?.penalty) verdict.append(el('span', 'training-result-tag is-down', '성공률 -15%'));
+        const power = powerTag(mon);
+        if (power) verdict.append(el('span', 'training-result-tag is-up training-power-tag', power));
         strip.append(verdict);
       }
       stack.append(strip);
@@ -546,7 +557,7 @@ export class TrainingScreen {
   private renderAllocate(): HTMLElement {
     const mon = this.current!;
     const points = this.currentPoints;
-    const evs = evsOf(mon);
+    const evs = evsWithPower(mon);
     const left = pointsLeft(points, this.plan);
     const wrap = el('div', 'training-allocate');
     const summary = el('div', 'training-alloc-summary');
@@ -564,6 +575,8 @@ export class TrainingScreen {
       el('span', 'training-alloc-got', `받은 노력치 ${points}`),
       el('strong', 'training-alloc-left', `남은 노력치 ${left}`),
     );
+    const power = powerTag(mon);
+    if (power) summary.append(el('span', 'training-result-tag is-up training-power-tag', power));
     summary.querySelector('.training-alloc-left')!.setAttribute('data-left', String(left));
     wrap.append(summary);
 
@@ -675,7 +688,7 @@ export class TrainingScreen {
       const mon = this.current!;
       add('초기화', 'reset', () => this.resetPlan(), false, Object.values(this.plan).every((v) => v === 0));
       const last = this.index >= this.squad.length - 1;
-      add(last ? '완료' : '다음', 'finish', () => void this.finish(), true, !canFinish(evsOf(mon), this.plan, this.currentPoints));
+      add(last ? '완료' : '다음', 'finish', () => void this.finish(), true, !canFinish(evsWithPower(mon), this.plan, this.currentPoints));
     } else if (this.phase === 'done') {
       add('닫기', 'close', () => this.close(), true);
     } else if (this.phase === 'upgrade') {
@@ -798,7 +811,7 @@ export class TrainingScreen {
   private addPoints(stat: StatKey, n: number): void {
     const mon = this.current;
     if (this.phase !== 'allocate' || !mon || !this.roll) return;
-    if (!canAdd(evsOf(mon), this.plan, this.currentPoints, stat, n)) return;
+    if (!canAdd(evsWithPower(mon), this.plan, this.currentPoints, stat, n)) return;
     this.plan[stat] += n;
     this.render();
   }
@@ -812,7 +825,7 @@ export class TrainingScreen {
   private async finish(): Promise<void> {
     const mon = this.current;
     if (this.phase !== 'allocate' || !mon || !this.roll || this.busy) return;
-    if (!canFinish(evsOf(mon), this.plan, this.currentPoints)) return;
+    if (!canFinish(evsWithPower(mon), this.plan, this.currentPoints)) return;
     const entry = this.options.byKey.get(mon.speciesKey);
     if (!entry) return;
     const base = this.pendingCareer ?? this.career;

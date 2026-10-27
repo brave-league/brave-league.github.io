@@ -2,6 +2,8 @@
 // - 결과: 대성공 20% → 30 / 성공 60% → 10 / 실패 20% → 5
 // - 한도: 능력치당 252 · 합계 510 (원작). 받은 점수는 다 나눠야 하고, 한도 때문에 더 넣을 곳이 없으면 남은 점수는 사라진다.
 // - 턴: 결과 창을 닫을 때 main.ts 가 advanceTime 으로 한 번 넘긴다 (훈련 시작 전에 그만두면 턴 없음).
+// - 파워 시리즈 (2026-10-27 사용자 지시): 지닌 채 훈련하면 결과(실패 포함)와 상관없이 해당 능력치 노력치 +8.
+//   나눠 넣는 점수와 별도로 먼저 들어가고, 한도(252/510)를 넘는 몫은 버린다.
 // 화면은 src/ui/trainingScreen.ts.
 import type { RosterEntry } from '../assets/roster';
 import { STAT_KEYS, type StatBlock, type StatKey } from '../game/build';
@@ -48,6 +50,35 @@ export function rollTraining(
   );
   const grade: TrainingGrade = r < TRAINING_GRADES.great.chance ? 'great' : r < TRAINING_GRADES.great.chance + goodChance ? 'good' : 'fail';
   return { grade, points: TRAINING_GRADES[grade].points };
+}
+
+/** 파워 시리즈 → 노력치가 오르는 능력치 */
+export const POWER_ITEM_STAT: Record<string, StatKey> = {
+  powerweight: 'hp',
+  powerbracer: 'atk',
+  powerbelt: 'def',
+  powerlens: 'spa',
+  powerband: 'spd',
+  poweranklet: 'spe',
+};
+export const POWER_ITEM_BONUS = 8;
+
+/** 지닌 파워 시리즈로 이번 훈련에 자동으로 붙는 노력치 (한도로 자른 값, 없으면 null) */
+export function powerBonus(mon: OwnedPokemon): { item: string; stat: StatKey; points: number } | null {
+  const item = mon.item ?? '';
+  const stat = POWER_ITEM_STAT[item];
+  if (!stat) return null;
+  const evs = evsOf(mon);
+  const points = Math.max(0, Math.min(POWER_ITEM_BONUS, EV_STAT_MAX - (evs[stat] ?? 0), EV_TOTAL_MAX - evTotal(evs)));
+  return { item, stat, points };
+}
+
+/** 파워 시리즈 몫을 먼저 더한 노력치 (나눠 넣기는 이 값 위에서 한도를 잰다) */
+export function evsWithPower(mon: OwnedPokemon): StatSpread {
+  const evs = { ...evsOf(mon) };
+  const bonus = powerBonus(mon);
+  if (bonus) evs[bonus.stat] += bonus.points;
+  return evs;
 }
 
 /** 이번에 나눠 넣을 노력치 (능력치별) */
@@ -110,7 +141,7 @@ export function applyTraining(career: CareerSaveV1, monId: string, plan: EvPlan,
   if (!raw) return null;
   const before = normalizeOwned(raw, entry);
   const evsBefore = { ...evsOf(before) };
-  const evsAfter = { ...evsBefore };
+  const evsAfter = evsWithPower(before);
   let total = evTotal(evsBefore);
   for (const key of STAT_KEYS) {
     const add = Math.max(0, Math.min(Math.floor(plan[key] ?? 0), EV_STAT_MAX - evsAfter[key], EV_TOTAL_MAX - total));

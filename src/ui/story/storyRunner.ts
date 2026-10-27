@@ -15,6 +15,8 @@ import { addInventory } from '../../app/inventory';
 import { addDecorOwned } from '../../app/decor';
 import { furnitureDef } from '../../app/furnitureCatalog';
 import { FLOOR_THEMES } from '../homeFacilities';
+import { floorTilesUrl, furnitureUrl } from '../homeDecor';
+import { frontSpriteEl } from './frontSprite';
 import { addCaught } from '../../app/safariCatch';
 import { adjustFriendship } from '../../app/friendship';
 import { applyBattleResult } from '../../app/freeBattle';
@@ -739,7 +741,7 @@ export class StoryRunner {
     const amount = Math.floor(Number(reward.amount) || 0);
     let next = career;
     let title = '';
-    let icon: string | null = null;
+    let icon: string | HTMLElement | null = null;
     switch (reward.kind) {
       case 'item': {
         const raw = reward.item ?? '';
@@ -772,6 +774,20 @@ export class StoryRunner {
         next = addDecorOwned(career, key, qty);
         const ko = def ? def.name : `${theme!.ko} 바닥 타일`;
         this.vars['@item'] = ko;
+        // 팝업 그림: 가구는 그 그림, 바닥 타일은 타일 한 칸 (2026-10-27)
+        if (def) {
+          const img = document.createElement('img');
+          img.className = 'story-item-furniture';
+          img.src = furnitureUrl(def);
+          img.alt = '';
+          img.draggable = false;
+          icon = img;
+        } else {
+          const tile = document.createElement('span');
+          tile.className = 'story-item-tile';
+          tile.style.backgroundImage = `url("${floorTilesUrl(theme!.id)}")`;
+          icon = tile;
+        }
         title = this.text(`'${ko}'(을)를 획득했다!${qty > 1 ? ` ×${qty}` : ''} (건축 모드 보관함)`);
         break;
       }
@@ -788,8 +804,11 @@ export class StoryRunner {
         const mon = reward.mon;
         const entry = mon ? byKey.get(mon.species) : undefined;
         if (!mon || !entry) throw new Error('줄 포켓몬이 없습니다.');
-        const result = addCaught(career, storyMonOwned(mon, entry), entry);
+        const owned = storyMonOwned(mon, entry);
+        const result = addCaught(career, owned, entry);
         next = result.career;
+        // 팝업 그림: 받은 포켓몬 앞모습 (2026-10-27)
+        icon = frontSpriteEl(entry, 3, Boolean(owned.shiny), owned.gender === 'female');
         title = this.text(`${entry.ko}(을)를 받았다!${result.place === 'box' ? ' (박스로 보냈다)' : ''}`);
         break;
       }

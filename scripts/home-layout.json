@@ -40,43 +40,43 @@
   "spots": {
     "miltank": [
       {
-        "col": 8,
-        "row": 3
-      },
-      {
         "col": 6,
         "row": 3
       },
       {
         "col": 4,
+        "row": 3
+      },
+      {
+        "col": 2,
         "row": 3
       }
     ],
     "mareep": [
       {
-        "col": 8,
-        "row": 5
-      },
-      {
         "col": 6,
         "row": 5
       },
       {
         "col": 4,
+        "row": 5
+      },
+      {
+        "col": 2,
         "row": 5
       }
     ],
     "porygon": [
       {
-        "col": 8,
-        "row": 7
-      },
-      {
         "col": 6,
         "row": 7
       },
       {
         "col": 4,
+        "row": 7
+      },
+      {
+        "col": 2,
         "row": 7
       }
     ]

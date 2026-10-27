@@ -1,0 +1,23 @@
+{
+  "checks": {
+    "weightHp": true,
+    "ankletSameStat": true,
+    "noPlanStillApplies": true,
+    "statCap": true,
+    "totalCap": true,
+    "otherItemNone": true,
+    "roomAfterBonus": true,
+    "bonusInfo": true
+  },
+  "info": {
+    "weight": {
+      "hp": 8,
+      "atk": 0,
+      "def": 0,
+      "spa": 0,
+      "spd": 0,
+      "spe": 5
+    }
+  },
+  "failed": []
+}
