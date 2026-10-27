@@ -1,6 +1,6 @@
 // 예전 세이브 리그 보정 (2026-10-27, 모든 세이브에 자동 — 맞는 세이브는 그대로)
 // (1) 순위표를 경기 기록에서 다시 계산: 어긋난 승점·빠진 최근 전적을 바로잡고, 맞는 순위표는 바꾸지 않는다
-// (2) 겨울 20일인데 지난 여름 결승이 남아 결승이 없던 세이브 → 불러오면 이번 시즌 결승이 생기고 버튼이 뜬다
+// (2) 겨울 결승날(14일, 2026-10-27 예전 20일)인데 지난 여름 결승이 남아 결승이 없던 세이브 → 불러오면 이번 시즌 결승이 생기고 버튼이 뜬다
 // (3) 복구 코드 final: 더 지난 시즌 결승 기록이 남아 있어도 놓친 결승을 되돌린다
 // 실행: PBL_SHOW_LOGIN=1 npx electron scripts/shot-main.cjs 검증기록/probe/league-heal.png 1280 720 검증기록/probe/league-heal.setup.js 500
 (async () => {
@@ -24,7 +24,7 @@
       c.flags = { ...c.flags, tutorialDone: true, exploredOnce: true, 'leagueAutoLossFix:v1': true };
       c.player = { ...c.player, season, day: 1, period: '낮', rank: '주니어' };
       c.story = { active: null, done: Object.fromEntries(['tutorial-exam', 'tutorial-village', 'tutorial-training', 'tutorial-explore', 'story-5', 'story-6', 'story-7', 'story-8'].map((id) => [id, { at: 0, count: 1 }])) };
-      c.news = { items: [], lastWeekKey: `${season}:3`, lastSeenKey: `${season}:3`, champion: '레드' };
+      c.news = { items: [], lastWeekKey: `${season}:2`, lastSeenKey: `${season}:2`, champion: '레드' };
       return ensureLeagueSeason(c, settings);
     };
     // 게임 규칙대로 순위표를 쌓는다 (라운드마다 직전 순위 → 결과)
@@ -64,9 +64,9 @@
     info.repair = 'reason' in repaired ? repaired.reason : { season: repaired.career.player.season, day: repaired.career.player.day, final: repaired.career.league.final };
     checks.repairIgnoresOldFinal = !('reason' in repaired) && repaired.career.league.final.season === 2 && repaired.career.league.final.playerIn;
 
-    // (2) 실제 화면: 겨울(시즌 4) 20일 · 7전승 · 지난 여름(시즌 2) 결승이 남은 예전 세이브를 불러온다
+    // (2) 실제 화면: 겨울(시즌 4) 14일 · 7전승 · 지난 여름(시즌 2) 결승이 남은 예전 세이브를 불러온다
     const winter = play(base(4), 7, true);
-    winter.player = { ...winter.player, day: 20, period: '낮' };
+    winter.player = { ...winter.player, day: 14, period: '낮' };
     winter.league.final = { league: 'junior', season: 2, home: 'player', away: 'trainer-4', playerIn: true, played: true, winner: 'trainer-4', runnerUp: 'player' };
     // 순위표도 어긋나 있다 (내 행 최근 전적 없음)
     delete winter.league.standingsByLeague.junior.player.form;

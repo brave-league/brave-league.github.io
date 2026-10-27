@@ -1,6 +1,6 @@
-// 운영 > 일정 (2026-10-21 사용자 지시): 지금 계절 21일 달력.
-// 7칸 × 3줄, 앞에 1·2·3주차. 칸 오른쪽 위에 작게 월~일. 일요일만 빨강, 일정 칸은 파란 테두리 + 내용, 오늘은 ▶/오늘 표시.
-import { seasonNameOf, weekdayOf, yearOf } from '../app/gameTime';
+// 운영 > 일정 (2026-10-21 사용자 지시): 지금 계절 14일 달력 (2026-10-27, 예전 21일).
+// 7칸 × 2줄, 앞에 1·2주차. 칸 오른쪽 위에 작게 월~일. 일요일만 빨강, 일정 칸은 파란 테두리 + 내용, 오늘은 ▶/오늘 표시.
+import { DAYS_PER_SEASON, DAYS_PER_WEEK, WEEKS_PER_SEASON, seasonNameOf, weekdayOf, yearOf } from '../app/gameTime';
 import { seasonPhase, type ScheduleEvent } from '../app/schedule';
 import type { CareerSaveV1 } from '../shared/types';
 import { el } from './dom';
@@ -13,7 +13,6 @@ export interface ScheduleScreenOptions {
   onExit: () => void;
 }
 
-const WEEK_LABELS = ['1주차', '2주차', '3주차'];
 
 /** '주니어리그 1차전' → ['주니어리그', '1차전'], '친선전 · 이름' → ['친선전', '이름'] */
 function splitEventLabel(label: string): [string, string] {
@@ -118,10 +117,10 @@ export class ScheduleScreen {
     const line = el('p', 'schedule-meta-line');
     line.append(
       el('b', 'schedule-season', `${yearOf(player.season)}년차 · ${season}`),
-      el('span', 'schedule-meta-sub', `3주 · 21일`),
+      el('span', 'schedule-meta-sub', `${WEEKS_PER_SEASON}주 · ${DAYS_PER_SEASON}일`),
     );
     const today = el('p', 'schedule-today');
-    if (player.day >= 1 && player.day <= 21) {
+    if (player.day >= 1 && player.day <= DAYS_PER_SEASON) {
       today.append(
         el('span', 'schedule-today-arrow', '▶'),
         el('span', '', `오늘: ${player.day}일 (${weekdayOf(player.day)})`),
@@ -150,16 +149,16 @@ export class ScheduleScreen {
 
   private buildBoard(): HTMLElement {
     const board = el('div', 'schedule-board');
-    for (let week = 0; week < 3; week += 1) {
+    for (let week = 0; week < WEEKS_PER_SEASON; week += 1) {
       const row = el('section', 'schedule-week');
       const label = el('div', 'schedule-week-label');
       label.append(
-        el('span', 'schedule-week-ko', WEEK_LABELS[week]),
+        el('span', 'schedule-week-ko', `${week + 1}주차`),
         el('span', 'schedule-week-en', `WEEK ${week + 1}`),
       );
       const days = el('div', 'schedule-days');
       for (let index = 0; index < 7; index += 1) {
-        days.append(this.buildDay(week * 7 + index + 1));
+        days.append(this.buildDay(week * DAYS_PER_WEEK + index + 1));
       }
       row.append(label, days);
       board.append(row);

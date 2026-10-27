@@ -1,0 +1,14 @@
+{
+  "checks": {
+    "forcedOpen": true,
+    "notice": true,
+    "refuseButton": true,
+    "lateContracted": true,
+    "regularShowsStatus": true
+  },
+  "info": {
+    "case": "late",
+    "notice": "스폰서 기능이 업데이트되었습니다! 이번 정규 시즌을 함께할 스폰서를 골라 주세요."
+  },
+  "failed": []
+}

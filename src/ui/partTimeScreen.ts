@@ -259,7 +259,7 @@ export class PartTimeScreen {
       const economy = partTimeMultiplier(this.career, job.id);
       const wage = currentEntry ? partTimeWageMultiplier(this.career, currentEntry, job) : 1;
       const multiplier = economy * wage;
-      const pay = el('span', 'parttime-pay', `하루 0 ~ ${Math.round(800 * multiplier).toLocaleString('ko-KR')}G`);
+      const pay = el('span', 'parttime-pay', `하루 0 ~ ${Math.round(PART_TIME_GRADES.great.max * multiplier).toLocaleString('ko-KR')}G`);
       let payMult: HTMLElement | null = null;
       if (multiplier !== 1) {
         const specialDown = isEconomyDown(this.career, job.id);

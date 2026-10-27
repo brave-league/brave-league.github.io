@@ -1,15 +1,15 @@
 // 경기일(친선전) 상태 — 2026-10-22 사용자 지시.
-// - 봄·가을 1·2·3주차 토요일, 낮/황혼에만 친선전을 할 수 있다.
+// - 봄·가을 1·2주차 토요일(6·13일), 낮/황혼에만 친선전을 할 수 있다 (2026-10-27 한 계절 14일).
 // - 경기일 낮/황혼에는 훈련·배틀·외출 탭이 회색으로 막힌다.
 // - 친선전을 끝내면 그날 저녁(밤)까지 진행한다(낮에서 2턴, 황혼에서 1턴).
 import type { CareerSaveV1 } from '../shared/types';
-import { seasonNameOf, weekOf, weekdayOf } from './gameTime';
+import { WEEKS_PER_SEASON, seasonNameOf, weekOf, weekdayOf } from './gameTime';
 
 export type FriendlyStatusKind = 'not-season' | 'before' | 'today' | 'done' | 'missed';
 
 export interface FriendlyStatus {
   kind: FriendlyStatusKind;
-  /** 지금 주차 (1~3) */
+  /** 지금 주차 (1~2) */
   week: number;
   seasonName: string;
   weekday: string;
@@ -38,7 +38,7 @@ export function friendlyDoneKey(season: number, week: number): string {
 
 export function friendlyStatus(career: CareerSaveV1): FriendlyStatus {
   const seasonName = seasonNameOf(career.player.season);
-  const week = Math.min(3, Math.max(1, weekOf(career.player.day)));
+  const week = Math.min(WEEKS_PER_SEASON, Math.max(1, weekOf(career.player.day)));
   const weekday = weekdayOf(career.player.day);
   if (seasonName !== '봄' && seasonName !== '가을') {
     return { kind: 'not-season', week, seasonName, weekday };

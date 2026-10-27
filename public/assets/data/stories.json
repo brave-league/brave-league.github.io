@@ -2088,17 +2088,16 @@
           "주니어"
         ],
         "seasons": [
-          "봄"
+          "여름"
         ],
-        "dayMin": 17,
-        "dayMax": 17,
+        "dayMin": 2,
+        "dayMax": 2,
         "periods": [
           "낮"
         ],
         "yearMin": 1,
         "yearMax": 1,
-        "weekdays": [],
-        "newsSeen": true
+        "weekdays": []
       },
       "steps": [
         {

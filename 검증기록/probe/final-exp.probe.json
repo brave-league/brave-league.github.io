@@ -1,0 +1,55 @@
+{
+  "checks": {
+    "finalButton": true,
+    "notice1": true,
+    "leadRunnerUp": true,
+    "rows3": true,
+    "expOnlyGame1": true,
+    "friendshipDown": true,
+    "fatigue5": true,
+    "runnerUp": true
+  },
+  "info": {
+    "notice1": "1차전 승리 · 1승 0패 · 경험치 +3,455",
+    "lead": "보상 5,000 G · 경험치 3,455 EXP",
+    "mons": [
+      {
+        "id": "debc",
+        "exp": 1152,
+        "friendship": 95,
+        "fatigue": 5
+      },
+      {
+        "id": "d6f3",
+        "exp": 1152,
+        "friendship": 95,
+        "fatigue": 5
+      },
+      {
+        "id": "5b71",
+        "exp": 1151,
+        "friendship": 95,
+        "fatigue": 5
+      },
+      {
+        "id": "38ec",
+        "exp": 0,
+        "friendship": 95,
+        "fatigue": 5
+      },
+      {
+        "id": "f288",
+        "exp": 0,
+        "friendship": 95,
+        "fatigue": 5
+      },
+      {
+        "id": "47ec",
+        "exp": 0,
+        "friendship": 95,
+        "fatigue": 5
+      }
+    ]
+  },
+  "failed": []
+}

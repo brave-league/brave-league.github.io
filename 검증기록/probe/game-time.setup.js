@@ -1,6 +1,6 @@
-// 게임 시간 검증 (2026-10-20, 2026-10-21 한 계절 21일 = 3주·요일):
+// 게임 시간 검증 (2026-10-20, 2026-10-27 한 계절 14일 = 2주·요일):
 //  1) 규칙: 행동 한 번마다 낮 → 황혼 → 밤, 밤 다음은 다음 날 낮. 첫 시작 0일 밤 → 1일 낮.
-//     21일 밤 → 다음 계절 1일 낮, 겨울(차례 4) 21일 밤 → 봄(차례 5) 1일 = 2년차. 주차(1~3)·요일(1일 = 월, 토·일 주말).
+//     14일 밤 → 다음 계절 1일 낮, 겨울(차례 4) 14일 밤 → 봄(차례 5) 1일 = 2년차. 주차(1~2)·요일(1일 = 월, 토·일 주말).
 //  2) HUD: 계절 아래 작은 'n년차 · n주', 큰 'n일' + 작은 '(요일)', 일요일만 빨강 · 때 아이콘
 //  3) 조명: 루트 data-period 가 때를 따른다(낮 day / 황혼 dusk / 밤 night), 지도·포켓몬 그림에 필터, 말풍선·HUD 는 필터 없음,
 //     계절이 바뀌면 지도 그림도 바뀜
@@ -42,23 +42,23 @@
   }
   result.walk = walk;
   checks.firstDay = walk.join(' > ') === '1년 봄 0일 낮 > 1년 봄 0일 황혼 > 1년 봄 0일 밤 > 1년 봄 1일 낮 > 1년 봄 1일 황혼';
-  checks.days21 = DAYS_PER_SEASON === 21;
-  const endSpring = advancePlayerTime({ ...player, season: 1, day: 21, period: '밤' });
+  checks.days14 = DAYS_PER_SEASON === 14;
+  const endSpring = advancePlayerTime({ ...player, season: 1, day: 14, period: '밤' });
   checks.springToSummer = label(endSpring) === '1년 여름 1일 낮';
-  const notYet = advancePlayerTime({ ...player, season: 1, day: 20, period: '밤' });
-  checks.day20to21 = label(notYet) === '1년 봄 21일 낮';
-  checks.weeks = [1, 7, 8, 14, 15, 21].map(weekOf).join() === '1,1,2,2,3,3';
-  checks.weekdays = [1, 2, 3, 4, 5, 6, 7, 8, 21].map(weekdayOf).join('') === '월화수목금토일월일' && !isWeekend(6) && isWeekend(7) && !isWeekend(8) && isWeekend(21);
-  const endWinter = advancePlayerTime({ ...player, season: 4, day: 21, period: '밤' });
+  const notYet = advancePlayerTime({ ...player, season: 1, day: 13, period: '밤' });
+  checks.day13to14 = label(notYet) === '1년 봄 14일 낮';
+  checks.weeks = [1, 7, 8, 14].map(weekOf).join() === '1,1,2,2';
+  checks.weekdays = [1, 2, 3, 4, 5, 6, 7, 8, 14].map(weekdayOf).join('') === '월화수목금토일월일' && !isWeekend(6) && isWeekend(7) && !isWeekend(8) && isWeekend(14);
+  const endWinter = advancePlayerTime({ ...player, season: 4, day: 14, period: '밤' });
   checks.winterToYear2 = label(endWinter) === '2년 봄 1일 낮' && endWinter.season === 5;
   checks.year3 = yearOf(9) === 3 && seasonNameOf(12) === '겨울';
   checks.oldSaveNoPeriod = advancePlayerTime({ ...player, period: undefined }).period === '황혼';
 
-  // ── 2) 화면: 1년차 겨울 21일(3주차 일요일) 밤으로 시작 ──
+  // ── 2) 화면: 1년차 겨울 14일(2주차 일요일) 밤으로 시작 ──
   const store = new LocalCareerStore(guestDbName());
   await store.delete(0).catch(() => {});
   const career = createStarterCareer('게스트', byKey.get('0004'));
-  career.player = { ...career.player, season: 4, day: 21, period: '밤' };
+  career.player = { ...career.player, season: 4, day: 14, period: '밤' };
   career.owned[0].pendingMoves = ['flamethrower'];
   await store.save(career);
   document.querySelector('[data-action="guest"]').click();
@@ -71,9 +71,9 @@
   const hudText = (name) => farmEl.querySelector(`.pobre-hud-${name}`)?.textContent;
   result.hud = { season: hudText('season'), day: hudText('day'), period: hudText('period') };
   checks.hudSeasonYear = farmEl.querySelector('.pobre-hud-season-name')?.textContent === '겨울' &&
-    farmEl.querySelector('.pobre-hud-year')?.textContent === '1년차 · 3주' &&
+    farmEl.querySelector('.pobre-hud-year')?.textContent === '1년차 · 2주' &&
     farmEl.querySelector('.pobre-hud-year').getBoundingClientRect().top >= farmEl.querySelector('.pobre-hud-season-name').getBoundingClientRect().bottom - 1;
-  checks.hudDayPeriod = result.hud.day === '21일(일)' && result.hud.period === '밤';
+  checks.hudDayPeriod = result.hud.day === '14일(일)' && result.hud.period === '밤';
   checks.weekendRed = getComputedStyle(farmEl.querySelector('.pobre-hud-weekday')).color === 'rgb(208, 38, 27)';
   // 년차 글자는 계절 글자보다 작고, 계절 칸(가운데 44 · 폭 74) 안에 들어간다
   const seasonEl = farmEl.querySelector('.pobre-hud-season');
@@ -91,7 +91,7 @@
   checks.filterDefs = farmEl.querySelectorAll('.home-light-defs filter').length === 2 && /home-light-night/.test(result.filters.art);
   checks.hudNotFiltered = getComputedStyle(farmEl.querySelector('.pobre-hud')).filter === 'none';
 
-  // 한 번 더 행동(밤 → 다음 날): 겨울 21일 밤 → 2년차 봄 1일(월) 낮 — 지도 그림도 봄으로
+  // 한 번 더 행동(밤 → 다음 날): 겨울 14일 밤 → 2년차 봄 1일(월) 낮 — 지도 그림도 봄으로
   const next = advancePlayerTime(career.player);
   farm.setHudState({ season: seasonNameOf(next.season), year: yearOf(next.season), day: next.day, period: next.period });
   await wait(300);

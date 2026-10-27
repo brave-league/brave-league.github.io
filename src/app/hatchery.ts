@@ -3,6 +3,7 @@
 // - 알은 가방의 '알' 분류에 쌓이고, 둥지에 넣으면 하나를 소모한다.
 import type { RosterEntry } from '../assets/roster';
 import { createWildOwned, normalizeOwned, ownedStats, withUpdatedAt } from './career';
+import { DAYS_PER_SEASON } from './gameTime';
 import { expProfileOf } from '../game/exp';
 import { STAT_KEYS, toStatBlock, type StatKey } from '../game/build';
 import { addCaught } from './safariCatch';
@@ -99,11 +100,11 @@ export function buyHatcheryUpgrade(career: CareerSaveV1, id: HatcheryUpgradeId):
   if (id === 'temperature' && hatchery) {
     const today = hatcheryDayNumber(career.player);
     const eggs = hatchery.eggs.map((egg) => {
-      const hatchAt = Math.max(today + 1, (Math.max(1, egg.hatchSeason) - 1) * 21 + egg.hatchDay - 1);
+      const hatchAt = Math.max(today + 1, (Math.max(1, egg.hatchSeason) - 1) * DAYS_PER_SEASON + egg.hatchDay - 1);
       return {
         ...egg,
-        hatchSeason: Math.floor((hatchAt - 1) / 21) + 1,
-        hatchDay: ((hatchAt - 1) % 21) + 1,
+        hatchSeason: Math.floor((hatchAt - 1) / DAYS_PER_SEASON) + 1,
+        hatchDay: ((hatchAt - 1) % DAYS_PER_SEASON) + 1,
       };
     });
     hatchery = { eggs };
@@ -138,7 +139,7 @@ export function eggIvRates(career: CareerSaveV1): readonly [number, number, numb
 
 /** 절대 날짜: 계절이 바뀌어도 부화일을 셀 수 있게 한다. */
 export function hatcheryDayNumber(player: { season: number; day: number }): number {
-  return (Math.max(1, player.season) - 1) * 21 + player.day;
+  return (Math.max(1, player.season) - 1) * DAYS_PER_SEASON + player.day;
 }
 
 export function hatcheryEggs(career: CareerSaveV1): HatcheryState {
@@ -146,7 +147,7 @@ export function hatcheryEggs(career: CareerSaveV1): HatcheryState {
 }
 
 export function hatcheryRemainingDays(career: CareerSaveV1, egg: HatcheryEgg): number {
-  const hatchAt = (Math.max(1, egg.hatchSeason) - 1) * 21 + egg.hatchDay;
+  const hatchAt = (Math.max(1, egg.hatchSeason) - 1) * DAYS_PER_SEASON + egg.hatchDay;
   return Math.max(0, hatchAt - hatcheryDayNumber(career.player));
 }
 
@@ -158,8 +159,8 @@ export function hatcherySetEgg(career: CareerSaveV1, slot: number): CareerSaveV1
   const next = removeInventory(career, 'egg');
   const start = { season: next.player.season, day: next.player.day };
   const hatchNumber = hatcheryDayNumber(start) + hatcheryDays(next);
-  const hatchSeason = Math.floor((hatchNumber - 1) / 21) + 1;
-  const hatchDay = ((hatchNumber - 1) % 21) + 1;
+  const hatchSeason = Math.floor((hatchNumber - 1) / DAYS_PER_SEASON) + 1;
+  const hatchDay = ((hatchNumber - 1) % DAYS_PER_SEASON) + 1;
   const egg: HatcheryEgg = {
     id: newId(),
     slot,
@@ -200,7 +201,7 @@ export function hatchDueEggs(
   if (pool.length === 0) return { career, hatched: [] };
   const today = hatcheryDayNumber(career.player);
   const due = eggs.filter(
-    (egg) => (Math.max(1, egg.hatchSeason) - 1) * 21 + egg.hatchDay <= today,
+    (egg) => (Math.max(1, egg.hatchSeason) - 1) * DAYS_PER_SEASON + egg.hatchDay <= today,
   );
   if (due.length === 0) return { career, hatched: [] };
   let next = career;

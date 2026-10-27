@@ -19,15 +19,17 @@
     "standingsWin": true,
     "gold1000": true,
     "evening": true,
-    "buttonHiddenAfter": true
+    "buttonHiddenAfter": true,
+    "expGained": true,
+    "fatigue5": true
   },
   "info": {
     "today": {
       "league": "junior",
       "round": 1,
-      "day": 2,
+      "day": 1,
       "foeId": "trainer-1",
-      "weekday": "화"
+      "weekday": "월"
     },
     "forfeit": [
       [
@@ -82,11 +84,11 @@
       "주니어 리그 1차전",
       "3 vs 3 · 3판 2선"
     ],
-    "notice": "1차전 승리 · 1승 0패",
+    "notice": "1차전 승리 · 1승 0패 · 경험치 +5,595",
     "after": {
       "fixture": {
         "round": 1,
-        "day": 2,
+        "day": 1,
         "home": "trainer-1",
         "away": "player",
         "played": true,
@@ -104,7 +106,8 @@
       },
       "money": 2000,
       "period": "밤"
-    }
+    },
+    "gained": 6
   },
   "failed": []
 }

@@ -154,7 +154,7 @@
   bottom: 12px;
   z-index: 1;
   display: grid;
-  grid-template-rows: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr)); /* 2주 (2026-10-27, 예전 3주) */
   gap: 6px;
 }
 .schedule-week {

@@ -26,8 +26,11 @@ import {
   battleExpReward,
   discardPendingMove,
   FREE_BATTLE_TIERS,
+  grantBattleExp,
   learnPendingMove,
+  mergeRewardRows,
   rollWildTeam,
+  type BattleRewardRow,
   type FreeBattleTier,
   type WildOpponent,
 } from './app/freeBattle';
@@ -77,9 +80,21 @@ import { MoveLearnPanel } from './ui/moveLearnPanel';
 import { EvolvePanel } from './ui/evolvePanel';
 import { evolutionTarget, evolveOwned, setEvolutionPeriod, snoozeNotice } from './app/evolution';
 import { applyActionFatigue, canParticipate, injuryHpScale, injuryStages, participationBlockReason } from './app/fatigue';
-import { battleExpMultiplier, battleFatigueCost, battleGroupUnlocked } from './app/battleUpgrades';
+import { battleExpMultiplier, battleFatigueCost, battleGroupUnlocked, officialMatchFatigueCost } from './app/battleUpgrades';
 import { buyInventoryItem, equipInventoryItem, sellInventoryItem, unequipItem } from './app/inventory';
 import { canPlayToday as canPlayCasinoToday } from './app/casino';
+import {
+  buySponsorSlot,
+  canPickSponsor,
+  contractSponsors,
+  ensureSponsorBundle,
+  recordSponsorGame,
+  recordSponsorSeries,
+  refuseSponsors,
+  sponsorDecisionDue,
+  type SponsorGameRecord,
+  type SponsorPayout,
+} from './app/sponsor';
 import { cpuSeriesSquad, type SeriesGame, type SeriesResult } from './app/cpuSeriesSquad';
 import { isFacilityItem, moveFence, ownedFences, placedFacilities, placeFence, removeFence } from './app/farmFacilities';
 import { toggleFavorite } from './app/favorites';
@@ -102,7 +117,7 @@ import { loadHomeLayoutForGame } from './ui/homeLayout';
 import { sound } from './app/sound';
 import { partTimeFatigueCost } from './app/partTimeUpgrades';
 import type { PokemonNoticeKind } from './shared/types';
-import { absoluteDay, advanceTime, periodOf, seasonNameOf, yearOf } from './app/gameTime';
+import { WEEKS_PER_SEASON, absoluteDay, advanceTime, periodOf, seasonNameOf, weekOf, weekdayOf, yearOf } from './app/gameTime';
 import { loadSafariMaps, rollSafariFixed, rollSafariMons, safariMapImage, unlockSafari, type SafariMap } from './app/safari';
 import { storyGuard } from './ui/story/storyGuard';
 import { DEFAULT_RULES, type StoryDef, type StoryRank, type StoryRules } from './app/story/storyTypes';
@@ -120,9 +135,10 @@ import { bootLoadingFailed, hideBootLoading, setBootStatus } from './ui/bootLoad
 import { MovePanel } from './ui/movePanel';
 import type { DevHomeScreen } from './ui/devHomeScreen';
 import { HOLIDAY_BLOCKED_MENUS, MATCH_BLOCKED_ITEMS, MATCH_BLOCKED_MENUS, advanceToEvening, friendlyMatchInfo, isHoliday } from './app/matchDay';
-import { ensureLeagueSeason, LEAGUE_MATCH_DAYS } from './app/leagueFixtures';
+import { ensureLeagueSeason, LEAGUE_FINAL_DAY, LEAGUE_MATCH_DAYS } from './app/leagueFixtures';
 import { rebuildLeagueStandings } from './app/leagueStandings';
 import { simulateCpuDay } from './app/leagueSim';
+import { migrateSeasonLength } from './app/seasonMigration';
 import {
   finishLeagueMatch,
   forfeitMissedLeagueMatches,
@@ -264,6 +280,11 @@ async function main(): Promise<void> {
   let rosterByKey = new Map<string, RosterEntry>();
   let battleLobby: BattleLobby | null = null;
   let resultScreen: BattleResultScreen | null = null;
+  /**
+   * 공식전(친선전·리그·결승) 시리즈 동안 이긴 판마다 받은 경험치 결과 줄 (2026-10-27). 시리즈가 끝나면 결과 창에 한꺼번에 보인다.
+   * 메모리에만 둔다 — 시리즈 도중 새로고침하면 사라지고 마지막 판 줄만 보인다 (경험치 자체는 판마다 세이브에 들어간다).
+   */
+  const seriesExp = new Map<string, { rows: BattleRewardRow[]; total: number }>();
   let moveLearn: MoveLearnPanel | null = null;
   let evolvePanel: EvolvePanel | null = null;
   /** 외출 > 사파리존: 맵 목록 창, 사파리 화면(한 번 만들어 맵마다 다시 쓴다), 지금 사파리 안인지 */
@@ -276,6 +297,11 @@ async function main(): Promise<void> {
   let shopScreen: import('./ui/shopScreen').ShopScreen | null = null;
   let pokemonListScreen: import('./ui/pokemonListScreen').PokemonListScreen | null = null;
   let explorationHub: import('./ui/explorationHub').ExplorationHub | null = null;
+  /** 스폰서 지원금 지급 알림 (목장이 보이면 차례로) */
+  let sponsorPayoutQueue: SponsorPayout[] = [];
+  let sponsorScreen: import('./ui/sponsorScreen').SponsorScreen | null = null;
+  let sponsorPopupTimer = 0;
+  let sponsorPopupBusy = false;
   /** 수분 보충 환불 금액 (목장이 보이면 한 번 알린다) */
   let waterRefundNotice = 0;
   /** 훈련 > 연구소 (src/ui/labScreen.ts) */
@@ -428,8 +454,25 @@ async function main(): Promise<void> {
     const season = seasonNameOf(nextCareer.player.season);
     rememberSeason(season);
     rosterByKey = new Map(roster.map((entry) => [entry.key, entry]));
+    // 한 계절 21일 → 14일 (2026-10-27): 예전 달력 세이브를 한 번만 옮긴다. 리그 보정보다 먼저 (날짜 기준이 같아야 한다)
+    {
+      const migrated = migrateSeasonLength(nextCareer);
+      if (migrated !== nextCareer) {
+        nextCareer = migrated;
+        await store.save(nextCareer).catch((error) => console.warn('새 달력으로 옮긴 세이브를 저장하지 못했습니다', error));
+      }
+    }
     nextCareer = await fixAutoLeagueLosses(nextCareer, store);
     nextCareer = await healLeague(nextCareer, store);
+    // 스폰서 묶음 맞추기 (업데이트 전 세이브가 정규시즌이면 이번 한 번 고를 수 있게) — 2026-10-27
+    {
+      const sponsorRoll = ensureSponsorBundle(nextCareer);
+      if (sponsorRoll.career !== nextCareer) {
+        nextCareer = sponsorRoll.career;
+        queueSponsorPayouts(sponsorRoll.payouts);
+        await store.save(nextCareer).catch((error) => console.warn('스폰서 정보를 저장하지 못했습니다', error));
+      }
+    }
     // 없앤 '수분 보충' 업그레이드를 산 세이브는 쓴 돈을 한 번 돌려준다 (2026-10-26)
     const water = refundWaterUpgrade(nextCareer);
     if (water.refund > 0) {
@@ -509,6 +552,8 @@ async function main(): Promise<void> {
         // HUD 왼쪽 순위표·뉴스 아이콘 (2026-10-27, 운영 탭에서 옮김)
         onOpenStandings: () => void openStandings(),
         onOpenNews: () => void openNewsArchive(),
+        // 스폰서 (2026-10-27, 뉴스 왼쪽)
+        onOpenSponsor: () => void openSponsor(),
         onMenuSelect: (menuId, label) => {
           // 일요일에는 배틀과 외출을 열지 않는다 (2026-10-25: 배틀도 잠금)
           // 스토리(튜토리얼 가이드) 중에는 잠그지 않는다 — 일요일에 탐험 튜토리얼이 막히지 않게 (2026-10-26)
@@ -569,6 +614,7 @@ async function main(): Promise<void> {
           refreshMatchDay();
           scheduleWeeklyNews();
           scheduleEarlyDischargePopup();
+          scheduleSponsorPopups();
         },
         // 레벨업 기술이 쌓인 포켓몬의 전구 말풍선(또는 오른쪽 전구 목록).
         onLearnMoves: (owned) => openMoveLearn(owned),
@@ -661,7 +707,7 @@ async function main(): Promise<void> {
       });
       return;
     }
-    // 정규 리그 경기일 (여름·겨울 2·4·6·9·11·13·16일 낮·황혼, 2026-10-26: 버튼이 없어 치를 수 없던 버그)
+    // 정규 리그 경기일 (여름·겨울 1·3·5·8·10·12·13일 낮·황혼, 2026-10-26: 버튼이 없어 치를 수 없던 버그)
     const leagueMatch = leagueMatchToday(career);
     if (leagueMatch) {
       home.setMenuBlocked(MATCH_BLOCKED_MENUS);
@@ -732,19 +778,20 @@ async function main(): Promise<void> {
         next = ensureLeagueSeason(next, settings);
         // 치르지 못한 내 정규 리그 경기는 부전패 (2026-10-26)
         next = forfeitMissedLeagueMatches(next);
+        // 월요일(1·8일)이면 이번 주 리그·날씨·경제 뉴스, 계절 1일이면 챔피언 뉴스까지.
+        // 그날 CPU 경기보다 먼저 만든다 (2026-10-27: 월요일도 경기날이 되어, 뉴스는 지난주까지의 순위로)
+        next = ensureWeeklyNews(next, settings, rosterByKey);
         const leagueSeason = season === '여름' || season === '겨울';
         if (leagueSeason && (LEAGUE_MATCH_DAYS as readonly number[]).includes(day)) {
           next = await simulateCpuDay(next, settings, day, buildCpuTeam, speciesTypes);
         }
-        if (leagueSeason && day >= 20) {
+        if (leagueSeason && day >= LEAGUE_FINAL_DAY) {
           next = ensureLeagueFinal(next, settings);
         }
-        // 여름·겨울 마지막 경기일(15일)이 끝나면 브레이브 1위가 다음 챔피언이 된다.
-        if (leagueSeason && day === 15) {
+        // 여름·겨울 마지막 정규 경기(13일 7차전)가 끝나고 결승날(14일)이 되면 브레이브 1위가 다음 챔피언이 된다.
+        if (leagueSeason && day === LEAGUE_FINAL_DAY) {
           next = updateChampion(next, settings);
         }
-        // 월요일(1·8·15일)이면 이번 주 리그·날씨·경제 뉴스, 계절 1일이면 챔피언 뉴스까지.
-        next = ensureWeeklyNews(next, settings, rosterByKey);
         const grades = await loadItemGrades();
         const returned = resolveExplorations(
           next,
@@ -761,6 +808,10 @@ async function main(): Promise<void> {
         next = hatch.career;
         hatcheryHatches = hatch.hatched;
         next = tickRanchProducts(next);
+        // 스폰서: 새 묶음이면 지난 묶음 '부상 7회 미만'을 정산하고 새 후보·금액 (2026-10-27)
+        const sponsorRoll = ensureSponsorBundle(next);
+        next = sponsorRoll.career;
+        queueSponsorPayouts(sponsorRoll.payouts);
       } catch (error) {
         console.warn('리그 CPU 시뮬레이션 또는 주간 뉴스를 만들지 못했습니다.', error);
       }
@@ -783,6 +834,7 @@ async function main(): Promise<void> {
       scheduleWeeklyNews();
       for (const result of explorationReturns) scheduleExplorationReturn(result);
       scheduleEarlyDischargePopup();
+      scheduleSponsorPopups();
       if (hatcheryHatches.length > 0) queueHatcheryHatches(hatcheryHatches);
     });
   }
@@ -1056,7 +1108,7 @@ async function main(): Promise<void> {
   }
 
   /**
-   * 배틀 > 친선전 (2026-10-21 E안): 봄·가을 1·2·3주차 토요일, 3v3 단판.
+   * 배틀 > 친선전 (2026-10-21 E안): 봄·가을 1·2주차 토요일, 3v3 3판 2선.
    * 왼쪽 내 6마리 스쿼드 중 3마리, 오른쪽 상대 6마리(이름·레벨·타입만, 3마리 선택은 ?).
    * 승리 1,000G, 턴 1회. 레벨 -10/-5/0·퇴화·기술 제거는 src/app/friendly.ts.
    */
@@ -1227,7 +1279,38 @@ async function main(): Promise<void> {
     }
   }
 
-  /** 친선전 결과: 승리 1,000G·플래그, 경험치 없음, 회복 + 1턴, 결과 창 [확인] → 목장. */
+  /**
+   * 공식전 한 판을 이겼으면 그 판에 나간 포켓몬에게 경험치를 나눠 준다 (2026-10-27, 프리배틀과 같은 공식·배율).
+   * 회복·친밀도·피로도는 시리즈가 끝날 때 따로 한다. 결과 창용 줄은 시리즈 key 에 쌓는다.
+   */
+  function grantSeriesGameExp(
+    career: CareerSaveV1,
+    key: string,
+    won: boolean,
+    ids: string[],
+    foes: WildOpponent[],
+  ): { career: CareerSaveV1; gain: number } {
+    if (!won || ids.length === 0 || foes.length === 0) return { career, gain: 0 };
+    const granted = grantBattleExp(career, rosterByKey, ids, foes, battleExpMultiplier(career));
+    const before = seriesExp.get(key) ?? { rows: [], total: 0 };
+    seriesExp.set(key, { rows: mergeRewardRows(before.rows, granted.rows), total: before.total + granted.totalGain });
+    return { career: granted.career, gain: granted.totalGain };
+  }
+
+  /** 시리즈가 끝났을 때 결과 창에 보일 경험치 줄과 합 (꺼내면 지운다) */
+  function takeSeriesExp(key: string): { rows: BattleRewardRow[]; total: number } {
+    const value = seriesExp.get(key) ?? { rows: [], total: 0 };
+    seriesExp.delete(key);
+    return value;
+  }
+
+  /** 시리즈 중간 안내 한 줄: '1차전 승리 · 1승 0패 · 경험치 +N' */
+  function seriesNotice(games: number, result: 'W' | 'L' | 'D', wins: number, losses: number, gain: number): string {
+    const label = result === 'W' ? '승리' : result === 'L' ? '패배' : '무승부';
+    return `${games}차전 ${label} · ${wins}승 ${losses}패${gain > 0 ? ` · 경험치 +${gain.toLocaleString()}` : ''}`;
+  }
+
+  /** 친선전 결과: 승리 1,000G·플래그, 이긴 판마다 경험치(2026-10-27), 회복, 그날 저녁까지, 결과 창 [확인] → 목장. */
   async function finishFriendly(
     plan: import('./app/friendly').FriendlyWeekPlan,
     foes: WildOpponent[],
@@ -1251,6 +1334,10 @@ async function main(): Promise<void> {
     for (let guard = 0; forfeit && !friendly.friendlySeriesScore(recorded.series.results).done && guard < 5; guard++) {
       recorded = friendly.recordFriendlyGame(recorded.career, recorded.career.player.season, plan.week, 'L', []);
     }
+    // 이긴 판마다 경험치 (2026-10-27)
+    const expKey = `f:${before.player.season}:${plan.week}`;
+    const gameExp = grantSeriesGameExp(recorded.career, expKey, gameResult === 'W', ids, foes);
+    recorded = { ...recorded, career: gameExp.career };
     const seriesScore = friendly.friendlySeriesScore(recorded.series.results);
     // 3판 2선이 아직 안 끝났으면 시간·피로도·보상 없이 팀 선택 화면으로 돌아간다.
     if (!seriesScore.done) {
@@ -1265,8 +1352,7 @@ async function main(): Promise<void> {
       game = null;
       fx.reset();
       resultScreen = null;
-      const label = gameResult === 'W' ? '승리' : gameResult === 'L' ? '패배' : '무승부';
-      const notice = `${recorded.series.results.length}차전 ${label} · ${seriesScore.wins}승 ${seriesScore.losses}패`;
+      const notice = seriesNotice(recorded.series.results.length, gameResult, seriesScore.wins, seriesScore.losses, gameExp.gain);
       await switchScreen(() => showFriendlyScreen(notice));
       return;
     }
@@ -1279,10 +1365,11 @@ async function main(): Promise<void> {
       allIds,
       seriesScore.winner === 'player' ? FRIENDSHIP_WIN : seriesScore.winner === 'foe' ? -FRIENDSHIP_LOSS : 0,
     );
-    career = applyActionFatigue(career, allIds, battleFatigueCost(activeCareer)).career;
+    career = applyActionFatigue(career, allIds, officialMatchFatigueCost()).career;
     // 친선전을 마치면 그날 저녁까지 — 낮에서 2턴, 황혼에서 1턴 (2026-10-22).
     career = advanceToEvening(career, advanceTime);
     activeCareer = career;
+    const seriesGain = takeSeriesExp(expKey);
     let saved = false;
     let saveError = '';
     try {
@@ -1299,8 +1386,8 @@ async function main(): Promise<void> {
       win: won,
       draw: seriesScore.winner === null,
       wilds: foes,
-      rows: [],
-      totalGain: 0,
+      rows: seriesGain.rows,
+      totalGain: seriesGain.total,
       byKey: rosterByKey,
       saveError,
       friendly: { name: plan.trainer.name || '상대 트레이너', gold: outcome.gold },
@@ -1332,22 +1419,22 @@ async function main(): Promise<void> {
   }
 
   /**
-   * 운영 > 일정 (2026-10-21): 지금 계절 21일 달력.
-   * 봄·가을은 친선전 3회(상대 이름), 여름·겨울은 내 리그 7라운드 + 결승·시상.
+   * 운영 > 일정 (2026-10-21): 지금 계절 14일 달력 (2026-10-27).
+   * 봄·가을은 친선전 2회(상대 이름), 여름·겨울은 내 리그 7라운드 + 결승.
    */
   /**
    * 예전에는 내 정규 리그 경기가 20일에 레벨 비교로 자동 처리됐고(지면 패배), 경기 버튼이 없어 직접 치를 수 없었다.
    * 그 세이브의 진 경기·치르지 못한 지난 경기를 한 번만 승리로 고친다 (2026-10-26 사용자 지시).
-   * 아직 치르지 않은 결승(또는 내가 빠진 채 자동으로 끝난 결승)은 고친 순위로 다시 짠다. 시상(21일) 뒤면 결승은 그대로.
+   * 아직 치르지 않은 결승(또는 내가 빠진 채 자동으로 끝난 결승)은 고친 순위로 다시 짠다. 다음 계절로 넘어갔으면 결승은 그대로.
    */
   async function fixAutoLeagueLosses(career: CareerSaveV1, store: CareerStore): Promise<CareerSaveV1> {
     const fixed = migrateAutoLeagueLosses(career);
     if (fixed.career === career) return career;
     let next = fixed.career;
     const final = next.league.final && next.league.final.season === next.player.season ? next.league.final : null;
-    if (fixed.changed && final && next.player.day <= 20 && (!final.played || !final.playerIn)) {
+    if (fixed.changed && final && next.player.day <= LEAGUE_FINAL_DAY && (!final.played || !final.playerIn)) {
       next = { ...next, league: { ...next.league, final: undefined } };
-      if (next.player.day >= 20) {
+      if (next.player.day >= LEAGUE_FINAL_DAY) {
         try {
           next = ensureLeagueFinal(next, await leagueSettings());
         } catch (error) {
@@ -1365,7 +1452,7 @@ async function main(): Promise<void> {
 
   /**
    * 설정 > 복구 코드 (2026-10-26). 코드를 넣은 그 세이브에만 적용된다.
-   * - final: 예전 코드로 결승을 놓치고 날짜가 지나간 세이브를 그 리그 결승날(20일 낮)로 되돌리고 결승을 다시 짠다 (leagueFinal.ts repairMissedFinal).
+   * - final: 예전 코드로 결승을 놓치고 날짜가 지나간 세이브를 그 리그 결승날(14일 낮)로 되돌리고 결승을 다시 짠다 (leagueFinal.ts repairMissedFinal).
    */
   async function applyRepairCode(code: string): Promise<string> {
     if (code.trim().toLowerCase() !== 'final') return '올바르지 않은 복구 코드입니다.';
@@ -1379,7 +1466,7 @@ async function main(): Promise<void> {
     const target = result.career.player;
     const { confirmSky } = await import('./ui/skyDialog');
     const ok = await confirmSky(
-      `${yearOf(target.season)}년차 ${seasonNameOf(target.season)} 20일(결승날) 낮으로 돌아가 놓친 결승을 치릅니다.
+      `${yearOf(target.season)}년차 ${seasonNameOf(target.season)} ${LEAGUE_FINAL_DAY}일(결승날) 낮으로 돌아가 놓친 결승을 치릅니다.
 포켓몬·돈·가방은 그대로입니다. 진행하시겠습니까?`,
       document.body,
       { yes: '예', no: '아니오' },
@@ -1398,16 +1485,39 @@ async function main(): Promise<void> {
   /**
    * 불러올 때 리그 점검 (2026-10-27, 모든 세이브에 자동 — 맞는 세이브는 바뀌지 않는다):
    * - 순위표를 경기 기록에서 다시 계산한다 (승점·최근 전적이 어긋난 예전 세이브를 바로잡는다)
-   * - 리그 시즌 20~21일인데 이번 시즌 결승이 없으면 지금 만든다 (지난 시즌 결승이 남아 결승이 안 생겼던 세이브)
+   * - 오늘까지의 리그 경기일 중 CPU 경기를 아직 돌리지 않은 날이 있으면 지금 돌린다
+   *   (새 달력으로 옮기며 오늘이 새로 경기날이 된 세이브, 날이 바뀔 때 시뮬이 실패했던 세이브 — 이미 돈 날은 건너뛴다, 2026-10-27)
+   * - 리그 시즌 결승날(14일)인데 이번 시즌 결승이 없으면 지금 만들고 챔피언도 맞춘다 (지난 시즌 결승이 남아 결승이 안 생겼던 세이브)
    */
   async function healLeague(career: CareerSaveV1, store: CareerStore): Promise<CareerSaveV1> {
     let next = rebuildLeagueStandings(career);
     const seasonName = seasonNameOf(next.player.season);
     const leagueSeason = (seasonName === '여름' || seasonName === '겨울') && next.league.season === next.player.season;
+    if (leagueSeason && next.league.fixturesByLeague) {
+      const simulated = next.league.simulatedDays ?? [];
+      const fixtures = Object.values(next.league.fixturesByLeague).flatMap((list) => list ?? []);
+      // 안 치른 CPU 경기가 남은 날만 (다 치른 날을 다시 돌리면 순위 변동 화살표만 지워진다)
+      const missing = LEAGUE_MATCH_DAYS.filter(
+        (day) =>
+          day <= next.player.day &&
+          !simulated.includes(day) &&
+          fixtures.some((fixture) => fixture.day === day && !fixture.played && fixture.home !== 'player' && fixture.away !== 'player'),
+      );
+      if (missing.length > 0) {
+        try {
+          const settings = await leagueSettings();
+          for (const day of missing) next = await simulateCpuDay(next, settings, day, buildCpuTeam, speciesTypes);
+        } catch (error) {
+          console.warn('밀린 CPU 리그 경기를 돌리지 못했습니다', error);
+        }
+      }
+    }
     const final = next.league.final && next.league.final.season === next.player.season ? next.league.final : null;
-    if (leagueSeason && next.player.day >= 20 && !final && next.league.fixturesByLeague) {
+    if (leagueSeason && next.player.day >= LEAGUE_FINAL_DAY && !final && next.league.fixturesByLeague) {
       try {
-        next = ensureLeagueFinal(next, await leagueSettings());
+        const settings = await leagueSettings();
+        next = ensureLeagueFinal(next, settings);
+        next = updateChampion(next, settings);
       } catch (error) {
         console.warn('결승을 만들지 못했습니다', error);
       }
@@ -1419,6 +1529,112 @@ async function main(): Promise<void> {
       console.warn('리그 점검 결과를 저장하지 못했습니다', error);
     }
     return next;
+  }
+
+  // ---- 스폰서 (2026-10-27, src/app/sponsor.ts · src/ui/sponsorScreen.ts) ----
+
+  function queueSponsorPayouts(payouts: SponsorPayout[]): void {
+    if (payouts.length === 0) return;
+    sponsorPayoutQueue = [...sponsorPayoutQueue, ...payouts];
+    scheduleSponsorPopups();
+  }
+
+  /** 목장이 비어 있을 때: 지급 알림을 차례로, 그다음 강제 계약 팝업(프리시즌 마지막 날 · 업데이트 안내) */
+  function scheduleSponsorPopups(): void {
+    if (sponsorPopupTimer) window.clearTimeout(sponsorPopupTimer);
+    sponsorPopupTimer = window.setTimeout(() => void maybeShowSponsorPopups(), 1100);
+  }
+
+  async function maybeShowSponsorPopups(): Promise<void> {
+    sponsorPopupTimer = 0;
+    const current = activeCareer;
+    if (!current || !farm || sponsorPopupBusy) return;
+    const due = sponsorPayoutQueue.length > 0 || sponsorDecisionDue(current);
+    if (!due) return;
+    if (!farm.isVisible() || storyBusy() || storyRunning || careerBattle || weeklyNewsScheduled || newsPopup || anyScreenOpen()) {
+      sponsorPopupTimer = window.setTimeout(() => void maybeShowSponsorPopups(), 900);
+      return;
+    }
+    sponsorPopupBusy = true;
+    try {
+      const { alertSky } = await import('./ui/skyDialog');
+      while (sponsorPayoutQueue.length > 0) {
+        const payout = sponsorPayoutQueue.shift()!;
+        await alertSky(`스폰서 목표 달성!\n${payout.ko}에서 지원금 ${payout.gold.toLocaleString('ko-KR')}G를 받았습니다.`);
+      }
+      const latest = activeCareer;
+      if (latest && sponsorDecisionDue(latest) && !anyScreenOpen()) {
+        const notice = latest.sponsor?.lateAllowed
+          ? '스폰서 기능이 업데이트되었습니다! 이번 정규 시즌을 함께할 스폰서를 골라 주세요.'
+          : '프리시즌 마지막 날입니다. 정규 시즌을 함께할 스폰서와 계약해 주세요.';
+        await openSponsor(true, notice);
+      }
+    } finally {
+      sponsorPopupBusy = false;
+    }
+  }
+
+  /** HUD 스폰서 아이콘 · 강제 팝업 */
+  async function openSponsor(forced = false, notice = ''): Promise<void> {
+    const current = activeCareer;
+    const home = farm;
+    const store = activeStore;
+    if (!current || !home || !store || sponsorScreen || anyScreenOpen()) return;
+    // 정규 시즌에 계약한 스폰서가 없으면 안내만 (2026-10-27 사용자 지시)
+    if (!canPickSponsor(current) && (current.sponsor?.contracts.length ?? 0) === 0) {
+      const { alertSky } = await import('./ui/skyDialog');
+      await alertSky('정규 시즌에는 계약을 할 수 없습니다.');
+      return;
+    }
+    const { SponsorScreen: Screen } = await import('./ui/sponsorScreen');
+    if (sponsorScreen || anyScreenOpen()) return;
+    home.setPaused(true);
+    const save = async (next: CareerSaveV1): Promise<CareerSaveV1> => {
+      activeCareer = next;
+      home.setHudState(hudStateOf(next));
+      await store.save(next);
+      return next;
+    };
+    const screen = new Screen({
+      career: current,
+      forced,
+      notice,
+      onContract: async (ids) => {
+        if (!activeCareer) throw new Error('세이브를 찾지 못했습니다.');
+        const next = contractSponsors(activeCareer, ids);
+        if (!next) throw new Error('지금은 계약할 수 없습니다.');
+        return save(next);
+      },
+      onRefuse: async () => {
+        if (!activeCareer) throw new Error('세이브를 찾지 못했습니다.');
+        return save(refuseSponsors(activeCareer));
+      },
+      onBuySlot: async () => {
+        if (!activeCareer) throw new Error('세이브를 찾지 못했습니다.');
+        const next = buySponsorSlot(activeCareer);
+        if (!next) throw new Error('돈이 부족하거나 최대 레벨입니다.');
+        return save(next);
+      },
+      onClose: () => {
+        sponsorScreen = null;
+        if (!careerBattle && !resultScreen) home.setPaused(false);
+      },
+    });
+    sponsorScreen = screen;
+    screen.show();
+  }
+
+  /** 리그 공식전 한 판을 스폰서 미션에 적는다 (배틀이 끝난 직후의 game 을 본다) */
+  function sponsorGameOf(ids: string[], result: 'W' | 'L' | 'D', forfeit: boolean): SponsorGameRecord {
+    const playerTypes = ids
+      .map((id) => activeCareer?.owned.find((mon) => mon.id === id))
+      .map((mon) => (mon ? rosterByKey.get(mon.speciesKey)?.types ?? [] : []))
+      .filter((types) => types.length > 0);
+    if (forfeit || !game) return { result, playerTypes: [], kos: [], seconds: Infinity };
+    const kos = (game.teams[1] ?? [])
+      .filter((mon) => !mon.alive && mon.lastHitBy && mon.lastHitBy.side === 0)
+      .map((mon) => ({ item: Boolean(mon.lastHitBy!.build.item), mega: Boolean(mon.lastHitBy!.megaed) }));
+    return { result, playerTypes, kos, seconds: game.tick / 60 };
   }
 
   /** 정규 리그 경기 (3판 2선) 출전 화면. 결승과 같은 화면·같은 이번 시즌 스쿼드를 쓴다. */
@@ -1468,7 +1684,7 @@ async function main(): Promise<void> {
       party,
       squad,
       plan,
-      status: { kind: 'today' as const, week: Math.min(3, Math.ceil(today.day / 7)), seasonName: '리그', weekday: today.weekday },
+      status: { kind: 'today' as const, week: weekOf(today.day), seasonName: '리그', weekday: today.weekday },
       series: leagueSeries(current, today.round).results,
       seriesFormat: 'best-of-3',
       title,
@@ -1579,6 +1795,23 @@ async function main(): Promise<void> {
     for (let guard = 0; forfeit && !friendly.friendlySeriesScore(recorded.series.results).done && guard < 5; guard++) {
       recorded = recordLeagueGame(recorded.career, round, 'L', []);
     }
+    // 이긴 판마다 경험치 (2026-10-27)
+    const expKey = `l:${before.player.season}:${round}`;
+    const gameExp = grantSeriesGameExp(recorded.career, expKey, gameResult === 'W', ids, foes);
+    recorded = { ...recorded, career: gameExp.career };
+    // 스폰서 미션: 이 판 기록, 시리즈가 끝났으면 2:0 완승 (2026-10-27)
+    {
+      const sponsorGame = recordSponsorGame(recorded.career, sponsorGameOf(ids, gameResult, forfeit));
+      let sponsorCareer = sponsorGame.career;
+      const payouts = [...sponsorGame.payouts];
+      if (friendly.friendlySeriesScore(recorded.series.results).done) {
+        const series = recordSponsorSeries(sponsorCareer, recorded.series.results);
+        sponsorCareer = series.career;
+        payouts.push(...series.payouts);
+      }
+      recorded = { ...recorded, career: sponsorCareer };
+      queueSponsorPayouts(payouts);
+    }
     const score = friendly.friendlySeriesScore(recorded.series.results);
     if (!score.done) {
       activeCareer = recorded.career;
@@ -1592,8 +1825,7 @@ async function main(): Promise<void> {
       game = null;
       fx.reset();
       resultScreen = null;
-      const label = gameResult === 'W' ? '승리' : gameResult === 'L' ? '패배' : '무승부';
-      const notice = `${recorded.series.results.length}차전 ${label} · ${score.wins}승 ${score.losses}패`;
+      const notice = seriesNotice(recorded.series.results.length, gameResult, score.wins, score.losses, gameExp.gain);
       await switchScreen(() => showLeagueMatchScreen(notice));
       return;
     }
@@ -1602,10 +1834,11 @@ async function main(): Promise<void> {
     const allIds = [...new Set(recorded.series.teams.flat())];
     let career = healParty(outcome.career, rosterByKey);
     career = adjustFriendship(career, allIds, won ? FRIENDSHIP_WIN : score.winner === 'foe' ? -FRIENDSHIP_LOSS : 0);
-    career = applyActionFatigue(career, allIds, battleFatigueCost(before)).career;
+    career = applyActionFatigue(career, allIds, officialMatchFatigueCost()).career;
     // 경기를 마치면 그날 저녁까지 (친선전과 같다)
     career = advanceToEvening(career, advanceTime);
     activeCareer = career;
+    const seriesGain = takeSeriesExp(expKey);
     let saved = false;
     let saveError = '';
     try {
@@ -1622,8 +1855,8 @@ async function main(): Promise<void> {
       win: won,
       draw: score.winner === null,
       wilds: foes,
-      rows: [],
-      totalGain: 0,
+      rows: seriesGain.rows,
+      totalGain: seriesGain.total,
       byKey: rosterByKey,
       saveError,
       friendly: { name: plan.trainer.name || '상대 트레이너', gold: outcome.gold },
@@ -1672,7 +1905,7 @@ async function main(): Promise<void> {
     const league = final.league as LeagueId;
     if (!trainer) return;
     const plan: import('./app/friendly').FriendlyWeekPlan = {
-      week: 3,
+      week: WEEKS_PER_SEASON,
       league,
       drop: 0,
       trainer,
@@ -1683,7 +1916,7 @@ async function main(): Promise<void> {
       .map((id) => party.find((mon) => mon.id === id))
       .filter((mon): mon is import('./shared/types').OwnedPokemon => Boolean(mon));
     const { FriendlyScreen } = await import('./ui/friendlyScreen');
-    const status = { kind: 'today' as const, week: 3, seasonName: '결승', weekday: '토' };
+    const status = { kind: 'today' as const, week: WEEKS_PER_SEASON, seasonName: '결승', weekday: weekdayOf(LEAGUE_FINAL_DAY) };
     const screen = new FriendlyScreen({
       career: current,
       playerTrainer: { name: current.player.name || '나', image: trainerImage(current) },
@@ -1821,6 +2054,16 @@ async function main(): Promise<void> {
     for (let guard = 0; forfeit && !finalSeriesScore(recorded.series.results).done && guard < 7; guard++) {
       recorded = recordFinalGame(recorded.career, 'L', []);
     }
+    // 이긴 판마다 경험치 (2026-10-27)
+    const expKey = `x:${current.player.season}`;
+    const gameExp = grantSeriesGameExp(recorded.career, expKey, gameResult === 'W', ids, foes);
+    recorded = { ...recorded, career: gameExp.career };
+    // 스폰서 미션: 결승의 판도 리그 공식전으로 센다 (2026-10-27)
+    {
+      const sponsorGame = recordSponsorGame(recorded.career, sponsorGameOf(ids, gameResult, forfeit));
+      recorded = { ...recorded, career: sponsorGame.career };
+      queueSponsorPayouts(sponsorGame.payouts);
+    }
     // 기권은 배틀을 하지 않았으니 KO 기록을 남기지 않는다
     const withKos = forfeit ? recorded.career : recordFinalKos(recorded.career);
     const score = finalSeriesScore(recorded.series.results);
@@ -1836,8 +2079,7 @@ async function main(): Promise<void> {
       game = null;
       fx.reset();
       resultScreen = null;
-      const label = gameResult === 'W' ? '승리' : gameResult === 'L' ? '패배' : '무승부';
-      const notice = `${recorded.series.results.length}차전 ${label} · ${score.wins}승 ${score.losses}패`;
+      const notice = seriesNotice(recorded.series.results.length, gameResult, score.wins, score.losses, gameExp.gain);
       await switchScreen(() => showLeagueFinalScreen(notice));
       return;
     }
@@ -1849,8 +2091,9 @@ async function main(): Promise<void> {
     const league = final.league as LeagueId;
     const allIds = [...new Set(recorded.series.teams.flat())];
     let career = healParty(withKos, rosterByKey);
-    career = adjustFriendship(career, allIds, playerWon ? FRIENDSHIP_WIN : FRIENDSHIP_LOSS);
-    career = applyActionFatigue(career, allIds, battleFatigueCost(current)).career;
+    // 지면 친밀도가 내려간다 (2026-10-27: 예전에는 부호가 빠져 져도 올랐다)
+    career = adjustFriendship(career, allIds, playerWon ? FRIENDSHIP_WIN : -FRIENDSHIP_LOSS);
+    career = applyActionFatigue(career, allIds, officialMatchFatigueCost()).career;
     const prize = LEAGUE_PRIZES[league];
     const playerGain = winnerId === 'player' ? prize.win : runnerUpId === 'player' ? prize.runnerUp : 0;
     const mvpGain = winnerId === 'player' ? 5000 : 0;
@@ -1898,12 +2141,13 @@ async function main(): Promise<void> {
     const settings = await leagueSettings();
     const award = buildLeagueAward(career, settings, league, winnerId, runnerUpId);
     void sound.playSfx(playerWon ? 'success' : 'defeat');
+    const seriesGain = takeSeriesExp(expKey);
     const screen = new BattleResultScreen({
       win: playerWon,
       draw: score.winner === null,
       wilds: foes,
-      rows: [],
-      totalGain: 0,
+      rows: seriesGain.rows,
+      totalGain: seriesGain.total,
       byKey: rosterByKey,
       saveError,
       friendly: { name: finalTeamName(career, settings, runnerUpId), gold: playerGain },
@@ -2888,6 +3132,7 @@ async function main(): Promise<void> {
         pokemonListScreen ||
         explorationHub ||
         labScreen ||
+        sponsorScreen ||
         casinoLobby ||
         arenaScreen ||
         titleScreen ||
@@ -3395,7 +3640,7 @@ async function main(): Promise<void> {
       // 스토리 예외 규칙: 튜토리얼 프리배틀은 부상이 절대 없다 (2026-10-25)
       storyRules.noInjury ? () => 1 : Math.random,
     ).career;
-    // 배틀 한 판 = 행동 한 번: 낮 → 황혼 → 밤 → 다음 날 낮 (승패와 상관없이). 21일 밤을 넘기면 다음 계절 1일.
+    // 배틀 한 판 = 행동 한 번: 낮 → 황혼 → 밤 → 다음 날 낮 (승패와 상관없이). 마지막 날(14일) 밤을 넘기면 다음 계절 1일.
     result.career = advanceTime(result.career);
     activeCareer = result.career;
     let saved = false;

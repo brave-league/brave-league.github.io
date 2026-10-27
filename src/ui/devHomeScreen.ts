@@ -272,6 +272,8 @@ export interface DevHomeOptions {
   onOpenStandings?: () => void;
   /** player: HUD 왼쪽 뉴스 아이콘 (2026-10-27, 운영 탭에서 옮김) */
   onOpenNews?: () => void;
+  /** player: HUD 왼쪽 스폰서 아이콘 (뉴스 왼쪽, 2026-10-27) */
+  onOpenSponsor?: () => void;
   /** 경기일 낮/황혼에 잠긴 탭을 눌렀을 때 (친선전 안내 팝업) */
   onMenuBlocked?: (menuId: string) => void;
   /** 목장이 다시 보일 때마다 (경기일 버튼·메뉴 잠금 갱신) */
@@ -433,6 +435,7 @@ export class DevHomeScreen {
   private readonly onOpenSchedule?: () => void;
   private readonly onOpenStandings?: () => void;
   private readonly onOpenNews?: () => void;
+  private readonly onOpenSponsor?: () => void;
   private readonly onMenuBlocked?: (menuId: string) => void;
   private readonly onShown?: () => void;
   private readonly menu?: HomeMenu;
@@ -504,6 +507,7 @@ export class DevHomeScreen {
     this.onOpenSchedule = options.onOpenSchedule;
     this.onOpenStandings = options.onOpenStandings;
     this.onOpenNews = options.onOpenNews;
+    this.onOpenSponsor = options.onOpenSponsor;
     this.onMenuBlocked = options.onMenuBlocked;
     this.onShown = options.onShown;
     this.onLearnMoves = options.onLearnMoves;
@@ -645,7 +649,7 @@ export class DevHomeScreen {
     if (!this.player) new PobreHudSettings(hud, this.root);
     // 플레이어 목장: 설정 톱니바퀴 아래 가방, HUD 왼쪽 일정 바로가기.
     // 개발 홈은 커리어 세이브가 없어 열 대상이 없으므로 콜백이 있을 때만 만든다.
-    if (this.player && !this.safari && (this.onOpenBag || this.onOpenSchedule || this.onOpenStandings || this.onOpenNews)) {
+    if (this.player && !this.safari && (this.onOpenBag || this.onOpenSchedule || this.onOpenStandings || this.onOpenNews || this.onOpenSponsor)) {
       this.createHudShortcuts();
     }
     // 플레이어 목장: HUD 는 세이브 값 (첫 시작은 봄 0일 · 낮 · 주니어 · 500G)
@@ -1109,6 +1113,7 @@ export class DevHomeScreen {
       ['calendar', 'calander.webp', '일정', '일정 열기', this.onOpenSchedule],
       ['standings', 'standings.webp', '순위표', '순위표 열기', this.onOpenStandings],
       ['news', 'news.webp', '뉴스', '뉴스 열기', this.onOpenNews],
+      ['sponsor', 'sponsor.webp', '스폰서', '스폰서 열기', this.onOpenSponsor],
     ];
     for (const [kind, image, label, aria, open] of shortcuts) {
       if (!open) continue;

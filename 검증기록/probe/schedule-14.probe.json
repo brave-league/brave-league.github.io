@@ -1,0 +1,47 @@
+{
+  "checks": {
+    "opened": true,
+    "days14": true,
+    "weeks2": true,
+    "weekLabels": true,
+    "sundays": true,
+    "meta": true,
+    "leagueDays": true,
+    "labels": true,
+    "finalSunday": true,
+    "round7Saturday": true,
+    "todayEvent": true,
+    "fits": true
+  },
+  "info": {
+    "case": "summer",
+    "events": [
+      1,
+      3,
+      5,
+      8,
+      10,
+      12,
+      13,
+      14
+    ],
+    "labels": [
+      "주니어리그 1차전",
+      "주니어리그 2차전",
+      "주니어리그 3차전",
+      "주니어리그 4차전",
+      "주니어리그 5차전",
+      "주니어리그 6차전",
+      "주니어리그 7차전",
+      "주니어리그 결승"
+    ],
+    "meta": "2주 · 14일",
+    "today": "▶오늘: 12일 (금)",
+    "lastCell": {
+      "top": 411,
+      "bottom": 636,
+      "h": 225
+    }
+  },
+  "failed": []
+}

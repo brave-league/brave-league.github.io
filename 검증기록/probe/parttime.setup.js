@@ -117,7 +117,7 @@
   menu.querySelector('.home-menu-item[data-menu="outing"] .home-menu-button').click();
   await wait(50);
   const outRows = [...menu.querySelectorAll('.home-menu-item[data-menu="outing"] .home-menu-row')];
-  checks.outingThird = JSON.stringify(outRows.map((r) => r.textContent)) === JSON.stringify(['사파리존', '아르바이트', '카지노']);
+  checks.outingThird = JSON.stringify(outRows.map((r) => r.textContent)) === JSON.stringify(['사파리존', '아르바이트', '카지노', '탐험']); // 탐험은 2026-10-23 추가
   const open = async () => {
     if (!menu.querySelector('.home-menu-item[data-menu="outing"].is-open')) menu.querySelector('.home-menu-item[data-menu="outing"] .home-menu-button').click();
     (await until(() => menu.querySelector('.home-menu-item[data-menu="outing"] .home-menu-panel:not([hidden]) .home-menu-row[data-item="아르바이트"]'))).click();
@@ -201,7 +201,7 @@
   const st = screen.state();
   result.stage = st.stage;
   checks.paces = st.stage.turns >= 2 && JSON.stringify(st.stage.rowsSeen) === '[2,6]' && Math.min(...xs) < 160 && Math.max(...xs) > 440;
-  checks.resultGood = st.phase === 'result' && st.roll.grade === 'good' && st.roll.money >= 200 && st.roll.money <= 400 && st.stage.frozen;
+  checks.resultGood = st.phase === 'result' && st.roll.grade === 'good' && st.roll.money >= 300 && st.roll.money <= 600 && st.stage.frozen;
   const lines = [...scene.querySelectorAll('.parttime-line')];
   checks.resultLines = lines.length === 5 && [1, 2].includes(lines.filter((l) => l.classList.contains('is-bad')).length);
   await wait(300);

@@ -18,6 +18,8 @@ import {
   type StoryUntil,
 } from '../../app/story/storyTypes';
 import { learnableMoveIds } from '../../app/story/storyData';
+import { DAYS_PER_SEASON, DAYS_PER_WEEK } from '../../app/gameTime';
+import { LEAGUE_FINAL_DAY } from '../../app/leagueFixtures';
 import { el } from '../dom';
 import { STORY_EVENTS } from './storyCheck';
 
@@ -1240,7 +1242,7 @@ export function stepForm(step: StoryStep, context: FormContext): HTMLElement {
         row('날', numberInput(step.day ?? null, (value) => {
           step.day = value;
           change();
-        }, { min: 0, max: 21, allowEmpty: true })),
+        }, { min: 0, max: DAYS_PER_SEASON, allowEmpty: true })),
         row('때', select([option('', '(그대로)'), ...PERIOD_OPTIONS], step.period ?? '', (value) => {
           step.period = (value || null) as typeof step.period;
           change();
@@ -1668,20 +1670,21 @@ const SEASON_ORDER = ['봄', '여름', '가을', '겨울'];
 
 /** 절대 일(첫 봄 1일 = 1) → '여름 4일 목요일' (2년차부터는 앞에 'n년차') */
 function dayLabel(absolute: number): string {
-  const index = Math.floor((absolute - 1) / 21);
-  const day = ((absolute - 1) % 21) + 1;
+  const index = Math.floor((absolute - 1) / DAYS_PER_SEASON);
+  const day = ((absolute - 1) % DAYS_PER_SEASON) + 1;
   const year = Math.floor(index / 4) + 1;
   const season = SEASON_ORDER[index % 4];
-  return `${year > 1 ? `${year}년차 ` : ''}${season} ${day}일 ${WEEKDAY_NAMES[(day - 1) % 7]}요일`;
+  return `${year > 1 ? `${year}년차 ` : ''}${season} ${day}일 ${WEEKDAY_NAMES[(day - 1) % DAYS_PER_WEEK]}요일`;
 }
 
-/** 승급 뒤 N일 예시: 봄 1일(튜토리얼 주니어 승급)·여름 20일(리그 결승 승급) 기준 */
+/** 승급 뒤 N일 예시: 봄 1일(튜토리얼 주니어 승급)·여름 14일(리그 결승 승급) 기준 */
 export function promotionExample(days: number | null | undefined): string {
   if (days === null || days === undefined) return '비우면 승급과 상관없이 발동합니다.';
   const n = Math.max(0, Math.floor(days));
   const fromSpring = dayLabel(1 + n);
-  const fromFinal = dayLabel(21 + 20 + n);
-  return `예: 봄 1일 월요일에 승급했다면 → ${fromSpring}부터 · 여름 20일 토요일(리그 결승)에 승급했다면 → ${fromFinal}부터`;
+  const fromFinal = dayLabel(DAYS_PER_SEASON + LEAGUE_FINAL_DAY + n);
+  const finalDay = dayLabel(DAYS_PER_SEASON + LEAGUE_FINAL_DAY);
+  return `예: 봄 1일 월요일에 승급했다면 → ${fromSpring}부터 · ${finalDay}(리그 결승)에 승급했다면 → ${fromFinal}부터`;
 }
 
 export function triggerForm(story: StoryDef, context: FormContext): HTMLElement {
@@ -1744,10 +1747,10 @@ export function triggerForm(story: StoryDef, context: FormContext): HTMLElement 
     return row(label, line);
   };
   form.append(
-    range('날 (계절 안 1~21)', trigger.dayMin, trigger.dayMax, (min, max) => {
+    range(`날 (계절 안 1~${DAYS_PER_SEASON})`, trigger.dayMin, trigger.dayMax, (min, max) => {
       trigger.dayMin = min;
       trigger.dayMax = max;
-    }, { min: 0, max: 21 }),
+    }, { min: 0, max: DAYS_PER_SEASON }),
     range('년차', trigger.yearMin, trigger.yearMax, (min, max) => {
       trigger.yearMin = min;
       trigger.yearMax = max;

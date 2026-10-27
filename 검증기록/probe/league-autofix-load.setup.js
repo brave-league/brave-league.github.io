@@ -1,4 +1,4 @@
-// 예전 세이브 보정 (2026-10-26): 20일, 내 정규 경기가 자동 처리로 전패 · 나 없이 CPU 결승이 끝난 세이브를 불러오면
+// 예전 세이브 보정 (2026-10-26): 결승날(14일, 2026-10-27 예전 20일), 내 정규 경기가 자동 처리로 전패 · 나 없이 CPU 결승이 끝난 세이브를 불러오면
 // → 전승으로 고치고, 결승을 고친 순위로 다시 짜서 내가 결승에 오르고 경기 버튼이 뜬다.
 // 실행: PBL_SHOW_LOGIN=1 npx electron scripts/shot-main.cjs 검증기록/probe/league-autofix-load.png 1280 720 검증기록/probe/league-autofix-load.setup.js 300
 (async () => {
@@ -19,7 +19,7 @@
     c.flags = { ...c.flags, tutorialDone: true, exploredOnce: true };
     c.player = { ...c.player, season: 2, day: 1, period: '낮', rank: '주니어' };
     c.story = { active: null, done: Object.fromEntries(['tutorial-exam', 'tutorial-village', 'tutorial-training', 'tutorial-explore', 'story-5', 'story-6', 'story-7', 'story-8'].map((id) => [id, { at: 0, count: 1 }])) };
-    c.news = { items: [], lastWeekKey: '2:3', lastSeenKey: '2:3', champion: '레드' };
+    c.news = { items: [], lastWeekKey: '2:2', lastSeenKey: '2:2', champion: '레드' };
     c = ensureLeagueSeason(c, settings);
     // 예전 방식: 모든 경기 결과를 적는다 — 내 경기는 전패, CPU 경기는 홈 승
     const records = {};
@@ -32,7 +32,7 @@
       return { ...f, played: true, winner };
     });
     const top = Object.entries(records).sort((a, b) => b[1].points - a[1].points).slice(0, 2).map(([id]) => id);
-    c.player = { ...c.player, day: 20 };
+    c.player = { ...c.player, day: 14 };
     c.league = {
       ...c.league,
       week: 7,

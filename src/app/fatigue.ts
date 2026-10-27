@@ -3,6 +3,7 @@
 // - 부상은 행동 전 피로도 단계로 참여 포켓몬마다 판정하고, 종류별 1회까지 중첩된다.
 // - 부상 랭크는 전투 시작부터 끝까지 유지(-2), 허리는 전투 최대 HP -20%.
 // - 회복: 포켓몬센터 회복(피로도)·튼튼밀크, 부상은 센터 입원 뒤 퇴원할 때. 100이면 그 포켓몬만 행동에 참여 불가.
+import { recordSponsorInjuries } from './sponsor';
 import type { CareerSaveV1, InjuryType, OwnedPokemon } from '../shared/types';
 import type { StatKey } from '../game/build';
 import { withUpdatedAt } from './career';
@@ -131,8 +132,10 @@ export function applyActionFatigue(
       : mon.notices;
     return { ...mon, fatigue, injuries, notices };
   });
+  const updated = changed ? withUpdatedAt({ ...career, owned }) : career;
   return {
-    career: changed ? withUpdatedAt({ ...career, owned }) : career,
+    // 정규시즌의 부상은 스폰서 '포켓몬센터 연합' 미션에 센다 (2026-10-27)
+    career: recordSponsorInjuries(updated, gained.length),
     injuries: gained,
   };
 }

@@ -54,7 +54,8 @@ export function createCareer(options: CreateCareerOptions): CareerSaveV1 {
       schedule: [],
       standings: {},
     },
-    flags: {},
+    // 새 세이브는 처음부터 14일 달력 (src/app/seasonMigration.ts SEASON14_FLAG — 순환 import 를 피해 글자로 둔다)
+    flags: { 'season14:v1': true },
     // 스토리 '한 번만' 완료 기록은 세이브(스토리 진행)에만 둔다 — 새 세이브는 항상 비어 있다.
     story: { active: null, done: {} },
     news: { items: [], lastWeekKey: '', lastSeenKey: '', champion: '레드' },

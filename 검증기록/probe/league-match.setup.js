@@ -1,5 +1,5 @@
 // 정규 리그 경기 (2026-10-26 보고: '주니어 리그 1차전'이 당일에도 홈 오른쪽 아래에 안 뜬다 — 경기 흐름이 없었다)
-// - 여름 2일 낮: 경기 버튼 '주니어 리그 1차전' · 훈련/배틀/외출 잠금 → 출전 화면(3판 2선) → 2판 승 → 결과 → 순위표·1,000G·저녁
+// - 여름 1일(월) 낮 (2026-10-27 14일 달력, 예전 2일): 경기 버튼 '주니어 리그 1차전' · 훈련/배틀/외출 잠금 → 출전 화면(3판 2선) → 2판 승(판마다 경험치) → 결과 → 순위표·1,000G·저녁·피로도 +5
 // - 부전패(지난 경기) · 예전 자동 처리 세이브를 전승으로 고치기 (규칙 함수)
 // 실행: PBL_SHOW_LOGIN=1 npx electron scripts/shot-main.cjs 검증기록/probe/league-match.png 1280 720 검증기록/probe/league-match.setup.js 300
 (async () => {
@@ -27,7 +27,7 @@
         c.party.push(mon.id);
       }
       c.flags = { ...c.flags, tutorialDone: true, exploredOnce: true };
-      c.player = { ...c.player, season: 2, day: 2, period: '낮', money: 1000, rank: '주니어' };
+      c.player = { ...c.player, season: 2, day: 1, period: '낮', money: 1000, rank: '주니어' };
       c.story = { active: null, done: Object.fromEntries(['tutorial-exam', 'tutorial-village', 'tutorial-training', 'tutorial-explore', 'story-5', 'story-6', 'story-7', 'story-8'].map((id) => [id, { at: 0, count: 1 }])) };
       c.news = { items: [], lastWeekKey: '2:1', lastSeenKey: '2:1', champion: '레드' };
       return ensureLeagueSeason(c, settings);
@@ -37,10 +37,10 @@
     const fresh = base();
     const today = lm.leagueMatchToday(fresh);
     info.today = today;
-    checks.todayRound1 = Boolean(today) && today.round === 1 && today.day === 2;
+    checks.todayRound1 = Boolean(today) && today.round === 1 && today.day === 1;
     checks.noMatchAtNight = lm.leagueMatchToday({ ...fresh, player: { ...fresh.player, period: '밤' } }) === null;
-    checks.noMatchOffDay = lm.leagueMatchToday({ ...fresh, player: { ...fresh.player, day: 3 } }) === null;
-    // 부전패: 5일이 되면 2·4일 경기가 패배로
+    checks.noMatchOffDay = lm.leagueMatchToday({ ...fresh, player: { ...fresh.player, day: 2 } }) === null;
+    // 부전패: 5일이 되면 1·3일 경기가 패배로
     const missed = lm.forfeitMissedLeagueMatches({ ...fresh, player: { ...fresh.player, day: 5 } });
     const mine = (c) => c.league.fixturesByLeague.junior.filter((f) => f.home === 'player' || f.away === 'player');
     info.forfeit = mine(missed).filter((f) => f.played).map((f) => [f.round, f.winner]);
@@ -61,7 +61,7 @@
     const unplayedPast = lm.migrateAutoLeagueLosses({ ...fresh, player: { ...fresh.player, day: 5 } });
     checks.migrateMissedPastToWins = unplayedPast.career.league.standingsByLeague.junior.player.wins === 2;
 
-    // ---- 실제 화면: 2일 낮 경기 ----
+    // ---- 실제 화면: 1일 낮 경기 ----
     const c = base();
     c.flags['leagueAutoLossFix:v1'] = true;
     const store = new LocalCareerStore(guestDbName());
@@ -94,7 +94,7 @@
     await until(() => document.querySelector('.friendly-screen'), 15000);
     await wait(600);
     info.notice = document.querySelector('.friendly-series-notice')?.textContent;
-    checks.midSeriesBack = /1차전 승리 · 1승 0패/.test(info.notice ?? '');
+    checks.midSeriesBack = /1차전 승리 · 1승 0패 · 경험치 \+[\d,]+/.test(info.notice ?? '');
     await playGame(true);
     const res = await until(() => document.querySelector('[data-action="confirm"]'), 15000);
     checks.resultShown = Boolean(res);
@@ -110,6 +110,11 @@
     checks.gold1000 = saved.player.money === 2000;
     checks.evening = saved.player.period === '밤';
     checks.buttonHiddenAfter = farmEl.querySelector('.home-match')?.hidden === true;
+    // 이긴 판의 출전 포켓몬은 경험치를 받았고, 시리즈 피로도는 +5
+    const gained = saved.owned.filter((mon) => mon.exp > (c.owned.find((o) => o.id === mon.id)?.exp ?? 0));
+    info.gained = gained.length;
+    checks.expGained = gained.length >= 3;
+    checks.fatigue5 = saved.owned.filter((mon) => (mon.fatigue ?? 0) > 0).every((mon) => mon.fatigue === 5);
   } catch (error) {
     info.error = String(error?.stack ?? error);
   }

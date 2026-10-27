@@ -1,4 +1,4 @@
-// 예전 세이브 재현 (2026-10-27): 겨울 리그(시즌 4) 19일 밤 1위인데, 지난 여름(시즌 2) 결승 기록이 league.final 에 남아 있다 → 20일에 결승이 생기는가.
+// 예전 세이브 재현 (2026-10-27): 겨울 리그(시즌 4) 13일 밤 1위인데, 지난 여름(시즌 2) 결승 기록이 league.final 에 남아 있다 → 결승날(14일)에 결승이 생기는가. (2026-10-27 14일 달력)
 // 실행: PBL_SHOW_LOGIN=1 npx electron scripts/shot-main.cjs 검증기록/probe/stale-final.png 1280 720 검증기록/probe/stale-final.setup.js 600
 (async () => {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -28,9 +28,9 @@
       add(winner === f.home ? f.away : f.home, false);
       return { ...f, played: true, winner };
     });
-    c.player = { ...c.player, day: 19, period: '밤' };
-    c.news = { items: [], lastWeekKey: '4:3', lastSeenKey: '4:3', champion: '레드' };
-    c.league = { ...c.league, week: 7, simulatedDays: [2, 4, 6, 9, 11, 13, 16], fixturesByLeague: { ...c.league.fixturesByLeague, junior: fixtures }, standingsByLeague: { ...c.league.standingsByLeague, junior: records }, standings: records,
+    c.player = { ...c.player, day: 13, period: '밤' };
+    c.news = { items: [], lastWeekKey: '4:2', lastSeenKey: '4:2', champion: '레드' };
+    c.league = { ...c.league, week: 7, simulatedDays: [1, 3, 5, 8, 10, 12, 13], fixturesByLeague: { ...c.league.fixturesByLeague, junior: fixtures }, standingsByLeague: { ...c.league.standingsByLeague, junior: records }, standings: records,
       final: { league: 'junior', season: 2, home: 'player', away: 'trainer-4', playerIn: true, played: true, winner: 'trainer-4', runnerUp: 'player' } };
     info.before = { final: c.league.final ?? null, playerRecord: records.player };
     const store = new LocalCareerStore(guestDbName());
@@ -42,7 +42,7 @@
     await wait(1000);
     farm.onMenuSelect('manage', '날짜 넘기기');
     (await until(() => document.querySelector('.sky-dialog [data-answer="yes"]'), 5000))?.click();
-    await until(async () => (await store.load(0)).player.day === 20, 20000);
+    await until(async () => (await store.load(0)).player.day === 14, 20000);
     await wait(4000);
     // 뉴스 등 팝업 닫기
     for (let i = 0; i < 6; i++) { document.querySelector('.sky-dialog [data-answer="ok"], .news-popup [data-action="close"], [data-action="news-close"]')?.click(); await wait(300); }

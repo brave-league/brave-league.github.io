@@ -1,0 +1,40 @@
+{
+  "checks": {
+    "expTimes5": true,
+    "notice1": true,
+    "game1Winners": true,
+    "noFatigueMidSeries": true,
+    "notice2NoExp": true,
+    "lossNoExp": true,
+    "resultOpened": true,
+    "leadExp": true,
+    "mergedRows": true,
+    "game3Winners": true,
+    "fatigue5": true,
+    "rowGainMatches": true
+  },
+  "info": {
+    "notice1": "1차전 승리 · 1승 0패 · 경험치 +1,085",
+    "notice2": "2차전 패배 · 1승 1패",
+    "lead": "승리 보상 1,000 G · 경험치 2,055 EXP",
+    "rows": [
+      "리자몽 +686 EXP",
+      "이상해꽃 +685 EXP",
+      "팬텀 +361 EXP",
+      "거북왕 +323 EXP"
+    ],
+    "fatigue": [
+      5,
+      5,
+      5,
+      5,
+      5,
+      5
+    ],
+    "gain0": {
+      "shown": 686,
+      "saved": 686
+    }
+  },
+  "failed": []
+}

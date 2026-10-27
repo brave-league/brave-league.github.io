@@ -1,8 +1,9 @@
 // 리그 정규 시즌 자동 진행 + 결승 상태 (2026-10-24).
 // - 플레이어의 7라운드 경기는 리그 날 직접 치른다 (src/app/leagueMatch.ts). 치르지 못한 경기는 부전패 (2026-10-26).
-// - 20일이 되면 상위 2명으로 결승을 만들고, 플레이어가 결승에 들면 직접 플레이할 수 있게 남긴다.
+// - 결승날(14일, 2026-10-27 예전 20일)이 되면 상위 2명으로 결승을 만들고, 플레이어가 결승에 들면 직접 플레이할 수 있게 남긴다.
 // - 플레이어가 결승에 없으면 CPU 결승만 자동으로 치르고 시상식은 열지 않는다.
 import { forfeitMissedLeagueMatches } from './leagueMatch';
+import { LEAGUE_FINAL_DAY } from './leagueFixtures';
 import type { CareerSaveV1 } from '../shared/types';
 import type { LeagueFinalState } from '../shared/types';
 import type { LeagueId, LeagueSettings, LeagueTrainer } from './league';
@@ -123,7 +124,7 @@ export function setFinalSquad(career: CareerSaveV1, ids: string[]): CareerSaveV1
 }
 
 /**
- * 리그 시즌 20일 이후에 호출 (날짜가 바뀔 때, 그리고 불러올 때 — main.ts healLeague).
+ * 리그 시즌 결승날(14일)에 호출 (날짜가 바뀔 때, 그리고 불러올 때 — main.ts healLeague).
  * 플레이어의 남은 정규 경기는 먼저 부전패로 적고, 이번 시즌 결승이 아직 없으면 1·2위로 만든다.
  */
 export function ensureLeagueFinal(
@@ -131,7 +132,7 @@ export function ensureLeagueFinal(
   settings: LeagueSettings,
   rng: () => number = Math.random,
 ): CareerSaveV1 {
-  if (career.player.day < 20) return career;
+  if (career.player.day < LEAGUE_FINAL_DAY) return career;
   const league = playerLeague(career);
   // 치르지 않은 내 정규 경기는 부전패 (2026-10-26, 예전에는 레벨 비교로 자동 처리했다)
   let next = forfeitMissedLeagueMatches(career);
@@ -173,10 +174,10 @@ const REPAIR_FINAL_FLAG = (season: number): string => `repair:final:${season}`;
 
 /**
  * 복구 코드 'final' (2026-10-26): 예전 코드로 정규 경기가 자동 처리돼 결승을 직접 치르지 못하고 날짜가 지나간 세이브를
- * 그 리그 시즌 20일 낮(결승날)로 되돌리고 결승을 다시 짠다. 코드를 넣은 그 세이브에만 적용된다.
+ * 그 리그 시즌 결승날(14일) 낮으로 되돌리고 결승을 다시 짠다. 코드를 넣은 그 세이브에만 적용된다.
  * 안전장치 — 아래가 모두 맞을 때만 고치고, 아니면 이유를 돌려준다:
  *  - 마지막 리그 시즌(여름·겨울) 기록이 있다
- *  - 그 시즌 결승날(20일)이 이미 지났다 (그 시즌 21일 이후, 또는 다음 계절)
+ *  - 그 시즌 결승날(14일 = 계절 마지막 날)이 이미 지났다 (다음 계절로 넘어갔다)
  *  - 내가 그 결승을 치르지 않았다 (결승이 없거나, 나 없이 CPU 끼리 치렀다)
  *  - 그 시즌 순위표에서 내가 1·2위다
  *  - 이 시즌에 아직 코드를 쓰지 않았다
@@ -191,8 +192,8 @@ export function repairMissedFinal(
   if (typeof season !== 'number' || (name !== '여름' && name !== '겨울')) return { reason: '복구할 리그 기록이 없습니다.' };
   if (career.flags[REPAIR_FINAL_FLAG(season)]) return { reason: '이 세이브는 이미 복구 코드를 사용했습니다.' };
   const { player } = career;
-  const passed = player.season > season || (player.season === season && player.day > 20);
-  if (!passed) return { reason: '아직 결승날이 지나지 않았습니다. 결승날(20일)에 홈 오른쪽 아래 경기 버튼으로 치를 수 있습니다.' };
+  const passed = player.season > season || (player.season === season && player.day > LEAGUE_FINAL_DAY);
+  if (!passed) return { reason: `아직 결승날이 지나지 않았습니다. 결승날(${LEAGUE_FINAL_DAY}일)에 홈 오른쪽 아래 경기 버튼으로 치를 수 있습니다.` };
   // 그 시즌 결승만 본다 (예전 세이브에 남은 더 지난 시즌 결승은 무시)
   const final = leagueFinalOf(career);
   if (final?.playerIn) return { reason: '이미 결승에 올라 있거나 결승을 치렀습니다.' };
@@ -201,7 +202,7 @@ export function repairMissedFinal(
   }
   let next: CareerSaveV1 = {
     ...career,
-    player: { ...player, season, day: 20, period: '낮', dayLabel: undefined },
+    player: { ...player, season, day: LEAGUE_FINAL_DAY, period: '낮', dayLabel: undefined },
     league: { ...career.league, final: undefined },
     flags: { ...career.flags, [REPAIR_FINAL_FLAG(season)]: true },
   };

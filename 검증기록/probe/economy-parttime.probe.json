@@ -1,10 +1,10 @@
 {
-  "power": "하루 0 ~ 1,440G×1.8 상승",
-  "center": "하루 0 ~ 533G÷1.5 하락",
-  "delivery": "하루 0 ~ 800G",
+  "power": "하루 0 ~ 2,160G",
+  "center": "하루 0 ~ 800G",
+  "delivery": "하루 0 ~ 1,200G",
   "roll": {
     "grade": "good",
-    "money": 540,
+    "money": 810,
     "lines": [
       {
         "text": "파이리가 차단기를 내려 버렸다!",
@@ -35,9 +35,9 @@
   },
   "pops": [
     "성공!",
-    "+540G"
+    "+810G"
   ],
-  "savedMoney": 1540,
+  "savedMoney": 1810,
   "checks": {
     "multiplierPower": true,
     "multiplierCenter": true,

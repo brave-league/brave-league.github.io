@@ -1,11 +1,12 @@
 // 봄·가을 친선전 (2026-10-21 사용자 규칙).
-// - 봄/가을 1·2·3주차 토요일 낮·황혼에 1회. 3v3 단판, 승리 1,000G, 1주 1회. 끝나면 그날 저녁까지.
-// - 주니어~마스터: 상대 로스터 레벨 -10 / -5 / 0. 레벨 미달 진화는 전 단계로, 그 레벨에 못 배우는 기술은 뺀다.
+// - 봄/가을 1·2주차 토요일(6·13일) 낮·황혼에 1회 (2026-10-27 한 계절 14일). 3v3 3판 2선, 승리 1,000G, 1주 1회. 끝나면 그날 저녁까지.
+// - 주니어~마스터: 상대 로스터 레벨 1주차 -10 / 2주차 0 (2026-10-27, 예전 -10 / -5 / 0). 레벨 미달 진화는 전 단계로, 그 레벨에 못 배우는 기술은 뺀다.
 // - 브레이브: 로스터 그대로, 양쪽 Lv.50 상한만. 퇴화·기술 삭제 없음.
 // - 상대는 플레이어의 현재 리그 트레이너 중 시드 셔플로 3명. 같은 세이브·시즌이면 같은 상대.
 import type { RosterEntry } from '../assets/roster';
 import type { WildOpponent } from './freeBattle';
 import { friendlyDoneKey } from './matchDay';
+import { WEEKS_PER_SEASON } from './gameTime';
 import { withUpdatedAt } from './career';
 import {
   rosterFor,
@@ -20,7 +21,8 @@ import { enemyOwned } from './titleMatch';
 import { DATA } from '../game/data';
 import type { CareerSaveV1, OwnedPokemon } from '../shared/types';
 
-export const FRIENDLY_DROPS = [10, 5, 0] as const;
+/** 주차별 상대 레벨 하락 (1주차 -10, 2주차 0) */
+export const FRIENDLY_DROPS = [10, 0] as const;
 export const FRIENDLY_WIN_GOLD = 1000;
 export const FRIENDLY_SQUAD_SIZE = 6;
 export const FRIENDLY_TEAM_SIZE = 3;
@@ -134,7 +136,7 @@ export function leagueOfRank(rank: string | null | undefined): LeagueId {
 
 export function friendlyDrop(league: LeagueId, week: number): number {
   if (league === 'brave') return 0;
-  const index = Math.min(3, Math.max(1, Math.floor(week))) - 1;
+  const index = Math.min(FRIENDLY_DROPS.length, Math.max(1, Math.floor(week))) - 1;
   return FRIENDLY_DROPS[index] ?? 0;
 }
 
@@ -167,8 +169,8 @@ export function setFriendlySquad(career: CareerSaveV1, ids: string[]): CareerSav
 }
 
 /**
- * 이번 시즌 친선전 3주 계획. 상대는 현재 리그 트레이너를 저장 ID+시즌 시드로 섞어 3명.
- * 로스터가 빈 트레이너는 뺀다. 같은 세이브·시즌이면 항상 같은 3명이 나온다.
+ * 이번 시즌 친선전 주별 계획 (2주). 상대는 현재 리그 트레이너를 저장 ID+시즌 시드로 섞어 주마다 한 명.
+ * 로스터가 빈 트레이너는 뺀다. 같은 세이브·시즌이면 항상 같은 상대가 나온다.
  */
 export function friendlySchedule(
   career: CareerSaveV1,
@@ -184,7 +186,7 @@ export function friendlySchedule(
   const baseByNo = new Map<string, RosterEntry>();
   for (const entry of byKey.values()) if (entry.key === entry.no) baseByNo.set(entry.no, entry);
   const picked = shuffle(pool, hash(`${career.saveId}:${career.player.season}:${league}`));
-  return [1, 2, 3].map((week) => {
+  return Array.from({ length: WEEKS_PER_SEASON }, (_, index) => index + 1).map((week) => {
     const trainer = picked[(week - 1) % picked.length];
     const { members } = rosterFor(trainer, league);
     const drop = friendlyDrop(league, week);

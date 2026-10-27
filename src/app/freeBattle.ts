@@ -87,7 +87,7 @@ export function rollWildTeam(
   return out;
 }
 
-/** 쓰러뜨린 야생들의 경험치 합 (원작 획득 공식 × 3) */
+/** 쓰러뜨린 야생들의 경험치 합 (원작 획득 공식 × 5) */
 export function battleExpReward(wilds: WildOpponent[]): number {
   return wilds.reduce((sum, wild) => sum + expGainForDefeat(wild.entry, wild.level), 0);
 }
@@ -193,28 +193,20 @@ export function grantExp(
 }
 
 /**
- * 배틀 결과를 세이브에 반영한다.
- * - 이겼을 때만 야생들의 경험치 합을 출전 마리 수로 나눠 한 마리씩 받는다.
- *   나눠떨어지지 않는 나머지는 출전 순서가 빠른 포켓몬부터 1씩 더 받는다.
- *   기절한 개체도 받는다.
- * - 레벨업하면 그 사이에 배우는 기술을 pendingMoves 에 쌓는다.
- * - 결과와 상관없이 파티 전원을 회복한다 (사용자 결정).
+ * 배틀 경험치를 나눠 준다 (회복·친밀도는 건드리지 않는다 — 공식전 판마다, 2026-10-27).
+ * 상대 경험치 합(배율 적용)을 출전 마리 수로 나누고, 나머지는 출전 순서가 빠른 포켓몬부터 1씩 더 받는다.
+ * fixedGain 이 있으면 상대 계산 대신 그 값을 나눈다 (스토리 보상).
  */
-export function applyBattleResult(
+export function grantBattleExp(
   career: CareerSaveV1,
   byKey: Map<string, RosterEntry>,
   selectedIds: string[],
   wilds: WildOpponent[],
-  won: boolean,
-  /** 배틀 업그레이드 '효율적인 싸움' 배율 (2026-10-23) */
   expMultiplier = 1,
-  /** 친밀도 변화 (기본: 승리 +10 / 패배 -5, 무승부는 호출하는 쪽이 0을 넘긴다) */
-  friendshipDelta = won ? FRIENDSHIP_WIN : -FRIENDSHIP_LOSS,
-  /** 스토리 보상처럼 정해진 경험치를 줄 때 (상대 계산 대신, 2026-10-25) */
   fixedGain: number | null = null,
 ): AppliedBattleResult {
   const totalGain =
-    fixedGain !== null ? Math.max(0, Math.floor(fixedGain)) : won ? Math.round(battleExpReward(wilds) * Math.max(1, expMultiplier)) : 0;
+    fixedGain !== null ? Math.max(0, Math.floor(fixedGain)) : Math.round(battleExpReward(wilds) * Math.max(1, expMultiplier));
   // 등급별 성장 레벨 제한 (주니어 20 … 챔피언 100). 제한 레벨의 시작 경험치를 넘게는 쌓이지 않는다(버려진다).
   const capRank = rankOf(career.player.rank);
   const levelCap = levelCapOf(capRank);
@@ -237,6 +229,58 @@ export function applyBattleResult(
   });
   // 결과 창은 출전 순서대로 보여 준다.
   rows.sort((a, b) => selectedIds.indexOf(a.id) - selectedIds.indexOf(b.id));
+  return { career: { ...career, owned }, rows, totalGain };
+}
+
+/**
+ * 같은 시리즈(다전제)의 판별 결과 줄을 한 마리당 한 줄로 합친다 (2026-10-27).
+ * 처음 줄의 '전' 값과 마지막 줄의 '후' 값을 쓰고, 오른 경험치는 더한다. 처음 나온 순서대로.
+ */
+export function mergeRewardRows(earlier: BattleRewardRow[], later: BattleRewardRow[]): BattleRewardRow[] {
+  const out = earlier.map((row) => ({ ...row }));
+  for (const row of later) {
+    const index = out.findIndex((entry) => entry.id === row.id);
+    if (index < 0) {
+      out.push({ ...row });
+      continue;
+    }
+    const first = out[index];
+    out[index] = {
+      ...row,
+      beforeLevel: first.beforeLevel,
+      beforeExp: first.beforeExp,
+      gain: first.gain + row.gain,
+      newMoves: [...new Set([...first.newMoves, ...row.newMoves])],
+    };
+  }
+  return out;
+}
+
+/**
+ * 배틀 결과를 세이브에 반영한다.
+ * - 이겼을 때만 야생들의 경험치 합을 출전 마리 수로 나눠 한 마리씩 받는다.
+ *   나눠떨어지지 않는 나머지는 출전 순서가 빠른 포켓몬부터 1씩 더 받는다.
+ *   기절한 개체도 받는다.
+ * - 레벨업하면 그 사이에 배우는 기술을 pendingMoves 에 쌓는다.
+ * - 결과와 상관없이 파티 전원을 회복한다 (사용자 결정).
+ */
+export function applyBattleResult(
+  career: CareerSaveV1,
+  byKey: Map<string, RosterEntry>,
+  selectedIds: string[],
+  wilds: WildOpponent[],
+  won: boolean,
+  /** 배틀 업그레이드 '효율적인 싸움' 배율 (2026-10-23) */
+  expMultiplier = 1,
+  /** 친밀도 변화 (기본: 승리 +10 / 패배 -5, 무승부는 호출하는 쪽이 0을 넘긴다) */
+  friendshipDelta = won ? FRIENDSHIP_WIN : -FRIENDSHIP_LOSS,
+  /** 스토리 보상처럼 정해진 경험치를 줄 때 (상대 계산 대신, 2026-10-25) */
+  fixedGain: number | null = null,
+): AppliedBattleResult {
+  // 지면 경험치 없음 (정해진 보상 fixedGain 은 승패와 상관없이 그대로 준다)
+  const granted = grantBattleExp(career, byKey, selectedIds, wilds, expMultiplier, fixedGain ?? (won ? null : 0));
+  const { owned } = granted.career;
+  const { rows, totalGain } = granted;
   // 회복은 경험치·레벨을 반영한 뒤에 한다 (레벨업으로 최대 HP 가 늘 수 있다).
   const healed = healParty({ ...career, owned }, byKey);
   // 친밀도는 이번 배틀에 출전한 포켓몬만 변한다 (무승부는 0).

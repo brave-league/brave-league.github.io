@@ -1,14 +1,16 @@
 // 리그 5개 픽스처 생성 + 리그 시즌 초기화 (2026-10-22 CPU 리그 시뮬레이션).
 // - 8팀 = 7라운드 풀 라운드로빈, 12팀 = 11라운드의 앞 7라운드.
 // - 내 리그 픽스처에는 'player' 가 들어가고, CPU 시뮬에서는 player 가 낀 경기를 건너뛴다.
-// - 리그 경기일은 계절 1·3·5·8·10·12·15일.
+// - 리그 경기일은 계절 1·3·5·8·10·12·13일 (월·수·금 ×2주 + 2주차 토), 결승은 14일(2주차 일) — 2026-10-27 한 계절 14일.
 import type { CareerSaveV1, LeagueFixture, TeamRecord } from '../shared/types';
 import { LEAGUE_IDS, LEAGUE_ROUNDS, type LeagueId, type LeagueSettings } from './league';
 import { STANDINGS_PLAYER_KEY, playerLeague } from './standings';
 import { withUpdatedAt } from './career';
 import { seasonNameOf } from './gameTime';
 
-export const LEAGUE_MATCH_DAYS = [2, 4, 6, 9, 11, 13, 16] as const;
+export const LEAGUE_MATCH_DAYS = [1, 3, 5, 8, 10, 12, 13] as const;
+/** 리그 결승날 (계절 마지막 날 = 2주차 일요일) */
+export const LEAGUE_FINAL_DAY = 14;
 const BYE = '__bye';
 
 /** 그 리그에 속한 팀 id 목록. 내 리그에는 player 가 포함된다. */
@@ -81,7 +83,7 @@ export function ensureLeagueSeason(career: CareerSaveV1, settings: LeagueSetting
       standingsByLeague,
       fixturesByLeague,
       simulatedDays: [],
-      // 지난 시즌 결승 기록은 비운다 (2026-10-27: 남아 있으면 새 시즌 20일에 결승이 만들어지지 않았다)
+      // 지난 시즌 결승 기록은 비운다 (2026-10-27: 남아 있으면 새 시즌 결승날에 결승이 만들어지지 않았다)
       final: undefined,
     },
   };

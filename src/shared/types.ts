@@ -125,7 +125,7 @@ export type LeagueKey = 'junior' | 'super' | 'hyper' | 'master' | 'brave';
 /** CPU 리그 픽스처 — 내 경기는 home/away 중 하나가 'player' */
 export interface LeagueFixture {
   round: number;
-  /** 계절 1~21일 */
+  /** 계절 1~14일 */
   day: number;
   home: string;
   away: string;
@@ -184,7 +184,7 @@ export interface CareerPlayer {
    * 이 값이 있으면 일요일 잠금·경기일·주간 뉴스를 따지지 않는 특별한 날로 본다.
    */
   dayLabel?: string;
-  /** 마지막으로 승급한 날 (절대 일 = (계절 차례 - 1) × 21 + 날, src/app/story/storyData.ts absoluteDay) */
+  /** 마지막으로 승급한 날 (절대 일 = (계절 차례 - 1) × 14 + 날, src/app/story/storyData.ts absoluteDay) */
   promotedAt?: number;
 }
 
@@ -232,9 +232,9 @@ export interface NewsItem {
   kind: NewsKind;
   /** 절대 계절 차례 (1 = 첫 봄) */
   season: number;
-  /** 계절 안의 날 (1~21) */
+  /** 계절 안의 날 (1~14) */
   day: number;
-  /** 계절 안의 주차 (1~3) */
+  /** 계절 안의 주차 (1~2) */
   week: number;
   title: string;
   /** 문단별 본문 */
@@ -418,6 +418,10 @@ export interface CareerSaveV1 {
   /** 알 부화장 (2026-10-24) */
   hatchery?: HatcheryState;
   hatcheryUpgrades?: HatcheryUpgrades;
+  /** 스폰서 계약 (2026-10-27, src/app/sponsor.ts). 프리시즌+정규시즌 한 묶음마다 새로 */
+  sponsor?: SponsorState;
+  /** 스폰서 업그레이드 (슬롯 확장 0~2) */
+  sponsorUpgrades?: { slots: number };
   /** 목장 동물 (2026-10-24) */
   ranch?: RanchState;
   /** 스토리 진행 (2026-10-25) */
@@ -497,4 +501,28 @@ export interface BattleResult {
   money: number;
   injuries: string[];
   mvp?: string;
+}
+
+/** 스폰서 계약 한 묶음 (봄+여름 또는 가을+겨울, 2026-10-27) */
+export interface SponsorState {
+  /** 묶음 번호 = 그 묶음 프리시즌의 계절 번호 (봄·가을) */
+  bundle: number;
+  /** 스폰서별 이번 묶음 지원 금액 (기본 10,000G ±50%) */
+  offers: Record<string, number>;
+  /** 포켓몬매니아의 이번 묶음 타입 3개 */
+  maniaTypes: string[];
+  /** 계약한 스폰서 id */
+  contracts: string[];
+  /** 계약을 마쳤거나 거절했다 (프리시즌 마지막 날 팝업을 다시 띄우지 않는다) */
+  decided: boolean;
+  /** 정규시즌에도 고를 수 있다 (기능 업데이트 전부터 정규시즌을 하던 세이브, 한 번) */
+  lateAllowed?: boolean;
+  /** 미션 진행 (스폰서 id → 횟수) */
+  progress: Record<string, number>;
+  /** 리그 공식전 연승 (배틀프론티어) */
+  streak: number;
+  /** 정규시즌 부상 횟수 (포켓몬센터 연합) */
+  injuries: number;
+  /** 보상을 받은 스폰서 id */
+  paid: string[];
 }

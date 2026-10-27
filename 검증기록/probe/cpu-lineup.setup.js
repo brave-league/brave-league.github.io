@@ -82,7 +82,7 @@
     saveId: 'probe',
     createdAt: '',
     updatedAt: '',
-    player: { name: '나', money: 0, day: 15, season: 2, reputation: 0 },
+    player: { name: '나', money: 0, day: 14, season: 2, reputation: 0 },
     owned: [],
     party: [],
     boxes: [],

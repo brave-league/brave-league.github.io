@@ -41,7 +41,7 @@
   await wait(300);
 
   const tSim = performance.now();
-  const career = await window.__pbl.league.simulateDay(4);
+  const career = await window.__pbl.league.simulateDay(3);
   result.simMs = Math.round(performance.now() - tSim);
   if (!career) return done();
   const fixtures = career.league.fixturesByLeague ?? {};
@@ -55,11 +55,11 @@
     fixtures.master?.length === 42 &&
     fixtures.brave?.length === 42;
   checks.rounds = Object.values(fixtures).every((list) => list.every((fixture) => fixture.round >= 1 && fixture.round <= 7));
-  checks.matchDays = Object.values(fixtures).every((list) => list.every((fixture) => [2, 4, 6, 9, 11, 13, 16].includes(fixture.day)));
+  checks.matchDays = Object.values(fixtures).every((list) => list.every((fixture) => [1, 3, 5, 8, 10, 12, 13].includes(fixture.day)));
   checks.playerInJunior = fixtures.junior?.some((fixture) => fixture.home === 'player' || fixture.away === 'player');
   checks.playerNotElsewhere = ['super', 'hyper', 'master', 'brave'].every((id) => fixtures[id].every((fixture) => fixture.home !== 'player' && fixture.away !== 'player'));
 
-  const day3 = (id) => (career.league.fixturesByLeague?.[id] ?? []).filter((fixture) => fixture.day === 4);
+  const day3 = (id) => (career.league.fixturesByLeague?.[id] ?? []).filter((fixture) => fixture.day === 3); // 2라운드 = 3일(수, 2026-10-27 14일 달력)
   const playedDay3 = (id) => day3(id).filter((fixture) => fixture.played);
   checks.day3Fixtures =
     day3('junior').length === 4 &&
@@ -70,7 +70,7 @@
   checks.day3CpuPlayed = playedDay3('junior').length === 3 && playedDay3('super').length === 4;
   checks.day3OthersPlayed = playedDay3('hyper').length === 6 && playedDay3('master').length === 6 && playedDay3('brave').length === 6;
   checks.playerSkipped = (career.league.fixturesByLeague?.junior ?? []).filter((fixture) => fixture.home === 'player' || fixture.away === 'player').every((fixture) => !fixture.played);
-  checks.simulatedDays = (career.league.simulatedDays ?? []).includes(4);
+  checks.simulatedDays = (career.league.simulatedDays ?? []).includes(3);
   checks.week = career.league.week === 2;
 
   const rowsOf = (id) => Object.values(career.league.standingsByLeague?.[id] ?? {});
@@ -92,18 +92,18 @@
   checks.fixtureWinners = day3('super').every((fixture) => fixture.winner === null || typeof fixture.winner === 'string');
 
   const before = JSON.stringify(career.league);
-  const again = await window.__pbl.league.simulateDay(4);
+  const again = await window.__pbl.league.simulateDay(3);
   checks.idempotent = JSON.stringify(again.league) === before;
 
   // 다음 경기일(5일)은 스프라이트 캐시가 데워진 상태 — 체감 성능 측정.
   // 실제 게임에서는 5일로 넘어간 뒤 시뮬하므로 HUD도 5일에 맞춰 둔다(캡처 일관성).
   const liveCareer = window.__pbl.career;
-  liveCareer.player = { ...liveCareer.player, day: 6, period: '낮' };
+  liveCareer.player = { ...liveCareer.player, day: 5, period: '낮' };
   const tWarm = performance.now();
-  const warm = await window.__pbl.league.simulateDay(6);
+  const warm = await window.__pbl.league.simulateDay(5);
   result.warmSimMs = Math.round(performance.now() - tWarm);
   checks.warmRound = warm.league.week === 3;
-  checks.warmPlayed = (warm.league.fixturesByLeague?.hyper ?? []).filter((fixture) => fixture.day === 6 && fixture.played).length === 6;
+  checks.warmPlayed = (warm.league.fixturesByLeague?.hyper ?? []).filter((fixture) => fixture.day === 5 && fixture.played).length === 6;
 
   result.sample = {
     juniorPlayed: day3('junior').map((fixture) => `${fixture.home}>${fixture.away}:${fixture.played}`),
@@ -113,9 +113,8 @@
 
   const findButton = (label) =>
     [...document.querySelectorAll('.home-menu button')].find((button) => button.textContent.trim() === label);
-  findButton('운영')?.click();
-  await wait(150);
-  findButton('순위표')?.click();
+  // 순위표는 2026-10-27부터 HUD 왼쪽 아이콘 (운영 메뉴에서 옮김)
+  document.querySelector('[data-home-hud-standings]')?.click();
   const screen = await until(() => document.querySelector('.standings-screen'));
   checks.screenOpened = Boolean(screen);
   if (!screen) return done();
@@ -128,7 +127,7 @@
   checks.meZero = me?.querySelector('.standings-wdl')?.textContent === '0-0-0' && me?.querySelector('.standings-pts')?.textContent === '0';
   checks.meNoChange = me?.querySelector('.standings-chg')?.textContent === '–';
   checks.meNoForm = me?.querySelectorAll('.standings-form i').length === 0;
-  checks.note = screen.querySelector('.standings-note')?.textContent?.includes('직접 치면');
+  // 순위표 안내 문구(.standings-note)는 e6fbfa36 에서 없앴다
   checks.cpuRowsScored = [...screen.querySelectorAll('.standings-row:not(.is-me) .standings-pts')].some((node) => Number(node.textContent) > 0);
   checks.cpuForms = [...screen.querySelectorAll('.standings-row:not(.is-me) .standings-form i')].length > 0;
   checks.changeCells = screen.querySelectorAll('.standings-row .standings-chg').length === 8;
@@ -146,7 +145,6 @@
   await wait(300);
   checks.backJunior = screen.querySelectorAll('.standings-row').length === 8;
   checks.backJuniorMe = Boolean(screen.querySelector('.standings-row.is-me'));
-  checks.backJuniorNote = Boolean(screen.querySelector('.standings-note'));
 
   return done();
 })();

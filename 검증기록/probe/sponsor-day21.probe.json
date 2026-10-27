@@ -1,0 +1,19 @@
+{
+  "checks": {
+    "forcedOpen": true,
+    "notice": true,
+    "refuseButton": true,
+    "refused": true,
+    "noReopen": true,
+    "summerNoPick": true
+  },
+  "info": {
+    "case": "day21",
+    "notice": "프리시즌 마지막 날입니다. 정규 시즌을 함께할 스폰서와 계약해 주세요.",
+    "summer": {
+      "canPick": false,
+      "contracts": 0
+    }
+  },
+  "failed": []
+}

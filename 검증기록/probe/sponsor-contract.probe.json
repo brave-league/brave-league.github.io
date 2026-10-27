@@ -1,0 +1,29 @@
+{
+  "checks": {
+    "iconLeftOfNews": true,
+    "iconOnScreen": true,
+    "eightCards": true,
+    "slotsBought": true,
+    "slotLabel": true,
+    "maniaShowsTypes": true,
+    "warnWhenSlotsLeft": true
+  },
+  "info": {
+    "cards": [
+      "실프주식회사",
+      "배틀타워",
+      "배틀프론티어",
+      "포켓몬센터 연합",
+      "포켓몬매니아",
+      "폭주족 협회",
+      "무투가 협회",
+      "데봉 코퍼레이션"
+    ],
+    "count": "선택한 스폰서: 0 / 3",
+    "maniaCond": "노말, 에스퍼, 전기 타입 포켓몬의 출전 횟수 합 10회 이상 달성",
+    "change": {
+      "text": "▲ 39%",
+      "cls": "sponsor-change is-up"
+    }
+  }
+}

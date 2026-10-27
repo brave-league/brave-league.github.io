@@ -17,7 +17,7 @@ import { adjustFriendship } from '../../app/friendship';
 import { applyBattleResult } from '../../app/freeBattle';
 import { withUpdatedAt } from '../../app/career';
 import { enemyOwned } from '../../app/titleMatch';
-import { seasonNameOf } from '../../app/gameTime';
+import { DAYS_PER_SEASON, seasonNameOf } from '../../app/gameTime';
 import { DATA } from '../../game/data';
 import { canParticipate } from '../../app/fatigue';
 import { canSendMoreExploration } from '../../app/exploration';
@@ -574,7 +574,8 @@ export class StoryRunner {
       case 'setDate': {
         const career = this.career();
         const player = { ...career.player };
-        if (step.day != null) player.day = Math.max(0, Math.floor(step.day));
+        // 계절 길이(14일)를 넘는 날은 마지막 날로 (2026-10-27, 예전 21일 스토리)
+        if (step.day != null) player.day = Math.max(0, Math.min(DAYS_PER_SEASON, Math.floor(step.day)));
         if (step.period) player.period = step.period;
         if (step.label !== undefined && step.label !== null) {
           if (step.label) player.dayLabel = step.label;

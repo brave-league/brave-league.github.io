@@ -94,12 +94,12 @@ export function expProgress(no: string, exp: number): { level: number; into: num
 }
 
 /**
- * 야생 한 마리를 쓰러뜨렸을 때의 경험치 (원작 획득 공식 × 3).
+ * 야생 한 마리를 쓰러뜨렸을 때의 경험치 (원작 획득 공식 × 5, 2026-10-27 예전 × 3).
  * 원작처럼 상대 레벨이 높을수록 많이 받는다. 여러 마리면 각각 계산해 더한다.
  */
 export function expGainForDefeat(entry: { no: string }, level: number): number {
   const base = expProfileOf(entry).baseExp;
-  return Math.floor((base * Math.max(1, Math.floor(level))) / 7) * 3;
+  return Math.floor((base * Math.max(1, Math.floor(level))) / 7) * 5;
 }
 
 /** 이 종이 그 레벨의 야생으로 나올 수 있는지 (진화 단계·전설 제외) */

@@ -19,7 +19,7 @@ export interface BattleResultOptions {
   saveError?: string;
   /** 타이틀 매치 결과면 (2026-10-21): 매치 이름·첫 클리어 골드·연습 경기 여부 */
   title?: { name: string; gold: number; practice: boolean };
-  /** 친선전 결과면 (2026-10-21): 상대 트레이너 이름·승리 보상 (패배·무승부는 0) */
+  /** 친선전·리그 결과면 (2026-10-21): 상대 트레이너 이름·보상 (패배·무승부는 0, 결승 준우승은 상금). 경험치는 rows·totalGain (2026-10-27) */
   friendly?: { name: string; gold: number };
   /** 스토리 배틀 결과면 (2026-10-25): 상대 이름. 골드 보상 줄 없이 경험치만 보인다 */
   story?: { name: string };
@@ -92,15 +92,22 @@ export class BattleResultScreen {
     const lead = el(
       'p',
       'sky-scene-lead',
-      // 친선전: 승리 보상만. 타이틀 매치: 보상 정보만. 프리배틀·스토리: 경험치.
+      // 친선전·리그: 보상 + 이긴 판들의 경험치 (2026-10-27). 타이틀 매치: 보상 정보만. 프리배틀·스토리: 경험치.
       story
         ? this.options.win && this.options.totalGain > 0
           ? `경험치 ${this.options.totalGain.toLocaleString()} EXP 를 얻었습니다.`
           : ''
         : friendly
-        ? this.options.win
-          ? `승리 보상 ${friendly.gold.toLocaleString('ko-KR')} G`
-          : '보상 없음 — 이겨야 1,000 G를 받습니다.'
+        ? [
+            this.options.win
+              ? `승리 보상 ${friendly.gold.toLocaleString('ko-KR')} G`
+              : friendly.gold > 0
+                ? `보상 ${friendly.gold.toLocaleString('ko-KR')} G`
+                : '보상 없음 — 이겨야 1,000 G를 받습니다.',
+            this.options.totalGain > 0 ? `경험치 ${this.options.totalGain.toLocaleString()} EXP` : '',
+          ]
+            .filter(Boolean)
+            .join(' · ')
         : titleMatch
           ? !this.options.win
             ? '보상 없음 — 이기면 첫 클리어 보상을 받습니다.'

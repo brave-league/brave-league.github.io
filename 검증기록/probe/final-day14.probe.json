@@ -1,0 +1,43 @@
+{
+  "checks": {
+    "finalCreated": true,
+    "buttonShown": true,
+    "sunday": true,
+    "matchLock": true
+  },
+  "info": {
+    "before": {
+      "final": null,
+      "playerRecord": {
+        "played": 7,
+        "wins": 7,
+        "losses": 0,
+        "draws": 0,
+        "points": 21
+      }
+    },
+    "after": {
+      "day": 14,
+      "period": "낮",
+      "final": {
+        "league": "junior",
+        "season": 2,
+        "home": "player",
+        "away": "trainer-4",
+        "playerIn": true,
+        "played": false
+      }
+    },
+    "button": {
+      "hidden": false,
+      "label": "주니어 리그 결승"
+    },
+    "hud": "14일(일)",
+    "blocked": [
+      "training",
+      "battle",
+      "outing"
+    ]
+  },
+  "failed": []
+}

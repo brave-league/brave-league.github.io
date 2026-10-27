@@ -57,7 +57,7 @@
     ].some((row) => row.dataset.item === '일정'),
   };
 
-  // 일정: 달력 아이콘 → 21일 달력 팝업
+  // 일정: 달력 아이콘 → 14일 달력 팝업 (2026-10-27)
   calendar?.click();
   const schedule = await until(() => document.querySelector('.schedule-screen'));
   checks.scheduleOpens = Boolean(schedule);

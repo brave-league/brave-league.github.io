@@ -5,7 +5,7 @@
     "beforeFinalRefused": true,
     "inputShown": true,
     "wrongCode": true,
-    "rewoundToSummer20": true,
+    "rewoundToSummer14": true,
     "finalRedrawn": true,
     "keptProgress": true,
     "onlyOnce": true,
@@ -20,11 +20,11 @@
       "reason": "지난 리그에서 1·2위가 아니어서 복구할 결승이 없습니다."
     },
     "wrong": "올바르지 않은 복구 코드입니다.",
-    "confirm": "1년차 여름 20일(결승날) 낮으로 돌아가 놓친 결승을 치릅니다.\n포켓몬·돈·가방은 그대로입니다. 진행하시겠습니까?",
+    "confirm": "1년차 여름 14일(결승날) 낮으로 돌아가 놓친 결승을 치릅니다.\n포켓몬·돈·가방은 그대로입니다. 진행하시겠습니까?",
     "done": "결승날로 돌아왔습니다! 홈 오른쪽 아래 결승 버튼으로 치를 수 있습니다.",
     "after": {
       "season": 2,
-      "day": 20,
+      "day": 14,
       "period": "낮",
       "final": {
         "league": "junior",
@@ -40,7 +40,7 @@
     "hud": {
       "season": "여름",
       "year": 1,
-      "day": 20,
+      "day": 14,
       "period": "낮",
       "rank": "주니어",
       "money": 500

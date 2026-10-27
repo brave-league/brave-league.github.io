@@ -9,7 +9,7 @@
   const b = createStarterOwned(byKey.get('0007'));
   a.level = 50; b.level = 50; career.owned[0].level = 50;
   career.owned.push(a, b); career.party.push(a.id, b.id);
-  career.player = { ...career.player, day: 20, season: 2, period: '낮', rank: '주니어' };
+  career.player = { ...career.player, day: 14, season: 2, period: '낮', rank: '주니어' }; // 결승날 14일 (2026-10-27)
   const settings = await loadLeagueSettings('/assets/');
   const season = ensureLeagueSeason(career, settings);
   const done = ensureLeagueFinal(season, settings, () => 0.01);

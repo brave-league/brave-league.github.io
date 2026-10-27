@@ -1,5 +1,5 @@
 // 아르바이트 규칙 (2026-10-20, 자료/ui/아르바이트/아르바이트 시스템.txt + 사용자 결정). 화면은 src/ui/partTimeScreen.ts.
-// - 결과·수당: 대실패 10% 0G / 실패 10% 50~100G / 성공 60% 200~400G / 대성공 20% 600~800G (10G 단위)
+// - 결과·수당: 대실패 10% 0G / 실패 10% 80~150G / 성공 60% 300~600G / 대성공 20% 900~1,200G (10G 단위, 2026-10-27 기본 시급 1.5배)
 // - 우대 타입(포켓몬 타입 중 하나라도 맞으면): 대실패 5% / 실패 5% / 성공 70% / 대성공 20% ('성공률 +10%')
 // - 5초 동안 1초에 한 줄씩 5줄. 결과는 시작할 때 정해 두고 실패 문구 수를 맞춘다: 대성공 0 / 성공 1~2 / 실패 3 / 대실패 4~5
 // - 턴: 결과 창을 닫을 때 main.ts 가 advanceTime 으로 한 번 넘기고 돈을 넣는다 (시작 전에 그만두면 턴 없음).
@@ -22,9 +22,9 @@ export interface PartTimeJob {
 export const PART_TIME_LINE_COUNT = 5;
 
 export const PART_TIME_GRADES: Record<PartTimeGrade, { label: string; min: number; max: number; color: string }> = {
-  great: { label: '대성공!', min: 600, max: 800, color: '#ffb81c' },
-  good: { label: '성공!', min: 200, max: 400, color: '#3fa7ff' },
-  fail: { label: '실패...', min: 50, max: 100, color: '#8fa7c9' },
+  great: { label: '대성공!', min: 900, max: 1200, color: '#ffb81c' },
+  good: { label: '성공!', min: 300, max: 600, color: '#3fa7ff' },
+  fail: { label: '실패...', min: 80, max: 150, color: '#8fa7c9' },
   disaster: { label: '대실패...', min: 0, max: 0, color: '#e0473a' },
 };
 

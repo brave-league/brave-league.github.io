@@ -72,3 +72,8 @@ export function battleExpMultiplier(career: CareerSaveV1): number {
 export function battleFatigueCost(_career: CareerSaveV1): number {
   return 10;
 }
+
+/** 공식전(친선전·정규 리그·결승) 시리즈 1회 피로도 +5 (2026-10-27: 한 계절 14일이라 경기날이 잦다) */
+export function officialMatchFatigueCost(): number {
+  return 5;
+}

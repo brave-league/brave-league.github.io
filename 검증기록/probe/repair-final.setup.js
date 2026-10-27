@@ -1,5 +1,5 @@
-// 복구 코드 'final' (2026-10-26): 결승을 놓치고 가을로 넘어간 세이브만 여름 20일 낮(결승날)로 되돌리고 결승을 다시 짠다.
-// - 대상: 가을 1일, 여름 리그 1위, 결승은 나 없이 CPU 끼리 끝남 → 설정에 'final' → 확인 → 여름 20일 낮 · 결승 버튼
+// 복구 코드 'final' (2026-10-26): 결승을 놓치고 가을로 넘어간 세이브만 여름 14일 낮(결승날, 2026-10-27 예전 20일)로 되돌리고 결승을 다시 짠다.
+// - 대상: 가을 1일, 여름 리그 1위, 결승은 나 없이 CPU 끼리 끝남 → 설정에 'final' → 확인 → 여름 14일 낮 · 결승 버튼
 // - 안전장치: 틀린 코드 · 리그 기록 없는 세이브 · 1·2위 아님 · 두 번째 사용 → 바뀌지 않음
 // 실행: PBL_SHOW_LOGIN=1 npx electron scripts/shot-main.cjs 검증기록/probe/repair-final.png 1280 720 검증기록/probe/repair-final.setup.js 500
 (async () => {
@@ -48,7 +48,7 @@
     const loser = leagueCareer(false);
     info.notTop2 = repairMissedFinal(loser, settings);
     checks.notTop2Refused = 'reason' in info.notTop2 && /1·2위/.test(info.notTop2.reason);
-    const inSeason = { ...leagueCareer(true), player: { ...leagueCareer(true).player, season: 2, day: 19 } };
+    const inSeason = { ...leagueCareer(true), player: { ...leagueCareer(true).player, season: 2, day: 13 } };
     checks.beforeFinalRefused = 'reason' in repairMissedFinal(inSeason, settings);
 
     // 대상 세이브: 실제 화면
@@ -88,7 +88,7 @@
     info.done = document.querySelector('.settings-repair-message')?.textContent;
     const saved = await store.load(0);
     info.after = { season: saved.player.season, day: saved.player.day, period: saved.player.period, final: saved.league.final };
-    checks.rewoundToSummer20 = saved.player.season === 2 && saved.player.day === 20 && saved.player.period === '낮';
+    checks.rewoundToSummer14 = saved.player.season === 2 && saved.player.day === 14 && saved.player.period === '낮';
     checks.finalRedrawn = saved.league.final?.playerIn === true && saved.league.final.played === false;
     checks.keptProgress = saved.owned.length === target.owned.length && saved.player.money === target.player.money;
     await enter('final');
@@ -100,7 +100,7 @@
     info.button = match?.querySelector('.home-match-label')?.textContent;
     checks.finalButton = Boolean(match) && !match.hidden && /결승/.test(info.button ?? '');
     info.hud = window.__pbl.farm.hud.getState();
-    checks.hudSummer = info.hud.season === '여름' && info.hud.day === 20;
+    checks.hudSummer = info.hud.season === '여름' && info.hud.day === 14;
   } catch (error) {
     info.error = String(error?.stack ?? error);
   }

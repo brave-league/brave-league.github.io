@@ -1,5 +1,5 @@
 // 주간 날씨 (2026-10-22, 자료/계획/뉴스변동사항 계획.txt).
-// - 매주 월요일(계절 1·8·15일)에 날씨가 바뀌고 주간 뉴스로 알린다.
+// - 매주 월요일(계절 1·8일)에 날씨가 바뀌고 주간 뉴스로 알린다.
 // - 훈련 중인 포켓몬의 타입이 상승 타입이면 노력치 2배, 하락 타입이면 성공률 15%p 감소.
 // - 그림은 사용자가 public/assets/ui/news/weather/<id>.png 로 넣기 전까지 null(빈 칸).
 import type { CareerSaveV1, WeatherState } from '../shared/types';
