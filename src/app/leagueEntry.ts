@@ -85,8 +85,9 @@ export function registerLeague(
   const picked = [...roster, ...bench];
   if (new Set(picked).size !== picked.length || picked.some((id) => !owned.has(id))) return { error: '고른 포켓몬을 다시 확인해 주세요.' };
   const need = rosterNeed(career.owned.length, capacity);
-  if (roster.length !== need.roster || bench.length !== need.bench) {
-    return { error: `로스터 ${need.roster}마리${need.bench > 0 ? ` · 벤치 ${need.bench}마리` : ''}를 골라 주세요.` };
+  // 벤치는 비워 둬도 된다 (2026-10-27: 탐험중·목장이 가득 차 벤치를 다 채울 수 없는 세이브가 등록하지 못했다)
+  if (roster.length !== need.roster || bench.length > need.bench) {
+    return { error: `로스터 ${need.roster}마리를 골라 주세요.` };
   }
   const inParty = new Set(career.party);
   const fromBox = picked.filter((id) => !inParty.has(id));

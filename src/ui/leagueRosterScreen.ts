@@ -55,7 +55,7 @@ export class LeagueRosterScreen {
   /** 미리 고를 포켓몬 (이 기능 전 세이브: 지금 리그 스쿼드) */
   preset(ids: string[]): void {
     const owned = new Set(this.options.career.owned.map((mon) => mon.id));
-    const list = [...new Set(ids)].filter((id) => owned.has(id) && !this.isExploring(id));
+    const list = [...new Set(ids)].filter((id) => owned.has(id));
     this.roster = list.slice(0, ROSTER_SIZE);
     this.bench = list.slice(ROSTER_SIZE, ROSTER_SIZE + BENCH_SIZE);
     this.render();
@@ -97,7 +97,6 @@ export class LeagueRosterScreen {
     this.message = '';
     if (this.roster.includes(id)) this.roster = this.roster.filter((entry) => entry !== id);
     else if (this.bench.includes(id)) this.bench = this.bench.filter((entry) => entry !== id);
-    else if (this.isExploring(id)) this.message = '탐험중인 포켓몬은 고를 수 없습니다.';
     else if (this.roster.length < this.need.roster) this.roster.push(id);
     else if (this.bench.length < this.need.bench) this.bench.push(id);
     else this.message = '로스터와 벤치가 가득 찼습니다. 뺄 포켓몬을 먼저 눌러 주세요.';
@@ -152,12 +151,13 @@ export class LeagueRosterScreen {
       const inRoster = this.roster.includes(mon.id);
       const inBench = this.bench.includes(mon.id);
       const exploring = this.isExploring(mon.id);
-      const card = el('button', `roster-card${inRoster ? ' is-roster' : ''}${inBench ? ' is-bench' : ''}${exploring ? ' is-off' : ''}`);
+      // 탐험중·입원중도 고를 수 있다 (2026-10-27, 그날 경기에는 못 나간다)
+      const card = el('button', `roster-card${inRoster ? ' is-roster' : ''}${inBench ? ' is-bench' : ''}`);
       card.type = 'button';
       card.dataset.id = mon.id;
       card.append(this.face(mon, 'roster-card-face'));
       const text = el('span', 'roster-card-text');
-      text.append(el('span', 'roster-card-name', this.nameOf(mon)), el('span', 'roster-card-level', exploring ? '탐험중' : `Lv.${mon.level}`));
+      text.append(el('span', 'roster-card-name', this.nameOf(mon)), el('span', 'roster-card-level', exploring ? `Lv.${mon.level} · 탐험중` : (mon.hospitalTurns ?? 0) > 0 ? `Lv.${mon.level} · 입원중` : `Lv.${mon.level}`));
       card.append(text);
       if (inRoster || inBench) card.append(el('span', 'roster-card-tag', inRoster ? `로스터 ${this.roster.indexOf(mon.id) + 1}` : '벤치'));
       card.addEventListener('click', () => this.toggle(mon.id));
@@ -194,17 +194,17 @@ export class LeagueRosterScreen {
     else right.append(el('p', 'roster-hint', `목장 수용량(${this.options.capacity}마리)이 부족해 벤치 없이 로스터만 등록합니다.`));
     right.append(
       el('p', 'roster-warn', '(해당 포켓몬들은 정규시즌 동안 박스에 들어갈 수 없습니다!)'),
-      el('p', 'roster-hint', '정규 리그 경기의 스쿼드는 이 포켓몬들 중에서만 바꿀 수 있습니다. 박스에서 고른 포켓몬은 목장으로 옮겨집니다.'),
+      el('p', 'roster-hint', '정규 리그 경기의 스쿼드는 이 포켓몬들 중에서만 바꿀 수 있습니다. 벤치는 비워 둬도 됩니다. 박스에서 고른 포켓몬은 목장으로 옮겨집니다.'),
     );
     body.append(left, right);
     panel.append(body);
 
     const foot = el('footer', 'roster-foot');
     foot.append(el('p', 'roster-message', this.message));
-    const ready = this.roster.length === this.need.roster && this.bench.length === this.need.bench;
+    // 로스터만 다 채우면 된다 (벤치는 0~3, 2026-10-27). 모자라면 누를 때 무엇이 모자란지 알려 준다.
     const register = skyButton(this.busy ? '등록하는 중…' : '등록하기', 'is-primary roster-register');
     register.dataset.action = 'roster-register';
-    register.disabled = this.busy || !ready;
+    register.disabled = this.busy;
     register.addEventListener('click', () => void this.submit());
     foot.append(register);
     if (!this.options.forced) {
@@ -220,6 +220,11 @@ export class LeagueRosterScreen {
 
   private async submit(): Promise<void> {
     if (this.busy) return;
+    if (this.roster.length < this.need.roster) {
+      this.message = `로스터를 ${this.need.roster}마리 골라 주세요. (지금 ${this.roster.length}마리)`;
+      this.render();
+      return;
+    }
     this.busy = true;
     this.message = '';
     this.render();

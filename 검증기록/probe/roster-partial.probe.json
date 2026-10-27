@@ -1,0 +1,19 @@
+{
+  "checks": {
+    "shortMessage": true,
+    "registered": true,
+    "exploringInRoster": true
+  },
+  "info": {
+    "short": "로스터를 6마리 골라 주세요. (지금 5마리)",
+    "picked": {
+      "roster": 6,
+      "bench": 3
+    },
+    "entry": {
+      "roster": 6,
+      "bench": 3
+    }
+  },
+  "failed": []
+}
