@@ -3,9 +3,9 @@
 // - 여름·겨울: 내 리그 7라운드(1·3·5·8·10·12·13일) + 결승(14일)
 import type { CareerSaveV1 } from '../shared/types';
 import { DAYS_PER_WEEK, WEEKS_PER_SEASON, seasonNameOf } from './gameTime';
-import { LEAGUE_KO, type LeagueId } from './league';
+import { LEAGUE_KO } from './league';
 import { LEAGUE_FINAL_DAY, LEAGUE_MATCH_DAYS } from './leagueFixtures';
-import { rankOf } from './ranks';
+import { playerLeague } from './standings';
 import type { FriendlyWeekPlan } from './friendly';
 
 export type ScheduleEventKind = 'friendly' | 'league' | 'final' | 'award';
@@ -15,21 +15,6 @@ export interface ScheduleEvent {
   day: number;
   label: string;
   kind: ScheduleEventKind;
-}
-
-function leagueForRank(rank: string | null | undefined): LeagueId {
-  switch (rankOf(rank)) {
-    case '주니어':
-      return 'junior';
-    case '슈퍼':
-      return 'super';
-    case '하이퍼':
-      return 'hyper';
-    case '마스터':
-      return 'master';
-    default:
-      return 'brave';
-  }
 }
 
 /** 계절 구분 (2026-10-27): 친선전이 있는 봄·가을 = 프리시즌, 리그가 열리는 여름·겨울 = 정규시즌 */
@@ -51,7 +36,8 @@ export function seasonEvents(career: CareerSaveV1, friendlyPlans: FriendlyWeekPl
       };
     });
   }
-  const league = leagueForRank(career.player.rank);
+  // 이번 시즌 내가 실제로 들어 있는 리그 (시즌 도중 등급이 바뀌어도 그 시즌 일정은 그대로, 2026-10-27)
+  const league = playerLeague(career);
   // LEAGUE_KO 는 '주니어 리그'처럼 띄어 쓴다 — 달력 칸에는 '주니어리그 1차전'으로 붙여 쓴다.
   const name = LEAGUE_KO[league].replace(/\s+/g, '');
   const events: ScheduleEvent[] = LEAGUE_MATCH_DAYS.map((day, index) => ({

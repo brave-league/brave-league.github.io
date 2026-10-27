@@ -48,6 +48,18 @@
   - 다시 돌린 검사: `league-match` 20·`hud-shortcuts` 14·`league-heal` 7 통과.
   - 캡처 `sponsor-contract.png`.
 
+## 2026-10-27 시즌 도중 등급이 바뀐 세이브의 리그 경기 버튼
+
+- **증상**: 겨울 12일(6차전)·13일(7차전)·14일(결승)에 홈 오른쪽 아래 참가 버튼이 안 뜨고 메뉴도 잠기지 않았다(슈퍼 트레이너 세이브).
+- **원인**: 내 리그를 언제나 등급으로 정했다(`playerLeague`). 시즌 경기표를 만든 뒤 등급이 바뀌면(개발자 HUD 설정·스토리 승급 등), 새 등급 리그에는 내 경기가 없어 `leagueMatchToday` 가 비었다.
+- **수정**:
+  - `src/app/standings.ts` `playerLeague`: 이번 리그 시즌 경기표가 있으면 내가 실제로 들어 있는 리그를 시즌 끝까지 쓴다. 바뀐 등급의 리그는 다음 리그 시즌부터 적용된다.
+  - 일정표(`schedule.ts`)도 같은 리그를 보여 준다.
+  - 결승 승급(`promotePlayerRank`)은 치른 리그의 다음 등급까지만 올린다. 이미 높으면 그대로 둔다.
+- 검증:
+  - `probe/league-late-rounds` (주니어 경기표·슈퍼 등급, 11일 밤 → 12·13·14일): 수정 전에는 3개 모두 실패했고, 수정 후에는 6차전·7차전·결승 버튼이 모두 뜬다.
+  - `league-match` · `final-exp` · `schedule-14` · `season14-migration` · `final-day14` · `typecheck` · `build` 통과.
+
 ## 2026-10-27 일정 개편 — 한 계절 14일
 
 - **달력**: 한 계절은 21일(3주)에서 14일(2주)로 바뀌었다. `DAYS_PER_SEASON = 14`, `WEEKS_PER_SEASON = 2` (`src/app/gameTime.ts`).

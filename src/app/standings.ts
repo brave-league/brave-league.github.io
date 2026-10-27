@@ -52,8 +52,20 @@ export function leagueOfRank(rank: string | null | undefined): LeagueId {
 }
 
 /** 플레이어가 지금 속한 리그 (순위표 기본 탭) */
+/**
+ * 내 리그. 이번 리그 시즌 경기표가 있으면 내가 실제로 들어 있는 리그를 끝까지 쓴다 (2026-10-27:
+ * 시즌 도중 등급이 바뀐 세이브 — 개발자 HUD 설정·스토리 승급 등 — 는 새 등급 리그에 내 경기가 없어
+ * 경기 버튼이 뜨지 않았다). 바뀐 등급의 리그는 다음 리그 시즌부터.
+ */
 export function playerLeague(career: CareerSaveV1): LeagueId {
-  return leagueOfRank(career.player.rank);
+  const byRank = leagueOfRank(career.player.rank);
+  const { league, player } = career;
+  if (league.season !== player.season || !league.fixturesByLeague) return byRank;
+  const hasMe = (id: LeagueId): boolean =>
+    (league.fixturesByLeague?.[id] ?? []).some((f) => f.home === STANDINGS_PLAYER_KEY || f.away === STANDINGS_PLAYER_KEY);
+  if (hasMe(byRank)) return byRank;
+  const found = (Object.keys(league.fixturesByLeague) as LeagueId[]).find(hasMe);
+  return found ?? byRank;
 }
 
 export function standingsRoundLabel(career: CareerSaveV1): string {

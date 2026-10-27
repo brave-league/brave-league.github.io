@@ -286,7 +286,9 @@ export function promotePlayerRank(
   }
   const order = ['주니어', '슈퍼', '하이퍼', '마스터', '브레이브', '챔피언'];
   const index = Math.max(0, order.indexOf(current));
-  const next = order[Math.min(order.length - 1, index + 1)];
+  // 치른 리그의 다음 등급까지 (시즌 도중 등급이 이미 올라 있으면 더 올리지도 내리지도 않는다, 2026-10-27)
+  const leagueIndex = (['junior', 'super', 'hyper', 'master'] as LeagueId[]).indexOf(league);
+  const next = order[Math.min(order.length - 1, Math.max(index, leagueIndex + 1))];
   return next === current
     ? career
     : withUpdatedAt({ ...career, player: { ...career.player, rank: next, promotedAt } });
