@@ -121,6 +121,7 @@ import { MovePanel } from './ui/movePanel';
 import type { DevHomeScreen } from './ui/devHomeScreen';
 import { HOLIDAY_BLOCKED_MENUS, MATCH_BLOCKED_ITEMS, MATCH_BLOCKED_MENUS, advanceToEvening, friendlyMatchInfo, isHoliday } from './app/matchDay';
 import { ensureLeagueSeason, LEAGUE_MATCH_DAYS } from './app/leagueFixtures';
+import { rebuildLeagueStandings } from './app/leagueStandings';
 import { simulateCpuDay } from './app/leagueSim';
 import {
   finishLeagueMatch,
@@ -428,6 +429,7 @@ async function main(): Promise<void> {
     rememberSeason(season);
     rosterByKey = new Map(roster.map((entry) => [entry.key, entry]));
     nextCareer = await fixAutoLeagueLosses(nextCareer, store);
+    nextCareer = await healLeague(nextCareer, store);
     // 없앤 '수분 보충' 업그레이드를 산 세이브는 쓴 돈을 한 번 돌려준다 (2026-10-26)
     const water = refundWaterUpgrade(nextCareer);
     if (water.refund > 0) {
@@ -1341,7 +1343,7 @@ async function main(): Promise<void> {
     const fixed = migrateAutoLeagueLosses(career);
     if (fixed.career === career) return career;
     let next = fixed.career;
-    const final = next.league.final;
+    const final = next.league.final && next.league.final.season === next.player.season ? next.league.final : null;
     if (fixed.changed && final && next.player.day <= 20 && (!final.played || !final.playerIn)) {
       next = { ...next, league: { ...next.league, final: undefined } };
       if (next.player.day >= 20) {
@@ -1390,6 +1392,32 @@ async function main(): Promise<void> {
     refreshMatchDay();
     refreshMenuLocks();
     return '결승날로 돌아왔습니다! 홈 오른쪽 아래 결승 버튼으로 치를 수 있습니다.';
+  }
+
+  /**
+   * 불러올 때 리그 점검 (2026-10-27, 모든 세이브에 자동 — 맞는 세이브는 바뀌지 않는다):
+   * - 순위표를 경기 기록에서 다시 계산한다 (승점·최근 전적이 어긋난 예전 세이브를 바로잡는다)
+   * - 리그 시즌 20~21일인데 이번 시즌 결승이 없으면 지금 만든다 (지난 시즌 결승이 남아 결승이 안 생겼던 세이브)
+   */
+  async function healLeague(career: CareerSaveV1, store: CareerStore): Promise<CareerSaveV1> {
+    let next = rebuildLeagueStandings(career);
+    const seasonName = seasonNameOf(next.player.season);
+    const leagueSeason = (seasonName === '여름' || seasonName === '겨울') && next.league.season === next.player.season;
+    const final = next.league.final && next.league.final.season === next.player.season ? next.league.final : null;
+    if (leagueSeason && next.player.day >= 20 && !final && next.league.fixturesByLeague) {
+      try {
+        next = ensureLeagueFinal(next, await leagueSettings());
+      } catch (error) {
+        console.warn('결승을 만들지 못했습니다', error);
+      }
+    }
+    if (next === career) return career;
+    try {
+      await store.save(next);
+    } catch (error) {
+      console.warn('리그 점검 결과를 저장하지 못했습니다', error);
+    }
+    return next;
   }
 
   /** 정규 리그 경기 (3판 2선) 출전 화면. 결승과 같은 화면·같은 이번 시즌 스쿼드를 쓴다. */

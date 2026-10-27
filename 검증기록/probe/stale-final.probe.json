@@ -1,0 +1,44 @@
+{
+  "checks": {
+    "finalCreated": true,
+    "buttonShown": true
+  },
+  "info": {
+    "before": {
+      "final": {
+        "league": "junior",
+        "season": 2,
+        "home": "player",
+        "away": "trainer-4",
+        "playerIn": true,
+        "played": true,
+        "winner": "trainer-4",
+        "runnerUp": "player"
+      },
+      "playerRecord": {
+        "played": 7,
+        "wins": 7,
+        "losses": 0,
+        "draws": 0,
+        "points": 21
+      }
+    },
+    "after": {
+      "day": 20,
+      "period": "낮",
+      "final": {
+        "league": "junior",
+        "season": 4,
+        "home": "player",
+        "away": "trainer-4",
+        "playerIn": true,
+        "played": false
+      }
+    },
+    "button": {
+      "hidden": false,
+      "label": "주니어 리그 결승"
+    }
+  },
+  "failed": []
+}

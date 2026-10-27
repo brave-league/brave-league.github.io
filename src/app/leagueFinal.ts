@@ -36,8 +36,20 @@ export const LEAGUE_PRIZES: Record<LeagueId, LeaguePrize> = {
 const FINAL_SERIES_KEY = (season: number): string => `leagueFinalSeries:${season}`;
 const FINAL_SQUAD_KEY = (season: number): string => `leagueFinalSquad:${season}`;
 
+/**
+ * 마지막 리그 시즌의 결승 (그 시즌 것이 아니면 없음).
+ * 2026-10-27: 예전 세이브는 새 리그 시즌이 시작돼도 지난 시즌 결승이 남아 있어, 그것을 이번 결승으로 잘못 읽었다.
+ */
 export function leagueFinalOf(career: CareerSaveV1): LeagueFinalState | null {
-  return career.league.final ?? null;
+  const final = career.league.final;
+  if (!final) return null;
+  return final.season === career.league.season ? final : null;
+}
+
+/** 지금 진행 중인 시즌의 결승 (다른 시즌 결승이면 없음) */
+function currentSeasonFinal(career: CareerSaveV1): LeagueFinalState | null {
+  const final = career.league.final;
+  return final && final.season === career.player.season ? final : null;
 }
 
 export function finalSeries(career: CareerSaveV1): FinalSeries {
@@ -110,7 +122,10 @@ export function setFinalSquad(career: CareerSaveV1, ids: string[]): CareerSaveV1
   });
 }
 
-/** 7라운드가 끝난 뒤 20일에 호출. 플레이어의 남은 정규 경기는 먼저 부전패로 적는다. */
+/**
+ * 리그 시즌 20일 이후에 호출 (날짜가 바뀔 때, 그리고 불러올 때 — main.ts healLeague).
+ * 플레이어의 남은 정규 경기는 먼저 부전패로 적고, 이번 시즌 결승이 아직 없으면 1·2위로 만든다.
+ */
 export function ensureLeagueFinal(
   career: CareerSaveV1,
   settings: LeagueSettings,
@@ -120,7 +135,7 @@ export function ensureLeagueFinal(
   const league = playerLeague(career);
   // 치르지 않은 내 정규 경기는 부전패 (2026-10-26, 예전에는 레벨 비교로 자동 처리했다)
   let next = forfeitMissedLeagueMatches(career);
-  if (next.league.final) return next;
+  if (currentSeasonFinal(next)) return next;
   const teams = topTwo(next, settings);
   if (teams.length < 2) return next;
   const home = teams[0].id;
@@ -178,7 +193,8 @@ export function repairMissedFinal(
   const { player } = career;
   const passed = player.season > season || (player.season === season && player.day > 20);
   if (!passed) return { reason: '아직 결승날이 지나지 않았습니다. 결승날(20일)에 홈 오른쪽 아래 경기 버튼으로 치를 수 있습니다.' };
-  const final = career.league.final;
+  // 그 시즌 결승만 본다 (예전 세이브에 남은 더 지난 시즌 결승은 무시)
+  const final = leagueFinalOf(career);
   if (final?.playerIn) return { reason: '이미 결승에 올라 있거나 결승을 치렀습니다.' };
   if (!topTwo(career, settings).some((team) => team.id === STANDINGS_PLAYER_KEY)) {
     return { reason: '지난 리그에서 1·2위가 아니어서 복구할 결승이 없습니다.' };
@@ -195,7 +211,8 @@ export function repairMissedFinal(
 }
 
 export function finalReady(career: CareerSaveV1): LeagueFinalState | null {
-  const final = leagueFinalOf(career);
+  // 결승은 그 시즌 안에서만 치를 수 있다 (지난 시즌 결승 기록이 다음 시즌에 버튼으로 뜨지 않게)
+  const final = currentSeasonFinal(career);
   if (!final || final.played || !final.playerIn) return null;
   return final;
 }

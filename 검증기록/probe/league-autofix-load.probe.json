@@ -31,7 +31,14 @@
         "wins": 7,
         "losses": 0,
         "draws": 0,
-        "points": 21
+        "points": 21,
+        "form": [
+          "W",
+          "W",
+          "W",
+          "W",
+          "W"
+        ]
       },
       "final": {
         "league": "junior",

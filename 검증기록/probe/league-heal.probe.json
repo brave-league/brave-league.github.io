@@ -1,0 +1,65 @@
+{
+  "checks": {
+    "correctUntouched": true,
+    "brokenRowFixed": true,
+    "mirrorFixed": true,
+    "repairIgnoresOldFinal": true,
+    "finalHealedOnLoad": true,
+    "formHealedOnLoad": true,
+    "finalButton": true
+  },
+  "info": {
+    "fixedRow": {
+      "played": 5,
+      "wins": 5,
+      "losses": 0,
+      "draws": 0,
+      "points": 15,
+      "form": [
+        "W",
+        "W",
+        "W",
+        "W",
+        "W"
+      ]
+    },
+    "repair": {
+      "season": 2,
+      "day": 20,
+      "final": {
+        "league": "junior",
+        "season": 2,
+        "home": "player",
+        "away": "trainer-4",
+        "playerIn": true,
+        "played": false
+      }
+    },
+    "after": {
+      "final": {
+        "league": "junior",
+        "season": 4,
+        "home": "player",
+        "away": "trainer-4",
+        "playerIn": true,
+        "played": false
+      },
+      "playerRow": {
+        "played": 7,
+        "wins": 7,
+        "losses": 0,
+        "draws": 0,
+        "points": 21,
+        "form": [
+          "W",
+          "W",
+          "W",
+          "W",
+          "W"
+        ]
+      }
+    },
+    "button": "주니어 리그 결승"
+  },
+  "failed": []
+}

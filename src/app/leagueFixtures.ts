@@ -81,6 +81,8 @@ export function ensureLeagueSeason(career: CareerSaveV1, settings: LeagueSetting
       standingsByLeague,
       fixturesByLeague,
       simulatedDays: [],
+      // 지난 시즌 결승 기록은 비운다 (2026-10-27: 남아 있으면 새 시즌 20일에 결승이 만들어지지 않았다)
+      final: undefined,
     },
   };
   return withUpdatedAt(next);

@@ -45,21 +45,33 @@
         "wins": 2,
         "losses": 0,
         "draws": 0,
-        "points": 6
+        "points": 6,
+        "form": [
+          "W",
+          "W"
+        ]
       },
       "foeBefore": {
         "played": 1,
         "wins": 1,
         "losses": 0,
         "draws": 0,
-        "points": 3
+        "points": 3,
+        "previousRank": 1,
+        "form": [
+          "W"
+        ]
       },
       "foeAfter": {
         "played": 1,
         "wins": 0,
         "losses": 1,
         "draws": 0,
-        "points": 0
+        "points": 0,
+        "previousRank": 8,
+        "form": [
+          "L"
+        ]
       }
     },
     "label": [
@@ -85,7 +97,10 @@
         "wins": 1,
         "losses": 0,
         "draws": 0,
-        "points": 3
+        "points": 3,
+        "form": [
+          "W"
+        ]
       },
       "money": 2000,
       "period": "밤"

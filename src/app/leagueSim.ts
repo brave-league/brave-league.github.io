@@ -9,6 +9,7 @@ import type { LeagueId, LeagueMember, LeagueSettings, LeagueTrainer } from './le
 import { LEAGUE_IDS, rosterFor } from './league';
 import { STANDINGS_PLAYER_KEY, playerLeague } from './standings';
 import { withUpdatedAt } from './career';
+import { applyResult, preparePreviousRanks, type MatchWinner } from './leagueStandings';
 import { Game, type TeamSetup } from '../game/game';
 import { typeMultiplier } from '../game/data';
 
@@ -25,8 +26,6 @@ export type SpeciesTypes = (species: string) => readonly string[];
 /** CPU 리그 경기 형식. 기본은 단판(2026-10-22 사용자 결정), 3판 2선도 고를 수 있다. */
 export type SeriesFormat = 'best-of-5' | 'best-of-3' | 'single';
 
-/** 한 경기의 승자: home/away/draw */
-type MatchWinner = 'home' | 'away' | 'draw';
 
 const MAX_TICKS = 60 * 300;
 
@@ -213,62 +212,3 @@ function typeScore(types: readonly string[], foeTypes: readonly (readonly string
   return total / foeTypes.length;
 }
 
-function preparePreviousRanks(records: Record<string, TeamRecord>): void {
-  const sorted = Object.entries(records).sort(([, a], [, b]) => compareRecord(a, b));
-  sorted.forEach(([id, record], index) => {
-    if (id === STANDINGS_PLAYER_KEY) {
-      delete record.previousRank;
-      return;
-    }
-    record.previousRank = index + 1;
-  });
-}
-
-function applyResult(
-  records: Record<string, TeamRecord>,
-  homeId: string,
-  awayId: string,
-  winner: MatchWinner,
-): void {
-  const home = recordOf(records, homeId);
-  const away = recordOf(records, awayId);
-  home.played += 1;
-  away.played += 1;
-  if (winner === 'home') {
-    home.wins += 1;
-    home.points += 3;
-    away.losses += 1;
-    addForm(home, 'W');
-    addForm(away, 'L');
-  } else if (winner === 'away') {
-    away.wins += 1;
-    away.points += 3;
-    home.losses += 1;
-    addForm(away, 'W');
-    addForm(home, 'L');
-  } else {
-    home.draws += 1;
-    away.draws += 1;
-    home.points += 1;
-    away.points += 1;
-    addForm(home, 'D');
-    addForm(away, 'D');
-  }
-}
-
-function recordOf(records: Record<string, TeamRecord>, id: string): TeamRecord {
-  records[id] ??= { played: 0, wins: 0, losses: 0, draws: 0, points: 0 };
-  return records[id];
-}
-
-function addForm(record: TeamRecord, result: 'W' | 'D' | 'L'): void {
-  record.form = [...(record.form ?? []), result].slice(-5);
-}
-
-function compareRecord(a: TeamRecord, b: TeamRecord): number {
-  if (b.points !== a.points) return b.points - a.points;
-  if (b.wins !== a.wins) return b.wins - a.wins;
-  if (b.draws !== a.draws) return b.draws - a.draws;
-  if (a.losses !== b.losses) return a.losses - b.losses;
-  return 0;
-}

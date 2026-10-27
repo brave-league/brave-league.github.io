@@ -4,11 +4,12 @@
 // - 그날 낮·황혼에 치르지 않고 밤이 지나거나 날이 넘어가면 부전패 (사용자 결정 2026-10-26).
 // - 예전에는 내 정규 경기가 20일에 레벨 비교로 자동 처리됐다. 그 세이브의 패배·무승부는 한 번만 승리로 고친다
 //   (사용자 지시: '이미 일정상 리그가 진행되어서 패배 처리됐던 사람의 세이브는 전승으로'). migrateAutoLeagueLosses.
-import type { CareerSaveV1, LeagueFixture, TeamRecord } from '../shared/types';
+import type { CareerSaveV1, LeagueFixture } from '../shared/types';
 import { withUpdatedAt } from './career';
 import type { FriendlyGameResult, FriendlySeries } from './friendly';
 import { seasonNameOf, weekdayOf } from './gameTime';
 import { LEAGUE_MATCH_DAYS } from './leagueFixtures';
+import { rebuildLeagueStandings } from './leagueStandings';
 import { playerLeague, STANDINGS_PLAYER_KEY } from './standings';
 
 export const LEAGUE_WIN_GOLD = 1000;
@@ -85,54 +86,26 @@ export function recordLeagueGame(
 
 // ---- 순위표 ----
 
-type Outcome = 'win' | 'loss' | 'draw';
-
-function applyRecord(record: TeamRecord | undefined, outcome: Outcome, sign: 1 | -1): TeamRecord {
-  const next = { ...(record ?? { played: 0, wins: 0, losses: 0, draws: 0, points: 0 }) };
-  next.played += sign;
-  if (outcome === 'win') {
-    next.wins += sign;
-    next.points += 3 * sign;
-  } else if (outcome === 'draw') {
-    next.draws += sign;
-    next.points += sign;
-  } else {
-    next.losses += sign;
-  }
-  return next;
-}
-
-function outcomeFor(team: string, winner: string | null | undefined): Outcome {
-  if (winner === null) return 'draw';
-  return winner === team ? 'win' : 'loss';
-}
-
 /**
- * 내 경기 하나의 결과를 적는다 (winner: 'player' · 상대 id · null 무승부).
- * 이미 적힌 경기면 예전 결과를 빼고 새 결과를 넣는다 (세이브 고치기용).
+ * 내 경기 하나의 결과를 경기 기록에 적고, 순위표를 경기 기록에서 다시 계산한다 (winner: 'player' · 상대 id · null 무승부).
+ * 이미 적힌 경기도 고칠 수 있다 (세이브 고치기용). 2026-10-27: 예전에는 승점만 더하고 빼서 최근 전적이 어긋났다.
  */
 function settleFixture(career: CareerSaveV1, round: number, winner: string | null): CareerSaveV1 {
   const league = playerLeague(career);
   const fixtures = (career.league.fixturesByLeague?.[league] ?? []).map((fixture) => ({ ...fixture }));
   const fixture = fixtures.find((entry) => entry.round === round && hasPlayer(entry));
   if (!fixture) return career;
-  const records = { ...(career.league.standingsByLeague?.[league] ?? career.league.standings ?? {}) };
-  for (const team of [fixture.home, fixture.away]) {
-    if (fixture.played) records[team] = applyRecord(records[team], outcomeFor(team, fixture.winner), -1);
-    records[team] = applyRecord(records[team], outcomeFor(team, winner), 1);
-  }
   fixture.played = true;
   fixture.winner = winner;
-  return withUpdatedAt({
+  const next: CareerSaveV1 = {
     ...career,
     league: {
       ...career.league,
       week: Math.max(career.league.week, round),
-      standings: records,
-      standingsByLeague: { ...career.league.standingsByLeague, [league]: records },
       fixturesByLeague: { ...career.league.fixturesByLeague, [league]: fixtures },
     },
-  });
+  };
+  return withUpdatedAt(rebuildLeagueStandings(next, league));
 }
 
 /** 시리즈 결과로 오늘 경기를 적는다. 이기면 1,000G */

@@ -26,6 +26,19 @@
 - 코드: `src/app/tutorial.ts`, `src/ui/tutorialDialog.ts`·`.css`(대화창·배너·`tutorial-backdrop`), `src/ui/friendlyScreen.ts`(`tutorial` 옵션), `src/main.ts`(`runTutorial`·`runTutorialBattle`·`tutorialHold`, 맵은 `기본`으로 바꿨다 복원).
 - 검증: `tutorial-intro` 25 · `tutorial-pick` 17 · `tutorial-battle` 22 · `starter-flow` 34(다음으로→튜토리얼 진입·튜토리얼 중 세이브 1마리), `typecheck`·`build`. 캡처 `tutorial-intro.png`·`tutorial-pick.png`·`tutorial-explain.png`·`tutorial-practice.png`·`tutorial-battle.png`·`starter-flow.png`.
 
+## 2026-10-27 예전 리그 세이브: 결승이 일괄적으로 안 뜨고 승점이 어긋남
+
+- **원인 1 (결승)**: 새 리그 시즌을 만들 때(`ensureLeagueSeason`) 경기표·순위표는 새로 만들었지만, **지난 시즌 결승(`league.final`)은 남겨 두었다.** 그래서 20일에 `ensureLeagueFinal`이 "결승이 이미 있다"며 넘어갔다. 리그를 한 번이라도 지난 유저는 다음 리그부터 결승이 생기지 않았다. `probe/stale-final.setup.js`로 재현했다(고치기 전 실패).
+- **원인 2 (승점)**: CPU 경기는 승·패·승점·최근 전적을 함께 적는데, 내 경기 결과(직접 치름·부전패·예전 패배를 승리로 바꾼 보정)는 승점만 더하고 빼서 최근 전적과 어긋났다.
+- **근본 수정** (모든 세이브에 자동, 맞는 세이브는 그대로):
+  1. 새 리그 시즌에 지난 결승을 비운다. 결승 판정(`finalReady`·`ensureLeagueFinal`·`leagueFinalOf`)은 **그 시즌 결승만** 본다.
+  2. 순위표의 근거를 경기 기록 하나로 했다. `src/app/leagueStandings.ts` `rebuildLeagueStandings`가 경기 기록에서 승·무·패·승점·최근 전적·직전 순위를 다시 계산한다. CPU 시뮬(`leagueSim.ts`)과 같은 규칙(`applyResult`)을 쓰고, 내 경기도 기록을 고친 뒤 다시 계산한다.
+  3. 불러올 때 점검한다(`main.ts` `healLeague`). 순위표를 다시 계산하고, 리그 시즌 20~21일인데 이번 시즌 결승이 없으면 바로 만든다.
+- **이미 다음 계절로 넘어간 유저**: 설정의 복구 코드 `final`로 복구한다. 더 지난 시즌 결승 기록이 남아 있어도 무시하도록 고쳤다.
+- 검증:
+  - `probe/league-heal.setup.js` 7개 항목 통과(맞는 순위표 그대로·어긋난 행 바로잡음·복구 코드가 옛 결승 무시·겨울 20일 예전 세이브를 불러오면 결승과 버튼·최근 전적 복구).
+  - 다시 돌린 검사: `stale-final` 2·`final-day20` 2·`league-match` 20·`league-autofix-load` 4·`repair-final` 11·`cpu-series-squad` 11 모두 통과.
+
 ## 2026-10-26 레어코일·코코파스 천둥의돌 진화
 
 - 레어코일에 천둥의돌을 지녀도 진화 표시가 뜨지 않았다. `ITEM_EVOLUTIONS.thunderstone`에 레어코일 → 자포코일, 코코파스 → 대코파스(8세대부터 천둥의돌)가 빠져 있었다. 둘을 더했다.
