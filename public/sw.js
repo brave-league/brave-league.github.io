@@ -19,6 +19,9 @@ const PRECACHE = [
   'assets/ui/home/gear.png',
   'assets/ui/home/backpack2.webp',
   'assets/ui/home/calander.webp',
+  // 스폰서 (2026-10-27): 강제 계약 팝업이 처음 열릴 때 로고가 비지 않게 미리 캐시한다
+  'assets/ui/home/sponsor.webp',
+  ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `assets/ui/sponsor/0${n}.webp`),
   'assets/ui/tutorial/elete.webp',
   // 스토리 (2026-10-25): 첫 실행 튜토리얼2 를 오프라인에서도 재생할 수 있게
   'assets/data/stories.json',

@@ -8,6 +8,7 @@
   "main": "electron/main.cjs",
   "scripts": {
     "assets": "node scripts/copy-assets.mjs",
+    "sponsor-logos": "electron scripts/sponsor-logos.cjs",
     "safari-thumbs": "electron scripts/safari-thumbs.cjs",
     "fetch-desc": "node scripts/fetch-move-desc.mjs",
     "fetch-gender": "node scripts/fetch-gender.mjs",

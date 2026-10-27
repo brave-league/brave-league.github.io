@@ -1136,6 +1136,14 @@ node scripts/resize-map-bg.mjs
   **9검사 전부 통과**. 산출물 `probe/substitute.png`·`.probe.json`·`.log.txt`.
   `npm run typecheck`·`npm run build` 도 통과.
 
+## 2026-10-27 스폰서 강제 팝업 로고 표시
+
+- 기존 정규시즌 세이브로 "스폰서 기능이 업데이트되었습니다!" 팝업을 띄웠을 때 후보 버튼 8개의 로고가
+  팝업이 열리는 **순간** 모두 표시되는지 확인했다 (수정 전에는 `complete=false`/`naturalWidth=0`).
+- `probe/sponsor-images.*`: 8장 모두 `complete=true`, 자연 크기 256×256, 표시 58×58, 재열기·업그레이드 탭 정상.
+- `probe/sponsor-contract-popup.*`: 기존(스폰서 이전, `season14:v1` 없음 · 겨울 5일) 세이브 → 강제 팝업 →
+  계약 탭 8개 로고 표시. `typecheck`·`build` 통과.
+
 
 
 

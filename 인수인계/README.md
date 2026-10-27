@@ -15,6 +15,13 @@
 - 검증 캡처·probe는 정해진 자리(`검증기록/probe/`, `검증기록/스크린샷/`)에만 둔다.
 - 2026-10-19에 상위 폴더에 흩어져 있던 10-18자 임시 txt 54개(`slice-*`·`search-*`·`chrome.txt`·`ports.txt`)를 `임시파일/2026-10-18/`로 옮겼다. 지우지 않았으니 필요 없으면 사용자가 지운다.
 
+## 최근 작업 (2026-10-27): 스폰서 강제 팝업의 로고가 안 뜨던 문제
+
+- **증상**: 기존 세이브가 정규 시즌이면 `ensureSponsorBundle` 이 `lateAllowed` 로 한 번 계약할 수 있게 하고 강제 팝업을 띄우는데, 팝업의 스폰서 버튼(로고)이 빈 채로 보였다.
+- **원인**: 로고 원본이 1254×1254(장당 289~398KB, 8장 합 2.7MB)인데 화면에는 58px 로만 쓴다. 팝업이 열린 뒤에야 8장을 받기 시작해, 게임의 다른 큰 그림(맵·스프라이트)에 밀려 로고가 늦게 떴다. 세이브/스폰서 상태 로직 문제가 아니었다(실제 배포본 Chrome 155 + 기존 정규시즌 세이브로 재현: 팝업 직후 `img.complete=false`, 10초 뒤 전부 표시).
+- **수정**: `npm run sponsor-logos`(`scripts/sponsor-logos.cjs`, Electron 캔버스)로 로고를 256px(장당 10~13KB, 합 94KB)·HUD 아이콘을 128px(4.5KB)로 굽는다. `src/main.ts` 는 목장을 열 때·스폰서 창을 열 때 로고를 미리 받고(`sponsorLogoUrls`), `public/sw.js` 가 로고를 미리 캐시한다. `scripts/copy-assets.mjs` 는 원본을 다시 덮어쓰지 않는다(로고를 바꾸면 위 스크립트를 다시 실행).
+- 검증: 기존(스폰서 이전) 정규시즌 세이브 probe 로 강제 팝업이 열리는 **순간** 8장 모두 `complete=true`·자연 크기 256px·표시 폭 58px, 재열기/업그레이드 탭도 정상. `typecheck`·`build` 통과. 산출물 `검증기록/probe/sponsor-images.*`, `sponsor-contract-popup.*`.
+
 ## 최근 작업 (2026-10-26 밤): 기술 설명 툴팁 · 목장에서 쉬는 포켓몬
 
 - **기술 툴팁** (`src/ui/moveTooltip.ts`·`.css`, `attachMoveTooltip(row, moveId)`): 포켓몬 정보창(`monInfoPanel` 의 기술 칸 — 목장·박스·포켓몬 목록)에 마우스를 올리거나 포커스하면 타입·이름·분류, 위력/명중/PP, 설명(`moveDescription`, 기술 배우기 창과 같은 글). 화면 안으로 자리 잡고, 끌기·휠·칸이 사라지면 닫힌다(전역 리스너 하나).

@@ -92,6 +92,7 @@ import {
   recordSponsorSeries,
   refuseSponsors,
   sponsorDecisionDue,
+  SPONSORS,
   type SponsorGameRecord,
   type SponsorPayout,
 } from './app/sponsor';
@@ -387,6 +388,11 @@ async function main(): Promise<void> {
    * 플레이어 목장(홈 화면 플레이어 모드)을 연다: 개발용 UI 없이 세이브 파티의 포켓몬(개체 정보 그대로)만 세우고,
    * 위 HUD 에 세이브의 계절·날·때·등급·돈을 띄운다.
    */
+  /** 스폰서 후보 로고 주소. 강제 팝업이 열릴 때 빈 칸이 보이지 않게 미리 받아 둔다 (2026-10-27) */
+  function sponsorLogoUrls(): string[] {
+    return SPONSORS.map((def) => `${ASSET_BASE}ui/sponsor/${def.logo}`);
+  }
+
   /** 홈에 세울 파티의 스프라이트/초상화를 미리 받아 둔다 (텍스트 먼저·그림 나중 현상 방지). */
   async function preloadPartyForHome(career: CareerSaveV1, byKey: Map<string, RosterEntry>): Promise<void> {
     const tasks = partyMons(career, byKey).map((mon) => {
@@ -418,6 +424,8 @@ async function main(): Promise<void> {
         `${ASSET_BASE}ui/exploration/forest.png`,
         `${ASSET_BASE}ui/exploration/cave.png`,
         `${ASSET_BASE}ui/exploration/volcano.png`,
+        // 스폰서 후보 로고 (2026-10-27): 강제 팝업·HUD 를 처음 열 때 바로 보이게
+        ...sponsorLogoUrls(),
       ];
       for (const mon of career.owned.slice(0, 60)) {
         const entry = byKey.get(mon.speciesKey);
@@ -484,7 +492,9 @@ async function main(): Promise<void> {
     activeStore = store;
     // 지도·스카이와 파티 스프라이트를 동시에 받아 첫 목장이 늦어지지 않게 한다.
     const partyPreload = farm ? Promise.resolve() : preloadPartyForHome(nextCareer, rosterByKey);
-    await Promise.all([preloadWithin([seasonMapUrl(season), ...skyArtUrls()], 12000), partyPreload]);
+    // 스폰서 로고도 미리 받아 둔다 (2026-10-27) — 첫 불러오기 직후 강제 팝업이 열려도 그림이 비지 않게
+    const sponsorArtPreload = preloadWithin(sponsorLogoUrls(), 4000);
+    await Promise.all([preloadWithin([seasonMapUrl(season), ...skyArtUrls()], 12000), partyPreload, sponsorArtPreload]);
     void sound.playBgm('home');
     battleSpeed = normalizeBattleSpeed(nextCareer.player.battleSpeed);
     let created = false;
@@ -1586,6 +1596,8 @@ async function main(): Promise<void> {
       await alertSky('정규 시즌에는 계약을 할 수 없습니다.');
       return;
     }
+    // 후보 로고를 미리 받아 둔다 (2026-10-27): 처음 열 때 빈 버튼이 잠깐 보이지 않게. 8장 합 100KB 안팎.
+    await preloadWithin(sponsorLogoUrls(), 2000);
     const { SponsorScreen: Screen } = await import('./ui/sponsorScreen');
     if (sponsorScreen || anyScreenOpen()) return;
     home.setPaused(true);

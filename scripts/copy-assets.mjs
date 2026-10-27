@@ -2305,17 +2305,10 @@ copy(
   path.join(SRC, 'ui', 'calander.webp'),
   path.join(OUT, 'ui', 'home', 'calander.webp'),
 );
-// 스폰서 (2026-10-27): HUD 아이콘 + 회사 로고 (01_실프 주식회사.webp → ui/sponsor/01.webp)
-copy(path.join(SRC, 'ui', '스폰서.webp'), path.join(OUT, 'ui', 'home', 'sponsor.webp'));
-{
-  const dir = path.join(SRC, 'ui', '스폰서회사');
-  if (fs.existsSync(dir)) {
-    for (const file of fs.readdirSync(dir)) {
-      const match = file.match(/^(\d{2})_.*\.webp$/);
-      if (match) copy(path.join(dir, file), path.join(OUT, 'ui', 'sponsor', `${match[1]}.webp`));
-    }
-  }
-}
+// 스폰서 (2026-10-27): HUD 아이콘 + 회사 로고는 화면 크기에 맞게 줄여서 쓴다.
+// 원본(자료/ui/스폰서회사, 1254×1254 ≈ 300KB × 8)을 그대로 복사하면 강제 계약 팝업이 열릴 때
+// 8장(합 2.7MB)이 늦게 떠서 목록이 빈 것처럼 보였다 (2026-10-27 사용자 보고).
+// 줄인 그림은 `npm run sponsor-logos`(scripts/sponsor-logos.cjs)로 굽는다 — 여기서 덮어쓰지 않는다.
 // 홈 HUD 순위표·뉴스 아이콘 (일정 옆, 2026-10-27)
 copy(path.join(SRC, 'ui', '순위표.webp'), path.join(OUT, 'ui', 'home', 'standings.webp'));
 copy(path.join(SRC, 'ui', '뉴스.webp'), path.join(OUT, 'ui', 'home', 'news.webp'));

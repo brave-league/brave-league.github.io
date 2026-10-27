@@ -1,0 +1,139 @@
+{
+  "checks": {
+    "overlay": true,
+    "cards": true,
+    "allLoadedAtOpen": true,
+    "visibleAtOpen": true,
+    "allLoaded250": true,
+    "upgradeTab": true
+  },
+  "info": {
+    "notice": "스폰서 기능이 업데이트되었습니다! 이번 정규 시즌을 함께할 스폰서를 골라 주세요.",
+    "atOpen": [
+      {
+        "src": "01.webp",
+        "complete": true,
+        "nw": 256,
+        "w": 58
+      },
+      {
+        "src": "02.webp",
+        "complete": true,
+        "nw": 256,
+        "w": 58
+      },
+      {
+        "src": "03.webp",
+        "complete": true,
+        "nw": 256,
+        "w": 58
+      },
+      {
+        "src": "04.webp",
+        "complete": true,
+        "nw": 256,
+        "w": 58
+      },
+      {
+        "src": "05.webp",
+        "complete": true,
+        "nw": 256,
+        "w": 58
+      },
+      {
+        "src": "06.webp",
+        "complete": true,
+        "nw": 256,
+        "w": 58
+      },
+      {
+        "src": "07.webp",
+        "complete": true,
+        "nw": 256,
+        "w": 58
+      },
+      {
+        "src": "08.webp",
+        "complete": true,
+        "nw": 256,
+        "w": 58
+      }
+    ],
+    "after250": [
+      {
+        "src": "01.webp",
+        "complete": true,
+        "nw": 256,
+        "w": 58
+      },
+      {
+        "src": "02.webp",
+        "complete": true,
+        "nw": 256,
+        "w": 58
+      },
+      {
+        "src": "03.webp",
+        "complete": true,
+        "nw": 256,
+        "w": 58
+      },
+      {
+        "src": "04.webp",
+        "complete": true,
+        "nw": 256,
+        "w": 58
+      },
+      {
+        "src": "05.webp",
+        "complete": true,
+        "nw": 256,
+        "w": 58
+      },
+      {
+        "src": "06.webp",
+        "complete": true,
+        "nw": 256,
+        "w": 58
+      },
+      {
+        "src": "07.webp",
+        "complete": true,
+        "nw": 256,
+        "w": 58
+      },
+      {
+        "src": "08.webp",
+        "complete": true,
+        "nw": 256,
+        "w": 58
+      }
+    ],
+    "saved": {
+      "bundle": 3,
+      "offers": {
+        "silph": 7500,
+        "tower": 12000,
+        "frontier": 10700,
+        "center": 11000,
+        "mania": 10300,
+        "bikers": 13800,
+        "fighters": 7500,
+        "devon": 10800
+      },
+      "maniaTypes": [
+        "Water",
+        "Ghost",
+        "Bug"
+      ],
+      "contracts": [],
+      "decided": false,
+      "lateAllowed": true,
+      "progress": {},
+      "streak": 0,
+      "injuries": 0,
+      "paid": []
+    }
+  },
+  "failed": []
+}
