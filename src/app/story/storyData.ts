@@ -258,6 +258,10 @@ export function storyEligible(
   const player = career.player;
   if (trigger.ranks?.length && !trigger.ranks.includes(rankOf(player.rank) as never)) return false;
   if (trigger.seasons?.length && !trigger.seasons.includes(seasonNameOf(player.season))) return false;
+  if (trigger.phases?.length) {
+    const name = seasonNameOf(player.season);
+    if (!trigger.phases.includes(name === '봄' || name === '가을' ? '프리시즌' : '정규시즌')) return false;
+  }
   const year = yearOf(player.season);
   if (trigger.yearMin != null && year < trigger.yearMin) return false;
   if (trigger.yearMax != null && year > trigger.yearMax) return false;

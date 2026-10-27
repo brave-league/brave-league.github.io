@@ -140,6 +140,8 @@ import { ensureLeagueSeason, LEAGUE_FINAL_DAY, leagueRoundDays } from './app/lea
 import { rebuildLeagueStandings } from './app/leagueStandings';
 import { simulateCpuDay } from './app/leagueSim';
 import { migrateSeasonLength } from './app/seasonMigration';
+import { declineLeague, leagueEntryDue, registerLeague, rosterDue, rosterIds } from './app/leagueEntry';
+import { leagueOfRank, playerLeague } from './app/standings';
 import {
   finishLeagueMatch,
   forfeitMissedLeagueMatches,
@@ -303,6 +305,8 @@ async function main(): Promise<void> {
   /** 스폰서 지원금 지급 알림 (목장이 보이면 차례로) */
   let sponsorPayoutQueue: SponsorPayout[] = [];
   let sponsorScreen: import('./ui/sponsorScreen').SponsorScreen | null = null;
+  /** 리그 로스터 등록 화면 (2026-10-27) */
+  let leagueRosterScreen: import('./ui/leagueRosterScreen').LeagueRosterScreen | null = null;
   let sponsorPopupTimer = 0;
   let sponsorPopupBusy = false;
   /** 수분 보충 환불 금액 (목장이 보이면 한 번 알린다) */
@@ -1565,7 +1569,7 @@ async function main(): Promise<void> {
     sponsorPopupTimer = 0;
     const current = activeCareer;
     if (!current || !farm || sponsorPopupBusy) return;
-    const due = sponsorPayoutQueue.length > 0 || sponsorDecisionDue(current);
+    const due = sponsorPayoutQueue.length > 0 || sponsorDecisionDue(current) || leagueEntryDue(current) || rosterDue(current, inSeasonLeague(current));
     if (!due) return;
     if (!farm.isVisible() || storyBusy() || storyRunning || careerBattle || weeklyNewsScheduled || newsPopup || anyScreenOpen()) {
       sponsorPopupTimer = window.setTimeout(() => void maybeShowSponsorPopups(), 900);
@@ -1585,9 +1589,112 @@ async function main(): Promise<void> {
           : '프리시즌 마지막 날입니다. 정규 시즌을 함께할 스폰서와 계약해 주세요.';
         await openSponsor(true, notice);
       }
+      // 리그 출전 등록 · 로스터 (스폰서 다음, 2026-10-27)
+      await waitForSponsorScreen();
+      await maybeLeagueEntry();
     } finally {
       sponsorPopupBusy = false;
     }
+  }
+
+  /** 스폰서 강제 팝업이 닫힐 때까지 기다린다 (그다음 리그 출전 등록을 묻는다) */
+  async function waitForSponsorScreen(): Promise<void> {
+    for (let guard = 0; sponsorScreen && guard < 6000; guard++) await new Promise((resolve) => setTimeout(resolve, 200));
+  }
+
+  /** 이번 리그 시즌 경기표에 내가 들어 있는지 */
+  function inSeasonLeague(career: CareerSaveV1): boolean {
+    if (career.league.season !== career.player.season) return false;
+    return Object.values(career.league.fixturesByLeague ?? {}).some((list) =>
+      (list ?? []).some((fixture) => fixture.home === 'player' || fixture.away === 'player'),
+    );
+  }
+
+  /**
+   * 리그 출전 등록 (2026-10-27, src/app/leagueEntry.ts):
+   * - 프리시즌 마지막 날: '○○ 리그에 출전 등록하시겠습니까?' → 예: 로스터 6+3 고르기 / 아니오: 불참 확인
+   * - 정규시즌인데 로스터가 없으면(이 기능 전 세이브·정하지 않고 넘어간 세이브) 로스터 창
+   */
+  async function maybeLeagueEntry(): Promise<void> {
+    const current = activeCareer;
+    const store = activeStore;
+    if (!current || !store || anyScreenOpen()) return;
+    const { alertSky, confirmSky } = await import('./ui/skyDialog');
+    if (leagueEntryDue(current)) {
+      const name = leagueName(leagueOfRank(current.player.rank));
+      for (;;) {
+        const join = await confirmSky(`${name}에 출전 등록하시겠습니까?`, document.body, { yes: '예', no: '아니오' });
+        if (join) {
+          await openLeagueRoster(false, '다가올 정규시즌에 출전할 로스터와 벤치를 골라 주세요.');
+          return;
+        }
+        const agree = await confirmSky('출전하지 않을 시 다음 정규시즌까지 리그에 참가할 수 없습니다.\n동의하십니까?', document.body, {
+          yes: '예',
+          no: '아니오',
+        });
+        if (!agree) continue;
+        if (activeCareer !== current) return;
+        const next = declineLeague(current);
+        activeCareer = next;
+        await store.save(next).catch((error) => console.warn('리그 불참을 저장하지 못했습니다', error));
+        await alertSky('이번 정규시즌 리그에는 출전하지 않습니다.');
+        return;
+      }
+    }
+    if (rosterDue(current, inSeasonLeague(current))) {
+      await alertSky('리그 로스터 등록이 추가되었습니다!\n이번 정규시즌에 출전할 로스터와 벤치를 골라 주세요.');
+      // 지금 리그 스쿼드를 미리 채운다
+      const party = partyMons(current, rosterByKey);
+      await openLeagueRoster(true, '이번 정규시즌 로스터를 골라 주세요. (지금 스쿼드를 미리 넣어 두었습니다)', finalSquad(current, party));
+    }
+  }
+
+  /** 리그 로스터 등록 화면 */
+  async function openLeagueRoster(forced: boolean, notice: string, preset: string[] = []): Promise<void> {
+    const current = activeCareer;
+    const home = farm;
+    const store = activeStore;
+    if (!current || !home || !store || leagueRosterScreen || anyScreenOpen()) return;
+    const { LeagueRosterScreen } = await import('./ui/leagueRosterScreen');
+    if (leagueRosterScreen || anyScreenOpen()) return;
+    home.setPaused(true);
+    const league = inSeasonLeague(current) ? playerLeague(current) : leagueOfRank(current.player.rank);
+    await new Promise<void>((resolve) => {
+      const screen = new LeagueRosterScreen({
+        career: current,
+        byKey: rosterByKey,
+        leagueName: leagueName(league),
+        capacity: RANK_TABLE[rankOf(current.player.rank)].ranchCapacity,
+        notice,
+        forced,
+        onRegister: async (roster, bench) => {
+          if (!activeCareer) throw new Error('세이브를 찾지 못했습니다.');
+          const capacity = RANK_TABLE[rankOf(activeCareer.player.rank)].ranchCapacity;
+          const result = registerLeague(activeCareer, roster, bench, capacity);
+          if ('error' in result) throw new Error(result.error);
+          activeCareer = result.career;
+          await store.save(result.career);
+          home.refreshPartners(partyMons(result.career, rosterByKey));
+          home.setHudState(hudStateOf(result.career));
+        },
+        onClose: () => {
+          leagueRosterScreen = null;
+          if (!careerBattle && !resultScreen) home.setPaused(false);
+          resolve();
+        },
+      });
+      if (preset.length > 0) screen.preset(preset);
+      leagueRosterScreen = screen;
+      screen.show();
+    });
+  }
+
+  /** 정규 리그·결승에 쓸 수 있는 포켓몬: 로스터를 등록했으면 그 9마리(로스터 → 벤치 순), 아니면 목장 전체 (2026-10-27) */
+  function leagueParty(career: CareerSaveV1): OwnedPokemon[] {
+    const party = partyMons(career, rosterByKey);
+    const ids = rosterIds(career);
+    if (ids.length === 0) return party;
+    return ids.map((id) => party.find((mon) => mon.id === id)).filter((mon): mon is OwnedPokemon => Boolean(mon));
   }
 
   /** HUD 스폰서 아이콘 · 강제 팝업 */
@@ -1690,7 +1797,7 @@ async function main(): Promise<void> {
     const found = await leagueMatchPlan();
     if (!found) throw new Error('오늘 치를 리그 경기가 없습니다.');
     const { today, plan } = found;
-    const party = partyMons(current, rosterByKey);
+    const party = leagueParty(current); // 로스터 9마리 안에서만 (2026-10-27)
     const squad = finalSquad(current, party)
       .map((id) => party.find((mon) => mon.id === id))
       .filter((mon): mon is OwnedPokemon => Boolean(mon));
@@ -1741,7 +1848,7 @@ async function main(): Promise<void> {
     if (!current || !store) throw new Error('세이브를 찾지 못했습니다.');
     const today = leagueMatchToday(current);
     if (!today || today.round !== round) throw new Error('지금은 이 리그 경기를 치를 수 없습니다.');
-    const party = partyMons(current, rosterByKey);
+    const party = leagueParty(current); // 로스터 9마리 안에서만 (2026-10-27)
     const squadIds = new Set(finalSquad(current, party));
     if (ids.length < 1 || ids.length > 3 || new Set(ids).size !== ids.length || ids.some((id) => !squadIds.has(id))) {
       throw new Error('리그 스쿼드에서 1~3마리를 골라 주십시오.');
@@ -1929,7 +2036,7 @@ async function main(): Promise<void> {
       trainer,
       members: rosterFor(trainer, league).members,
     };
-    const party = partyMons(current, rosterByKey);
+    const party = leagueParty(current); // 로스터 9마리 안에서만 (2026-10-27)
     const squad = finalSquad(current, party)
       .map((id) => party.find((mon) => mon.id === id))
       .filter((mon): mon is import('./shared/types').OwnedPokemon => Boolean(mon));
@@ -1997,7 +2104,7 @@ async function main(): Promise<void> {
     if (!current || !store) throw new Error('세이브를 찾지 못했습니다.');
     const final = finalReady(current);
     if (!final) throw new Error('지금은 결승전을 치를 수 없습니다.');
-    const party = partyMons(current, rosterByKey);
+    const party = leagueParty(current); // 로스터 9마리 안에서만 (2026-10-27)
     const squadIds = new Set(finalSquad(current, party));
     if (ids.length < 1 || ids.length > 3 || new Set(ids).size !== ids.length || ids.some((id) => !squadIds.has(id))) {
       throw new Error('결승에 출전할 1~3마리를 골라 주십시오.');
@@ -3151,6 +3258,7 @@ async function main(): Promise<void> {
         explorationHub ||
         labScreen ||
         sponsorScreen ||
+        leagueRosterScreen ||
         casinoLobby ||
         arenaScreen ||
         titleScreen ||

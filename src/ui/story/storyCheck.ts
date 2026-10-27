@@ -83,6 +83,7 @@ export function checkStory(story: StoryDef, context: StoryCheckContext): StoryIs
     story.enabled &&
     !trigger.ranks?.length &&
     !trigger.seasons?.length &&
+    !trigger.phases?.length &&
     trigger.dayMin == null &&
     trigger.dayMax == null &&
     trigger.daysAfterPromotion == null &&

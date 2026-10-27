@@ -420,6 +420,8 @@ export interface CareerSaveV1 {
   hatcheryUpgrades?: HatcheryUpgrades;
   /** 스폰서 계약 (2026-10-27, src/app/sponsor.ts). 프리시즌+정규시즌 한 묶음마다 새로 */
   sponsor?: SponsorState;
+  /** 리그 출전 등록·로스터 (2026-10-27, src/app/leagueEntry.ts) */
+  leagueEntry?: LeagueEntryState;
   /** 스폰서 업그레이드 (슬롯 확장 0~2) */
   sponsorUpgrades?: { slots: number };
   /** 목장 동물 (2026-10-24) */
@@ -443,6 +445,17 @@ export interface PlacedFacility {
 }
 
 export type ExplorationKind = 'simple' | 'normal' | 'hard';
+
+/** 리그 출전 등록 (2026-10-27, src/app/leagueEntry.ts) */
+export interface LeagueEntryState {
+  /** 그 정규시즌의 계절 차례 */
+  season: number;
+  /** 출전하는지 */
+  joined: boolean;
+  /** 로스터 6마리 · 벤치 3마리 (포켓몬 id) */
+  roster: string[];
+  bench: string[];
+}
 
 export interface ExplorationState {
   kind: ExplorationKind;

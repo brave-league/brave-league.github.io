@@ -172,10 +172,12 @@ export class ScheduleScreen {
     const events = this.eventsByDay.get(day) ?? [];
     const today = this.options.career.player.day === day;
     // 부전승(bye)은 글자만 — 일정 칸 테두리를 두르지 않는다 (2026-10-27)
-    const hasEvent = events.some((event) => event.kind !== 'bye');
+    const hasEvent = events.some((event) => event.kind !== 'bye' && !event.muted);
+    // 리그에 나가지 않는 시즌의 경기는 흑백 (2026-10-27)
+    const muted = events.length > 0 && events.every((event) => event.muted);
     const cell = el(
       'div',
-      `schedule-day${weekend ? ' is-weekend' : ''}${hasEvent ? ' is-event' : ''}${today ? ' is-today' : ''}`,
+      `schedule-day${weekend ? ' is-weekend' : ''}${hasEvent ? ' is-event' : ''}${muted ? ' is-muted' : ''}${today ? ' is-today' : ''}`,
     );
     cell.dataset.day = String(day);
     if (weekend) cell.dataset.weekend = 'true';
@@ -191,7 +193,7 @@ export class ScheduleScreen {
     for (const event of events) {
       // 날짜 칸 글자는 세로 두 줄로 크게 (2026-10-22 사용자 지시)
       const [line1, line2] = splitEventLabel(event.label);
-      const item = el('div', `schedule-event is-${event.kind}`);
+      const item = el('div', `schedule-event is-${event.kind}${event.muted ? ' is-muted' : ''}`);
       item.append(el('span', 'schedule-event-line', line1));
       if (line2) item.append(el('span', 'schedule-event-line', line2));
       list.append(item);

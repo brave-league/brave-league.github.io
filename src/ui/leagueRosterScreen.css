@@ -1,0 +1,143 @@
+/* 리그 로스터 등록 (2026-10-27, src/ui/leagueRosterScreen.ts). 스폰서 화면과 같은 밝은 판 */
+.roster-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  background: rgba(24, 21, 34, 0.55);
+  font-family: var(--font-ui);
+  color: #2b2b38;
+  user-select: none;
+}
+.roster-panel {
+  box-sizing: border-box;
+  width: 1080px;
+  height: 640px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 22px;
+  border-radius: 26px;
+  background: linear-gradient(160deg, #fbf6ed, #f1e8da);
+  box-shadow: 0 20px 54px rgba(10, 8, 20, 0.45);
+}
+.roster-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 14px;
+  padding: 6px 0 8px;
+  border-bottom: 2px solid rgba(130, 109, 76, 0.18);
+}
+.roster-title { margin: 0; color: #1b2447; font-size: 30px; letter-spacing: 0.04em; }
+.roster-league { color: #2f7fd8; font-size: 18px; }
+.roster-notice {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #fff4cc;
+  color: #7a5a00;
+  font-family: var(--font-text);
+  font-size: 14px;
+  text-align: center;
+}
+.roster-body { flex: 1 1 auto; min-height: 0; display: flex; gap: 14px; }
+
+.roster-left {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 2px solid #e5dac5;
+  border-radius: 16px;
+  background: #fffdf8;
+}
+.roster-tabs { display: flex; gap: 6px; }
+.roster-tab {
+  height: 32px;
+  padding: 0 16px;
+  border: 2px solid #d8ccb6;
+  border-radius: 999px;
+  background: #fff;
+  color: #6f6047;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  cursor: pointer;
+}
+.roster-tab.is-active { border-color: #2f7fd8; background: #2f7fd8; color: #fff; }
+.roster-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 64px;
+  gap: 8px;
+  align-content: start;
+}
+.roster-empty { grid-column: 1 / -1; margin: 30px 0; color: #8b7c64; font-family: var(--font-text); text-align: center; }
+.roster-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border: 2px solid #e5dac5;
+  border-radius: 12px;
+  background: #fff;
+  color: #1b2447;
+  font-family: var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+.roster-card:hover { border-color: #8fb8e8; }
+.roster-card.is-roster { border-color: #2f7fd8; background: #eef6ff; box-shadow: inset 0 0 0 2px #2f7fd8; }
+.roster-card.is-bench { border-color: #4fb36b; background: #effaf2; box-shadow: inset 0 0 0 2px #4fb36b; }
+.roster-card.is-off { opacity: 0.45; }
+.roster-card-face, .roster-slot-face { flex: none; display: grid; place-items: center; width: 48px; height: 48px; }
+.roster-card-face img, .roster-slot-face img { max-width: 100%; max-height: 100%; image-rendering: pixelated; }
+.roster-card-text { display: flex; flex-direction: column; min-width: 0; }
+.roster-card-name { overflow: hidden; font-size: 14px; white-space: nowrap; text-overflow: ellipsis; }
+.roster-card-level { color: #8b7c64; font-family: var(--font-text); font-size: 12px; }
+.roster-card-tag {
+  position: absolute;
+  right: 6px;
+  top: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #2f7fd8;
+  color: #fff;
+  font-size: 11px;
+}
+.roster-card.is-bench .roster-card-tag { background: #4fb36b; }
+
+.roster-right { flex: 0 0 330px; display: flex; flex-direction: column; gap: 8px; }
+.roster-slots { padding: 10px; border: 2px solid #e5dac5; border-radius: 16px; background: #fffdf8; }
+.roster-slots-title { margin: 0 0 8px; color: #5b4c37; font-size: 15px; }
+.roster-slot-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.roster-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  height: 74px;
+  padding: 4px;
+  border: 2px dashed #d8ccb6;
+  border-radius: 10px;
+  background: #fff;
+  font-family: var(--font-ui);
+  cursor: pointer;
+}
+.roster-slot.is-filled { border-style: solid; border-color: #2f7fd8; }
+.roster-slots.is-bench .roster-slot.is-filled { border-color: #4fb36b; }
+.roster-slot:disabled { cursor: default; }
+.roster-slot-name { max-width: 100%; overflow: hidden; color: #1b2447; font-size: 12px; white-space: nowrap; text-overflow: ellipsis; }
+.roster-slot-empty { margin: auto; color: #b9ad97; font-family: var(--font-text); font-size: 12px; }
+.roster-warn { margin: 2px 0 0; color: #c4483b; font-family: var(--font-text); font-size: 14px; font-weight: 700; }
+.roster-hint { margin: 0; color: #6f6047; font-family: var(--font-text); font-size: 13px; line-height: 1.45; }
+
+.roster-foot { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.roster-message { margin: 0 auto 0 0; color: #c4483b; font-family: var(--font-text); font-size: 14px; }

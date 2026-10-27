@@ -3,7 +3,7 @@
 // 전부 기본값(DEFAULT_TACTICS)이면 AI 는 작전이 없을 때와 똑같이 움직인다.
 
 export type RangeTactic = 'auto' | 'close' | 'far';
-export type MoveTactic = 'auto' | 'quick' | 'big' | 'boost' | 'debuff' | 'heal';
+export type MoveTactic = 'auto' | 'quick' | 'big' | 'boost' | 'debuff' | 'heal' | 'setup';
 export type StanceTactic = 'normal' | 'careful';
 
 export interface Tactics {
@@ -86,6 +86,13 @@ export const TACTIC_AXES: { range: Axis<RangeTactic>; moves: Axis<MoveTactic>; s
         short: '회복',
         hint: 'HP 가 조금만 줄어도 회복기를 쓰고, HP 를 빨아들이는 기술을 선호합니다.',
       },
+      // 2026-10-27 사용자 지시: 날씨·밟는 류(스텔스록·압정 등)·필드를 까는 기술. 이미 깔려 있으면 서두르지 않는다.
+      {
+        id: 'setup',
+        label: '설치기 우선',
+        short: '설치기',
+        hint: '날씨·필드나 상대 쪽 설치기(스텔스록·압정 등)가 아직 없으면 그 기술부터 씁니다.',
+      },
     ],
   },
   stance: {
@@ -150,6 +157,12 @@ export const TACTIC_TUNING = {
   debuffFavor: 2.5,
   /** 디버프 우선: 상대를 약하게 하는 부가효과가 있는 공격기의 점수 배율 */
   debuffAttackFavor: 1.15,
+  /**
+   * 설치기 우선: 필드에 아직 없는 날씨·필드·상대 쪽 설치기를 까는 기술의 점수 바닥값과 배율.
+   * 바닥값은 보통 공격기 한 번의 가치보다 높게 잡아 먼저 쓰게 한다 (아주 센 공격이 있으면 그쪽이 이길 수 있다).
+   */
+  setupFloor: 0.6,
+  setupFavor: 1.5,
   /** 회복기 우선: 잃은 HP 가 이 비율을 넘으면 회복기를 쓴다 (기본 0.5) */
   healThreshold: 0.35,
   /** 회복기 우선: 회복기의 점수 배율과, HP 를 빨아들이는 공격기의 점수 배율 */

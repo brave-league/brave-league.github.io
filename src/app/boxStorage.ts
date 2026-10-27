@@ -6,6 +6,7 @@
 import type { CareerSaveV1 } from '../shared/types';
 import { withUpdatedAt } from './career';
 import { BOX_SIZE, ranchCapacity } from './safariCatch';
+import { rosterBoxBlock } from './leagueEntry';
 
 /** 포켓몬 한 자리: 목장 n번째 / 박스 b 의 n번째 칸 */
 export type BoxSpot = { area: 'ranch'; index: number } | { area: 'box'; box: number; index: number };
@@ -118,7 +119,7 @@ export function moveMon(career: CareerSaveV1, from: BoxSpot, to: BoxSpot): MoveR
   return { career: withUpdatedAt({ ...next, boxes: normalizeBoxes({ ...next, boxes }) }) };
 }
 
-/** 박스에 넣을 수 없는 까닭 (탐험중·입원중), 넣을 수 있으면 null */
+/** 박스에 넣을 수 없는 까닭 (탐험중·입원중·리그 로스터), 넣을 수 있으면 null */
 export function boxBlockReason(career: CareerSaveV1, id: string): string | null {
   const mon = career.owned.find((entry) => entry.id === id);
   if (!mon) return null;
@@ -126,7 +127,8 @@ export function boxBlockReason(career: CareerSaveV1, id: string): string | null 
     return '탐험중인 포켓몬은 박스에 넣을 수 없습니다';
   }
   if ((mon.hospitalTurns ?? 0) > 0) return '입원중인 포켓몬은 박스에 넣을 수 없습니다';
-  return null;
+  // 정규시즌 리그 로스터 9마리는 박스에 넣을 수 없다 (2026-10-27)
+  return rosterBoxBlock(career, id);
 }
 
 /** 이 포켓몬이 어디 있는지 (없으면 null) */

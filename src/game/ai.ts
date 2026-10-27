@@ -570,6 +570,23 @@ function forceValue(self: Pokemon, foe: Pokemon): number {
   return 0.03 + boosts * 0.08 + entryCostOf(foe.squad.hazards);
 }
 
+/**
+ * 설치기 우선 작전이 노리는 기술인지, 그리고 그것이 아직 필드에 없는지 (2026-10-27).
+ * 날씨·필드는 지금과 다르면, 상대 쪽 설치기(밟는 류)는 상대 벤치가 있고 아직 다 깔리지 않았으면 참.
+ */
+function setupMissing(foe: Pokemon, move: MoveDef): boolean {
+  const { setWeather, setTerrain } = move.env;
+  if (setWeather) return CLIMATE.weather !== setWeather;
+  if (setTerrain) return CLIMATE.terrain !== setTerrain;
+  const kind = move.switch.hazard;
+  if (!kind || foe.bench.length === 0) return false;
+  const set = foe.squad.hazards;
+  if (kind === 'stealthrock') return !set.stealthrock;
+  if (kind === 'spikes') return set.spikes < 3;
+  if (kind === 'toxicspikes') return set.toxicspikes < 2;
+  return !set.stickyweb;
+}
+
 /** 상대 쪽에 설치기를 한 겹 더 까는 것의 가치. 상대 벤치가 없거나 이미 다 깔려 있으면 0 */
 function hazardValue(foe: Pokemon, kind: Hazard): number {
   const bench = foe.bench.length;
@@ -803,6 +820,8 @@ function scoreMove(self: Pokemon, foe: Pokemon, move: MoveDef): number {
   // 교체·팀과 얽힌 변화기 (설치기, 울부짖기, 순간이동, 치유소원 등)
   const team = teamValue(self, foe, move, accuracy);
   let score = boost + debuff + heal + team;
+  // 설치기 우선 (2026-10-27): 아직 없는 날씨·필드·상대 쪽 설치기면 먼저 깐다
+  if (plan === 'setup' && setupMissing(foe, move)) score = Math.max(score, T.setupFloor) * T.setupFavor;
   // 다른 효과를 내고 교체해 나가는 변화기(막말내뱉기·썰렁개그)는, 지금이 유리한 대면이면 나가는 것이 손해다.
   if (move.switch.self && self.bench.length > 0 && leaveValue(self, foe) === 0) score *= 0.3;
   // 자신의 HP 를 깎는 변화기(배북 등)는 HP 가 넉넉할 때만 쓴다. (치유소원·초승달춤은 위에서 따로 본다.)

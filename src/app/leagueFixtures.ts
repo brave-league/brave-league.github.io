@@ -8,6 +8,7 @@ import type { CareerSaveV1, LeagueFixture, TeamRecord } from '../shared/types';
 import { LEAGUE_IDS, LEAGUE_ROUNDS, LEAGUE_SIZES, type LeagueId, type LeagueSettings } from './league';
 import { LEAGUE_BYE, STANDINGS_PLAYER_KEY, leagueOfRank, playerLeague } from './standings';
 import { compareRecord } from './leagueStandings';
+import { joinsLeague } from './leagueEntry';
 import { withUpdatedAt } from './career';
 import { seasonNameOf } from './gameTime';
 
@@ -84,8 +85,8 @@ export function seasonMembership(career: CareerSaveV1, settings: LeagueSettings)
       member[to].push(key);
     }
   }
-  // 인원 맞추기
-  const mine = leagueOfRank(career.player.rank);
+  // 인원 맞추기 (리그에 나가지 않는 시즌이면 플레이어 자리는 없다 — 그 리그는 한 명 모자라 CPU 가 돌아가며 쉰다)
+  const mine = playerSeasonLeague(career);
   const target = (id: LeagueId): number => LEAGUE_SIZES[id] - (id === mine ? 1 : 0);
   for (let guard = 0; guard < 200; guard++) {
     const over = LEAGUE_IDS.find((id) => member[id].length > target(id));
@@ -102,10 +103,15 @@ export function seasonMembership(career: CareerSaveV1, settings: LeagueSettings)
   return member;
 }
 
-/** 그 리그에 속한 팀 id 목록 (새 시즌 구성). 내 리그에는 player 가 포함된다 */
+/** 새 리그 시즌에 플레이어가 들어갈 리그 (출전하지 않으면 null, 2026-10-27 leagueEntry) */
+function playerSeasonLeague(career: CareerSaveV1): LeagueId | null {
+  return joinsLeague(career, career.player.season) ? leagueOfRank(career.player.rank) : null;
+}
+
+/** 그 리그에 속한 팀 id 목록 (새 시즌 구성). 내 리그에는 player 가 포함된다 (출전하는 시즌만) */
 export function leagueTeams(career: CareerSaveV1, settings: LeagueSettings, league: LeagueId): string[] {
   const teams = [...seasonMembership(career, settings)[league]];
-  if (league === leagueOfRank(career.player.rank)) teams.push(STANDINGS_PLAYER_KEY);
+  if (league === playerSeasonLeague(career)) teams.push(STANDINGS_PLAYER_KEY);
   return teams;
 }
 
@@ -159,7 +165,7 @@ export function ensureLeagueSeason(career: CareerSaveV1, settings: LeagueSetting
   const fixturesByLeague: Partial<Record<LeagueId, LeagueFixture[]>> = {};
   // 지난 시즌 성적으로 승강한 구성 (2026-10-27)
   const membership = seasonMembership(career, settings);
-  const mine = leagueOfRank(career.player.rank);
+  const mine = playerSeasonLeague(career);
   for (const id of LEAGUE_IDS) {
     const teams = [...membership[id], ...(id === mine ? [STANDINGS_PLAYER_KEY] : [])];
     standingsByLeague[id] = Object.fromEntries(teams.map((team) => [team, emptyRecord()]));

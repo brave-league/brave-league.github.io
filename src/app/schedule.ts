@@ -7,6 +7,7 @@ import { LEAGUE_KO } from './league';
 import { LEAGUE_FINAL_DAY, leagueRoundDays } from './leagueFixtures';
 import { playerLeague } from './standings';
 import { isPlayerByeRound, playerMatchNumber } from './leagueMatch';
+import { joinsLeague } from './leagueEntry';
 import type { FriendlyWeekPlan } from './friendly';
 
 /** bye = 내가 쉬는 라운드(부전승). 글자만 적고 일정 칸(파란 테두리)으로 치지 않는다 (2026-10-27) */
@@ -17,6 +18,8 @@ export interface ScheduleEvent {
   day: number;
   label: string;
   kind: ScheduleEventKind;
+  /** 리그에 나가지 않는 시즌: 흑백으로만 보인다 (2026-10-27) */
+  muted?: boolean;
 }
 
 /** 계절 구분 (2026-10-27): 친선전이 있는 봄·가을 = 프리시즌, 리그가 열리는 여름·겨울 = 정규시즌 */
@@ -54,5 +57,7 @@ export function seasonEvents(career: CareerSaveV1, friendlyPlans: FriendlyWeekPl
   events.push({ day: LEAGUE_FINAL_DAY, label: `${name} 결승`, kind: 'final' });
   // 날짜 순 (쉬는 라운드를 13일로 미룬 예전 경기표는 라운드 순과 날짜 순이 다르다)
   events.sort((x, y) => x.day - y.day);
+  // 이번 정규시즌 리그에 나가지 않으면 흑백 (2026-10-27)
+  if (!joinsLeague(career)) return events.map((event) => ({ ...event, muted: true }));
   return events;
 }

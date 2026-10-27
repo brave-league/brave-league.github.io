@@ -1,15 +1,17 @@
 // 사파리존: 맵 목록·해금, 들어갈 때 나오는 야생 (기본 10마리, 야생의 들판 5마리 — safariMonCount).
 // - 맵 자료는 자료/ui/safari zone/map info.json → copy-assets 가 public/assets/data/safari_maps.json 으로 굽는다
 //   (타입은 영문 키, '전체'는 'all').
-// - 야생 레벨은 트레이너 등급에 따라 5 ~ 상한. 기본 모습만, 전설·환상·울트라비스트 제외,
+// - 야생 레벨은 트레이너 등급에 따라 5 ~ 상한. 기본 모습만, 전설·환상·울트라비스트·패러독스 제외 — 단 브레이브·챔피언 등급이면
+//   맵 타입에 맞는 전설류가 마리마다 3% 로 나온다(2026-10-27). 도구·친밀도로 진화한 종은 나오지 않는다(아기 진화 제외, safariBan).
+//
 //   진화 단계는 레벨에 맞춰 (wildEligible: 진화 레벨이 지났는데 진화 전 / 레벨이 안 됐는데 진화체 → 둘 다 안 나온다).
 // - 맵 타입이 하나라도 걸치면 나온다 (전기·비행 맵에 비행/노말 가능). 'all' 이면 타입 제한 없음.
 // - 개체는 프리배틀 야생과 같은 createWildOwned (개체값·성격·특성·성별 랜덤, 그 레벨에 배우는 기술 중 무작위 4개).
 //   마리마다 1/512 로 이로치.
 // - 해금은 세이브 flags['safari:<id>'] 에 적는다. 가격 0 인 맵(야생의 들판)은 처음부터 열려 있다.
-import { rankColumn } from './ranks';
+import { rankColumn, rankOf } from './ranks';
 import { ASSET_BASE, type RosterEntry } from '../assets/roster';
-import { wildEligible } from '../game/exp';
+import { expProfileOf, wildEligible } from '../game/exp';
 import type { CareerSaveV1, OwnedPokemon } from '../shared/types';
 import { createWildOwned, withUpdatedAt } from './career';
 
@@ -92,6 +94,29 @@ export function safariPool(roster: RosterEntry[], map: SafariMap, level: number)
     (entry) =>
       entry.key === entry.no &&
       wildEligible(entry, level) &&
+      !expProfileOf(entry).safariBan &&
+      (any || entry.types.some((type) => map.types.includes(type))) &&
+      baseTotal(entry) <= maxBase,
+  );
+}
+
+/** 브레이브·챔피언 등급에서 마리마다 전설류가 나올 확률 (2026-10-27) */
+export const SAFARI_SPECIAL_RATE = 0.03;
+
+/** 전설류가 나오는 등급인지 (브레이브·챔피언) */
+export function safariSpecialUnlocked(rank: string | undefined): boolean {
+  const value = rankOf(rank);
+  return value === '브레이브' || value === '챔피언';
+}
+
+/** 이 맵에 나올 수 있는 전설·환상·울트라비스트·패러독스 (기본 모습, 맵 타입·종족값 규칙은 같다) */
+export function safariSpecialPool(roster: RosterEntry[], map: SafariMap): RosterEntry[] {
+  const any = map.types.includes('all');
+  const maxBase = SAFARI_MAP_RULES[map.id]?.maxBaseTotal ?? Infinity;
+  return roster.filter(
+    (entry) =>
+      entry.key === entry.no &&
+      Boolean(expProfileOf(entry).special) &&
       (any || entry.types.some((type) => map.types.includes(type))) &&
       baseTotal(entry) <= maxBase,
   );
@@ -144,6 +169,7 @@ export function rollSafariMons(
   rank: string | undefined,
   count = safariMonCount(map),
   shinyRate = SAFARI_SHINY_RATE,
+  specialRate = SAFARI_SPECIAL_RATE,
 ): { entry: RosterEntry; owned: OwnedPokemon }[] {
   const [low, high] = safariLevelRange(rank);
   const pools = new Map<number, RosterEntry[]>();
@@ -156,7 +182,16 @@ export function rollSafariMons(
     return pool;
   };
   const out: { entry: RosterEntry; owned: OwnedPokemon }[] = [];
+  const special = safariSpecialUnlocked(rank) ? safariSpecialPool(roster, map) : [];
   for (let i = 0; i < count; i++) {
+    // 브레이브·챔피언: 마리마다 3% 로 전설류 (레벨은 같은 범위에서)
+    if (special.length > 0 && Math.random() < specialRate) {
+      const entry = special[Math.floor(Math.random() * special.length)];
+      const owned = createWildOwned(entry, randomInt(low, high));
+      owned.shiny = Math.random() < shinyRate;
+      out.push({ entry, owned });
+      continue;
+    }
     for (let tries = 0; tries < 40; tries++) {
       const level = randomInt(low, high);
       const pool = poolAt(level);

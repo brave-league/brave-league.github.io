@@ -84,6 +84,10 @@ export class PromotionPopup {
       if (this.data.unlockedGroup) {
         body.append(el('p', 'promotion-popup-line', `• 프리배틀에서 ${this.data.unlockedGroup}배틀이 해금됐다!`));
       }
+      // 브레이브부터 사파리에 전설류가 나온다 (2026-10-27, src/app/safari.ts safariSpecialUnlocked)
+      if (this.data.rank === '브레이브') {
+        body.append(el('p', 'promotion-popup-line', '• 이제 사파리존에서 전설/환상/울트라비스트 포켓몬이 출현합니다!'));
+      }
     }
     const done = el('button', 'promotion-popup-done', '확인');
     done.type = 'button';

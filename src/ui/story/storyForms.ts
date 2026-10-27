@@ -308,6 +308,8 @@ export function moveEntries(): { value: string; label: string }[] {
 
 export const RANK_OPTIONS = ['주니어', '슈퍼', '하이퍼', '마스터', '브레이브', '챔피언'].map((rank) => option(rank, rank));
 export const SEASON_OPTIONS = ['봄', '여름', '가을', '겨울'].map((season) => option(season, season));
+/** 프리시즌 = 봄·가을(친선전), 정규시즌 = 여름·겨울(리그) (2026-10-27) */
+export const PHASE_OPTIONS = ['프리시즌', '정규시즌'].map((phase) => option(phase, phase));
 export const PERIOD_OPTIONS = ['낮', '황혼', '밤'].map((period) => option(period, period));
 export const WEEKDAY_OPTIONS = ['월', '화', '수', '목', '금', '토', '일'].map((day) => option(day, day));
 
@@ -1718,6 +1720,10 @@ export function triggerForm(story: StoryDef, context: FormContext): HTMLElement 
       trigger.seasons = values as StoryTrigger['seasons'];
       change();
     })),
+    row('시즌 (비우면 모두)', chips(PHASE_OPTIONS, trigger.phases ?? [], (values) => {
+      trigger.phases = values as StoryTrigger['phases'];
+      change();
+    }), '프리시즌 = 봄·가을, 정규시즌 = 여름·겨울'),
     row('요일 (비우면 모두)', chips(WEEKDAY_OPTIONS, trigger.weekdays ?? [], (values) => {
       trigger.weekdays = values;
       change();

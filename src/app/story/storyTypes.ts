@@ -18,6 +18,8 @@ export type StoryRank = '주니어' | '슈퍼' | '하이퍼' | '마스터' | '�
  */
 export type StoryTiming = 'home' | 'dayStart' | 'event' | 'manual';
 
+export type StoryPhase = '프리시즌' | '정규시즌';
+
 export interface StoryTrigger {
   timing: StoryTiming;
   /** timing 이 event 일 때 이름 */
@@ -26,6 +28,8 @@ export interface StoryTrigger {
   ranks?: StoryRank[];
   /** 이 계절들 중 하나일 때 (비우면 모두) */
   seasons?: StorySeason[];
+  /** 프리시즌(봄·가을)·정규시즌(여름·겨울) 중 하나일 때 (비우면 모두, 2026-10-27) */
+  phases?: StoryPhase[];
   /** 년차 범위 (비우면 모두) */
   yearMin?: number | null;
   yearMax?: number | null;

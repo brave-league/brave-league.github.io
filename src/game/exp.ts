@@ -21,6 +21,10 @@ export interface ExpSpecies {
   wild: boolean;
   /** 원작 포획률 0~255 (없으면 45 로 본다. src/app/safariCatch.ts) */
   catchRate?: number;
+  /** 도구(사용·지니고 레벨업)·친밀도로 진화한 종(과 그 뒤 진화, 진화 전이 아기면 제외)이면 true — 사파리에서 뺀다 (2026-10-27) */
+  safariBan?: boolean;
+  /** 전설·환상·울트라비스트·패러독스(와 그 진화 전)면 true — 브레이브 등급부터 사파리에 낮은 확률로 나온다 (2026-10-27) */
+  special?: boolean;
   /** 아이템 사용·통신으로 진화한 종(과 그 뒤 진화)이면 true — 프리배틀 야생에서 뺀다 (src/app/freeBattle.ts) */
   tradeOrItemEvo?: boolean;
   /** 더 진화하지 않는 최종진화형(진화 없는 종 포함)이면 true — 지하 투기장은 이 종만 (src/app/casino.ts) */
