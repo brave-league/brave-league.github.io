@@ -27,6 +27,7 @@
     "today": {
       "league": "junior",
       "round": 1,
+      "matchNo": 1,
       "day": 1,
       "foeId": "trainer-1",
       "weekday": "월"

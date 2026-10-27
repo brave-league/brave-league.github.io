@@ -1,6 +1,43 @@
 {
-  "simMs": 803,
-  "warmSimMs": 546,
+  "simMs": 1639,
+  "sums": {
+    "junior": {
+      "wins": 3,
+      "draws": 0,
+      "losses": 3,
+      "points": 9,
+      "dayPlayed": 3
+    },
+    "super": {
+      "wins": 4,
+      "draws": 0,
+      "losses": 4,
+      "points": 12,
+      "dayPlayed": 4
+    },
+    "hyper": {
+      "wins": 6,
+      "draws": 0,
+      "losses": 6,
+      "points": 18,
+      "dayPlayed": 6
+    },
+    "master": {
+      "wins": 6,
+      "draws": 0,
+      "losses": 6,
+      "points": 18,
+      "dayPlayed": 6
+    },
+    "brave": {
+      "wins": 6,
+      "draws": 0,
+      "losses": 6,
+      "points": 18,
+      "dayPlayed": 6
+    }
+  },
+  "warmSimMs": 1167,
   "sample": {
     "juniorPlayed": [
       "trainer-7>trainer-1:true",

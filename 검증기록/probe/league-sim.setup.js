@@ -86,7 +86,9 @@
     const losses = rows.reduce((sum, row) => sum + row.losses, 0);
     const points = rows.reduce((sum, row) => sum + row.points, 0);
     const dayPlayed = id === 'junior' ? 3 : day3(id).length;
-    return wins === dayPlayed && losses === dayPlayed && points === wins * 3 + draws;
+    // 무승부는 양쪽에 1씩 적힌다 (리그별 로스터로 싸우면서 무승부가 나올 수 있다, 2026-10-27)
+    result.sums = { ...(result.sums ?? {}), [id]: { wins, draws, losses, points, dayPlayed } };
+    return wins + draws / 2 === dayPlayed && losses + draws / 2 === dayPlayed && points === wins * 3 + draws;
   });
   checks.hasForm = rowsOf('hyper').some((row) => Array.isArray(row.form) && row.form.length === 1);
   checks.hasPreviousRank = rowsOf('hyper').every((row) => typeof row.previousRank === 'number');

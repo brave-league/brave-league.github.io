@@ -6,10 +6,11 @@ import { DAYS_PER_WEEK, WEEKS_PER_SEASON, seasonNameOf } from './gameTime';
 import { LEAGUE_KO } from './league';
 import { LEAGUE_FINAL_DAY, leagueRoundDays } from './leagueFixtures';
 import { playerLeague } from './standings';
-import { isPlayerByeRound } from './leagueMatch';
+import { isPlayerByeRound, playerMatchNumber } from './leagueMatch';
 import type { FriendlyWeekPlan } from './friendly';
 
-export type ScheduleEventKind = 'friendly' | 'league' | 'final' | 'award';
+/** bye = 내가 쉬는 라운드(부전승). 글자만 적고 일정 칸(파란 테두리)으로 치지 않는다 (2026-10-27) */
+export type ScheduleEventKind = 'friendly' | 'league' | 'final' | 'award' | 'bye';
 
 export interface ScheduleEvent {
   /** 계절 1~14일 */
@@ -41,12 +42,17 @@ export function seasonEvents(career: CareerSaveV1, friendlyPlans: FriendlyWeekPl
   const league = playerLeague(career);
   // LEAGUE_KO 는 '주니어 리그'처럼 띄어 쓴다 — 달력 칸에는 '주니어리그 1차전'으로 붙여 쓴다.
   const name = LEAGUE_KO[league].replace(/\s+/g, '');
-  // 예전 경기표에서 내가 쉬는 라운드는 '부전승' (2026-10-27)
-  const events: ScheduleEvent[] = leagueRoundDays(career).map((day, index) => ({
-    day,
-    label: `${name} ${isPlayerByeRound(career, index + 1) ? '부전승' : `${index + 1}차전`}`,
-    kind: 'league',
-  }));
+  // 예전 경기표에서 내가 쉬는 라운드는 '부전승'(일정 아님), 차전 번호는 내 경기 순서 (2026-10-27)
+  const events: ScheduleEvent[] = leagueRoundDays(career).map((day, index) => {
+    const bye = isPlayerByeRound(career, index + 1);
+    return {
+      day,
+      label: `${name} ${bye ? '부전승' : `${playerMatchNumber(career, index + 1)}차전`}`,
+      kind: bye ? ('bye' as const) : ('league' as const),
+    };
+  });
   events.push({ day: LEAGUE_FINAL_DAY, label: `${name} 결승`, kind: 'final' });
+  // 날짜 순 (쉬는 라운드를 13일로 미룬 예전 경기표는 라운드 순과 날짜 순이 다르다)
+  events.sort((x, y) => x.day - y.day);
   return events;
 }

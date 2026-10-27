@@ -43,7 +43,7 @@
           "league": "junior",
           "season": 2,
           "home": "player",
-          "away": "trainer-4",
+          "away": "trainer-1",
           "playerIn": true,
           "played": false
         },

@@ -2,7 +2,7 @@
 // 1) 새 세이브(주니어): 리그 인원 8·8·12·12·12(플레이어 포함), 6라운드(1·3·5·8·10·12일), 내 경기가 라운드마다 있다
 // 2) 슈퍼 등급인데 승강 기록이 없는 세이브: 슈퍼 CPU 7 + 나, 주니어 CPU 8 — 쉬는 라운드 없음
 // 3) 승강: 여름 결과로 겨울 구성 — 경계마다 상위 2 승급 · 하위 2 강등(플레이어는 등급으로), 인원 유지
-// 4) 예전 9명 슈퍼 · 7라운드 경기표(6라운드에 내가 쉼) · 겨울 12일 → 부전승(승점 3), 일정 '부전승', 13일 7차전 버튼
+// 4) 예전 9명 슈퍼 · 7라운드 경기표(6라운드 12일에 내가 쉼) · 겨울 12일 → 쉬는 라운드를 13일로 미룸: 12일(금) 6차전 · 13일(토) 부전승(테두리 없음) · 14일(일) 결승
 // 실행: PBL_SHOW_LOGIN=1 npx electron scripts/shot-main.cjs 검증기록/probe/league-membership.png 1280 720 검증기록/probe/league-membership.setup.js 100
 (async () => {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -89,17 +89,62 @@
     };
     old.player = { ...old.player, day: 12, period: '낮' };
     checks.oldNoMatch12 = lm.leagueMatchToday(old) === null;
-    const settled = lm.settlePlayerByes(old);
-    const row = settled.league.standingsByLeague.super.player;
-    info.byeRow = row;
-    checks.byeWin = row.played === 6 && row.wins === 6 && row.points === 18 && !('__bye' in settled.league.standingsByLeague.super);
-    checks.byeOnce = lm.settlePlayerByes(settled) === settled;
-    const labels = seasonEvents(settled).map((e) => `${e.day}:${e.label}`);
+    // 쉬는 6라운드(12일)를 13일로 미루고 7라운드를 12일로 (사용자 지시: 금 6차전 · 토 부전승 · 일 결승)
+    const aligned = lm.settlePlayerByes(lm.alignPlayerBye(old));
+    const today12 = lm.leagueMatchToday(aligned);
+    info.today12 = today12;
+    checks.match12 = today12?.round === 7 && today12.matchNo === 6;
+    const row = aligned.league.standingsByLeague.super.player;
+    checks.byeNotYet = row.played === 5 && row.wins === 5;
+    checks.sim12Cleared = !(aligned.league.simulatedDays ?? []).includes(12);
+    const labels = seasonEvents(aligned).map((e) => `${e.day}:${e.label}`);
     info.labels = labels;
-    checks.scheduleBye = labels.includes('12:슈퍼리그 부전승') && labels.includes('13:슈퍼리그 7차전') && labels.includes('14:슈퍼리그 결승');
-    const day13 = { ...settled, player: { ...settled.player, day: 13 } };
-    checks.round7Day13 = lm.leagueMatchToday(day13)?.round === 7;
-    checks.standingsNine = buildStandings(settled, settings, 'super', { name: '하나', image: null }).length === 9;
+    checks.scheduleOrder = labels.slice(-3).join() === '12:슈퍼리그 6차전,13:슈퍼리그 부전승,14:슈퍼리그 결승';
+    checks.byeKind = seasonEvents(aligned).find((e) => e.day === 13)?.kind === 'bye';
+    // 예전 배포에서 12일에 부전승을 이미 적은 세이브도 같은 결과 (부전승 기록은 13일로 미룬다)
+    const early = lm.settlePlayerByes(old);
+    const fromEarly = lm.settlePlayerByes(lm.alignPlayerBye(early));
+    checks.earlyByeMoved = lm.leagueMatchToday(fromEarly)?.round === 7 && fromEarly.league.standingsByLeague.super.player.wins === 5;
+    // 13일이 되면 부전승 (6전 6승 18점) · 한 번만
+    const day13 = lm.settlePlayerByes(lm.alignPlayerBye({ ...aligned, player: { ...aligned.player, day: 13 } }));
+    const row13 = day13.league.standingsByLeague.super.player;
+    info.row13 = row13;
+    checks.byeWin13 = row13.played === 6 && row13.wins === 6 && row13.points === 18 && !('__bye' in day13.league.standingsByLeague.super);
+    checks.byeOnce = lm.settlePlayerByes(day13) === day13;
+    checks.noMatch13 = lm.leagueMatchToday(day13) === null;
+    // 쉬는 날이 이미 지났으면(12일 밤) 그대로 둔다
+    const night = { ...old, player: { ...old.player, period: '밤' } };
+    checks.passedKept = lm.alignPlayerBye(night) === night;
+    checks.standingsNine = buildStandings(aligned, settings, 'super', { name: '하나', image: null }).length === 9;
+
+    // 화면: 불러오면 12일 6차전 버튼 · 그날 CPU 7라운드도 치러짐 · 일정표 12일 6차전, 13일 '부전승' 글자만(테두리 없음), 14일 결승
+    const { LocalCareerStore, guestDbName } = await import('/src/app/save.ts');
+    const store = new LocalCareerStore(guestDbName());
+    await store.delete(0).catch(() => {});
+    const live = { ...early, flags: { ...early.flags, tutorialDone: true, exploredOnce: true, 'leagueAutoLossFix:v1': true },
+      story: { active: null, done: Object.fromEntries(['tutorial-exam', 'tutorial-village', 'tutorial-training', 'tutorial-explore', 'story-5', 'story-6', 'story-7', 'story-8'].map((id) => [id, { at: 0, count: 1 }])) },
+      news: { items: [], lastWeekKey: '4:2', lastSeenKey: '4:2', champion: '레드' } };
+    await store.save(live);
+    document.querySelector('[data-action="guest"]')?.click();
+    let farmEl = null;
+    for (let i = 0; i < 600 && !farmEl; i++) { farmEl = document.querySelector('#dev-home-screen.is-player:not([hidden])'); await wait(50); }
+    await wait(3000);
+    for (let i = 0; i < 8; i++) { document.querySelector('.sky-dialog [data-answer="ok"], .sponsor-overlay [data-action="sponsor-close"]')?.click(); await wait(200); }
+    const match = farmEl.querySelector('.home-match');
+    info.button = match && !match.hidden ? match.querySelector('.home-match-label')?.textContent : null;
+    checks.liveButton = /슈퍼 리그 6차전/.test(info.button ?? '');
+    const saved = await store.load(0);
+    const cpu7 = saved.league.fixturesByLeague.super.filter((f) => f.round === 7 && f.home !== 'player' && f.away !== 'player');
+    checks.liveCpu7Played = cpu7.length > 0 && cpu7.every((f) => f.played && f.day === 12);
+    farmEl.querySelector('[data-home-hud-calendar]').click();
+    let screen = null;
+    for (let i = 0; i < 100 && !screen; i++) { screen = document.querySelector('.schedule-screen'); await wait(50); }
+    await wait(300);
+    const cell = (d) => screen.querySelector(`.schedule-day[data-day="${d}"]`);
+    info.cells = [12, 13, 14].map((d) => `${d}:${cell(d).className}:${cell(d).querySelector('.schedule-events')?.textContent}`);
+    checks.match6Cell = cell(12).classList.contains('is-event') && /6차전/.test(cell(12).textContent);
+    checks.byeCellNoBorder = !cell(13).classList.contains('is-event') && /부전승/.test(cell(13).textContent);
+    checks.finalCell = cell(14).classList.contains('is-event') && /결승/.test(cell(14).textContent);
   } catch (error) {
     info.error = String(error?.stack ?? error);
   }

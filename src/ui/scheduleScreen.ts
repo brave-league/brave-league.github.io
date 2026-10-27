@@ -171,9 +171,11 @@ export class ScheduleScreen {
     const weekend = weekday === '일';
     const events = this.eventsByDay.get(day) ?? [];
     const today = this.options.career.player.day === day;
+    // 부전승(bye)은 글자만 — 일정 칸 테두리를 두르지 않는다 (2026-10-27)
+    const hasEvent = events.some((event) => event.kind !== 'bye');
     const cell = el(
       'div',
-      `schedule-day${weekend ? ' is-weekend' : ''}${events.length > 0 ? ' is-event' : ''}${today ? ' is-today' : ''}`,
+      `schedule-day${weekend ? ' is-weekend' : ''}${hasEvent ? ' is-event' : ''}${today ? ' is-today' : ''}`,
     );
     cell.dataset.day = String(day);
     if (weekend) cell.dataset.weekend = 'true';

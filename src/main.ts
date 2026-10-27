@@ -144,6 +144,7 @@ import {
   finishLeagueMatch,
   forfeitMissedLeagueMatches,
   settlePlayerByes,
+  alignPlayerBye,
   leagueMatchToday,
   leagueSeries,
   migrateAutoLeagueLosses,
@@ -724,7 +725,7 @@ async function main(): Promise<void> {
       home.setMenuBlocked(MATCH_BLOCKED_MENUS);
       home.setMatchDay({
         active: true,
-        label: `${leagueName(leagueMatch.league as LeagueId)} ${leagueMatch.round}차전`,
+        label: `${leagueName(leagueMatch.league as LeagueId)} ${leagueMatch.matchNo}차전`,
         sub: `3판 2선 · 승리 ${LEAGUE_WIN_GOLD.toLocaleString('ko-KR')}G`,
         theme: MATCH_BUTTON_THEME,
         onStart: () => void openLeagueMatch(),
@@ -789,8 +790,8 @@ async function main(): Promise<void> {
         next = ensureLeagueSeason(next, settings);
         // 치르지 못한 내 정규 리그 경기는 부전패 (2026-10-26)
         next = forfeitMissedLeagueMatches(next);
-        // 예전 경기표에서 내가 쉬는 라운드는 그날 부전승 (2026-10-27)
-        next = settlePlayerByes(next);
+        // 예전 경기표에서 내가 쉬는 라운드는 13일(토)로 미루고, 그날이 되면 부전승 (2026-10-27)
+        next = settlePlayerByes(alignPlayerBye(next));
         // 월요일(1·8일)이면 이번 주 리그·날씨·경제 뉴스, 계절 1일이면 챔피언 뉴스까지.
         // 그날 CPU 경기보다 먼저 만든다 (2026-10-27: 월요일도 경기날이 되어, 뉴스는 지난주까지의 순위로)
         next = ensureWeeklyNews(next, settings, rosterByKey);
@@ -1504,8 +1505,8 @@ async function main(): Promise<void> {
    * - 리그 시즌 결승날(14일)인데 이번 시즌 결승이 없으면 지금 만들고 챔피언도 맞춘다 (지난 시즌 결승이 남아 결승이 안 생겼던 세이브)
    */
   async function healLeague(career: CareerSaveV1, store: CareerStore): Promise<CareerSaveV1> {
-    // 예전 경기표에서 이미 지나간(또는 오늘인) 내가 쉬는 라운드는 부전승으로 (2026-10-27)
-    let next = rebuildLeagueStandings(settlePlayerByes(career));
+    // 예전 경기표에서 내가 쉬는 라운드는 13일(토)로 미루고, 이미 지나간(또는 오늘인) 쉬는 라운드는 부전승으로 (2026-10-27)
+    let next = rebuildLeagueStandings(settlePlayerByes(alignPlayerBye(career)));
     const seasonName = seasonNameOf(next.player.season);
     const leagueSeason = (seasonName === '여름' || seasonName === '겨울') && next.league.season === next.player.season;
     if (leagueSeason && next.league.fixturesByLeague) {
@@ -1694,7 +1695,7 @@ async function main(): Promise<void> {
       .map((id) => party.find((mon) => mon.id === id))
       .filter((mon): mon is OwnedPokemon => Boolean(mon));
     const { FriendlyScreen } = await import('./ui/friendlyScreen');
-    const title = `${leagueName(plan.league)} ${today.round}차전`;
+    const title = `${leagueName(plan.league)} ${today.matchNo}차전`;
     const screen = new FriendlyScreen({
       career: current,
       playerTrainer: { name: current.player.name || '나', image: trainerImage(current) },

@@ -242,6 +242,12 @@
   line-height: 1.15;
   word-break: keep-all;
 }
+/* 부전승: 일정이 아니라 회색 글자만 (2026-10-27) */
+.schedule-event.is-bye {
+  border-left-color: transparent;
+  background: none;
+  color: #8b8b98;
+}
 .schedule-event-line {
   display: block;
   max-width: 100%;

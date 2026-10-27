@@ -16,11 +16,22 @@
     "braveTopStays": true,
     "winterMine": true,
     "oldNoMatch12": true,
-    "byeWin": true,
+    "match12": true,
+    "byeNotYet": true,
+    "sim12Cleared": true,
+    "scheduleOrder": true,
+    "byeKind": true,
+    "earlyByeMoved": true,
+    "byeWin13": true,
     "byeOnce": true,
-    "scheduleBye": true,
-    "round7Day13": true,
-    "standingsNine": true
+    "noMatch13": true,
+    "passedKept": true,
+    "standingsNine": true,
+    "liveButton": true,
+    "liveCpu7Played": true,
+    "match6Cell": true,
+    "byeCellNoBorder": true,
+    "finalCell": true
   },
   "info": {
     "fresh": "8,8,12,12,12",
@@ -38,7 +49,25 @@
       ]
     },
     "byeRound": 6,
-    "byeRow": {
+    "today12": {
+      "league": "super",
+      "round": 7,
+      "matchNo": 6,
+      "day": 12,
+      "foeId": "trainer-15",
+      "weekday": "금"
+    },
+    "labels": [
+      "1:슈퍼리그 1차전",
+      "3:슈퍼리그 2차전",
+      "5:슈퍼리그 3차전",
+      "8:슈퍼리그 4차전",
+      "10:슈퍼리그 5차전",
+      "12:슈퍼리그 6차전",
+      "13:슈퍼리그 부전승",
+      "14:슈퍼리그 결승"
+    ],
+    "row13": {
       "played": 6,
       "wins": 6,
       "losses": 0,
@@ -52,15 +81,11 @@
         "W"
       ]
     },
-    "labels": [
-      "1:슈퍼리그 1차전",
-      "3:슈퍼리그 2차전",
-      "5:슈퍼리그 3차전",
-      "8:슈퍼리그 4차전",
-      "10:슈퍼리그 5차전",
-      "12:슈퍼리그 부전승",
-      "13:슈퍼리그 7차전",
-      "14:슈퍼리그 결승"
+    "button": "슈퍼 리그 6차전",
+    "cells": [
+      "12:schedule-day is-event is-today:슈퍼리그6차전",
+      "13:schedule-day:슈퍼리그부전승",
+      "14:schedule-day is-weekend is-event:슈퍼리그결승"
     ]
   },
   "failed": []

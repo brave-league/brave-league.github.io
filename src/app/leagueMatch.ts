@@ -5,6 +5,7 @@
 // - 예전에는 내 정규 경기가 20일에 레벨 비교로 자동 처리됐다. 그 세이브의 패배·무승부는 한 번만 승리로 고친다
 //   (사용자 지시: '이미 일정상 리그가 진행되어서 패배 처리됐던 사람의 세이브는 전승으로'). migrateAutoLeagueLosses.
 import type { CareerSaveV1, LeagueFixture } from '../shared/types';
+import type { LeagueId } from './league';
 import { withUpdatedAt } from './career';
 import type { FriendlyGameResult, FriendlySeries } from './friendly';
 import { seasonNameOf, weekdayOf } from './gameTime';
@@ -17,6 +18,8 @@ export const LEAGUE_WIN_GOLD = 1000;
 export interface LeagueMatchToday {
   league: string;
   round: number;
+  /** 내 몇 번째 경기인지 (부전승 라운드는 세지 않는다, 2026-10-27). 버튼·화면 'n차전' 표시용 */
+  matchNo: number;
   day: number;
   foeId: string;
   weekday: string;
@@ -42,7 +45,7 @@ export function leagueMatchToday(career: CareerSaveV1): LeagueMatchToday | null 
   // 경기일은 경기표 날짜로 본다 (2026-10-27: 6라운드로 바뀌어도 예전 7라운드 시즌의 13일 7차전은 치른다)
   const fixture = playerFixtures(career).find((entry) => entry.day === day && hasPlayer(entry) && !entry.played);
   if (!fixture) return null;
-  return { league: playerLeague(career), round: fixture.round, day, foeId: foeOf(fixture), weekday: weekdayOf(day) };
+  return { league: playerLeague(career), round: fixture.round, matchNo: playerMatchNumber(career, fixture.round), day, foeId: foeOf(fixture), weekday: weekdayOf(day) };
 }
 
 // ---- 3판 2선 기록 (친선전과 같은 모양, flags 에 JSON) ----
@@ -144,6 +147,63 @@ export function settlePlayerByes(career: CareerSaveV1): CareerSaveV1 {
     league: { ...career.league, fixturesByLeague: { ...career.league.fixturesByLeague, [league]: [...fixtures, ...added] } },
   };
   return withUpdatedAt(rebuildLeagueStandings(next, league));
+}
+
+/**
+ * 예전 7라운드 경기표에서 내가 쉬는 라운드를 마지막 경기일(13일 토)로 미룬다 (2026-10-27 사용자 지시:
+ * '금 6차전 · 토 부전승 · 일 결승'). 쉬는 라운드와 마지막 라운드의 날짜를 모든 리그에서 맞바꾼다.
+ * - 쉬는 라운드 날이 이미 지났으면(오늘 밤 포함) 그대로 둔다 — 마지막 라운드를 지난 날로 당기면 부전패가 된다.
+ * - 마지막 라운드를 이미 하나라도 치렀으면 그대로 둔다.
+ * - 미리 적어 둔 부전승 기록은 지우고 새 날에 다시 적는다(settlePlayerByes). 마지막 라운드가 옮겨 간 날은
+ *   CPU 시뮬 기록에서 빼서, 그날 CPU 경기를 다시 돌릴 수 있게 한다.
+ */
+export function alignPlayerBye(career: CareerSaveV1): CareerSaveV1 {
+  if (!isLeagueSeason(career)) return career;
+  const days = leagueRoundDays(career);
+  const last = days.length;
+  if (last < 2) return career;
+  let bye = 0;
+  for (let round = 1; round < last; round++) {
+    if (isPlayerByeRound(career, round)) {
+      bye = round;
+      break;
+    }
+  }
+  if (!bye || isPlayerByeRound(career, last)) return career;
+  const { day, period } = career.player;
+  const byeDay = days[bye - 1];
+  const lastDay = days[last - 1];
+  if (byeDay > lastDay || byeDay < day || (byeDay === day && period === '밤')) return career;
+  const all = career.league.fixturesByLeague ?? {};
+  if (Object.values(all).some((list) => (list ?? []).some((fixture) => fixture.round === last && fixture.played))) return career;
+  const fixturesByLeague: typeof all = {};
+  for (const [id, list] of Object.entries(all) as [LeagueId, LeagueFixture[] | undefined][]) {
+    if (!list) continue;
+    fixturesByLeague[id] = list
+      .filter((fixture) => !(fixture.round === bye && (fixture.home === LEAGUE_BYE || fixture.away === LEAGUE_BYE)))
+      .map((fixture) =>
+        fixture.round === bye ? { ...fixture, day: lastDay } : fixture.round === last ? { ...fixture, day: byeDay } : fixture,
+      );
+  }
+  const next: CareerSaveV1 = {
+    ...career,
+    league: {
+      ...career.league,
+      fixturesByLeague,
+      simulatedDays: (career.league.simulatedDays ?? []).filter((entry) => entry !== byeDay),
+    },
+  };
+  return withUpdatedAt(rebuildLeagueStandings(next));
+}
+
+/**
+ * 그 라운드가 내 몇 번째 경기인지 (2026-10-27): 앞 라운드 중 부전승은 세지 않는다.
+ * 예전 7라운드 경기표에서 6라운드가 부전승이면 13일 7라운드는 '6차전'.
+ */
+export function playerMatchNumber(career: CareerSaveV1, round: number): number {
+  let count = 0;
+  for (let r = 1; r <= round; r++) if (!isPlayerByeRound(career, r)) count += 1;
+  return Math.max(1, count);
 }
 
 /** 이 라운드가 내가 쉬는 라운드(부전승)인지. 경기표가 없으면 false */

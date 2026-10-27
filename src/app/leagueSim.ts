@@ -59,7 +59,8 @@ export async function simulateCpuDay(
     );
     // 그날 그 리그의 라인업을 먼저 모두 만들어 스프라이트를 병렬로 받는다.
     // (타입 상성으로 상대마다 라인업이 달라져 캐시 미스가 늘어난 것을 보완)
-    await prefetchDayTeams(league, settings, dayFixtures, buildTeam, typesOf);
+    // 각 리그 CPU 는 그 리그 로스터로 싸운다 (2026-10-27: 예전에는 모든 리그가 플레이어 리그 로스터를 썼다)
+    await prefetchDayTeams(id, settings, dayFixtures, buildTeam, typesOf);
     // 라운드 시작 전 순위 = previousRank (내 플레이어는 0전이라 변동 없음)
     preparePreviousRanks(records);
     for (const fixture of dayFixtures) {
@@ -68,7 +69,7 @@ export async function simulateCpuDay(
       const home = trainerOf(settings, fixture.home);
       const away = trainerOf(settings, fixture.away);
       if (!home || !away) continue;
-      const winner = await playSeries(league, home, away, buildTeam, typesOf, format);
+      const winner = await playSeries(id, home, away, buildTeam, typesOf, format);
       applyResult(records, fixture.home, fixture.away, winner);
       fixture.played = true;
       fixture.winner = winner === 'home' ? fixture.home : winner === 'away' ? fixture.away : null;
