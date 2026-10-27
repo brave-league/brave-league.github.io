@@ -1,0 +1,67 @@
+{
+  "checks": {
+    "freshSizes": true,
+    "sixRounds": true,
+    "freshMine": true,
+    "days": true,
+    "schedule": true,
+    "superSizes": true,
+    "superMine": true,
+    "winterSizes": true,
+    "playerUp": true,
+    "juniorSecondUp": true,
+    "superTopUp": true,
+    "superBottomDown": true,
+    "hyperBottomDown": true,
+    "braveTopStays": true,
+    "winterMine": true,
+    "oldNoMatch12": true,
+    "byeWin": true,
+    "byeOnce": true,
+    "scheduleBye": true,
+    "round7Day13": true,
+    "standingsNine": true
+  },
+  "info": {
+    "fresh": "8,8,12,12,12",
+    "super": "8,8,12,12,12",
+    "winter": "8,8,12,12,12",
+    "moved": {
+      "juniorUp": "trainer-1",
+      "superDown": [
+        "trainer-14",
+        "trainer-15"
+      ],
+      "hyperDown": [
+        "trainer-26",
+        "trainer-27"
+      ]
+    },
+    "byeRound": 6,
+    "byeRow": {
+      "played": 6,
+      "wins": 6,
+      "losses": 0,
+      "draws": 0,
+      "points": 18,
+      "form": [
+        "W",
+        "W",
+        "W",
+        "W",
+        "W"
+      ]
+    },
+    "labels": [
+      "1:슈퍼리그 1차전",
+      "3:슈퍼리그 2차전",
+      "5:슈퍼리그 3차전",
+      "8:슈퍼리그 4차전",
+      "10:슈퍼리그 5차전",
+      "12:슈퍼리그 부전승",
+      "13:슈퍼리그 7차전",
+      "14:슈퍼리그 결승"
+    ]
+  },
+  "failed": []
+}

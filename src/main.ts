@@ -136,13 +136,14 @@ import { bootLoadingFailed, hideBootLoading, setBootStatus } from './ui/bootLoad
 import { MovePanel } from './ui/movePanel';
 import type { DevHomeScreen } from './ui/devHomeScreen';
 import { HOLIDAY_BLOCKED_MENUS, MATCH_BLOCKED_ITEMS, MATCH_BLOCKED_MENUS, advanceToEvening, friendlyMatchInfo, isHoliday } from './app/matchDay';
-import { ensureLeagueSeason, LEAGUE_FINAL_DAY, LEAGUE_MATCH_DAYS } from './app/leagueFixtures';
+import { ensureLeagueSeason, LEAGUE_FINAL_DAY, leagueRoundDays } from './app/leagueFixtures';
 import { rebuildLeagueStandings } from './app/leagueStandings';
 import { simulateCpuDay } from './app/leagueSim';
 import { migrateSeasonLength } from './app/seasonMigration';
 import {
   finishLeagueMatch,
   forfeitMissedLeagueMatches,
+  settlePlayerByes,
   leagueMatchToday,
   leagueSeries,
   migrateAutoLeagueLosses,
@@ -788,17 +789,20 @@ async function main(): Promise<void> {
         next = ensureLeagueSeason(next, settings);
         // 치르지 못한 내 정규 리그 경기는 부전패 (2026-10-26)
         next = forfeitMissedLeagueMatches(next);
+        // 예전 경기표에서 내가 쉬는 라운드는 그날 부전승 (2026-10-27)
+        next = settlePlayerByes(next);
         // 월요일(1·8일)이면 이번 주 리그·날씨·경제 뉴스, 계절 1일이면 챔피언 뉴스까지.
         // 그날 CPU 경기보다 먼저 만든다 (2026-10-27: 월요일도 경기날이 되어, 뉴스는 지난주까지의 순위로)
         next = ensureWeeklyNews(next, settings, rosterByKey);
         const leagueSeason = season === '여름' || season === '겨울';
-        if (leagueSeason && (LEAGUE_MATCH_DAYS as readonly number[]).includes(day)) {
+        // 경기일은 이번 시즌 경기표 날짜 (6라운드: 1·3·5·8·10·12일, 예전 7라운드 시즌은 13일까지)
+        if (leagueSeason && leagueRoundDays(next).includes(day)) {
           next = await simulateCpuDay(next, settings, day, buildCpuTeam, speciesTypes);
         }
         if (leagueSeason && day >= LEAGUE_FINAL_DAY) {
           next = ensureLeagueFinal(next, settings);
         }
-        // 여름·겨울 마지막 정규 경기(13일 7차전)가 끝나고 결승날(14일)이 되면 브레이브 1위가 다음 챔피언이 된다.
+        // 여름·겨울 정규 경기가 다 끝나고 결승날(14일)이 되면 브레이브 1위가 다음 챔피언이 된다.
         if (leagueSeason && day === LEAGUE_FINAL_DAY) {
           next = updateChampion(next, settings);
         }
@@ -1430,7 +1434,7 @@ async function main(): Promise<void> {
 
   /**
    * 운영 > 일정 (2026-10-21): 지금 계절 14일 달력 (2026-10-27).
-   * 봄·가을은 친선전 2회(상대 이름), 여름·겨울은 내 리그 7라운드 + 결승.
+   * 봄·가을은 친선전 2회(상대 이름), 여름·겨울은 내 리그 6라운드 + 결승.
    */
   /**
    * 예전에는 내 정규 리그 경기가 20일에 레벨 비교로 자동 처리됐고(지면 패배), 경기 버튼이 없어 직접 치를 수 없었다.
@@ -1500,14 +1504,15 @@ async function main(): Promise<void> {
    * - 리그 시즌 결승날(14일)인데 이번 시즌 결승이 없으면 지금 만들고 챔피언도 맞춘다 (지난 시즌 결승이 남아 결승이 안 생겼던 세이브)
    */
   async function healLeague(career: CareerSaveV1, store: CareerStore): Promise<CareerSaveV1> {
-    let next = rebuildLeagueStandings(career);
+    // 예전 경기표에서 이미 지나간(또는 오늘인) 내가 쉬는 라운드는 부전승으로 (2026-10-27)
+    let next = rebuildLeagueStandings(settlePlayerByes(career));
     const seasonName = seasonNameOf(next.player.season);
     const leagueSeason = (seasonName === '여름' || seasonName === '겨울') && next.league.season === next.player.season;
     if (leagueSeason && next.league.fixturesByLeague) {
       const simulated = next.league.simulatedDays ?? [];
       const fixtures = Object.values(next.league.fixturesByLeague).flatMap((list) => list ?? []);
       // 안 치른 CPU 경기가 남은 날만 (다 치른 날을 다시 돌리면 순위 변동 화살표만 지워진다)
-      const missing = LEAGUE_MATCH_DAYS.filter(
+      const missing = leagueRoundDays(next).filter(
         (day) =>
           day <= next.player.day &&
           !simulated.includes(day) &&

@@ -50,7 +50,7 @@
     await wait(1200);
     const saved = await store.load(0);
     info.after = { player: saved.league.standingsByLeague.junior.player, final: saved.league.final, flag: saved.flags['leagueAutoLossFix:v1'] };
-    checks.allWins = info.after.player.wins === 7 && info.after.player.losses === 0;
+    checks.allWins = info.after.player.wins === 6 && info.after.player.losses === 0; // 6라운드 (2026-10-27)
     checks.finalRedrawnWithPlayer = saved.league.final?.playerIn === true && saved.league.final?.played === false;
     checks.flagged = saved.flags['leagueAutoLossFix:v1'] === true;
     const match = farmEl.querySelector('.home-match');

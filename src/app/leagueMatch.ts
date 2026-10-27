@@ -8,9 +8,9 @@ import type { CareerSaveV1, LeagueFixture } from '../shared/types';
 import { withUpdatedAt } from './career';
 import type { FriendlyGameResult, FriendlySeries } from './friendly';
 import { seasonNameOf, weekdayOf } from './gameTime';
-import { LEAGUE_MATCH_DAYS } from './leagueFixtures';
+import { leagueRoundDays } from './leagueFixtures';
 import { rebuildLeagueStandings } from './leagueStandings';
-import { playerLeague, STANDINGS_PLAYER_KEY } from './standings';
+import { LEAGUE_BYE, playerLeague, STANDINGS_PLAYER_KEY } from './standings';
 
 export const LEAGUE_WIN_GOLD = 1000;
 
@@ -39,7 +39,7 @@ const foeOf = (fixture: LeagueFixture): string => (fixture.home === STANDINGS_PL
 export function leagueMatchToday(career: CareerSaveV1): LeagueMatchToday | null {
   if (!isLeagueSeason(career) || career.player.period === '밤') return null;
   const day = career.player.day;
-  if (!(LEAGUE_MATCH_DAYS as readonly number[]).includes(day)) return null;
+  // 경기일은 경기표 날짜로 본다 (2026-10-27: 6라운드로 바뀌어도 예전 7라운드 시즌의 13일 7차전은 치른다)
   const fixture = playerFixtures(career).find((entry) => entry.day === day && hasPlayer(entry) && !entry.played);
   if (!fixture) return null;
   return { league: playerLeague(career), round: fixture.round, day, foeId: foeOf(fixture), weekday: weekdayOf(day) };
@@ -121,6 +121,38 @@ export function finishLeagueMatch(
     career: gold ? { ...settled, player: { ...settled.player, money: settled.player.money + gold } } : settled,
     gold,
   };
+}
+
+/**
+ * 내가 쉬는 라운드(예전 경기표에서 리그 인원이 홀수라 내 경기가 없는 라운드)는 그날이 되면 부전승으로 적는다 (2026-10-27).
+ * 상대 칸에 LEAGUE_BYE 를 둔 경기 기록을 더하고 순위표를 다시 계산한다. 상금은 없다.
+ */
+export function settlePlayerByes(career: CareerSaveV1): CareerSaveV1 {
+  if (!isLeagueSeason(career)) return career;
+  const league = playerLeague(career);
+  const fixtures = career.league.fixturesByLeague?.[league] ?? [];
+  if (!fixtures.some(hasPlayer)) return career;
+  const added: LeagueFixture[] = [];
+  leagueRoundDays(career).forEach((day, index) => {
+    const round = index + 1;
+    if (day > career.player.day || fixtures.some((fixture) => fixture.round === round && hasPlayer(fixture))) return;
+    added.push({ round, day, home: STANDINGS_PLAYER_KEY, away: LEAGUE_BYE, played: true, winner: STANDINGS_PLAYER_KEY });
+  });
+  if (added.length === 0) return career;
+  const next: CareerSaveV1 = {
+    ...career,
+    league: { ...career.league, fixturesByLeague: { ...career.league.fixturesByLeague, [league]: [...fixtures, ...added] } },
+  };
+  return withUpdatedAt(rebuildLeagueStandings(next, league));
+}
+
+/** 이 라운드가 내가 쉬는 라운드(부전승)인지. 경기표가 없으면 false */
+export function isPlayerByeRound(career: CareerSaveV1, round: number): boolean {
+  if (!isLeagueSeason(career)) return false;
+  const fixtures = playerFixtures(career);
+  if (!fixtures.some(hasPlayer)) return false;
+  const mine = fixtures.find((fixture) => fixture.round === round && hasPlayer(fixture));
+  return !mine || mine.home === LEAGUE_BYE || mine.away === LEAGUE_BYE;
 }
 
 /**

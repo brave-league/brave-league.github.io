@@ -7,6 +7,7 @@ import type { RosterEntry } from '../assets/roster';
 import type { WildOpponent } from './freeBattle';
 import { friendlyDoneKey } from './matchDay';
 import { WEEKS_PER_SEASON } from './gameTime';
+import { seasonMembership } from './leagueFixtures';
 import { withUpdatedAt } from './career';
 import {
   rosterFor,
@@ -179,8 +180,10 @@ export function friendlySchedule(
 ): FriendlyWeekPlan[] {
   if (!career.saveId) return [];
   const league = leagueOfRank(career.player.rank);
+  // 다가올 리그 시즌에 같은 리그가 될 트레이너 (지난 시즌 승강 반영, 2026-10-27)
+  const members = new Set(seasonMembership(career, settings)[league]);
   const pool = settings.trainers.filter(
-    (trainer) => trainer.startLeague === league && rosterFor(trainer, league).members.length > 0,
+    (trainer) => members.has(trainer.id) && rosterFor(trainer, league).members.length > 0,
   );
   if (pool.length === 0) return [];
   const baseByNo = new Map<string, RosterEntry>();

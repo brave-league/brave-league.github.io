@@ -153,7 +153,7 @@ export interface LeagueState {
   currentOpponent?: string;
   /** 5개 리그 순위표 (CPU 시뮬 결과). 키 = trainer id, 내 팀 = 'player' */
   standingsByLeague?: Partial<Record<LeagueKey, Record<string, TeamRecord>>>;
-  /** 5개 리그 픽스처 (7라운드). 내 경기 포함 */
+  /** 5개 리그 픽스처 (6라운드, 2026-10-27 전 시즌은 7라운드). 내 경기 포함 */
   fixturesByLeague?: Partial<Record<LeagueKey, LeagueFixture[]>>;
   /** 이미 CPU 시뮬한 계절 날짜 (같은 날 두 번 돌지 않게) */
   simulatedDays?: number[];

@@ -1,7 +1,7 @@
 {
   "checks": {
     "round6": true,
-    "round7": true,
+    "restDay13": true,
     "final": true
   },
   "info": {
@@ -11,7 +11,7 @@
         "day": 12,
         "period": "낮",
         "button": "주니어 리그 6차전",
-        "mine": "1@1✓ 2@3✓ 3@5✓ 4@8✓ 5@10✓ 6@12 7@13",
+        "mine": "1@1✓ 2@3✓ 3@5✓ 4@8✓ 5@10✓ 6@12",
         "final": null,
         "story": null
       },
@@ -20,7 +20,7 @@
         "day": 12,
         "period": "밤",
         "button": null,
-        "mine": "1@1✓ 2@3✓ 3@5✓ 4@8✓ 5@10✓ 6@12✓ 7@13",
+        "mine": "1@1✓ 2@3✓ 3@5✓ 4@8✓ 5@10✓ 6@12✓",
         "final": null,
         "story": null
       },
@@ -28,17 +28,8 @@
         "label": "day13",
         "day": 13,
         "period": "낮",
-        "button": "주니어 리그 7차전",
-        "mine": "1@1✓ 2@3✓ 3@5✓ 4@8✓ 5@10✓ 6@12✓ 7@13",
-        "final": null,
-        "story": null
-      },
-      {
-        "label": "after7",
-        "day": 13,
-        "period": "밤",
         "button": null,
-        "mine": "1@1✓ 2@3✓ 3@5✓ 4@8✓ 5@10✓ 6@12✓ 7@13✓",
+        "mine": "1@1✓ 2@3✓ 3@5✓ 4@8✓ 5@10✓ 6@12✓",
         "final": null,
         "story": null
       },
@@ -47,7 +38,7 @@
         "day": 14,
         "period": "낮",
         "button": "주니어 리그 결승",
-        "mine": "1@1✓ 2@3✓ 3@5✓ 4@8✓ 5@10✓ 6@12✓ 7@13✓",
+        "mine": "1@1✓ 2@3✓ 3@5✓ 4@8✓ 5@10✓ 6@12✓",
         "final": {
           "league": "junior",
           "season": 2,

@@ -1,5 +1,5 @@
 // 일정표 14일 (2026-10-27 한 계절 14일): 7칸 × 2줄, 1·2주차.
-// window.__case = 'summer'(기본): 여름 12일(금, 6차전) — 리그 1·3·5·8·10·12·13일 + 결승 14일(일)
+// window.__case = 'summer'(기본): 여름 12일(금, 6차전) — 리그 1·3·5·8·10·12일 + 13일 휴식 + 결승 14일(일) (2026-10-27 6라운드)
 // window.__case = 'autumn'      : 가을 3일 — 친선전 6·13일(토)
 // 실행: PBL_SHOW_LOGIN=1 npx electron scripts/shot-main.cjs 검증기록/probe/schedule-14.png 1280 720 검증기록/probe/schedule-14.setup.js 600
 (async () => {
@@ -45,10 +45,10 @@
       checks.friendlyDays = events.join() === '6,13';
       checks.todayText = /3일 \(수\)/.test(info.today ?? '');
     } else {
-      checks.leagueDays = events.join() === '1,3,5,8,10,12,13,14';
-      checks.labels = labels[0] === '주니어리그 1차전' && labels[6] === '주니어리그 7차전' && labels[7] === '주니어리그 결승';
+      checks.leagueDays = events.join() === '1,3,5,8,10,12,14';
+      checks.labels = labels[0] === '주니어리그 1차전' && labels[5] === '주니어리그 6차전' && labels[6] === '주니어리그 결승';
       checks.finalSunday = Boolean(screen.querySelector('.schedule-day[data-day="14"].is-weekend.is-event'));
-      checks.round7Saturday = Boolean(screen.querySelector('.schedule-day[data-day="13"].is-event')) && !screen.querySelector('.schedule-day[data-day="13"].is-weekend');
+      checks.restSaturday = !screen.querySelector('.schedule-day[data-day="13"].is-event');
       checks.todayEvent = screen.querySelector('.schedule-day.is-today')?.dataset.day === '12' && screen.querySelector('.schedule-day.is-today').classList.contains('is-event');
     }
     // 칸이 화면 밖으로 넘치지 않는다

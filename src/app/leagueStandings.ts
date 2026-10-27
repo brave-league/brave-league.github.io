@@ -4,7 +4,7 @@
 //   빠졌거나 승점이 어긋난 순위표를 불러올 때 바로잡는다 (사용자 보고: 승점이 이상하게 기록됨). 맞는 세이브는 그대로다.
 import type { CareerSaveV1, LeagueFixture, TeamRecord } from '../shared/types';
 import { LEAGUE_IDS, type LeagueId } from './league';
-import { playerLeague, STANDINGS_PLAYER_KEY } from './standings';
+import { LEAGUE_BYE, playerLeague, STANDINGS_PLAYER_KEY } from './standings';
 import { withUpdatedAt } from './career';
 
 /** 한 경기의 승자: home/away/draw */
@@ -84,16 +84,25 @@ export function standingsFromFixtures(
   teams: readonly string[],
 ): Record<string, TeamRecord> {
   const records: Record<string, TeamRecord> = {};
-  for (const id of teams) recordOf(records, id);
+  for (const id of teams) if (id !== LEAGUE_BYE) recordOf(records, id);
   for (const fixture of fixtures) {
-    recordOf(records, fixture.home);
-    recordOf(records, fixture.away);
+    if (fixture.home !== LEAGUE_BYE) recordOf(records, fixture.home);
+    if (fixture.away !== LEAGUE_BYE) recordOf(records, fixture.away);
   }
   const rounds = [...new Set(fixtures.filter((fixture) => fixture.played).map((fixture) => fixture.round))].sort((a, b) => a - b);
   for (const round of rounds) {
     preparePreviousRanks(records);
     for (const fixture of fixtures) {
       if (fixture.round !== round || !fixture.played) continue;
+      // 부전승 (쉬는 라운드): 남은 쪽만 1승·승점 3
+      if (fixture.home === LEAGUE_BYE || fixture.away === LEAGUE_BYE) {
+        const record = recordOf(records, fixture.home === LEAGUE_BYE ? fixture.away : fixture.home);
+        record.played += 1;
+        record.wins += 1;
+        record.points += 3;
+        addForm(record, 'W');
+        continue;
+      }
       applyResult(records, fixture.home, fixture.away, winnerSide(fixture));
     }
   }

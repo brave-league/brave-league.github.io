@@ -5,7 +5,7 @@
 // - 챔피언은 겨울/여름 브레이브 리그가 끝날 때마다 1위로 갱신하고, 첫 챔피언은 레드.
 import type { CareerSaveV1, NewsEconomy, NewsItem, NewsState, TeamRecord } from '../shared/types';
 import type { LeagueMember, LeagueSettings } from './league';
-import { LEAGUE_KO, rosterFor } from './league';
+import { LEAGUE_KO, LEAGUE_ROUNDS, rosterFor } from './league';
 import { STANDINGS_PLAYER_KEY, playerLeague } from './standings';
 import { seasonNameOf, weekOf, weekdayOf, yearOf } from './gameTime';
 import { withUpdatedAt } from './career';
@@ -207,7 +207,7 @@ function leagueItem(
       title: `${career.player.name}, ${leagueKo} 참가!`,
       lines: [
         `${career.player.name} 선수가 ${leagueKo}에 참가했습니다.`,
-        `${leagueKo}의 7라운드 일정이 시작됩니다. 경기일마다 CPU 경기가 자동으로 진행됩니다.`,
+        `${leagueKo}의 ${LEAGUE_ROUNDS}라운드 일정이 시작됩니다. 경기일마다 CPU 경기가 자동으로 진행됩니다.`,
         mon ? `${career.player.name}의 ${mon.name}, 첫 승리를 노립니다.` : `${career.player.name}의 첫 승리를 기대해 주세요.`,
       ],
       image: playerPortraitPath(career),

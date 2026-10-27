@@ -49,13 +49,14 @@
   checks.seasonCreated = career.league.season === 2;
   checks.fiveLeagues = ['junior', 'super', 'hyper', 'master', 'brave'].every((id) => Array.isArray(fixtures[id]) && fixtures[id].length > 0);
   checks.fixtureCounts =
-    fixtures.junior?.length === 28 &&
-    fixtures.super?.length === 28 &&
-    fixtures.hyper?.length === 42 &&
-    fixtures.master?.length === 42 &&
-    fixtures.brave?.length === 42;
-  checks.rounds = Object.values(fixtures).every((list) => list.every((fixture) => fixture.round >= 1 && fixture.round <= 7));
-  checks.matchDays = Object.values(fixtures).every((list) => list.every((fixture) => [1, 3, 5, 8, 10, 12, 13].includes(fixture.day)));
+    // 6라운드 (2026-10-27): 8명 × 6 ÷ 2 = 24, 12명 × 6 ÷ 2 = 36
+    fixtures.junior?.length === 24 &&
+    fixtures.super?.length === 24 &&
+    fixtures.hyper?.length === 36 &&
+    fixtures.master?.length === 36 &&
+    fixtures.brave?.length === 36;
+  checks.rounds = Object.values(fixtures).every((list) => list.every((fixture) => fixture.round >= 1 && fixture.round <= 6));
+  checks.matchDays = Object.values(fixtures).every((list) => list.every((fixture) => [1, 3, 5, 8, 10, 12].includes(fixture.day)));
   checks.playerInJunior = fixtures.junior?.some((fixture) => fixture.home === 'player' || fixture.away === 'player');
   checks.playerNotElsewhere = ['super', 'hyper', 'master', 'brave'].every((id) => fixtures[id].every((fixture) => fixture.home !== 'player' && fixture.away !== 'player'));
 

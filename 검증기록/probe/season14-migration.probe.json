@@ -38,8 +38,7 @@
         "3:5",
         "4:8",
         "5:10",
-        "6:12",
-        "7:13"
+        "6:12"
       ]
     },
     "c12": {
@@ -60,7 +59,7 @@
     },
     "exploration": {
       "kind": "normal",
-      "monId": "fb7b23b8-cdd4-45d9-80f6-a0978efa764c",
+      "monId": "34a68aed-be7d-4647-a8b7-28086ee85b25",
       "season": 1,
       "departDay": 13,
       "returnDay": 16

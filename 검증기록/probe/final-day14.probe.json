@@ -9,11 +9,11 @@
     "before": {
       "final": null,
       "playerRecord": {
-        "played": 7,
-        "wins": 7,
+        "played": 6,
+        "wins": 6,
         "losses": 0,
         "draws": 0,
-        "points": 21
+        "points": 18
       }
     },
     "after": {
@@ -23,7 +23,7 @@
         "league": "junior",
         "season": 2,
         "home": "player",
-        "away": "trainer-4",
+        "away": "trainer-3",
         "playerIn": true,
         "played": false
       }

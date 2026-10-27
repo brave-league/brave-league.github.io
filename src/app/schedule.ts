@@ -1,11 +1,12 @@
 // 운영 > 일정: 지금 계절 14일 달력에 넣을 일정 (2026-10-21 사용자 지시, 2026-10-27 한 계절 14일).
 // - 봄·가을: 1·2주차 토요일 친선전 (상대 이름은 friendly.ts 의 시드 스케줄과 같다)
-// - 여름·겨울: 내 리그 7라운드(1·3·5·8·10·12·13일) + 결승(14일)
+// - 여름·겨울: 내 리그 6라운드(1·3·5·8·10·12일) + 결승(14일), 13일은 휴식 (예전에 짠 7라운드 시즌은 13일 7차전까지, 경기표 기준)
 import type { CareerSaveV1 } from '../shared/types';
 import { DAYS_PER_WEEK, WEEKS_PER_SEASON, seasonNameOf } from './gameTime';
 import { LEAGUE_KO } from './league';
-import { LEAGUE_FINAL_DAY, LEAGUE_MATCH_DAYS } from './leagueFixtures';
+import { LEAGUE_FINAL_DAY, leagueRoundDays } from './leagueFixtures';
 import { playerLeague } from './standings';
+import { isPlayerByeRound } from './leagueMatch';
 import type { FriendlyWeekPlan } from './friendly';
 
 export type ScheduleEventKind = 'friendly' | 'league' | 'final' | 'award';
@@ -40,9 +41,10 @@ export function seasonEvents(career: CareerSaveV1, friendlyPlans: FriendlyWeekPl
   const league = playerLeague(career);
   // LEAGUE_KO 는 '주니어 리그'처럼 띄어 쓴다 — 달력 칸에는 '주니어리그 1차전'으로 붙여 쓴다.
   const name = LEAGUE_KO[league].replace(/\s+/g, '');
-  const events: ScheduleEvent[] = LEAGUE_MATCH_DAYS.map((day, index) => ({
+  // 예전 경기표에서 내가 쉬는 라운드는 '부전승' (2026-10-27)
+  const events: ScheduleEvent[] = leagueRoundDays(career).map((day, index) => ({
     day,
-    label: `${name} ${index + 1}차전`,
+    label: `${name} ${isPlayerByeRound(career, index + 1) ? '부전승' : `${index + 1}차전`}`,
     kind: 'league',
   }));
   events.push({ day: LEAGUE_FINAL_DAY, label: `${name} 결승`, kind: 'final' });

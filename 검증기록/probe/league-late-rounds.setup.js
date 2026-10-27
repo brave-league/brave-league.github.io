@@ -1,5 +1,5 @@
 // 리그 6·7차전·결승 버튼 (2026-10-27 보고: 6차·7차·결승 참가 버튼이 안 뜬다)
-// 여름 11일 밤 · 1~5라운드 끝 · 경기표는 주니어인데 등급은 슈퍼(시즌 도중 바뀜) → 날짜 넘기기 12일(6차) → 경기 → 13일(7차) → 경기 → 14일(결승) 버튼이 매번 뜨는가.
+// 여름 11일 밤 · 1~5라운드 끝 · 경기표는 주니어인데 등급은 슈퍼(시즌 도중 바뀜) → 날짜 넘기기 12일(6차) → 경기 → 13일(휴식, 버튼 없음) → 14일(결승) 버튼. (2026-10-27 6라운드)
 // 실행: PBL_SHOW_LOGIN=1 npx electron scripts/shot-main.cjs 검증기록/probe/league-late-rounds.png 1280 720 검증기록/probe/league-late-rounds.setup.js 300
 (async () => {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -80,9 +80,7 @@
     await snap('after6');
     await skipDay(13);
     await snap('day13');
-    checks.round7 = /7차전/.test(button() ?? '');
-    if (checks.round7) await playSeries();
-    await snap('after7');
+    checks.restDay13 = button() === null;
     await skipDay(14);
     await snap('day14');
     checks.final = /결승/.test(button() ?? '');

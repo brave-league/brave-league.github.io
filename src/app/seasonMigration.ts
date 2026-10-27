@@ -8,7 +8,7 @@ import type { CareerSaveV1, LeagueFixture } from '../shared/types';
 import { withUpdatedAt } from './career';
 import { DAYS_PER_SEASON, WEEKS_PER_SEASON, seasonNameOf } from './gameTime';
 import { LEAGUE_IDS } from './league';
-import { LEAGUE_FINAL_DAY, LEAGUE_MATCH_DAYS } from './leagueFixtures';
+import { LEAGUE_FINAL_DAY } from './leagueFixtures';
 import { STANDINGS_PLAYER_KEY, playerLeague } from './standings';
 
 /** 새 세이브는 처음부터 이 표시를 단다 (src/app/career.ts) */
@@ -17,6 +17,8 @@ export const SEASON14_FLAG = 'season14:v1';
 const OLD_DAYS_PER_SEASON = 21;
 /** 예전 리그 경기일 (화·목·토 ×2주 + 3주 화) */
 const OLD_MATCH_DAYS = [2, 4, 6, 9, 11, 13, 16] as const;
+/** 21일 달력에서 옮겨 올 때의 새 경기일 (그때는 7라운드: 13일 7차전. 6라운드는 그 뒤 새 시즌부터, 2026-10-27) */
+const LEAGUE_MATCH_DAYS = [1, 3, 5, 8, 10, 12, 13] as const;
 /** 예전 결승날 (3주 토) */
 const OLD_FINAL_DAY = 20;
 

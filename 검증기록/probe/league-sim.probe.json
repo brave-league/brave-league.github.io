@@ -1,6 +1,6 @@
 {
-  "simMs": 770,
-  "warmSimMs": 512,
+  "simMs": 803,
+  "warmSimMs": 546,
   "sample": {
     "juniorPlayed": [
       "trainer-7>trainer-1:true",
@@ -61,11 +61,7 @@
     "hyperScored": true,
     "hyperNoEmpty": true,
     "backJunior": true,
-    "backJuniorMe": true,
-    "backJuniorNote": false
+    "backJuniorMe": true
   },
-  "failed": [
-    "note",
-    "backJuniorNote"
-  ]
+  "failed": []
 }

@@ -9,7 +9,7 @@
     "leagueDays": true,
     "labels": true,
     "finalSunday": true,
-    "round7Saturday": true,
+    "restSaturday": true,
     "todayEvent": true,
     "fits": true
   },
@@ -22,7 +22,6 @@
       8,
       10,
       12,
-      13,
       14
     ],
     "labels": [
@@ -32,7 +31,6 @@
       "주니어리그 4차전",
       "주니어리그 5차전",
       "주니어리그 6차전",
-      "주니어리그 7차전",
       "주니어리그 결승"
     ],
     "meta": "2주 · 14일",

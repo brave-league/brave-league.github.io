@@ -1,5 +1,5 @@
 // 운영 > 순위표 데이터 (2026-10-22).
-// - 5개 리그 탭: 리그 설정의 startLeague 로 나눈다. 플레이어는 자기 등급 리그에만 들어간다.
+// - 5개 리그 탭: 리그 시즌 구성(순위표 기록의 팀 — 시즌마다 승강, leagueFixtures.ts seasonMembership)으로 나눈다. 시즌 전이면 시작 리그.
 // - 승점/전적은 career.league.standings (키 = trainer id, 플레이어 = 'player') 에서 읽는다.
 //   리그 루프(2단계)가 아직 없어서 지금은 비어 있으면 0점·경기 전으로 나온다.
 // - previousRank / form 은 TeamRecord 의 선택 필드. 2단계에서 라운드마다 채운다.
@@ -8,7 +8,9 @@ import type { LeagueId, LeagueSettings, LeagueTrainer } from './league';
 import { rankOf } from './ranks';
 
 export const STANDINGS_PLAYER_KEY = 'player';
-export const STANDINGS_ROUNDS = 7;
+/** 리그 인원이 홀수일 때 쉬는 자리 (예전 세이브의 경기표에 남아 있다). 내가 쉬는 라운드는 부전승으로 적는다 */
+export const LEAGUE_BYE = '__bye';
+export const STANDINGS_ROUNDS = 6;
 
 export type FormResult = 'W' | 'D' | 'L';
 
@@ -69,7 +71,8 @@ export function playerLeague(career: CareerSaveV1): LeagueId {
 }
 
 export function standingsRoundLabel(career: CareerSaveV1): string {
-  const week = Math.min(STANDINGS_ROUNDS, Math.max(1, Math.floor(career.league.week) || 1));
+  // 예전 7라운드 시즌은 7라운드까지 보인다 (2026-10-27: 6라운드)
+  const week = Math.max(1, Math.floor(career.league.week) || 1);
   const records = recordsFor(career, playerLeague(career));
   const anyPlayed = Object.values(records).some((record) => record.played > 0);
   return anyPlayed ? `${week}라운드` : '경기 전';
@@ -82,7 +85,7 @@ export function recordsFor(career: CareerSaveV1, league: LeagueId): Record<strin
   return league === playerLeague(career) ? career.league.standings ?? {} : {};
 }
 
-/** 한 리그의 순위표. 플레이어는 자기 리그에만 포함한다. */
+/** 한 리그의 순위표. 리그 시즌을 시작했으면 그 시즌 구성(승강 반영, 순위표 기록의 팀), 아니면 시작 리그 */
 export function buildStandings(
   career: CareerSaveV1,
   settings: LeagueSettings,
@@ -91,11 +94,20 @@ export function buildStandings(
 ): StandingsTeam[] {
   const records = recordsFor(career, league);
   const teams: StandingsTeam[] = [];
-  for (const trainer of settings.trainers) {
-    if (trainer.startLeague !== league) continue;
-    teams.push(trainerTeam(trainer, records[trainer.id]));
+  const recorded = Object.keys(records).filter((id) => id !== LEAGUE_BYE);
+  const members =
+    recorded.length > 0
+      ? recorded
+      : [
+          ...settings.trainers.filter((trainer) => trainer.startLeague === league).map((trainer) => trainer.id),
+          ...(league === playerLeague(career) ? [STANDINGS_PLAYER_KEY] : []),
+        ];
+  for (const id of members) {
+    if (id === STANDINGS_PLAYER_KEY) continue;
+    const trainer = settings.trainers.find((entry) => entry.id === id);
+    if (trainer) teams.push(trainerTeam(trainer, records[id]));
   }
-  if (league === playerLeague(career)) {
+  if (members.includes(STANDINGS_PLAYER_KEY) || (recorded.length === 0 && league === playerLeague(career))) {
     teams.push(playerTeam(player, records[STANDINGS_PLAYER_KEY]));
   }
   teams.sort(compareTeams);
