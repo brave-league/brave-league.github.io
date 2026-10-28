@@ -25,6 +25,7 @@
 - **캡처 도구 `scripts/promo-capture.cjs`**: vite 를 띄워 게임을 화면 밖 일렉트론으로 열고 `scripts/promo/<장면>.setup.js` 로 장면을 만든 뒤, 화면 밖 그리기의 **paint 이벤트**로 프레임을 받아(capturePage 는 한 장에 150ms+ 라 뚝뚝 끊겼다) 크로미움 캔버스로 WebP 를 굽고, **RIFF(VP8X·ANIM·ANMF)를 직접 엮어 움직이는 WebP** 로 만든다(외부 도구 없음).
   - `npx electron scripts/promo-capture.cjs <setup.js> <out.webp> [장수] [간격ms] [가로] [품질] [대기ms] [크롭]` · 로그인 화면이 필요한 장면은 `PBL_SHOW_LOGIN=1` · `PROMO_PREVIEW=1` 이면 가운데 장 PNG.
   - 장면: login(배경만, 판·로고 가림) · battle(리자몽·루카리오 vs 갸라도스·님피아) · mega(메가리자몽X `requestMega`) · legend(원시그란돈 vs 검왕 자시안) · ranch(브레이브 세이브 19마리, 스폰서 결정됨으로 — 아니면 '스폰서 기능이 업데이트' 창이 가림) · story(튜토리얼 마을 대사, 1.7초마다 넘김) · award(브레이브 시상식) · cards(`window.__promoStop='cards'` 를 앞에 붙인 story) · starting(새 게임 스타팅 화면).
+- 마지막 권유의 [갤러리 소개글] 링크는 사용자 지정 글 https://gall.dcinside.com/mgallery/board/view/?id=rayquaza&no=244341&page=1 (처음엔 로그인 화면 운빨더전 아이콘과 같은 236366 을 잘못 걸었다 — 로그인 화면 아이콘은 그대로 236366).
 - 함께 고침 **`public/sw.js`**: 화면 이동이면 무엇이든 응답을 게임 `index.html` 캐시 자리에 넣었다 → 홍보 페이지를 연 뒤 오프라인으로 게임을 켜면 홍보 페이지가 떴을 것. 게임 주소(`/`·`/index.html`)만 다루게.
 - 검증: 브라우저 창에서 데스크톱·모바일(375) 확인(콘솔 오류 없음, 행렬 29마리 걷기, 섹션 나타남), `build` 에 `dist/promo` 포함.
 
