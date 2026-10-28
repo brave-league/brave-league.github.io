@@ -362,15 +362,6 @@
     "champions": false,
     "sv": true
   },
-  "bottlecap": {
-    "ko": "은색병뚜껑",
-    "name": "Bottle Cap",
-    "kind": "held",
-    "koDesc": "은색의 아름다운 왕관. 받으면 좋아하는 사람도 있다.",
-    "desc": "Used for Hyper Training. One of a Pokemon's stats is calculated with an IV of 31.",
-    "champions": false,
-    "sv": true
-  },
   "brightpowder": {
     "ko": "반짝가루",
     "name": "Bright Powder",

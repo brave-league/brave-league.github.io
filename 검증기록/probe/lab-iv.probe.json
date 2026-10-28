@@ -1,0 +1,42 @@
+{
+  "checks": {
+    "bottlecapGoneFromData": true,
+    "bagCleaned": true,
+    "heldCleaned": true,
+    "threeCards": true,
+    "ivImage": true,
+    "allVBlocked": true,
+    "vDisabled": true,
+    "atkMaxed": true,
+    "paid": true,
+    "turnSame": true,
+    "backToList": true,
+    "atkNowV": true,
+    "secondUse": true,
+    "poorBlocked": true
+  },
+  "info": {
+    "cards": [
+      [
+        "ability",
+        "특성 변경",
+        "3,000G"
+      ],
+      [
+        "nature",
+        "성격 변경",
+        "500G"
+      ],
+      [
+        "iv",
+        "개체값 상승",
+        "10,000G"
+      ]
+    ],
+    "fullReason": "모든 개체값이 최대(V)",
+    "result": "파이리의 개체값이 올랐다!\n공격 12 → 공격 31 (V)",
+    "poor": "모든 개체값이 최대(V)",
+    "libOk": "function"
+  },
+  "failed": []
+}

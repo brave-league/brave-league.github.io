@@ -22,6 +22,25 @@ export function inventoryOf(career: CareerSaveV1): Record<string, number> {
   return out;
 }
 
+/** 게임에서 없앤 도구 (2026-10-28: 은색병뚜껑) */
+export const REMOVED_ITEMS: readonly string[] = ['bottlecap'];
+
+/** 없앤 도구를 가방·지닌 도구에서 뺀다 (그대로면 null) */
+export function dropRemovedItems(career: CareerSaveV1): CareerSaveV1 | null {
+  const removed = new Set(REMOVED_ITEMS);
+  const inBag = Object.keys(career.inventory ?? {}).some((id) => removed.has(id));
+  const inOrder = (career.inventoryOrder ?? []).some((id) => removed.has(id));
+  const held = career.owned.some((mon) => mon.item && removed.has(mon.item));
+  if (!inBag && !inOrder && !held) return null;
+  const inventory = Object.fromEntries(Object.entries(career.inventory ?? {}).filter(([id]) => !removed.has(id)));
+  return {
+    ...career,
+    inventory,
+    ...(career.inventoryOrder ? { inventoryOrder: career.inventoryOrder.filter((id) => !removed.has(id)) } : {}),
+    owned: career.owned.map((mon) => (mon.item && removed.has(mon.item) ? { ...mon, item: null } : mon)),
+  };
+}
+
 export function inventoryEntries(career: CareerSaveV1): InventoryEntry[] {
   return Object.entries(inventoryOf(career)).map(([id, qty]) => ({ id, qty }));
 }

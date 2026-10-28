@@ -11,3 +11,7 @@
   line-height: 1.35;
 }
 .lab-notice { color: #b23a3a; }
+
+/* 개체값 상승: 능력치 고르기 (2026-10-28) */
+.lab-iv-badge { flex: 0 0 auto; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: #e9eef8; color: #1b2447; font-size: 20px; font-weight: 800; }
+.lab-iv-stat.is-v .lab-iv-badge { background: #f2c14e; color: #3d2a00; }

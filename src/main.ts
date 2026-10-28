@@ -81,7 +81,7 @@ import { EvolvePanel } from './ui/evolvePanel';
 import { evolutionTarget, evolveOwned, setEvolutionPeriod, snoozeNotice } from './app/evolution';
 import { applyActionFatigue, canParticipate, injuryHpScale, injuryStages, participationBlockReason } from './app/fatigue';
 import { battleExpMultiplier, battleFatigueCost, battleGroupUnlocked, officialMatchFatigueCost } from './app/battleUpgrades';
-import { buyInventoryItem, equipInventoryItem, sellInventoryItem, unequipItem } from './app/inventory';
+import { buyInventoryItem, dropRemovedItems, equipInventoryItem, sellInventoryItem, unequipItem } from './app/inventory';
 import { canPlayToday as canPlayCasinoToday } from './app/casino';
 import {
   buySponsorSlot,
@@ -483,6 +483,14 @@ async function main(): Promise<void> {
       if (backfill.career !== nextCareer) {
         nextCareer = backfill.career;
         await store.save(nextCareer).catch((error) => console.warn('트로피를 저장하지 못했습니다', error));
+      }
+    }
+    // 없앤 도구(은색병뚜껑, 2026-10-28)를 가방·지닌 도구에서 뺀다
+    {
+      const cleaned = dropRemovedItems(nextCareer);
+      if (cleaned) {
+        nextCareer = cleaned;
+        await store.save(nextCareer).catch((error) => console.warn('없앤 도구를 정리한 세이브를 저장하지 못했습니다', error));
       }
     }
     nextCareer = await fixAutoLeagueLosses(nextCareer, store);
@@ -4204,9 +4212,9 @@ async function main(): Promise<void> {
     const screen = new Screen({
       career: current,
       byKey: rosterByKey,
-      onUse: async (service, monId) => {
+      onUse: async (service, monId, stat) => {
         if (!activeCareer) throw new Error('세이브를 찾지 못했습니다.');
-        const result = lab.useLab(activeCareer, service, monId, rosterByKey);
+        const result = lab.useLab(activeCareer, service, monId, rosterByKey, Math.random, stat);
         if (!result) throw new Error('돈이 부족하거나 바꿀 수 없는 포켓몬입니다.');
         activeCareer = result.career;
         home.setHudState(hudStateOf(result.career));
