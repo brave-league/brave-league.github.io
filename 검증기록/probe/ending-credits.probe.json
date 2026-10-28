@@ -1,0 +1,117 @@
+{
+  "checks": {
+    "overlay": true,
+    "aboveVeil": true,
+    "skipTopRight": true,
+    "risesFromBelow": true,
+    "firstIsExaminer": true,
+    "framedScene": true,
+    "frameSize": true,
+    "firstLeft": true,
+    "sepia": true,
+    "bgmEnding": true,
+    "secondIsAurora": true,
+    "secondRight": true,
+    "tiltAlternates": true,
+    "slowerToFit": true,
+    "walksRight": true,
+    "slowAnim": true,
+    "startsLeft": true,
+    "faceRight": true,
+    "allIncludingBox": true,
+    "caughtOrder": true,
+    "spaced": true,
+    "distance": true
+  },
+  "info": {
+    "expectedOrder": [
+      "0006",
+      "0007",
+      "0133",
+      "0004",
+      "0001",
+      "0025"
+    ],
+    "overlayAt": 185,
+    "skip": {
+      "text": "건너뛰기 ▶▶",
+      "left": 1109,
+      "top": 18,
+      "right": 1258
+    },
+    "rise": {
+      "earlyY": 208,
+      "settledY": 0
+    },
+    "firstImage": "http://127.0.0.1:5174/assets/ui/story/characters/시험관/기본.webp",
+    "firstScene": {
+      "frame": "story-credits-frame is-polaroid",
+      "bg": "url(\"http://127.0.0.1:5174/assets/map/기본.png\")",
+      "tag": "시험관",
+      "text": "71점. 아슬아슬하게 합격입니다.축하합니다."
+    },
+    "shot": [
+      499,
+      281
+    ],
+    "firstCenter": 453,
+    "filter": "sepia(0.92) saturate(0.85) brightness(0.92) contrast(1.06)",
+    "bgm": "ending",
+    "images": [
+      "ui/story/characters/시험관/기본.webp",
+      "ui/story/characters/오로라/기본.webp"
+    ],
+    "secondText": "하나, 축하해! 리그 트레이너가 됐다며!",
+    "secondCenter": 827,
+    "tilt": [
+      "-2.2deg",
+      "2deg"
+    ],
+    "timeline": {
+      "holdMs": 3500,
+      "speed": 23.055028462998102,
+      "intervalMs": 8241,
+      "crossMs": 64194,
+      "pictureMs": 106900,
+      "walkMs": 106900
+    },
+    "walk": {
+      "x1": 37,
+      "x2": 80,
+      "pxPerSec": 22
+    },
+    "sheetMs": 1500,
+    "spawnX": [
+      -92
+    ],
+    "firstRow": {
+      "row": "-96px",
+      "h": "48px"
+    },
+    "spawnedKeys": [
+      "0006",
+      "0007",
+      "0133",
+      "0004",
+      "0001",
+      "0025"
+    ],
+    "gaps": [
+      8238,
+      8243,
+      8239,
+      8251,
+      8232
+    ],
+    "livePositions": [
+      -80,
+      77,
+      279,
+      443,
+      638,
+      799
+    ],
+    "elapsed": 42865
+  },
+  "failed": []
+}

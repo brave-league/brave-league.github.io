@@ -4335,6 +4335,283 @@
           "text": "챔피언이 되어서, 또 나와 겨뤄줘!"
         }
       ]
+    },
+    {
+      "id": "ending-credits",
+      "title": "엔딩 크레딧 (브레이브 리그 우승)",
+      "enabled": true,
+      "priority": 100,
+      "repeat": "once",
+      "trigger": {
+        "timing": "event",
+        "event": "brave-champion"
+      },
+      "steps": [
+        {
+          "id": "ec-001",
+          "kind": "fade",
+          "mode": "out",
+          "ms": 0,
+          "note": "시상식을 닫은 검은 화면에서 시작 (이어하기 때도 검게)"
+        },
+        {
+          "id": "ec-002",
+          "kind": "credits",
+          "scenes": [
+            {
+              "bg": "map",
+              "bgValue": "기본",
+              "speaker": "시험관",
+              "expression": "",
+              "name": "",
+              "text": "71점. 아슬아슬하게 합격입니다.\n축하합니다."
+            },
+            {
+              "bg": "map",
+              "bgValue": "마을",
+              "speaker": "오로라",
+              "expression": "",
+              "name": "",
+              "text": "{플레이어}, 축하해! 리그 트레이너가 됐다며!"
+            },
+            {
+              "bg": "map",
+              "bgValue": "마을",
+              "speaker": "유리",
+              "expression": "",
+              "name": "",
+              "text": "...뭐, 목장 출신 치고는 제법이네."
+            },
+            {
+              "bg": "map",
+              "bgValue": "마을",
+              "speaker": "카일",
+              "expression": "",
+              "name": "",
+              "text": "기다려, 트레이너. 리그 결승에서 널 만날거야."
+            },
+            {
+              "bg": "image",
+              "bgValue": "ui/home/spring.png",
+              "speaker": "오로라",
+              "expression": "",
+              "name": "",
+              "text": "우리 카지노 가자!"
+            },
+            {
+              "bg": "image",
+              "bgValue": "ui/home/spring.png",
+              "speaker": "유리",
+              "expression": "",
+              "name": "",
+              "text": "촌뜨기, 리그 준비는 잘 하고 있어?"
+            },
+            {
+              "bg": "image",
+              "bgValue": "ui/home/spring.png",
+              "speaker": "카일",
+              "expression": "카일2",
+              "name": "",
+              "text": "나 승급 심사에 떨어졌어."
+            },
+            {
+              "bg": "image",
+              "bgValue": "ui/home/summer.png",
+              "speaker": "오로라",
+              "expression": "",
+              "name": "",
+              "text": "짜잔, 무려 포켓몬의 알을 주웠단 말씀!"
+            },
+            {
+              "bg": "image",
+              "bgValue": "ui/home/summer.png",
+              "speaker": "카일",
+              "expression": "",
+              "name": "",
+              "text": "그러니까 앞으로 내 목표는 체육관 제패야!"
+            },
+            {
+              "bg": "image",
+              "bgValue": "ui/home/autumn.png",
+              "speaker": "오로라",
+              "expression": "",
+              "name": "",
+              "text": "세상에나! 황금 잉어킹이야!"
+            },
+            {
+              "bg": "image",
+              "bgValue": "ui/home/autumn.png",
+              "speaker": "카일",
+              "expression": "카일2",
+              "name": "",
+              "text": "배틀에서 이기려면,\n포켓몬을 도구로 써야한다는 걸 말이야."
+            },
+            {
+              "bg": "image",
+              "bgValue": "ui/home/winter.png",
+              "speaker": "오로라",
+              "expression": "기본2",
+              "name": "",
+              "text": "그게 말이야, 어제 잉어킹이 번쩍 빛나더니...\n갸라도스가 되어버렸지 뭐야!"
+            },
+            {
+              "bg": "image",
+              "bgValue": "ui/home/winter.png",
+              "speaker": "유리",
+              "expression": "",
+              "name": "",
+              "text": "...이제 인정할게.\n솔직히 네가 여기까지 올 거라고 생각하지 못했어."
+            },
+            {
+              "bg": "image",
+              "bgValue": "ui/home/spring.png",
+              "speaker": "카일",
+              "expression": "",
+              "name": "",
+              "text": "고마워, {플레이어}.\n네 덕분에 올바른 길을 되찾은 느낌이야."
+            },
+            {
+              "bg": "image",
+              "bgValue": "ui/home/spring.png",
+              "speaker": "유리",
+              "expression": "",
+              "name": "",
+              "text": "너는 내가 인정하는 유일한 트레이너야.\n챔피언이 되어 줘. {플레이어}."
+            },
+            {
+              "bg": "image",
+              "bgValue": "ui/home/spring.png",
+              "speaker": "오로라",
+              "expression": "기본2",
+              "name": "",
+              "text": "{플레이어}, 난 진심으로 네가 챔피언이 될 수 있을거라고 생각해.\n기다릴게, 미래의 챔피언!"
+            },
+            {
+              "bg": "image",
+              "bgValue": "ui/ending/aurora.webp",
+              "speaker": "",
+              "expression": "",
+              "name": "",
+              "text": ""
+            },
+            {
+              "bg": "image",
+              "bgValue": "ui/ending/yuri.webp",
+              "speaker": "",
+              "expression": "",
+              "name": "",
+              "text": ""
+            },
+            {
+              "bg": "image",
+              "bgValue": "ui/ending/kyle.webp",
+              "speaker": "",
+              "expression": "",
+              "name": "",
+              "text": ""
+            }
+          ],
+          "frame": "polaroid",
+          "holdMs": 3500,
+          "walkers": "all",
+          "sections": [
+            {
+              "title": "제작",
+              "names": [
+                "무너33"
+              ]
+            },
+            {
+              "title": "테스터",
+              "names": [
+                "Reska",
+                "본게",
+                "이민경",
+                "망치"
+              ]
+            },
+            {
+              "title": "Special Thanks",
+              "names": [
+                "무근깨",
+                "행복개",
+                "왕재덕"
+              ]
+            }
+          ],
+          "textMs": 1500,
+          "endText": "THE END",
+          "endMs": 3500,
+          "bgm": "ending",
+          "fadeOutMs": 2500
+        },
+        {
+          "id": "ec-003",
+          "kind": "chain",
+          "story": "ending-after",
+          "note": "검은 화면 그대로 엔딩 뒤 이야기로"
+        }
+      ]
+    },
+    {
+      "id": "ending-after",
+      "title": "엔딩 뒤 · 챔피언 (크레딧 직후)",
+      "enabled": true,
+      "priority": 0,
+      "repeat": "once",
+      "trigger": {
+        "timing": "manual"
+      },
+      "steps": [
+        {
+          "id": "ea-001",
+          "kind": "scene",
+          "scene": "map",
+          "value": "마을",
+          "dim": 0,
+          "note": "엔딩 크레딧이 끝난 검은 화면에서 이어진다"
+        },
+        {
+          "id": "ea-002",
+          "kind": "bgm",
+          "bgm": "story-village"
+        },
+        {
+          "id": "ea-003",
+          "kind": "fade",
+          "mode": "in",
+          "ms": 800
+        },
+        {
+          "id": "ea-004",
+          "kind": "promotion",
+          "rank": "챔피언",
+          "promote": false,
+          "note": "챔피언 승급 팝업 (승급은 결승에서 이미 됨). 이 아래에 엔딩 뒤 이야기를 넣으세요"
+        },
+        {
+          "id": "ea-005",
+          "kind": "fade",
+          "mode": "out",
+          "ms": 600
+        },
+        {
+          "id": "ea-006",
+          "kind": "scene",
+          "scene": "home"
+        },
+        {
+          "id": "ea-007",
+          "kind": "bgm",
+          "bgm": "home"
+        },
+        {
+          "id": "ea-008",
+          "kind": "fade",
+          "mode": "in",
+          "ms": 600
+        }
+      ]
     }
   ]
 }

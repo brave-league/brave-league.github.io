@@ -1,0 +1,143 @@
+{
+  "checks": {
+    "timelinePlain": true,
+    "timelineSlower": true,
+    "timelineMinSpeed": true,
+    "timelineStretch": true,
+    "timelineCapped": true,
+    "parseSections": true,
+    "noCheckErrors": true,
+    "defaultStepClean": true,
+    "skipEnds": true,
+    "storyScenes": true,
+    "creditsOpened": true,
+    "textScenes": true,
+    "textTiming": true,
+    "theEndBig": true,
+    "theEndInStory": true,
+    "promotionPopup": true,
+    "champion": true,
+    "villageBehindPopup": true,
+    "notVeiled": true,
+    "noHomeFlash": true,
+    "villageBgm": true,
+    "afterStoryRunning": true
+  },
+  "info": {
+    "timeline": {
+      "t7": {
+        "holdMs": 3500,
+        "speed": 64,
+        "intervalMs": 2969,
+        "crossMs": 23125,
+        "pictureMs": 39700,
+        "walkMs": 0
+      },
+      "tSlow": {
+        "holdMs": 3500,
+        "speed": 23.055028462998102,
+        "intervalMs": 8241,
+        "crossMs": 64194,
+        "pictureMs": 106900,
+        "walkMs": 106900
+      },
+      "tFew": {
+        "holdMs": 3500,
+        "speed": 22,
+        "intervalMs": 8636,
+        "crossMs": 67273,
+        "pictureMs": 106900,
+        "walkMs": 68773
+      },
+      "tMany": {
+        "holdMs": 17886,
+        "speed": 64,
+        "intervalMs": 2969,
+        "crossMs": 23125,
+        "pictureMs": 140406,
+        "walkMs": 140406
+      },
+      "tCap": {
+        "holdMs": 30400,
+        "speed": 85.80573951434879,
+        "intervalMs": 524,
+        "crossMs": 17248,
+        "pictureMs": 228000,
+        "walkMs": 228000
+      }
+    },
+    "issues": [],
+    "freshIssues": [],
+    "skip": {
+      "result": {
+        "skipped": true
+      },
+      "ms": 1
+    },
+    "storyScenes": [
+      "기본/시험관",
+      "마을/오로라",
+      "마을/유리",
+      "마을/카일",
+      "ui/home/spring.png/오로라",
+      "ui/home/spring.png/유리",
+      "ui/home/spring.png/카일",
+      "ui/home/summer.png/오로라",
+      "ui/home/summer.png/카일",
+      "ui/home/autumn.png/오로라",
+      "ui/home/autumn.png/카일",
+      "ui/home/winter.png/오로라",
+      "ui/home/winter.png/유리",
+      "ui/home/spring.png/카일",
+      "ui/home/spring.png/유리",
+      "ui/home/spring.png/오로라",
+      "ui/ending/aurora.webp/-",
+      "ui/ending/yuri.webp/-",
+      "ui/ending/kyle.webp/-"
+    ],
+    "pages": [
+      {
+        "t": 6689,
+        "text": "제작|무너33"
+      },
+      {
+        "t": 8894,
+        "text": "테스터|Reska|본게|이민경|망치"
+      },
+      {
+        "t": 11103,
+        "text": "Special Thanks|무근깨|행복개|왕재덕"
+      },
+      {
+        "t": 13925,
+        "text": "END:THE END",
+        "size": 120
+      }
+    ],
+    "pageGaps": [
+      2205,
+      2209,
+      2822
+    ],
+    "endShown": {
+      "last": 6414
+    },
+    "bgmAfterCredits": {
+      "category": "ending",
+      "volume": 0.5
+    },
+    "popupText": "CHAMPION?당신은 이제 챔피언이다!• 포켓몬의 레벨 제한이 Lv.100까지 상승했다!• 사파리존에 Lv.65까지의 포켓몬이 등장한다!앞으로도 목표를 향해 달려나가자!확인",
+    "backdrop": "url(\"http://127.0.0.1:5174/assets/map/마을.png\")",
+    "bgmAtPopup": "story-village",
+    "storyActive": {
+      "id": "ending-after",
+      "checkpoint": "",
+      "vars": {},
+      "doneSteps": [
+        "ea-004"
+      ]
+    },
+    "popups": 1
+  },
+  "failed": []
+}

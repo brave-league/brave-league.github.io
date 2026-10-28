@@ -267,6 +267,11 @@
       "files": [
         "24. Battle_ _Trainer_.mp3"
       ]
+    },
+    "bgm:ending": {
+      "files": [
+        "THE END.mp3"
+      ]
     }
   }
 }

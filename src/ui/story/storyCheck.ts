@@ -262,6 +262,24 @@ export function checkStory(story: StoryDef, context: StoryCheckContext): StoryIs
       case 'dateBanner':
         if (!step.text.trim()) add('warn', index, '날짜 연출 글이 비었습니다.');
         break;
+      case 'credits':
+        if (!Array.isArray(step.scenes) || !Array.isArray(step.sections)) {
+          add('error', index, '엔딩 크레딧 칸이 망가졌습니다. 스텝을 지우고 다시 넣어 주세요.');
+          break;
+        }
+        if (step.scenes.length === 0 && step.sections.length === 0 && step.walkers === 'none') {
+          add('warn', index, '액자·포켓몬·글자 장면이 모두 없어 바로 끝납니다.');
+        }
+        step.scenes.forEach((scene, at) => {
+          const where = `액자 ${at + 1}`;
+          if (scene.bg === 'map' && !context.maps.has(scene.bgValue)) add('error', index, `${where}: 없는 맵: ${scene.bgValue || '(비었음)'}`);
+          if (scene.bg === 'image' && !scene.bgValue.trim()) add('error', index, `${where}: 배경 그림 경로가 비었습니다.`);
+          if (scene.speaker !== 'player') checkCharacter(index, scene.speaker, scene.expression, where);
+          if (scene.speaker && !scene.text.trim()) add('warn', index, `${where}: 인물을 골랐지만 대사가 비어 대사창(인물 포함)이 보이지 않습니다.`);
+        });
+        if (step.bgm && step.bgm !== 'stop' && step.bgm !== 'home' && !context.bgm.has(step.bgm)) add('error', index, `없는 배경음: ${step.bgm}`);
+        if (step.sections.some((section) => !section.title && section.names.length === 0)) add('warn', index, '빈 글자 장면이 있습니다.');
+        break;
       default:
         break;
     }

@@ -14,7 +14,8 @@ export interface GuardPolicy {
 
 /** 언제나 누를 수 있는 스토리 UI (.story-ui-always = 생성기 미리보기 막대 등) */
 // 스토리 생성기(.story-editor)는 미리보기 중에도 막지 않는다 — 목록 스크롤·입력이 막히던 문제 (2026-10-26)
-const STORY_UI = '.story-dialog-overlay, .story-choice-overlay, .story-item-overlay, .story-ui-always, .story-editor';
+// 엔딩 크레딧(.story-credits)의 [건너뛰기]도 언제나 누를 수 있다 (2026-10-28)
+const STORY_UI = '.story-dialog-overlay, .story-choice-overlay, .story-item-overlay, .story-credits, .story-ui-always, .story-editor';
 
 const START_EVENTS = ['pointerdown', 'mousedown', 'touchstart', 'click', 'dblclick', 'contextmenu', 'auxclick'] as const;
 

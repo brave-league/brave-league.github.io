@@ -13,7 +13,8 @@ export type StoryRank = '주니어' | '슈퍼' | '하이퍼' | '마스터' | '�
  * - home: 목장이 보이고 다른 창·팝업이 없을 때 (조건을 만족하면 바로)
  * - dayStart: 하루 시작 — 그날 목장이 조용하고 조건이 맞는 첫 순간 (목장 스토리보다 먼저).
  *   2026-10-26: 예전엔 '날이 바뀐 뒤 처음 한 번'만 봐서, 그때 조건(뉴스를 닫은 뒤 등)이 안 맞으면 그날 사라졌다.
- * - event: 게임 코드가 이름으로 부를 때만 (예: 'new-game' — 스타터를 고른 직후, 전투 튜토리얼 시험)
+ * - event: 게임 코드가 이름으로 부를 때만 (예: 'new-game' — 스타터를 고른 직후, 전투 튜토리얼 시험 ·
+ *   'brave-champion' — 브레이브 리그 결승 1위 시상식을 닫은 직후, 엔딩 크레딧)
  * - manual: 자동으로 발동하지 않는다 (생성기 미리보기·다른 스토리에서만)
  */
 export type StoryTiming = 'home' | 'dayStart' | 'event' | 'manual';
@@ -218,6 +219,35 @@ export type StoryStep = StepBase &
     /** 화면 효과 */
     | { kind: 'effect'; effect: 'shake' | 'flash' | 'flashWhite' }
     /**
+     * 엔딩 크레딧 (2026-10-28, 브레이브 리그 우승 뒤): 검은 화면에 세피아 액자(스토리 장면 = 배경 + 인물 + 대사창)가
+     * 한 장씩 아래에서 올라와 머물다 사라지고, 그동안 화면 아래로 포켓몬이 잡은 순서대로 왼쪽에서 걸어 나와 오른쪽으로
+     * 사라진다. 그 뒤 글자 장면(제작·테스터…)을 한 장면씩 보여 준다. 오른쪽 위 [건너뛰기].
+     * 끝나도 화면은 검은 채로 다음 스텝으로 (암전 막이 없으면 그대로 걷힌다).
+     */
+    | {
+        kind: 'credits';
+        /** 액자에 담을 장면 (순서대로) */
+        scenes: StoryCreditScene[];
+        /** 액자 모양 */
+        frame: StoryCreditFrame;
+        /** 그림 한 장이 가운데 머무는 시간 (ms). 포켓몬이 많으면 다 지나갈 때까지 늘어난다 */
+        holdMs: number;
+        /** 걸어 나올 포켓몬: all = 박스까지 전부 · party = 목장만 · none = 없음 (잡은 순서) */
+        walkers: 'all' | 'party' | 'none';
+        /** 글자 장면: 제목 한 줄 + 이름들 */
+        sections: { title: string; names: string[] }[];
+        /** 글자 장면 한 장의 시간 (ms) */
+        textMs: number;
+        /** 맨 끝 큰 글자 (기본 'THE END', '' = 없음) */
+        endText?: string;
+        /** 큰 글자가 다 보이는 시간 (ms, 앞뒤로 흐려지는 시간은 따로) */
+        endMs?: number;
+        /** 시작할 때 틀 배경음 ('' = 그대로) */
+        bgm: string;
+        /** 끝날 때(건너뛰기 포함) 배경음을 줄여 끄는 시간 (ms, 0 = 그대로 둠) */
+        fadeOutMs: number;
+      }
+    /**
      * 배경: map = 배틀 맵 그림(public/assets/map/<이름>.png), image = assets 기준 그림,
      * home = 목장(스토리 배경을 걷는다), none = 검은 화면. dim 은 어둡게(0~1)
      */
@@ -321,6 +351,23 @@ export type StoryStep = StepBase &
 
 export type StoryStepKind = StoryStep['kind'];
 
+/** 엔딩 크레딧 액자 모양 (2026-10-28) */
+export type StoryCreditFrame = 'gold' | 'wood' | 'polaroid';
+
+/** 엔딩 크레딧 액자 한 장 = 스토리 장면 하나 (배경 + 대사창 인물 + 대사). 모두 세피아로 보인다 */
+export interface StoryCreditScene {
+  /** 배경: map = 배틀 맵 그림(키), image = assets 기준 그림 경로, none = 검은 화면 */
+  bg: 'map' | 'image' | 'none';
+  bgValue: string;
+  /** 대사창 인물 (캐릭터 id, '' = 없음, 'player' = 플레이어) · 표정 */
+  speaker: string;
+  expression: string;
+  /** 이름표 (비우면 캐릭터 이름) */
+  name: string;
+  /** 대사 (비우면 대사창 없이 그림만 — 엔딩샷 등). {플레이어} 등 치환, 줄바꿈 = 다음 줄 */
+  text: string;
+}
+
 /** 배틀 출전 선택 화면 (VS) */
 export interface StoryBattleSelect {
   /**
@@ -406,6 +453,7 @@ export const STEP_KINDS: { kind: StoryStepKind; ko: string; group: string }[] = 
   { kind: 'fade', ko: '암전/밝아짐', group: '연출' },
   { kind: 'effect', ko: '화면 효과', group: '연출' },
   { kind: 'dateBanner', ko: '날짜 연출', group: '연출' },
+  { kind: 'credits', ko: '엔딩 크레딧', group: '연출' },
   { kind: 'wait', ko: '기다리기', group: '연출' },
   { kind: 'bgm', ko: '배경음', group: '소리' },
   { kind: 'sfx', ko: '효과음', group: '소리' },

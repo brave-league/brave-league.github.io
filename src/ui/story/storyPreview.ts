@@ -156,6 +156,10 @@ export class StoryPreview {
         if (id === 'stop') sound.stopBgm();
         else void sound.playBgm(id);
       },
+      bgmFade: (ms) => {
+        note(`배경음 줄여 끄기: ${ms}ms`);
+        return sound.fadeOutBgm(ms);
+      },
       sfx: (id) => {
         if (!id) return;
         note(`효과음: ${id}`);

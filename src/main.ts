@@ -368,6 +368,8 @@ async function main(): Promise<void> {
   let storyChecking = false;
   /** 스토리 대사·선택지·팝업이 떠 있다: 배틀 틱·목장 입력까지 모두 멈춘다 */
   let storyFrozen = false;
+  /** 스토리 '승급 팝업' 스텝이 마지막으로 띄운 등급 (엔딩이 챔피언 팝업을 띄웠는지 보려고, 2026-10-28) */
+  let storyPromotionShown = '';
   /** 스토리 예외 규칙 (부상 없음·회복 턴 무소모·사파리 고정 …). 스토리가 끝나면 기본값 */
   let storyRules: StoryRules = { ...DEFAULT_RULES, safariSpecies: [] };
   /** 스토리 사건 구독 (safari-done · heal-done · arena-done · ranch-collect · free-battle-done) */
@@ -2350,7 +2352,8 @@ async function main(): Promise<void> {
 건축 모드(망치) > 가구 > 트로피에서 목장에 장식할 수 있습니다.`);
           if (activeCareer) farm?.setDecor(decorOf(activeCareer), activeCareer.player.money);
         }
-        await openLeagueAward(award, promotion);
+        // 브레이브 리그 1위 = 엔딩 (2026-10-28): 시상식을 닫으면 엔딩 크레딧 스토리 → 마을에서 챔피언 승급 팝업
+        await openLeagueAward(award, promotion, league === 'brave' && winnerId === 'player');
       },
     });
     resultScreen = screen;
@@ -2471,6 +2474,7 @@ async function main(): Promise<void> {
   async function openLeagueAward(
     data: import('./ui/leagueAwardScreen').LeagueAwardData,
     promotion: import('./ui/promotionPopup').PromotionData | null = null,
+    ending = false,
   ): Promise<void> {
     const home = farm;
     try {
@@ -2481,9 +2485,20 @@ async function main(): Promise<void> {
           home?.setHudState(hudStateOf(activeCareer));
           home?.refreshPartners(partyMons(activeCareer, rosterByKey));
         }
+        // 엔딩: 목장이 비치지 않게 검은 막부터 덮고 스토리를 찾는다 (없으면 막을 걷고 평소대로)
+        // (스토리 CSS 는 아직 안 불렸을 수 있어 모양을 직접 적는다 — 스토리 암전 막과 같은 자리)
+        const veil = ending ? document.createElement('div') : null;
+        if (veil) {
+          veil.style.cssText = 'position:fixed;inset:0;z-index:1650;background:#000;';
+          document.body.append(veil);
+        }
         home?.show();
         home?.setPaused(false);
         refreshMatchDay();
+        if (veil) {
+          void playEndingStory(veil, promotion);
+          return;
+        }
         void sound.playBgm('home');
         if (promotion) void openPromotionPopup(promotion);
       });
@@ -2497,6 +2512,30 @@ async function main(): Promise<void> {
       home?.setPaused(false);
       void sound.playBgm('home');
     }
+  }
+
+  /**
+   * 엔딩 (2026-10-28): 브레이브 리그 1위 시상식을 닫은 직후. 사건 'brave-champion' 스토리(기본: 엔딩 크레딧 →
+   * chain '엔딩 뒤' 스토리 — 마을 위 챔피언 승급 팝업 → 사용자가 채우는 이야기 → 목장)를 검은 화면에서 바로 재생한다.
+   * 스토리가 없거나(꺼 둠·이미 봄) 챔피언 팝업을 못 띄우고 끝나면 평소처럼 목장에서 승급 팝업을 띄운다.
+   * veil = 시상식을 닫자마자 덮은 검은 막 (스토리 막이 덮인 뒤 걷는다).
+   */
+  async function playEndingStory(veil: HTMLElement, promotion: import('./ui/promotionPopup').PromotionData | null): Promise<void> {
+    const career = activeCareer;
+    const story = career && !storyRunning ? await findEventStory('brave-champion', career) : null;
+    if (!story) {
+      veil.remove();
+      void sound.playBgm('home');
+      if (promotion) void openPromotionPopup(promotion);
+      return;
+    }
+    storyPromotionShown = '';
+    await runStory(story, { startVeiled: true, onReady: () => veil.remove() });
+    veil.remove();
+    if (!promotion || storyPromotionShown === promotion.rank) return;
+    // 엔딩 뒤에 다른 스토리가 이어 재생되면 끝날 때까지 기다렸다가 띄운다
+    while (storyRunning) await new Promise((resolve) => window.setTimeout(resolve, 500));
+    void openPromotionPopup(promotion);
   }
 
   async function openPromotionPopup(promotion: import('./ui/promotionPopup').PromotionData): Promise<void> {
@@ -3084,6 +3123,7 @@ async function main(): Promise<void> {
         void sound.playBgm(files.length > 0 || !id.startsWith('story-') ? id : 'home');
       });
     },
+    bgmFade: (ms) => sound.fadeOutBgm(ms),
     sfx: (id) => {
       if (id) void sound.playSfx(id);
     },
@@ -3137,6 +3177,7 @@ async function main(): Promise<void> {
       activeCareer = next;
       await store.save(next);
       farm?.setHudState(hudStateOf(next));
+      storyPromotionShown = rank;
       const info = RANK_TABLE[rank as StoryRank];
       const { PromotionPopup } = await import('./ui/promotionPopup');
       await new Promise<void>((resolve) => {
@@ -5525,6 +5566,24 @@ async function main(): Promise<void> {
           return arenaScreen;
         },
         /** 스토리 상태 (probe 전용, 2026-10-25) */
+        /** 엔딩 (probe 전용, 2026-10-28): 브레이브 1위 시상식을 닫은 직후처럼 엔딩 스토리를 재생한다 */
+        playEnding: async () => {
+          const career = activeCareer;
+          if (!career) throw new Error('세이브를 찾지 못했습니다.');
+          const veil = document.createElement('div');
+          veil.style.cssText = 'position:fixed;inset:0;z-index:1650;background:#000;';
+          document.body.append(veil);
+          const rank = rankOf(career.player.rank);
+          await playEndingStory(veil, {
+            previousRank: '브레이브',
+            rank,
+            capacity: RANK_TABLE[rank].ranchCapacity,
+            levelCap: RANK_TABLE[rank].levelCap,
+            unlockedGroup: null,
+            portrait: trainerImage(career),
+            champion: rank === '챔피언',
+          });
+        },
         get story() {
           return { running: storyRunning, checking: storyChecking, frozen: storyFrozen, rules: storyRules };
         },

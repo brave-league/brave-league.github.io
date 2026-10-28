@@ -9,6 +9,7 @@ import {
   STEP_KINDS,
   type StoryCharacter,
   type StoryChoiceOption,
+  type StoryCreditScene,
   type StoryDef,
   type StoryMon,
   type StoryRules,
@@ -27,7 +28,73 @@ const SCENE_IMAGE_PRESETS: { path: string; ko: string }[] = [
   { path: 'ui/ending/aurora.webp', ko: '엔딩샷 · 오로라' },
   { path: 'ui/ending/yuri.webp', ko: '엔딩샷 · 유리' },
   { path: 'ui/ending/kyle.webp', ko: '엔딩샷 · 카일' },
+  // 계절 목장 지도 (4320×1320, 화면에 맞춰 가운데가 보인다) — 엔딩 크레딧 목장 장면
+  { path: 'ui/home/spring.png', ko: '목장 지도 · 봄' },
+  { path: 'ui/home/summer.png', ko: '목장 지도 · 여름' },
+  { path: 'ui/home/autumn.png', ko: '목장 지도 · 가을' },
+  { path: 'ui/home/winter.png', ko: '목장 지도 · 겨울' },
 ];
+
+/**
+ * 엔딩 크레딧 기본 액자 (2026-10-28 사용자 지시): 대사 장면을 이야기 순서대로 — 시험(기본 맵) → 마을 친구 셋 →
+ * 목장 이야기(봄 → 여름 → 가을 → 겨울 → 다시 봄, 계절 목장 지도) → 엔딩샷 3장(그림만). 대사는 실제 스토리에서 골랐다.
+ */
+const DEFAULT_CREDIT_SCENES: StoryCreditScene[] = [
+  { bg: 'map', bgValue: '기본', speaker: '시험관', expression: '', name: '', text: '71점. 아슬아슬하게 합격입니다.\n축하합니다.' },
+  { bg: 'map', bgValue: '마을', speaker: '오로라', expression: '', name: '', text: '{플레이어}, 축하해! 리그 트레이너가 됐다며!' },
+  { bg: 'map', bgValue: '마을', speaker: '유리', expression: '', name: '', text: '...뭐, 목장 출신 치고는 제법이네.' },
+  { bg: 'map', bgValue: '마을', speaker: '카일', expression: '', name: '', text: '기다려, 트레이너. 리그 결승에서 널 만날거야.' },
+  { bg: 'image', bgValue: 'ui/home/spring.png', speaker: '오로라', expression: '', name: '', text: '우리 카지노 가자!' },
+  { bg: 'image', bgValue: 'ui/home/spring.png', speaker: '유리', expression: '', name: '', text: '촌뜨기, 리그 준비는 잘 하고 있어?' },
+  { bg: 'image', bgValue: 'ui/home/spring.png', speaker: '카일', expression: '카일2', name: '', text: '나 승급 심사에 떨어졌어.' },
+  { bg: 'image', bgValue: 'ui/home/summer.png', speaker: '오로라', expression: '', name: '', text: '짜잔, 무려 포켓몬의 알을 주웠단 말씀!' },
+  { bg: 'image', bgValue: 'ui/home/summer.png', speaker: '카일', expression: '', name: '', text: '그러니까 앞으로 내 목표는 체육관 제패야!' },
+  { bg: 'image', bgValue: 'ui/home/autumn.png', speaker: '오로라', expression: '', name: '', text: '세상에나! 황금 잉어킹이야!' },
+  { bg: 'image', bgValue: 'ui/home/autumn.png', speaker: '카일', expression: '카일2', name: '', text: '배틀에서 이기려면,\n포켓몬을 도구로 써야한다는 걸 말이야.' },
+  { bg: 'image', bgValue: 'ui/home/winter.png', speaker: '오로라', expression: '기본2', name: '', text: '그게 말이야, 어제 잉어킹이 번쩍 빛나더니...\n갸라도스가 되어버렸지 뭐야!' },
+  { bg: 'image', bgValue: 'ui/home/winter.png', speaker: '유리', expression: '', name: '', text: '...이제 인정할게.\n솔직히 네가 여기까지 올 거라고 생각하지 못했어.' },
+  { bg: 'image', bgValue: 'ui/home/spring.png', speaker: '카일', expression: '', name: '', text: '고마워, {플레이어}.\n네 덕분에 올바른 길을 되찾은 느낌이야.' },
+  { bg: 'image', bgValue: 'ui/home/spring.png', speaker: '유리', expression: '', name: '', text: '너는 내가 인정하는 유일한 트레이너야.\n챔피언이 되어 줘. {플레이어}.' },
+  { bg: 'image', bgValue: 'ui/home/spring.png', speaker: '오로라', expression: '기본2', name: '', text: '{플레이어}, 난 진심으로 네가 챔피언이 될 수 있을거라고 생각해.\n기다릴게, 미래의 챔피언!' },
+  { bg: 'image', bgValue: 'ui/ending/aurora.webp', speaker: '', expression: '', name: '', text: '' },
+  { bg: 'image', bgValue: 'ui/ending/yuri.webp', speaker: '', expression: '', name: '', text: '' },
+  { bg: 'image', bgValue: 'ui/ending/kyle.webp', speaker: '', expression: '', name: '', text: '' },
+];
+
+const CREDIT_FRAME_LABELS: Record<string, string> = {
+  gold: '금색 틀',
+  wood: '나무 틀',
+  polaroid: '폴라로이드',
+};
+
+const emptyCreditScene = (): StoryCreditScene => ({ bg: 'map', bgValue: '마을', speaker: '', expression: '', name: '', text: '' });
+
+/** 엔딩 크레딧 기본 글자 장면 */
+const DEFAULT_CREDIT_SECTIONS: { title: string; names: string[] }[] = [
+  { title: '제작', names: ['무너33'] },
+  { title: '테스터', names: ['Reska', '본게', '이민경', '망치'] },
+  { title: 'Special Thanks', names: ['무근깨', '행복개', '왕재덕'] },
+];
+
+const CREDIT_WALKER_LABELS: Record<string, string> = {
+  all: '박스까지 전부',
+  party: '목장 포켓몬만',
+  none: '없음',
+};
+
+/** 글자 장면 → 입력칸 글 (장면 사이 빈 줄, 첫 줄 제목) */
+function creditSectionsText(sections: readonly { title: string; names: string[] }[]): string {
+  return sections.map((section) => [section.title, ...section.names].join('\n')).join('\n\n');
+}
+
+/** 입력칸 글 → 글자 장면 */
+export function parseCreditSections(text: string): { title: string; names: string[] }[] {
+  return text
+    .split(/\n\s*\n/)
+    .map((block) => block.split('\n').map((line) => line.trim()).filter(Boolean))
+    .filter((lines) => lines.length > 0)
+    .map(([title, ...names]) => ({ title, names }));
+}
 import { FLOOR_THEMES } from '../homeFacilities';
 import { el } from '../dom';
 import { STORY_EVENTS } from './storyCheck';
@@ -433,6 +500,21 @@ export function defaultStep(kind: StoryStepKind, characters: readonly StoryChara
       return { id, kind, scene: 'map', value: '마을', dim: 0 };
     case 'dateBanner':
       return { id, kind, season: '', text: '' };
+    case 'credits':
+      return {
+        id,
+        kind,
+        scenes: DEFAULT_CREDIT_SCENES.map((scene) => ({ ...scene })),
+        frame: 'polaroid',
+        holdMs: 3500,
+        walkers: 'all',
+        sections: DEFAULT_CREDIT_SECTIONS.map((section) => ({ title: section.title, names: [...section.names] })),
+        textMs: 1500,
+        endText: 'THE END',
+        endMs: 3500,
+        bgm: 'ending',
+        fadeOutMs: 2500,
+      };
     case 'setDate':
       return { id, kind, day: null, period: null, label: null };
     case 'nextDay':
@@ -526,6 +608,8 @@ export function stepSummary(step: StoryStep, byKey: Map<string, RosterEntry>): s
       return step.scene === 'home' ? '목장' : step.scene === 'none' ? '검은 화면' : `${step.scene === 'map' ? '맵' : '그림'}: ${step.value ?? ''}`;
     case 'dateBanner':
       return `${step.season || '(지금 계절)'} / ${step.text}`;
+    case 'credits':
+      return `액자 ${(step.scenes ?? []).length}장 · ${CREDIT_WALKER_LABELS[step.walkers] ?? step.walkers} · ${step.sections.map((section) => section.title || '(제목 없음)').join(' / ')}`;
     case 'setDate':
       return [step.day != null ? `${step.day}일` : '', step.period ?? '', step.label != null ? `글자 '${step.label}'` : ''].filter(Boolean).join(' · ') || '(바꾸지 않음)';
     case 'battle':
@@ -824,6 +908,77 @@ function monForm(mon: StoryMon, context: FormContext, remove: (() => void) | nul
     );
   }
   box.append(row('기술 (이 포켓몬이 배울 수 있는 기술)', moves));
+  return box;
+}
+
+/** 엔딩 크레딧 액자 장면 한 장 (2026-10-28) */
+function creditSceneForm(
+  scene: StoryCreditScene,
+  index: number,
+  context: FormContext,
+  remove: () => void,
+  move: (dir: -1 | 1) => void,
+): HTMLElement {
+  const box = el('div', 'se-option');
+  const head = el('div', 'se-mon-head');
+  const up = el('button', 'se-mini', '▲');
+  const down = el('button', 'se-mini', '▼');
+  const del = el('button', 'se-mini is-danger', '삭제');
+  for (const button of [up, down, del]) button.type = 'button';
+  up.addEventListener('click', () => move(-1));
+  down.addEventListener('click', () => move(1));
+  del.addEventListener('click', remove);
+  const who = scene.speaker === 'player' ? '플레이어' : scene.speaker || '그림만';
+  head.append(el('strong', '', `액자 ${index + 1} · ${who}`), up, down, del);
+  const grid = el('div', 'se-grid');
+  grid.append(
+    row('배경', select([option('map', '배틀 맵 그림'), option('image', 'assets 그림'), option('none', '검은 화면')], scene.bg, (value) => {
+      scene.bg = value as StoryCreditScene['bg'];
+      if (scene.bg === 'map' && !context.maps().includes(scene.bgValue)) scene.bgValue = context.maps()[0] ?? '';
+      if (scene.bg === 'none') scene.bgValue = '';
+      context.rerender();
+    })),
+  );
+  if (scene.bg === 'map') {
+    grid.append(row('맵', select(context.maps().map((key) => option(key, key)), scene.bgValue, (value) => {
+      scene.bgValue = value;
+      context.onChange();
+    })));
+  }
+  if (scene.bg === 'image') {
+    const preset = SCENE_IMAGE_PRESETS.some((entry) => entry.path === scene.bgValue) ? scene.bgValue : '';
+    grid.append(
+      row('넣어 둔 그림', select([option('', '(직접 입력)'), ...SCENE_IMAGE_PRESETS.map((entry) => option(entry.path, entry.ko))], preset, (value) => {
+        if (!value) return;
+        scene.bgValue = value;
+        context.rerender();
+      })),
+      row('그림 경로', textInput(scene.bgValue, (value) => {
+        scene.bgValue = value;
+        context.onChange();
+      }, 'ui/ending/aurora.webp'), 'public/assets/ 기준 경로'),
+    );
+  }
+  grid.append(
+    row('대사창 인물', select(characterOptions(context, [option('', '(없음)'), option('player', '플레이어')]), scene.speaker, (value) => {
+      scene.speaker = value;
+      scene.expression = '';
+      context.rerender();
+    })),
+    row('표정', select(expressionOptions(context, scene.speaker), scene.expression, (value) => {
+      scene.expression = value;
+      context.onChange();
+    })),
+    row('이름표 바꾸기', textInput(scene.name, (value) => {
+      scene.name = value;
+      context.onChange();
+    }, '(비우면 캐릭터 이름)')),
+    row('대사', textArea(scene.text, (value) => {
+      scene.text = value;
+      context.onChange();
+    }, 2), '비우면 대사창 없이 그림만 (엔딩샷 등) · {플레이어} 등 치환 · 줄바꿈 = 다음 줄'),
+  );
+  box.append(head, grid);
   return box;
 }
 
@@ -1242,6 +1397,77 @@ export function stepForm(step: StoryStep, context: FormContext): HTMLElement {
           change();
         }, { min: 0, max: 1, step: 0.05 })));
       }
+      break;
+    }
+    case 'credits': {
+      // 액자 장면: 배경 + 대사창 인물 + 대사 (대사를 비우면 그림만). 세피아로 한 장씩 아래에서 올라와 머물다 사라진다
+      if (!Array.isArray(step.scenes)) step.scenes = [];
+      form.append(
+        row('액자 모양', select(Object.entries(CREDIT_FRAME_LABELS).map(([value, label]) => option(value, label)), step.frame ?? 'polaroid', (value) => {
+          step.frame = value as typeof step.frame;
+          change();
+        })),
+      );
+      step.scenes.forEach((scene, index) => {
+        form.append(
+          creditSceneForm(
+            scene,
+            index,
+            context,
+            () => {
+              step.scenes.splice(index, 1);
+              context.rerender();
+            },
+            (dir) => {
+              const to = index + dir;
+              if (to < 0 || to >= step.scenes.length) return;
+              [step.scenes[index], step.scenes[to]] = [step.scenes[to], step.scenes[index]];
+              context.rerender();
+            },
+          ),
+        );
+      });
+      const addScene = el('button', 'se-button', '+ 액자 장면');
+      addScene.type = 'button';
+      addScene.addEventListener('click', () => {
+        step.scenes.push(emptyCreditScene());
+        context.rerender();
+      });
+      form.append(addScene);
+      form.append(
+        row('액자 한 장 머무는 시간 (ms)', numberInput(step.holdMs, (value) => {
+          step.holdMs = Math.max(500, value ?? 3500);
+          change();
+        }, { min: 500, step: 100 }), '포켓몬은 액자가 나오는 동안 내내 걷도록 속도가 맞춰지고, 아주 많으면 액자가 그만큼 오래 머뭅니다'),
+        row('걸어 나올 포켓몬', select(Object.entries(CREDIT_WALKER_LABELS).map(([value, label]) => option(value, label)), step.walkers, (value) => {
+          step.walkers = value as typeof step.walkers;
+          change();
+        }), '잡은 순서대로 왼쪽에서 걸어 나와 오른쪽으로 사라집니다 (그림이 나오는 동안)'),
+        row('글자 장면', textArea(creditSectionsText(step.sections), (value) => {
+          step.sections = parseCreditSections(value);
+          change();
+        }, 12), '빈 줄로 장면을 나눕니다 · 장면의 첫 줄 = 제목, 나머지 줄 = 이름'),
+        row('글자 장면 한 장 시간 (ms)', numberInput(step.textMs, (value) => {
+          step.textMs = Math.max(300, value ?? 1500);
+          change();
+        }, { min: 300, step: 100 }), '앞뒤로 0.35초씩 흐려지며 나타나고 사라집니다'),
+        row('맨 끝 큰 글자', textInput(step.endText ?? 'THE END', (value) => {
+          step.endText = value;
+          change();
+        }, '(비우면 없음)'), '글자 장면이 끝난 뒤 검은 화면 가운데에 크게'),
+        row('큰 글자 시간 (ms)', numberInput(step.endMs ?? 3500, (value) => {
+          step.endMs = Math.max(500, value ?? 3500);
+          change();
+        }, { min: 500, step: 100 }), '앞뒤로 1.2초씩 흐려지며 나타나고 사라집니다'),
+        row('배경음', soundPicker('bgm', bgmOptions([option('', '(그대로)')]), step.bgm, (value) => {
+          step.bgm = value;
+          change();
+        })),
+        row('끝날 때 배경음 줄이기 (ms)', numberInput(step.fadeOutMs, (value) => {
+          step.fadeOutMs = Math.max(0, value ?? 0);
+          change();
+        }, { min: 0, step: 100 }), '건너뛰기를 눌러도 줄입니다 · 0 = 그대로 둠'),
+      );
       break;
     }
     case 'dateBanner':
@@ -1746,7 +1972,7 @@ export function triggerForm(story: StoryDef, context: FormContext): HTMLElement 
     form.append(row('사건 이름', textInput(trigger.event ?? '', (value) => {
       trigger.event = value;
       change();
-    }, 'new-game'), 'new-game = 스타터를 고른 직후 (전투 튜토리얼 시험)'));
+    }, 'new-game'), 'new-game = 스타터를 고른 직후 (전투 튜토리얼 시험) · brave-champion = 브레이브 리그 1위 시상식을 닫은 직후 (엔딩 크레딧)'));
   }
   form.append(
     row('등급 (비우면 모두)', chips(RANK_OPTIONS, trigger.ranks ?? [], (values) => {

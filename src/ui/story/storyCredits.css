@@ -1,0 +1,177 @@
+/* 엔딩 크레딧 (src/ui/story/storyCredits.ts, 2026-10-28). 암전 막(.story-veil 1650)보다 위 */
+.story-credits {
+  position: fixed;
+  inset: 0;
+  z-index: 1700;
+  overflow: hidden;
+  background: #000;
+  user-select: none;
+}
+
+/* 그림: 화면 위쪽 가운데 (아래 띠는 걷는 포켓몬 자리) */
+.story-credits-stage {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 24px;
+  height: 560px;
+  pointer-events: none;
+}
+.story-credits-photo {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+/* 액자 (틀은 세피아를 입히지 않는다) */
+.story-credits-frame {
+  position: relative;
+  box-sizing: content-box;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.7);
+}
+/* 금색 틀 + 크림색 매트 */
+.story-credits-frame.is-gold {
+  padding: 14px;
+  border: 14px solid transparent;
+  border-image: linear-gradient(135deg, #f3dc8e, #a8772a 22%, #f7e6a6 45%, #8a5c1c 70%, #e8c66d) 1;
+  background: #efe2c2;
+}
+/* 짙은 나무 틀 + 크림색 매트 */
+.story-credits-frame.is-wood {
+  padding: 18px;
+  border: 18px solid #4a2e18;
+  border-radius: 3px;
+  background: #ece0c4;
+  box-shadow: inset 0 0 0 2px rgba(255, 230, 190, 0.25), 0 18px 50px rgba(0, 0, 0, 0.7);
+  outline: 2px solid #2a190c;
+}
+/* 폴라로이드: 아래가 두꺼운 빛바랜 흰 테두리, 번갈아 살짝 기울어짐 (2026-10-28 사용자 선택) */
+.story-credits-frame.is-polaroid {
+  padding: 13px 13px 52px;
+  background: #f1eadb;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.7);
+}
+/* 좌우 번갈아 (가운데에서 양쪽으로 비켜난 자리) */
+.story-credits-photo.is-left {
+  justify-content: flex-start;
+  padding-left: 190px;
+}
+.story-credits-photo.is-right {
+  justify-content: flex-end;
+  padding-right: 190px;
+}
+
+/* 액자 속 화면 (게임 화면 1280×720 을 줄여 담는다) — 통째로 세피아 */
+.story-credits-shot {
+  position: relative;
+  overflow: hidden;
+  background: #000;
+  filter: sepia(0.92) saturate(0.85) brightness(0.92) contrast(1.06);
+}
+.story-credits-screen {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1280px;
+  height: 720px;
+  transform-origin: 0 0;
+  background: #05070d center / cover no-repeat;
+}
+/* 대사창: 스토리 무대와 같은 자리 (아래 가운데, 아래 여백 16px) */
+.story-credits-dialog {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  display: flex;
+  justify-content: center;
+}
+.story-credits-dialog .tutorial-dialog-window {
+  width: 980px;
+  cursor: default;
+}
+
+/* 걷는 포켓몬 띠: 화면 맨 아래 */
+.story-credits-walk {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 130px;
+  pointer-events: none;
+}
+.story-credits-walker {
+  position: absolute;
+  left: 0;
+  bottom: 6px;
+  will-change: transform;
+}
+
+/* 글자 장면 */
+.story-credits-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.story-credits-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  opacity: 0;
+  text-align: center;
+}
+.story-credits-title {
+  margin: 0 0 14px;
+  font-family: var(--font-ui);
+  font-size: 30px;
+  letter-spacing: 0.08em;
+  color: #c9a96e;
+}
+.story-credits-name {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 40px;
+  color: #f4ead6;
+}
+
+/* 맨 끝 큰 글자 THE END */
+.story-credits-end {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 120px;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  color: #f4ead6;
+  text-shadow: 0 0 28px rgba(201, 169, 110, 0.45), 0 4px 0 rgba(0, 0, 0, 0.6);
+  opacity: 0;
+}
+
+/* 건너뛰기 */
+.story-credits-skip {
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  z-index: 2;
+  padding: 8px 16px;
+  border: 1px solid rgba(244, 234, 214, 0.45);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #f4ead6;
+  font-family: var(--font-ui);
+  font-size: 18px;
+  cursor: pointer;
+  opacity: 0.75;
+  transition: opacity 0.15s ease, background 0.15s ease;
+}
+.story-credits-skip:hover,
+.story-credits-skip:focus-visible {
+  opacity: 1;
+  background: rgba(60, 46, 26, 0.75);
+}

@@ -41,6 +41,7 @@ export const SOUND_CATEGORIES: SoundCategory[] = [
   { id: 'final-select', kind: 'bgm', ko: '리그 결승 출전 선택', desc: '리그 결승 6→3 출전 선택 화면' },
   { id: 'final-battle', kind: 'bgm', ko: '리그 결승 배틀 중', desc: '리그 결승(5판 3선) 배틀 중' },
   { id: 'victory', kind: 'bgm', ko: '승리 결과', desc: '배틀에서 이겨 결과 창이 뜰 때' },
+  { id: 'ending', kind: 'bgm', ko: '엔딩 크레딧', desc: '브레이브 리그 우승 뒤 엔딩 크레딧 (끝나면 줄여 끈다)' },
   { id: 'click', kind: 'sfx', ko: '버튼 클릭', desc: '일반 버튼을 누를 때' },
   { id: 'center-heal', kind: 'sfx', ko: '포켓몬센터 회복', desc: '회복이 끝났을 때' },
   { id: 'exploration-return', kind: 'sfx', ko: '탐험 복귀', desc: '탐험에서 돌아온 팝업이 열릴 때' },
@@ -353,6 +354,36 @@ export class SoundManager {
     this.bgm?.pause();
     this.bgm = null;
     this.bgmCategory = '';
+  }
+
+  /**
+   * 지금 배경음을 ms 동안 줄여 끈다 (2026-10-28, 엔딩 크레딧). 도중에 새 배경음을 틀면 줄이던 곡은 바로 멈추고
+   * 새 곡은 건드리지 않는다 (playBgm 이 bgmToken 을 올리므로).
+   */
+  async fadeOutBgm(ms: number): Promise<void> {
+    const audio = this.bgm;
+    if (!audio || audio.paused || ms <= 0) {
+      this.stopBgm();
+      return;
+    }
+    const token = this.bgmToken;
+    const from = audio.volume;
+    const started = performance.now();
+    await new Promise<void>((resolve) => {
+      const tick = (): void => {
+        if (token !== this.bgmToken) {
+          resolve();
+          return;
+        }
+        const t = Math.min(1, (performance.now() - started) / ms);
+        audio.volume = Math.max(0, from * (1 - t));
+        if (t >= 1) resolve();
+        else window.setTimeout(tick, 40);
+      };
+      tick();
+    });
+    if (token === this.bgmToken) this.stopBgm();
+    else audio.pause();
   }
 
   /** 모바일 홈 버튼 등으로 앱이 백그라운드로 가면 모든 소리를 멈춘다. */

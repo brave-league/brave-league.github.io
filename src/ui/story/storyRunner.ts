@@ -102,6 +102,8 @@ export interface StoryHost {
   mapImageUrl(key: string): Promise<string | null>;
   assetUrl(path: string): string;
   bgm(id: string): void;
+  /** 지금 배경음을 ms 동안 줄여 끈다 (엔딩 크레딧). 없으면 바로 멈춘다 */
+  bgmFade?(ms: number): Promise<void>;
   sfx(id: string): void;
   battle(request: StoryBattleRequest, decorate: (career: CareerSaveV1, outcome: BattleOutcome) => CareerSaveV1): Promise<BattleOutcome>;
   dayBanner(season: string, text: string, during: () => Promise<void>): Promise<void>;
@@ -548,6 +550,9 @@ export class StoryRunner {
       case 'effect':
         stage.effect(step.effect);
         return null;
+      case 'credits':
+        await this.credits(step);
+        return null;
       case 'scene': {
         // 끝난 배틀 화면이 남아 있으면 치운다
         if (!this.pendingBattle) this.host.clearBattle?.();
@@ -649,6 +654,77 @@ export class StoryRunner {
         return 'end';
       default:
         return null;
+    }
+  }
+
+  /**
+   * 엔딩 크레딧 (2026-10-28). 걷는 포켓몬은 잡은 순서(acquiredAt) — 박스까지 전부 또는 목장만.
+   * 그림·포켓몬을 못 불러와도 건너뛰고 끝까지 간다. 끝나면(건너뛰기 포함) 배경음을 줄여 끈다.
+   */
+  private async credits(step: Extract<StoryStep, { kind: 'credits' }>): Promise<void> {
+    this.stage.hideDialog();
+    this.freeze(true);
+    const career = this.host.career();
+    const byKey = this.host.byKey();
+    let mons: OwnedPokemon[] = [];
+    if (career && step.walkers !== 'none') {
+      const party = new Set(career.party);
+      mons = career.owned.filter((mon) => step.walkers === 'all' || party.has(mon.id));
+      // 잡은 순서 (같은 시각이면 세이브 순서)
+      mons = mons
+        .map((mon, index) => ({ mon, index, at: Date.parse(mon.acquiredAt) || 0 }))
+        .sort((a, b) => a.at - b.at || a.index - b.index)
+        .map((entry) => entry.mon);
+    }
+    const walkers = mons.flatMap((mon) => {
+      const entry = byKey.get(mon.speciesKey);
+      return entry ? [{ entry, shiny: Boolean(mon.shiny), female: mon.gender === 'female' }] : [];
+    });
+    // 액자 장면: 배경·인물 그림 주소와 대사(치환)를 풀어 둔다. 못 찾은 배경은 검은 화면으로
+    const scenes = await Promise.all(
+      (Array.isArray(step.scenes) ? step.scenes : []).map(async (scene) => {
+        const bgValue = (scene.bgValue ?? '').trim();
+        const bg =
+          scene.bg === 'map' && bgValue
+            ? await this.host.mapImageUrl(bgValue).catch(() => null)
+            : scene.bg === 'image' && bgValue
+              ? this.host.assetUrl(bgValue)
+              : null;
+        const lines = this.text(scene.text ?? '').split('\n').map((line) => line.trimEnd()).filter((line) => line.length > 0);
+        let portrait: string | null = null;
+        let name = scene.name ?? '';
+        let color: string | undefined;
+        if (scene.speaker === 'player') {
+          portrait = this.host.playerImage();
+          name ||= this.host.career()?.player.name ?? '';
+        } else if (scene.speaker) {
+          portrait = characterImageUrl(this.characters, scene.speaker, scene.expression ?? '');
+          name ||= characterName(this.characters, scene.speaker);
+          color = this.characters.find((entry) => entry.id === scene.speaker)?.color;
+        }
+        return { bg, portrait, name: this.text(name), color, lines };
+      }),
+    );
+    const sections = (step.sections ?? [])
+      .map((section) => ({ title: this.text(section.title ?? ''), names: (section.names ?? []).map((name) => this.text(name)).filter(Boolean) }))
+      .filter((section) => section.title || section.names.length > 0);
+    if (step.bgm) this.host.bgm(step.bgm);
+    const { playCredits } = await import('./storyCredits');
+    await playCredits({
+      scenes,
+      frame: step.frame ?? 'polaroid',
+      holdMs: Math.max(500, Number(step.holdMs) || 3500),
+      walkers,
+      sections,
+      textMs: Math.max(300, Number(step.textMs) || 1500),
+      // 맨 끝 큰 글자: 칸이 없으면(예전 스텝) THE END, 비우면 없음
+      endText: this.text(step.endText ?? 'THE END').trim(),
+      endMs: Math.max(500, Number(step.endMs) || 3500),
+    });
+    const fade = Math.max(0, Number(step.fadeOutMs) || 0);
+    if (fade > 0) {
+      if (this.host.bgmFade) await this.host.bgmFade(fade);
+      else this.host.bgm('stop');
     }
   }
 

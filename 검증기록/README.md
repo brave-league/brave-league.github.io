@@ -48,6 +48,21 @@
   - 다시 돌린 검사: `league-match` 20·`hud-shortcuts` 14·`league-heal` 7 통과.
   - 캡처 `sponsor-contract.png`.
 
+## 2026-10-28 엔딩 크레딧 · 엔딩 뒤 스토리 (브레이브 리그 우승)
+
+- 흐름·규칙은 `인수인계/README.md` 맨 위 절. 크레딧·흐름 probe 는 `window.__pbl.playEnding()`(시상식을 닫은 직후와 같은 경로)을 쓴다.
+- `probe/ending-frames` 4 — 액자 후보 3개(금색·나무·폴라로이드) 나란히 캡처. 사용자가 **폴라로이드** 선택.
+  - `npx electron scripts/shot-main.cjs 검증기록/probe/ending-frames.png 1280 720 검증기록/probe/ending-frames.setup.js 1500`
+- `probe/ending-credits` 22 — 챔피언 세이브(목장 3 + 박스 3, 저장 순서 ≠ 잡은 순서). 크레딧 겹이 암전 막 위 · 건너뛰기 오른쪽 위 · `ending` 배경음 · 첫 액자 = 폴라로이드 속 기본 맵 + 시험관 + '합격' 대사, 세피아, 499×281, 왼쪽 · 아래에서 올라옴 · 둘째 = 마을 오로라 '{플레이어}, 축하해…', 오른쪽, 기울기 반대 · 액자 19장 내내 걷도록 느려진 속도(6마리 ≈ 23px/초, 실제 이동량으로 확인)·8.2초 간격 · 포켓몬 6마리 모두 잡은 순서대로 · 왼쪽 밖에서 시작해 오른쪽으로 · 오른쪽 보는 줄. 캡처는 크레딧 도중(여름 목장 액자).
+  - `PBL_SHOW_LOGIN=1 npx electron scripts/shot-main.cjs 검증기록/probe/ending-credits.png 1280 720 검증기록/probe/ending-credits.setup.js 200` (약 60초)
+- `probe/ending-flow` 22 — `creditsTimeline`(그대로 · 장면이 많으면 행렬이 액자 시간에 맞춰 느려짐 · 한 마리면 최저 22px/초 · 아주 많으면 64px/초로 걷고 액자가 늘어남 · 400마리도 배경음 길이 안) · 글자 장면 입력칸 풀기 · [건너뛰기] · 생성기 검사 오류 없음(두 스토리 + 새 스텝 기본값 19장·THE END) · 저장된 스토리 액자 19장(목장 지도 12장·끝 엔딩샷 3장) → (빨리 보려고 불러온 목록에서만 액자·포켓몬을 비우고) 글자 장면 3개 순서·2.2초 간격 → **THE END** 120px(2.8초 뒤) → 배경음 줄이는 중 → 마을 배경 위 챔피언 승급 팝업, 마을 배경음, 목장이 한 번도 맨눈에 비치지 않음, `ending-after` 진행 중. 캡처는 마을 + 챔피언 팝업(초상화 '?' 는 probe 세이브에 초상화가 없어서 — 실제 세이브는 그대로 나온다).
+  - `PBL_SHOW_LOGIN=1 npx electron scripts/shot-main.cjs 검증기록/probe/ending-flow.png 1280 720 검증기록/probe/ending-flow.setup.js 300`
+  - 찾아 고친 것: 400마리면 가장 좁은 간격으로도 배경음을 넘던 것(→ 그만큼 빨리 걷는다).
+- `probe/ending-theend` 2 — THE END 만 재생해 다 나타난 순간 캡처(불투명도 1, 화면 가운데). 찾아 고친 것: 애니메이션 전체에 easing 을 걸어 나타나는 데 너무 오래 걸리던 것(→ 구간마다).
+  - `npx electron scripts/shot-main.cjs 검증기록/probe/ending-theend.png 1280 720 검증기록/probe/ending-theend.setup.js 100`
+- `probe/ending-after` 27 — ending-flow 와 같고 팝업 [확인] 뒤까지: 두 스토리 완료 · 팝업 한 번만 · 목장으로(배경·막 없음) · 목장 배경음 · 등급 챔피언 유지.
+  - `PBL_SHOW_LOGIN=1 npx electron scripts/shot-main.cjs 검증기록/probe/ending-after.png 1280 720 검증기록/probe/ending-after.setup.js 300`
+
 ## 2026-10-28 스토리 생성기 엔딩샷 3장
 
 - `자료/ui/엔딩샷` 오로라·유리·카일 → `public/assets/ui/ending/aurora|yuri|kyle.webp` (copy-assets 에도 추가). 스토리 생성기 '배경 → assets 그림' 에 '넣어 둔 그림' 선택칸: 고르면 경로가 채워진다.

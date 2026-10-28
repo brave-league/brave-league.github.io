@@ -1,0 +1,16 @@
+{
+  "checks": {
+    "shown": true,
+    "centered": true
+  },
+  "info": {
+    "end": {
+      "text": "THE END",
+      "opacity": "1",
+      "size": "120px",
+      "cx": 640,
+      "cy": 360
+    }
+  },
+  "failed": []
+}

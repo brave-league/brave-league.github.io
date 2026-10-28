@@ -1,0 +1,25 @@
+{
+  "checks": {
+    "three": true,
+    "dialog": true,
+    "portrait": true,
+    "sepia": true
+  },
+  "info": {
+    "sizes": [
+      [
+        396,
+        234
+      ],
+      [
+        403,
+        242
+      ],
+      [
+        389,
+        252
+      ]
+    ]
+  },
+  "failed": []
+}
