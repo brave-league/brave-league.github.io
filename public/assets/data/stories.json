@@ -3252,6 +3252,16 @@
           "text": "...우선 이걸 받아."
         },
         {
+          "id": "smvrfx81t2",
+          "kind": "give",
+          "reward": {
+            "kind": "item",
+            "item": "bottlecap",
+            "amount": 1
+          },
+          "popup": true
+        },
+        {
           "id": "smvqus5jhn",
           "kind": "give",
           "reward": {
@@ -3285,7 +3295,7 @@
     },
     {
       "id": "story-9-copy-copy-1-copy-copy",
-      "title": "유리의 점검4 (복사)",
+      "title": "유리의 점검5",
       "enabled": true,
       "priority": 0,
       "repeat": "once",
@@ -3498,6 +3508,16 @@
           "speaker": "유리",
           "expression": "",
           "text": "너도 대비해 둬야겠지. 이걸 받아."
+        },
+        {
+          "id": "smvrfw41w1",
+          "kind": "give",
+          "reward": {
+            "kind": "item",
+            "item": "bottlecap",
+            "amount": 3
+          },
+          "popup": true
         },
         {
           "id": "smvqus5jhn",
@@ -3892,6 +3912,427 @@
           "speaker": "카일",
           "expression": "카일2",
           "text": "금방 너를 리그에서 끌어내려 줄 테니까."
+        }
+      ]
+    },
+    {
+      "id": "story-9-copy-copy-copy-copy",
+      "title": "카일의 흑화4",
+      "enabled": true,
+      "priority": 0,
+      "repeat": "once",
+      "trigger": {
+        "timing": "home",
+        "ranks": [
+          "마스터"
+        ],
+        "phases": [
+          "프리시즌"
+        ],
+        "dayMin": 14,
+        "dayMax": 14,
+        "periods": [
+          "낮"
+        ]
+      },
+      "steps": [
+        {
+          "id": "smvqphzh21",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "카일2",
+          "text": "...이상해."
+        },
+        {
+          "id": "smvqsiowu1",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "카일2",
+          "text": "뱃지를 벌써 7개를 모았어. 실력은 충분하단 말이야."
+        },
+        {
+          "id": "smvqsj0k82",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "카일2",
+          "text": "그런데 왜 내 얼음귀신은 메가진화하지 않는거지?"
+        },
+        {
+          "id": "smvqsjsh03",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "카일2",
+          "text": "...너가 실험해 줘야겠어, {플레이어}."
+        },
+        {
+          "id": "smvqsk2sr4",
+          "kind": "battle",
+          "opponent": "카일",
+          "opponentCharacter": "카일",
+          "team": [
+            {
+              "species": "0362",
+              "level": 50,
+              "nature": "adamant",
+              "ability": "moody",
+              "moves": [
+                "explosion"
+              ],
+              "item": null,
+              "iv": 0,
+              "gender": "male",
+              "shiny": false
+            },
+            {
+              "species": "0075",
+              "level": 50,
+              "nature": "",
+              "ability": "sturdy",
+              "moves": [
+                "selfdestruct"
+              ],
+              "item": null,
+              "iv": 0,
+              "gender": "male",
+              "shiny": false
+            },
+            {
+              "species": "0101",
+              "level": 50,
+              "nature": "",
+              "ability": "static",
+              "moves": [
+                "explosion"
+              ],
+              "item": null,
+              "iv": 0,
+              "gender": null,
+              "shiny": false
+            },
+            {
+              "species": "0621",
+              "level": 50,
+              "nature": "adamant",
+              "ability": "roughskin",
+              "moves": [
+                "outrage"
+              ],
+              "item": "rockyhelmet",
+              "iv": 15,
+              "gender": "male",
+              "shiny": false
+            },
+            {
+              "species": "0034",
+              "level": 50,
+              "nature": "",
+              "ability": "",
+              "moves": [],
+              "item": null,
+              "iv": 31,
+              "gender": null,
+              "shiny": false
+            }
+          ],
+          "player": "party",
+          "count": 1,
+          "map": "",
+          "bgm": "league-battle",
+          "exp": true,
+          "noFatigue": true,
+          "friendship": true,
+          "variable": "battle",
+          "select": {
+            "source": "party",
+            "title": "배틀",
+            "subtitle": "",
+            "pick": 3,
+            "pickMin": 1,
+            "rentals": [],
+            "rentalCount": 0,
+            "rentalLevel": 5
+          }
+        },
+        {
+          "id": "smvqsrxoz5",
+          "kind": "scene",
+          "scene": "home",
+          "value": "마을",
+          "dim": 0
+        },
+        {
+          "id": "smvqss1zh6",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "카일2",
+          "text": "..."
+        },
+        {
+          "id": "smvqssk808",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "카일2",
+          "text": "{플레이어}."
+        },
+        {
+          "id": "smvqsstjy9",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "카일2",
+          "text": "너도 내가 향하고 있는 길이 잘못됐다고 생각해?"
+        },
+        {
+          "id": "smvrg3jdn4",
+          "kind": "choice",
+          "title": "어떻게 할까?",
+          "style": "list",
+          "variable": "choice",
+          "options": [
+            {
+              "value": "a",
+              "label": "잘못됐다"
+            },
+            {
+              "value": "b",
+              "label": "잘못되지 않았다"
+            }
+          ]
+        },
+        {
+          "id": "smvqst6rva",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "카일2",
+          "text": "..."
+        },
+        {
+          "id": "smvqstejdb",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "카일2",
+          "text": "당분간 좀 쉬어야겠어. 내 자신을 돌아볼 시간이 필요할 것 같아."
+        }
+      ]
+    },
+    {
+      "id": "story-9-copy-copy-copy-copy-copy",
+      "title": "카일의 흑화5",
+      "enabled": true,
+      "priority": 0,
+      "repeat": "once",
+      "trigger": {
+        "timing": "home",
+        "ranks": [
+          "브레이브"
+        ],
+        "phases": [
+          "프리시즌"
+        ],
+        "dayMin": 14,
+        "dayMax": 14,
+        "periods": [
+          "낮"
+        ]
+      },
+      "steps": [
+        {
+          "id": "smvqphzh21",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "카일2",
+          "text": "...{플레이어}"
+        },
+        {
+          "id": "smvqsiowu1",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "카일2",
+          "text": "그동안 많이 생각해봤어."
+        },
+        {
+          "id": "smvqsj0k82",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "카일2",
+          "text": "내가 너처럼 될 수 없던 이유, 그리고 내 방식까지도."
+        },
+        {
+          "id": "smvqsjsh03",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "기본",
+          "text": "...아무래도 난, 잘못된 길을 걷고 있었던 것 같아."
+        },
+        {
+          "id": "smvrg7jfl5",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "기본",
+          "text": "다시한번 배틀에 응해주지 않을래?"
+        },
+        {
+          "id": "smvqsk2sr4",
+          "kind": "battle",
+          "opponent": "카일",
+          "opponentCharacter": "카일",
+          "team": [
+            {
+              "species": "0362",
+              "level": 50,
+              "nature": "adamant",
+              "ability": "moody",
+              "moves": [
+                "iciclespear",
+                "freezedry",
+                "sheercold",
+                "earthquake"
+              ],
+              "item": "choiceband",
+              "iv": 31,
+              "gender": "male",
+              "shiny": false
+            },
+            {
+              "species": "0076",
+              "level": 50,
+              "nature": "adamant",
+              "ability": "rockhead",
+              "moves": [
+                "rockblast",
+                "rollout",
+                "earthquake",
+                "rockpolish"
+              ],
+              "item": "hardstone",
+              "iv": 15,
+              "gender": "male",
+              "shiny": false
+            },
+            {
+              "species": "0101",
+              "level": 50,
+              "nature": "modest",
+              "ability": "static",
+              "moves": [
+                "thunderbolt",
+                "electroweb",
+                "thunderwave"
+              ],
+              "item": "focussash",
+              "iv": 15,
+              "gender": "female",
+              "shiny": false
+            },
+            {
+              "species": "0621",
+              "level": 50,
+              "nature": "adamant",
+              "ability": "roughskin",
+              "moves": [
+                "scaleshot",
+                "dragonclaw",
+                "thunderfang",
+                "crunch"
+              ],
+              "item": "rockyhelmet",
+              "iv": 15,
+              "gender": "male",
+              "shiny": false
+            },
+            {
+              "species": "0034",
+              "level": 50,
+              "nature": "adamant",
+              "ability": "rivalry",
+              "moves": [
+                "drillrun",
+                "bodypress",
+                "earthquake"
+              ],
+              "item": "leftovers",
+              "iv": 15,
+              "gender": "male",
+              "shiny": false
+            }
+          ],
+          "player": "party",
+          "count": 1,
+          "map": "",
+          "bgm": "league-battle",
+          "exp": true,
+          "noFatigue": true,
+          "friendship": true,
+          "variable": "battle",
+          "select": {
+            "source": "party",
+            "title": "배틀",
+            "subtitle": "",
+            "pick": 3,
+            "pickMin": 1,
+            "rentals": [],
+            "rentalCount": 0,
+            "rentalLevel": 5
+          }
+        },
+        {
+          "id": "smvqsrxoz5",
+          "kind": "scene",
+          "scene": "home",
+          "value": "마을",
+          "dim": 0
+        },
+        {
+          "id": "smvqss1zh6",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "기본",
+          "text": "...그렇구나."
+        },
+        {
+          "id": "smvqssk808",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "기본",
+          "text": "이제는 알 것 같아."
+        },
+        {
+          "id": "smvqsstjy9",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "",
+          "text": "고마워, {플레이어}. 네 덕분에 올바른 길을 되찾은 느낌이야."
+        },
+        {
+          "id": "smvqst6rva",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "",
+          "text": "그동안 고생시켰던 보답이야. 이걸 받아 줘."
+        },
+        {
+          "id": "smvrgifcn6",
+          "kind": "give",
+          "reward": {
+            "kind": "item",
+            "item": "goldbottlecap",
+            "amount": 1
+          },
+          "popup": true
+        },
+        {
+          "id": "smvqstejdb",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "카일2",
+          "text": "너라면 꼭 챔피언이 될 수 있을거야.",
+          "effect": "jump"
+        },
+        {
+          "id": "smvrgj70z7",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "",
+          "text": "챔피언이 되어서, 또 나와 겨뤄줘!"
         }
       ]
     }
