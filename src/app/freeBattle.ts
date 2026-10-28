@@ -7,10 +7,43 @@ import type { CareerSaveV1, OwnedPokemon } from '../shared/types';
 import { createWildOwned, healParty, normalizeOwned, ownedStats, withUpdatedAt } from './career';
 import { evolutionTarget, withNotice } from './evolution';
 import { adjustFriendship, FRIENDSHIP_LOSS, FRIENDSHIP_WIN } from './friendship';
-import { levelCapOf, rankOf } from './ranks';
+import { levelCapOf, rankOf, type Rank } from './ranks';
 
-export type FreeBattleTierGroup = 'beginner' | 'intermediate' | 'advanced';
-export type FreeBattleTierId = `${FreeBattleTierGroup}-${1 | 2 | 3}`;
+export type FreeBattleTierGroup = 'beginner' | 'intermediate' | 'advanced' | 'master' | 'brave' | 'champion';
+export type FreeBattleTierId = `${FreeBattleTierGroup}-${1 | 2 | 3 | 4 | 5 | 6}`;
+
+/**
+ * 프리배틀 큰 난이도와 여는 트레이너 등급 (2026-10-28 사용자: 마스터·브레이브·챔피언 배틀 추가).
+ * 그 등급이 되면(승급) 열린다 — 승급 팝업의 '프리배틀에서 ○○배틀이 해금됐다!' 도 여기서 읽는다.
+ */
+export const FREE_BATTLE_GROUPS: { id: FreeBattleTierGroup; ko: string; short: string; rank: Rank }[] = [
+  { id: 'beginner', ko: '초급 배틀', short: '초급', rank: '주니어' },
+  { id: 'intermediate', ko: '중급 배틀', short: '중급', rank: '슈퍼' },
+  { id: 'advanced', ko: '고급 배틀', short: '고급', rank: '하이퍼' },
+  { id: 'master', ko: '마스터 배틀', short: '마스터', rank: '마스터' },
+  { id: 'brave', ko: '브레이브 배틀', short: '브레이브', rank: '브레이브' },
+  { id: 'champion', ko: '챔피언 배틀', short: '챔피언', rank: '챔피언' },
+];
+
+/** 이 등급이 되면서 새로 열리는 프리배틀 이름 ('중급' 등, 없으면 null) — 승급 팝업 */
+export function freeBattleUnlockedBy(rank: string): string | null {
+  return FREE_BATTLE_GROUPS.find((group) => group.rank !== '주니어' && group.rank === rankOf(rank))?.short ?? null;
+}
+
+/** 레벨 구간 [min, max] 들로 한 묶음의 단계를 만든다 */
+function stagesOf(group: FreeBattleTierGroup, ranges: [number, number][]): FreeBattleTier[] {
+  const info = FREE_BATTLE_GROUPS.find((entry) => entry.id === group)!;
+  return ranges.map(([minLevel, maxLevel], index) => ({
+    id: `${group}-${index + 1}` as FreeBattleTierId,
+    group,
+    groupKo: info.ko,
+    stage: index + 1,
+    ko: `${info.short} ${index + 1}단계`,
+    minLevel,
+    maxLevel,
+    desc: `LV.${minLevel}~${maxLevel} 야생과 대결합니다.`,
+  }));
+}
 
 export interface FreeBattleTier {
   id: FreeBattleTierId;
@@ -38,6 +71,10 @@ export const FREE_BATTLE_TIERS: FreeBattleTier[] = [
   { id: 'advanced-1', group: 'advanced', groupKo: '고급 배틀', stage: 1, ko: '고급 1단계', minLevel: 25, maxLevel: 30, desc: 'LV.25~30 야생과 대결합니다.' },
   { id: 'advanced-2', group: 'advanced', groupKo: '고급 배틀', stage: 2, ko: '고급 2단계', minLevel: 30, maxLevel: 35, desc: 'LV.30~35 야생과 대결합니다.' },
   { id: 'advanced-3', group: 'advanced', groupKo: '고급 배틀', stage: 3, ko: '고급 3단계', minLevel: 35, maxLevel: 40, desc: 'LV.35~40 야생과 대결합니다.' },
+  // 2026-10-28 사용자: 마스터 3단계 · 브레이브 3단계 · 챔피언 6단계 (5레벨씩, 경계 레벨은 양쪽에)
+  ...stagesOf('master', [[40, 45], [45, 50], [50, 55]]),
+  ...stagesOf('brave', [[55, 60], [60, 65], [65, 70]]),
+  ...stagesOf('champion', [[70, 75], [75, 80], [80, 85], [85, 90], [90, 95], [95, 100]]),
 ];
 
 /** 야생 한 마리: 목록 항목과 그 레벨로 만든 개체 */

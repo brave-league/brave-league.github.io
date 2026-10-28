@@ -10,6 +10,10 @@ import { createBraveMotion, type BraveMotion } from './braveMotion';
 import { canFullscreen, isStandalone, toggleFullscreen } from './fullscreen';
 import { sound } from '../app/sound';
 import { SettingsPopup } from './settingsPopup';
+import { startPresence, watchOnlineCount } from '../app/presence';
+import { DEFAULT_SLOT, LocalCareerStore, SaveFormatError, downloadSaveFile, guestDbName, readSaveFile } from '../app/save';
+import { rankLabel } from '../app/ranks';
+import { confirmSky } from './skyDialog';
 import './loginScreen.css';
 
 /** 개발 서버에서만 보이는 DEV 메뉴. 로그인/세이브 흐름과 무관하게 화면만 고른다. */
@@ -39,6 +43,8 @@ export interface LoginScreenOptions {
  */
 export class LoginScreen {
   private readonly root: HTMLElement;
+  /** 접속자 수 듣기를 그만둔다 (채널은 게임 안에서도 계속 접속으로 남는다) */
+  private stopOnline: (() => void) | null = null;
   private readonly status: HTMLElement;
   private readonly lead: HTMLElement;
   private readonly googleButton: HTMLButtonElement;
@@ -108,6 +114,12 @@ export class LoginScreen {
           <button class="login-link" type="button" data-action="switch" hidden>
             다른 계정으로 로그인
           </button>
+          <div class="login-guest-save">
+            <button class="login-link" type="button" data-action="guest-export">게스트 세이브 내보내기</button>
+            <span aria-hidden="true">·</span>
+            <button class="login-link" type="button" data-action="guest-import">게스트 세이브 불러오기</button>
+            <input type="file" accept=".json,application/json" data-guest-file hidden />
+          </div>
           <p class="login-status" role="status" aria-live="polite"></p>
           <p class="login-note">
             게스트는 이 브라우저에만 저장됩니다.<br />
@@ -121,6 +133,30 @@ export class LoginScreen {
         </div>
       </div>
     `;
+    // 오른쪽 위 줄: [접속자 수] [전체화면]. 둘을 한 줄에 두어 전체화면 단추가 없을 때(아이폰 등)도 접속자 수가 오른쪽 끝에 붙는다.
+    const topbar = document.createElement('div');
+    topbar.className = 'login-topbar';
+    this.root.append(topbar);
+    // 지금 접속자 수 (2026-10-28 사용자): 초록 원 + 'N명 접속 중'. Supabase 접속 채널(src/app/presence.ts) — 모르면 숨긴다
+    const online = document.createElement('p');
+    online.className = 'login-online';
+    online.hidden = true;
+    online.setAttribute('aria-live', 'polite');
+    const dot = document.createElement('span');
+    dot.className = 'login-online-dot';
+    dot.setAttribute('aria-hidden', 'true');
+    const onlineText = document.createElement('span');
+    onlineText.className = 'login-online-text';
+    online.append(dot, onlineText);
+    topbar.append(online);
+    startPresence();
+    this.stopOnline = watchOnlineCount((count) => {
+      online.hidden = count === null;
+      if (count !== null) {
+        onlineText.textContent = `${count.toLocaleString('ko-KR')}명 접속 중`;
+        online.title = `지금 게임을 열어 둔 사람 ${count.toLocaleString('ko-KR')}명`;
+      }
+    });
     // 오른쪽 위 끝 [전체화면] (2026-10-21, 사용자 지시): PC 웹·모바일 모두 전체화면 ↔ 원래대로.
     // 전체화면 API 가 없는 브라우저(아이폰)나 이미 홈 화면 앱(전체화면)으로 열렸으면 보이지 않는다.
     if (canFullscreen() && !isStandalone()) {
@@ -134,7 +170,7 @@ export class LoginScreen {
       label();
       fullscreen.addEventListener('click', () => void toggleFullscreen());
       document.addEventListener('fullscreenchange', label);
-      this.root.append(fullscreen);
+      topbar.append(fullscreen);
     }
     // 왼쪽 위 사운드 설정 톱니 (2026-10-23): 로그인에서는 사운드만 조절한다.
     const settings = document.createElement('button');
@@ -153,8 +189,39 @@ export class LoginScreen {
     });
     this.root.append(settings);
 
-    // DEV 메뉴는 개발 서버에서만 만든다. 빌드본에는 버튼도, 콜백도 넘어오지 않는다.
+    // 오른쪽 아래 바로가기 아이콘 (2026-10-28 사용자): 디스코드 초대 · 운빨더전 갤러리 글. 새 탭으로 연다.
+    // 그림은 scripts/login-link-icons.cjs 로 줄인 것. 개발 서버의 DEV 버튼과 겹치지 않게 그때만 왼쪽으로 민다(.has-dev).
     const devOptions = import.meta.env.DEV ? options.dev : undefined;
+    const links = document.createElement('nav');
+    links.className = `login-links${devOptions ? ' has-dev' : ''}`;
+    links.setAttribute('aria-label', '바로가기');
+    for (const link of [
+      { href: 'https://discord.gg/vKxQPScEBj', image: 'discord.webp', label: '디스코드 참여하기', key: 'discord' },
+      { href: 'https://gall.dcinside.com/mgallery/board/view/?id=rayquaza&no=236366', image: 'luckytitle.webp', label: '포켓몬 운빨더전 (디시 갤러리)', key: 'lucky' },
+    ]) {
+      const anchor = document.createElement('a');
+      anchor.className = 'login-shortcut';
+      anchor.dataset.link = link.key;
+      anchor.href = link.href;
+      anchor.target = '_blank';
+      anchor.rel = 'noopener noreferrer';
+      anchor.title = link.label;
+      anchor.setAttribute('aria-label', link.label);
+      const icon = document.createElement('img');
+      icon.src = `${ASSET_BASE}ui/links/${link.image}`;
+      icon.alt = '';
+      icon.draggable = false;
+      anchor.append(icon);
+      links.append(anchor);
+    }
+    this.root.append(links);
+    // 왼쪽 아래 고지 문구 (2026-10-28 사용자: 로그인 화면에만, 하얀 작은 글씨)
+    const notice = document.createElement('p');
+    notice.className = 'login-fan-notice';
+    notice.textContent = '비상업적 팬 게임 · 스프라이트: PMD SpriteCollab (CC BY-NC 4.0)';
+    this.root.append(notice);
+
+    // DEV 메뉴는 개발 서버에서만 만든다. 빌드본에는 버튼도, 콜백도 넘어오지 않는다.
     if (devOptions) this.buildDevMenu(devOptions);
     document.body.append(this.root);
     document.body.classList.add('login-open');
@@ -198,6 +265,17 @@ export class LoginScreen {
     logout.addEventListener('click', () => void this.switchAccount());
     continueButton.addEventListener('click', () => this.continueGame());
     switchButton.addEventListener('click', () => void this.switchAccount());
+    // 게스트 세이브 내보내기·불러오기 (2026-10-28 사용자): 게스트는 이 브라우저에만 저장되므로 파일로 옮긴다
+    const exportButton = this.root.querySelector<HTMLButtonElement>('[data-action="guest-export"]');
+    const importButton = this.root.querySelector<HTMLButtonElement>('[data-action="guest-import"]');
+    const fileInput = this.root.querySelector<HTMLInputElement>('[data-guest-file]');
+    exportButton?.addEventListener('click', () => void this.exportGuestSave(exportButton));
+    importButton?.addEventListener('click', () => fileInput?.click());
+    fileInput?.addEventListener('change', () => {
+      const file = fileInput.files?.[0];
+      fileInput.value = ''; // 같은 파일을 다시 골라도 change 가 오게
+      if (file && importButton) void this.importGuestSave(file, importButton);
+    });
 
     requestAnimationFrame(() => this.googleButton.focus());
     void this.restoreSession();
@@ -391,6 +469,69 @@ export class LoginScreen {
     if (subEl) subEl.textContent = sub;
   }
 
+  /** 게스트 세이브를 JSON 파일로 내려받는다 (save.ts 의 export · downloadSaveFile) */
+  private async exportGuestSave(button: HTMLButtonElement): Promise<void> {
+    button.disabled = true;
+    try {
+      const store = new LocalCareerStore(guestDbName());
+      const career = await store.load(DEFAULT_SLOT);
+      if (!career) {
+        this.setStatus('내보낼 게스트 세이브가 없습니다.', true);
+        return;
+      }
+      const file = await store.export(DEFAULT_SLOT);
+      const day = file.exportedAt.slice(0, 10);
+      const name = career.player.name.replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 20) || 'guest';
+      downloadSaveFile(file, `브레이브리그-게스트-${name}-${day}.json`);
+      this.setStatus(`게스트 세이브를 내보냈습니다 (${career.player.name} · ${rankLabel(career.player.rank)}).`);
+    } catch (error) {
+      this.setStatus(error instanceof Error ? error.message : '세이브를 내보내지 못했습니다.', true);
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  /**
+   * 고른 파일로 게스트 세이브를 바꾼다. 형식·내용을 먼저 확인하고(readSaveFile → validateCareer),
+   * 이 브라우저에 게스트 세이브가 이미 있으면 덮어쓸지 묻는다. 불러온 뒤엔 [게스트로 플레이]로 이어 한다.
+   */
+  private async importGuestSave(file: File, button: HTMLButtonElement): Promise<void> {
+    button.disabled = true;
+    try {
+      const saveFile = await readSaveFile(file);
+      const store = new LocalCareerStore(guestDbName());
+      const current = await store.load(DEFAULT_SLOT).catch(() => null);
+      const incoming = saveFile.career;
+      const describe = (career: typeof incoming): string =>
+        `${career.player.name} · ${rankLabel(career.player.rank)} · 포켓몬 ${career.owned.length}마리 · ${new Date(career.updatedAt).toLocaleString('ko-KR')}`;
+      const ok = await confirmSky(
+        current
+          ? `이 브라우저의 게스트 세이브를 바꿉니다.
+
+지금: ${describe(current)}
+불러올 파일: ${describe(incoming)}
+
+지금 세이브는 사라집니다. 먼저 내보내 두었는지 확인하세요.`
+          : `이 세이브를 게스트로 불러옵니다.
+
+${describe(incoming)}`,
+        this.root,
+        { yes: '불러오기', no: '취소' },
+      );
+      if (!ok) {
+        this.setStatus('불러오기를 취소했습니다.');
+        return;
+      }
+      await store.import(saveFile, DEFAULT_SLOT);
+      this.setStatus(`게스트 세이브를 불러왔습니다 (${incoming.player.name}). [게스트로 플레이]를 누르면 이어서 합니다.`);
+      this.guestButton.focus();
+    } catch (error) {
+      this.setStatus(error instanceof SaveFormatError || error instanceof Error ? error.message : '세이브를 불러오지 못했습니다.', true);
+    } finally {
+      button.disabled = false;
+    }
+  }
+
   private setStatus(text: string, isError = false): void {
     this.status.textContent = text;
     this.status.classList.toggle('is-error', isError);
@@ -429,6 +570,8 @@ export class LoginScreen {
     this.closed = true;
     this.motion?.destroy();
     this.motion = null;
+    this.stopOnline?.();
+    this.stopOnline = null;
     this.root.classList.add('is-closing');
     document.body.classList.remove('login-open');
     window.setTimeout(() => this.root.remove(), 190);

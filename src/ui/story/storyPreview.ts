@@ -5,6 +5,7 @@ import { ASSET_BASE, type RosterEntry } from '../../assets/roster';
 import { createStarterCareer, withUpdatedAt } from '../../app/career';
 import { advanceTime, absoluteDay, seasonNameOf } from '../../app/gameTime';
 import { RANK_TABLE, rankOf } from '../../app/ranks';
+import { freeBattleUnlockedBy } from '../../app/freeBattle';
 import { sound } from '../../app/sound';
 import type { StoryCharacter, StoryDef, StoryRules } from '../../app/story/storyTypes';
 import type { CareerSaveV1 } from '../../shared/types';
@@ -266,7 +267,7 @@ export class StoryPreview {
               rank,
               capacity: info.ranchCapacity,
               levelCap: info.levelCap,
-              unlockedGroup: rank === '슈퍼' ? '중급' : rank === '하이퍼' ? '고급' : null,
+              unlockedGroup: freeBattleUnlockedBy(rank),
               portrait: `${ASSET_BASE}ui/character/female-portrait.png`,
               champion: rank === '챔피언',
             },

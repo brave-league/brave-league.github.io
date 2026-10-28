@@ -1,0 +1,89 @@
+{
+  "checks": {
+    "twoIcons": true,
+    "discordHref": true,
+    "luckyHref": true,
+    "newTab": true,
+    "bottomRight": true,
+    "noDevOverlap": true,
+    "noPanelOverlap": true,
+    "clickable": true,
+    "noticeText": true,
+    "noticeBottomLeft": true,
+    "noticeWhiteSmall": true,
+    "noticeGoneOnFarm": true,
+    "linksGoneOnFarm": true
+  },
+  "info": {
+    "links": [
+      {
+        "key": "discord",
+        "href": "https://discord.gg/vKxQPScEBj",
+        "target": "_blank",
+        "rel": "noopener noreferrer",
+        "label": "디스코드 참여하기",
+        "box": {
+          "left": 1027,
+          "top": 646,
+          "right": 1091,
+          "bottom": 704,
+          "w": 65,
+          "h": 58
+        },
+        "img": "178x160"
+      },
+      {
+        "key": "lucky",
+        "href": "https://gall.dcinside.com/mgallery/board/view/?id=rayquaza&no=236366",
+        "target": "_blank",
+        "rel": "noopener noreferrer",
+        "label": "포켓몬 운빨더전 (디시 갤러리)",
+        "box": {
+          "left": 1103,
+          "top": 628,
+          "right": 1196,
+          "bottom": 704,
+          "w": 93,
+          "h": 76
+        },
+        "img": "205x168"
+      }
+    ],
+    "dev": {
+      "left": 1210,
+      "top": 662,
+      "right": 1262,
+      "bottom": 702,
+      "w": 52,
+      "h": 40
+    },
+    "panel": {
+      "left": 360,
+      "top": 328,
+      "right": 920,
+      "bottom": 622,
+      "w": 560,
+      "h": 295
+    },
+    "noticeLogin": {
+      "text": "비상업적 팬 게임 · 스프라이트: PMD SpriteCollab (CC BY-NC 4.0)",
+      "box": {
+        "left": 8,
+        "top": 703,
+        "right": 336,
+        "bottom": 716,
+        "w": 328,
+        "h": 13
+      },
+      "color": "rgba(255, 255, 255, 0.82)",
+      "size": "11px",
+      "events": "none",
+      "z": "5",
+      "display": "block"
+    },
+    "noticeFarm": {
+      "box": null
+    }
+  },
+  "failed": []
+}

@@ -563,3 +563,123 @@ body.login-open #stage {
 }
 .login-settings:hover { transform: rotate(18deg) scale(1.06); }
 .login-settings img { width: 54px; height: 54px; object-fit: contain; image-rendering: pixelated; }
+
+/* 오른쪽 아래 바로가기 아이콘: 디스코드 · 운빨더전 갤러리 (2026-10-28) */
+.login-links {
+  position: fixed;
+  right: 18px;
+  bottom: 16px;
+  z-index: 5;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+/* 개발 서버에선 DEV 버튼(오른쪽 아래 52px)과 겹치지 않게 왼쪽으로 */
+.login-links.has-dev {
+  right: 84px;
+}
+.login-shortcut {
+  display: block;
+  line-height: 0;
+  border-radius: 12px;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
+  transition: transform 0.15s ease, filter 0.15s ease;
+  touch-action: manipulation;
+}
+.login-shortcut img {
+  display: block;
+  height: 64px;
+  width: auto;
+  image-rendering: auto;
+}
+.login-shortcut[data-link='discord'] img {
+  height: 58px;
+  image-rendering: pixelated;
+}
+.login-shortcut[data-link='lucky'] img {
+  height: 76px;
+}
+.login-shortcut:hover,
+.login-shortcut:focus-visible {
+  transform: translateY(-3px) scale(1.04);
+  filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.55)) brightness(1.08);
+}
+.login-shortcut:focus-visible {
+  outline: 2px solid #fde68a;
+  outline-offset: 3px;
+}
+
+/* 왼쪽 아래 고지 문구 — 로그인 화면에만 (2026-10-28 사용자) */
+.login-fan-notice {
+  position: fixed;
+  left: 8px;
+  bottom: 4px;
+  z-index: 5;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.82);
+  font: 400 11px/1.2 system-ui, -apple-system, 'Segoe UI', 'Malgun Gothic', sans-serif;
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85), 0 0 3px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+}
+
+/* 오른쪽 위 줄: [접속자 수] [전체화면] (2026-10-28) — 전체화면 단추는 이 줄 안에서는 제자리에 */
+.login-topbar {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.login-topbar .login-fullscreen {
+  position: static;
+}
+/* 지금 접속자 수: 초록 원 + 글 */
+.login-online {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 14px;
+  border: 2px solid rgba(245, 243, 255, 0.85);
+  border-radius: 12px;
+  background: rgba(11, 7, 22, 0.7);
+  color: var(--login-text);
+  font-size: 16px;
+  white-space: nowrap;
+}
+.login-online[hidden] {
+  display: none;
+}
+.login-online-dot {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border-radius: 50%;
+  background: #34d058;
+  box-shadow: 0 0 0 3px rgba(52, 208, 88, 0.25), 0 0 8px rgba(52, 208, 88, 0.8);
+  animation: login-online-pulse 2s ease-in-out infinite;
+}
+@keyframes login-online-pulse {
+  50% { box-shadow: 0 0 0 5px rgba(52, 208, 88, 0.12), 0 0 12px rgba(52, 208, 88, 0.95); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-online-dot { animation: none; }
+}
+
+/* 게스트 세이브 내보내기 · 불러오기 (2026-10-28) — 글자 버튼 두 개를 한 줄에 */
+.login-guest-save {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--login-purple-soft);
+  font-size: 13px;
+}
+.login-guest-save .login-link {
+  margin: 0;
+}

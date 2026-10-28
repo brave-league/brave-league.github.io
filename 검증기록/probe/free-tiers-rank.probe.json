@@ -1,0 +1,122 @@
+{
+  "checks": {
+    "unlockByRank": true,
+    "popupGroups": true,
+    "tierRanges": true,
+    "wildTeamsInRange": true,
+    "lobby21": true,
+    "masterLocks": true,
+    "lockedTitlesNameRank": true,
+    "championAllOpen": true,
+    "scrollsToChampion6": true
+  },
+  "info": {
+    "unlocked": {
+      "주니어": "초급",
+      "슈퍼": "초급,중급",
+      "하이퍼": "초급,중급,고급",
+      "마스터": "초급,중급,고급,마스터",
+      "브레이브": "초급,중급,고급,마스터,브레이브",
+      "챔피언": "초급,중급,고급,마스터,브레이브,챔피언"
+    },
+    "popupGroup": {
+      "주니어": null,
+      "슈퍼": "중급",
+      "하이퍼": "고급",
+      "마스터": "마스터",
+      "브레이브": "브레이브",
+      "챔피언": "챔피언"
+    },
+    "newTiers": [
+      "master-1 마스터 1단계 LV.40~45 야생과 대결합니다.",
+      "master-2 마스터 2단계 LV.45~50 야생과 대결합니다.",
+      "master-3 마스터 3단계 LV.50~55 야생과 대결합니다.",
+      "brave-1 브레이브 1단계 LV.55~60 야생과 대결합니다.",
+      "brave-2 브레이브 2단계 LV.60~65 야생과 대결합니다.",
+      "brave-3 브레이브 3단계 LV.65~70 야생과 대결합니다.",
+      "champion-1 챔피언 1단계 LV.70~75 야생과 대결합니다.",
+      "champion-2 챔피언 2단계 LV.75~80 야생과 대결합니다.",
+      "champion-3 챔피언 3단계 LV.80~85 야생과 대결합니다.",
+      "champion-4 챔피언 4단계 LV.85~90 야생과 대결합니다.",
+      "champion-5 챔피언 5단계 LV.90~95 야생과 대결합니다.",
+      "champion-6 챔피언 6단계 LV.95~100 야생과 대결합니다."
+    ],
+    "rolls": [
+      "master-1: 누리레느 Lv45, 버프론 Lv43, 아말도 Lv42",
+      "master-2: 블래키 Lv48, 저승갓숭 Lv45, 독케일 Lv45",
+      "master-3: 나무킹 Lv50, 배우르 Lv53, 크레베이스 Lv53",
+      "brave-1: 이븐곰 Lv55, 브리가론 Lv59, 홍수몬 Lv59",
+      "brave-2: 공푸리 Lv62, 타타륜 Lv65, 돌핀맨 Lv60",
+      "brave-3: 쪼마리 Lv67, 호바귀 Lv66, 치릴리 Lv70",
+      "champion-1: 껍질몬 Lv72, 루브도 Lv75, 몽나 Lv70",
+      "champion-2: 토게피 Lv75, 닥트리오 Lv77, 페르시온 Lv79",
+      "champion-3: 나룸퍼프 Lv82, 시라소몬 Lv85, 씨카이저 Lv83",
+      "champion-4: 블레이범 Lv88, 모크나이퍼 Lv88, 내룸벨트 Lv88",
+      "champion-5: 내룸벨트 Lv91, 하마돈 Lv94, 절각참 Lv92",
+      "champion-6: 툰베어 Lv95, 트리토돈 Lv100, 갸라도스 Lv96"
+    ],
+    "farmShown": true,
+    "lobbyDebug": {
+      "tierRows": 21,
+      "battleMenu": true,
+      "rows": [
+        "박스",
+        "가방",
+        "포켓몬 목록",
+        "트레이닝",
+        "연구소",
+        "포켓몬센터",
+        "목장",
+        "알 부화장",
+        "날짜 넘기기",
+        "도구",
+        "시설",
+        "가구",
+        "사파리존",
+        "아르바이트",
+        "카지노",
+        "탐험"
+      ],
+      "overlays": [
+        "",
+        "select",
+        "dev-home-screen is-player has-hammer",
+        "sky-scene-backdrop"
+      ]
+    },
+    "masterTitles": [
+      "초급 배틀",
+      "중급 배틀",
+      "고급 배틀",
+      "마스터 배틀",
+      "브레이브 배틀 · 잠김 (브레이브 트레이너부터)",
+      "챔피언 배틀 · 잠김 (챔피언 트레이너부터)"
+    ],
+    "masterDisabled": [
+      "brave-1",
+      "brave-2",
+      "brave-3",
+      "champion-1",
+      "champion-2",
+      "champion-3",
+      "champion-4",
+      "champion-5",
+      "champion-6"
+    ],
+    "fit": {
+      "panelH": 684,
+      "winH": 720,
+      "bodyScroll": 1058,
+      "bodyClient": 436,
+      "bottom": 1161,
+      "overflowY": "auto",
+      "lastAfterScroll": {
+        "top": 426,
+        "bottom": 539,
+        "bodyBottom": 595
+      },
+      "hitLast": "champion-6"
+    }
+  },
+  "failed": []
+}

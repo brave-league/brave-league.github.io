@@ -48,6 +48,23 @@
   - 다시 돌린 검사: `league-match` 20·`hud-shortcuts` 14·`league-heal` 7 통과.
   - 캡처 `sponsor-contract.png`.
 
+## 2026-10-28 로그인 화면 접속자 수 · 게스트 세이브 내보내기/불러오기
+
+- `probe/login-online` 5 — 실제 Supabase(.env.local)로: 표시 '1명 접속 중' → 같은 채널에 두 번째 클라이언트(키 probe-second)를 붙이면 2명 → 떼면 1명 · [전체화면] 바로 왼쪽(10px)·같은 높이 · 초록 원 rgb(52,208,88). 캡처 = 로그인 화면 오른쪽 위.
+  - `PBL_SHOW_LOGIN=1 npx electron scripts/shot-main.cjs 검증기록/probe/login-online.png 1280 720 검증기록/probe/login-online.setup.js 300`
+- `probe/login-guest-save` 9 — a[download] 클릭을 가로채 파일 내용만 확인: 세이브 없을 때 내보내기 오류 · 내보낸 JSON(pbl-save, saveId 같음)·파일 이름 · 다른 세이브로 바꾼 뒤 불러오기 → 확인창에 '지금: 지금이 · 주니어…'·'불러올 파일: 내보낸이 · 하이퍼…' · [취소]면 그대로 · [불러오기]면 바뀜 · 엉뚱한 JSON/깨진 JSON 은 오류 글 · [게스트로 플레이] → 불러온 이름으로 목장. 캡처 = 목장(끝 화면).
+  - `PBL_SHOW_LOGIN=1 npx electron scripts/shot-main.cjs 검증기록/probe/login-guest-save.png 1280 720 검증기록/probe/login-guest-save.setup.js 300`
+
+## 2026-10-28 로그인 바로가기 아이콘 · 좌하단 고지 문구
+
+- `probe/login-links` 13 — 로그인 화면: 아이콘 2개(디스코드 초대·운빨더전 글 주소, `_blank`+`noopener`, 그림 178×160·205×168 로드), 오른쪽 아래, DEV 버튼·로그인 판과 안 겹침, 아이콘 가운데 맨 위 요소가 그 링크 · `.login-fan-notice` 글 그대로, 왼쪽 아래(8px), rgba(255,255,255,.82) 11px, pointer-events none · 게스트로 목장에 들어가면 문구·아이콘 없음(로그인 화면에만). 캡처 = 목장(문구 없음).
+  - `PBL_SHOW_LOGIN=1 npx electron scripts/shot-main.cjs 검증기록/probe/login-links.png 1280 720 검증기록/probe/login-links.setup.js 300`
+
+## 2026-10-28 프리배틀 마스터·브레이브·챔피언 배틀
+
+- `probe/free-tiers-rank` 9 — 등급별 해금 묶음(주니어 1 … 챔피언 6) · 승급 팝업 문구(null·중급·고급·마스터·브레이브·챔피언) · 새 12단계 레벨 범위·설명 · 단계마다 `rollWildTeam` 3마리×15번이 범위 안(예: champion-6 대포무노 Lv96·에레브 Lv97·꼬이밍고 Lv100) · 마스터 세이브(튜토리얼·스토리 끝낸 세이브)로 배틀 메뉴 → 배틀 팝업 [프리배틀] → 21단계, 브레이브·챔피언 9개 잠김, 잠긴 제목에 여는 등급 · 챔피언 해금으로 모두 열림 · 몸통 overflow auto, 끝까지 내리면 champion-6 이 맨 위 요소. 캡처 = 마스터 배틀부터 보이게 스크롤한 로비.
+  - `PBL_SHOW_LOGIN=1 npx electron scripts/shot-main.cjs 검증기록/probe/free-tiers-rank.png 1280 720 검증기록/probe/free-tiers-rank.setup.js 300`
+
 ## 2026-10-28 엔딩 뒤 스토리 분기 · 선택지 카드 트레이너 그림
 
 - `probe/ending-after-branch` 7 — ending-after 를 선택지 스텝부터 미리보기로 틀고 자동 진행(선택 카드 → '예' → 대사 → 배틀 미리보기 '승리' → 보상 팝업): 오로라·카일·유리를 고르면 **그 친구와만** 배틀 · 보상 2개 · 끝까지 · ⚠ 없음. 생성기 검사: 지금 `stories.json` 에 새 경고(분기 변수·실행되지 않는 스텝) 없음 · 고치기 전처럼 일부러 틀린 사본은 `#18 분기가 읽는 변수 'choice'…(정하는 변수: friend, battle)` · `#32 바로 앞 31번 스텝(표지로 이동 '배틀끝')…실행되지 않습니다` 두 경고. 카드 그림: 그림칸 폭 301 = 카드 305 − 테두리, 그림칸 얼굴 높이 맨 위 요소 = 캐릭터 그림(세 장 모두). 캡처 = 선택지 카드(트레이너 그림 + 포켓몬).

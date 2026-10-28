@@ -627,6 +627,15 @@
   gap: 10px;
   width: 100%;
 }
+/* 난이도 고르기 화면: 묶음이 늘어난 만큼(초급~챔피언, 2026-10-28) 몸통을 스크롤한다. 아래 [뒤로] 줄은 고정 */
+.sky-scene-body:has(> .sky-tier-groups) {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 6px;
+  padding-bottom: 56px;
+}
 .sky-tier-group {
   display: flex;
   flex-direction: column;

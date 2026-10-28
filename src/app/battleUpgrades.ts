@@ -1,8 +1,8 @@
 // 배틀 업그레이드 (2026-10-23, 자료/계획/업그레이드2.txt).
 import type { BattleUpgrades, CareerSaveV1 } from '../shared/types';
-import type { FreeBattleTierGroup } from './freeBattle';
+import { FREE_BATTLE_GROUPS, type FreeBattleTierGroup } from './freeBattle';
 import { withUpdatedAt } from './career';
-import { rankOf } from './ranks';
+import { RANKS, rankOf } from './ranks';
 
 export type BattleUpgradeId = 'intermediate' | 'advanced' | 'exp';
 export interface BattleLevel { level: number; effect: string; price: number; }
@@ -55,13 +55,10 @@ export function buyBattleUpgrade(career: CareerSaveV1, id: BattleUpgradeId): Car
 }
 
 export function battleGroupUnlocked(career: CareerSaveV1, group: FreeBattleTierGroup): boolean {
-  if (group === 'beginner') return true;
-  const rank = rankOf(career.player.rank);
-  const order = ['주니어', '슈퍼', '하이퍼', '마스터', '브레이브', '챔피언'];
-  const index = Math.max(0, order.indexOf(rank));
-  // 중급·고급은 승급으로만 열린다 (별도 업그레이드 판매 없음, 2026-10-25).
-  if (group === 'intermediate') return index >= 1;
-  return index >= 2;
+  // 승급으로만 열린다 (별도 업그레이드 판매 없음, 2026-10-25). 묶음마다 여는 등급은 FREE_BATTLE_GROUPS
+  // (2026-10-28: 마스터·브레이브·챔피언 배틀은 그 등급 트레이너가 되어야 열린다)
+  const need = FREE_BATTLE_GROUPS.find((entry) => entry.id === group)?.rank ?? '주니어';
+  return RANKS.indexOf(rankOf(career.player.rank)) >= RANKS.indexOf(need);
 }
 
 export function battleExpMultiplier(career: CareerSaveV1): number {

@@ -1,0 +1,27 @@
+{
+  "checks": {
+    "exportWithoutSave": true,
+    "exportFile": true,
+    "exportFileName": true,
+    "confirmShowsBoth": true,
+    "cancelKeeps": true,
+    "importReplaces": true,
+    "badFileRejected": true,
+    "brokenJsonRejected": true,
+    "playsImported": true
+  },
+  "info": {
+    "noSave": "내보낼 게스트 세이브가 없습니다.",
+    "exportName": "브레이브리그-게스트-내보낸이-2026-10-28.json",
+    "exportStatus": "게스트 세이브를 내보냈습니다 (내보낸이 · 하이퍼 트레이너).",
+    "confirm": "이 브라우저의 게스트 세이브를 바꿉니다.\n\n지금: 지금이 · 주니어 트레이너 · 포켓몬 1마리 · 2026. 10. 28. 오후 9:21:00\n불러올 파일: 내보낸이 · 하이퍼 트레이너 · 포켓몬 1마리 · 2026. 10. 28. 오후 9:21:00\n\n지금 세이브는 사라집니다. 먼저 내보내 두었는지 확인하세요.",
+    "buttons": [
+      "불러오기",
+      "취소"
+    ],
+    "importStatus": "게스트 세이브를 불러왔습니다 (내보낸이). [게스트로 플레이]를 누르면 이어서 합니다.",
+    "badStatus": "POKEMON BRAVE LEAGUE 세이브 파일이 아닙니다.",
+    "liveName": "내보낸이"
+  },
+  "failed": []
+}

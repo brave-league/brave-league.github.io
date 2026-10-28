@@ -74,7 +74,7 @@ export class SettingsPopup {
       this.slider('bgm', '배경음'),
       this.slider('sfx', '효과음'),
       this.slider('cry', '울음소리'),
-      el('p', 'settings-note', '음원이 없으면 조용히 넘어갑니다. 개발자 설정에서 올릴 수 있습니다.'),
+      // '음원이 없으면 조용히 넘어갑니다…' 안내는 사용자 요청으로 뺐다 (2026-10-28)
     );
 
     const actions = el('div', 'settings-actions');

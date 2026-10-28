@@ -1,0 +1,30 @@
+{
+  "checks": {
+    "shown": true,
+    "secondJoinCounts": true,
+    "leaveCounts": true,
+    "leftOfFullscreen": true,
+    "greenDot": true
+  },
+  "info": {
+    "first": 1,
+    "text": "1명 접속 중",
+    "configured": true,
+    "plus": 2,
+    "back": 1,
+    "badge": {
+      "l": 1016,
+      "r": 1152,
+      "t": 18,
+      "b": 60
+    },
+    "full": {
+      "l": 1162,
+      "r": 1262,
+      "t": 18,
+      "b": 60
+    },
+    "dot": "rgb(52, 208, 88)"
+  },
+  "failed": []
+}

@@ -25,7 +25,9 @@ import {
   applyBattleResult,
   battleExpReward,
   discardPendingMove,
+  FREE_BATTLE_GROUPS,
   FREE_BATTLE_TIERS,
+  freeBattleUnlockedBy,
   grantBattleExp,
   learnPendingMove,
   mergeRewardRows,
@@ -188,6 +190,7 @@ import { installTouchSupport } from './ui/touchInput';
 import { installMobileFullscreen } from './ui/fullscreen';
 import { preloadImages, preloadWithin } from './ui/preload';
 import { registerAssetCache } from './app/serviceWorker';
+import { startPresence } from './app/presence';
 import { skyArtUrls } from './ui/skyArt';
 import { seasonMapUrl } from './ui/mapBackground';
 import { SelectScreen, type Pick, type TeamPick } from './ui/selectScreen';
@@ -234,6 +237,8 @@ async function main(): Promise<void> {
       : '저장된 게임 파일로 오프라인 실행 중입니다.',
   );
   const assetCacheReady = registerAssetCache();
+  // 지금 접속자 수 채널에 들어간다 (로그인 화면을 건너뛰는 접속도 세도록 시작할 때, 2026-10-28 src/app/presence.ts)
+  startPresence();
   // 웹: 목장 지도(지난번 계절)·스카이 UI 그림·목장 화면 코드를 로그인 화면 동안 미리 받는다 (2026-10-21, 사용자 지시)
   preloadImages([...skyArtUrls(), seasonMapUrl(lastSeason())]);
   void import('./ui/devHomeScreen');
@@ -2307,7 +2312,7 @@ async function main(): Promise<void> {
           rank: newRank,
           capacity: RANK_TABLE[newRank].ranchCapacity,
           levelCap: RANK_TABLE[newRank].levelCap,
-          unlockedGroup: newRank === '슈퍼' ? '중급' : newRank === '하이퍼' ? '고급' : null,
+          unlockedGroup: freeBattleUnlockedBy(newRank),
           portrait: trainerImage(career),
           champion: newRank === '챔피언',
         };
@@ -3187,7 +3192,7 @@ async function main(): Promise<void> {
             rank,
             capacity: info.ranchCapacity,
             levelCap: info.levelCap,
-            unlockedGroup: rank === '슈퍼' ? '중급' : rank === '하이퍼' ? '고급' : null,
+            unlockedGroup: freeBattleUnlockedBy(rank),
             portrait: trainerImage(next),
             champion: rank === '챔피언',
           },
@@ -3777,11 +3782,7 @@ async function main(): Promise<void> {
     const lobby = new BattleLobby({
       party: partyMons(current, rosterByKey),
       byKey: rosterByKey,
-      unlockedGroups: [
-        'beginner',
-        ...(battleGroupUnlocked(current, 'intermediate') ? (['intermediate'] as const) : []),
-        ...(battleGroupUnlocked(current, 'advanced') ? (['advanced'] as const) : []),
-      ],
+      unlockedGroups: FREE_BATTLE_GROUPS.map((group) => group.id).filter((group) => battleGroupUnlocked(current, group)),
       onChangeTactics: async (monId, tactics) => {
         await saveOwnedTactics(monId, tactics);
       },
@@ -5579,7 +5580,7 @@ async function main(): Promise<void> {
             rank,
             capacity: RANK_TABLE[rank].ranchCapacity,
             levelCap: RANK_TABLE[rank].levelCap,
-            unlockedGroup: null,
+            unlockedGroup: freeBattleUnlockedBy(rank),
             portrait: trainerImage(career),
             champion: rank === '챔피언',
           });

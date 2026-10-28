@@ -22,6 +22,7 @@ import { learnableMoveIds } from '../../app/story/storyData';
 import { DAYS_PER_SEASON, DAYS_PER_WEEK } from '../../app/gameTime';
 import { LEAGUE_FINAL_DAY } from '../../app/leagueFixtures';
 import { FURNITURE } from '../../app/furnitureCatalog';
+import { FREE_BATTLE_TIERS } from '../../app/freeBattle';
 
 /** 스토리 '배경 → assets 그림' 에서 바로 고를 수 있는 그림 (자료/ui/엔딩샷 → public/assets/ui/ending) */
 const SCENE_IMAGE_PRESETS: { path: string; ko: string }[] = [
@@ -426,9 +427,7 @@ export const TARGET_PRESETS: { label: string; selector: string }[] = [
   { label: '목장 · 폴리곤 말풍선', selector: '.home-ranch-bubbles [data-product="movemc"]' },
   { label: '배틀 팝업 · 프리배틀', selector: '.battle-hub-overlay [data-action="free"]' },
   { label: '배틀 팝업 · 타이틀매치', selector: '.battle-hub-overlay [data-action="title"]' },
-  ...['beginner', 'intermediate', 'advanced'].flatMap((group, g) =>
-    [1, 2, 3].map((stage) => ({ label: `프리배틀 · ${['초급', '중급', '고급'][g]} ${stage}단계`, selector: `[data-tier="${group}-${stage}"]` })),
-  ),
+  ...FREE_BATTLE_TIERS.map((tier) => ({ label: `프리배틀 · ${tier.ko}`, selector: `[data-tier="${tier.id}"]` })),
   { label: '프리배틀 · [출전]', selector: '.sky-scene-backdrop [data-action="start"]' },
   { label: '사파리 · 야생의 들판 [입장]', selector: '[data-map="map_01"] [data-action="enter"]' },
   { label: '사파리 · [퇴장]', selector: '[data-safari-exit]' },

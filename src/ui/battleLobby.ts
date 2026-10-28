@@ -6,7 +6,7 @@ import type { RosterEntry } from '../assets/roster';
 import { ASSET_BASE, portraitUrl } from '../assets/roster';
 import { ownedStats } from '../app/career';
 import { canParticipate, participationBlockReason } from '../app/fatigue';
-import { FREE_BATTLE_TIERS, type FreeBattleTier, type FreeBattleTierGroup } from '../app/freeBattle';
+import { FREE_BATTLE_GROUPS, FREE_BATTLE_TIERS, type FreeBattleTier, type FreeBattleTierGroup } from '../app/freeBattle';
 import type { Tactics } from '../game/tactics';
 import type { OwnedPokemon } from '../shared/types';
 import { el } from './dom';
@@ -151,15 +151,13 @@ export class BattleLobby {
     return body;
   }
 
-  /** 초급·중급·고급을 묶고, 각 묶음 안에 1~3단계를 나란히 (2026-10-22). */
+  /**
+   * 큰 난이도를 묶고, 각 묶음 안에 단계를 나란히 (2026-10-22). 2026-10-28: 마스터·브레이브·챔피언(6단계) 추가 —
+   * 잠긴 묶음엔 여는 등급을 적는다.
+   */
   private renderTiers(): HTMLElement {
     const wrap = el('div', 'sky-tier-groups');
-    const groups: Array<{ id: 'beginner' | 'intermediate' | 'advanced'; ko: string }> = [
-      { id: 'beginner', ko: '초급 배틀' },
-      { id: 'intermediate', ko: '중급 배틀' },
-      { id: 'advanced', ko: '고급 배틀' },
-    ];
-    for (const group of groups) {
+    for (const group of FREE_BATTLE_GROUPS) {
       const locked = this.options.unlockedGroups ? !this.options.unlockedGroups.includes(group.id) : false;
       const section = el('section', `sky-tier-group${locked ? ' is-locked' : ''}`);
       section.append(
@@ -167,7 +165,7 @@ export class BattleLobby {
           'h3',
           'sky-tier-group-title',
           // 예전(돈으로 해금하던 때)의 '(10,000G 해금)' 안내는 지웠다 (2026-10-26) — 지금은 승급하면 열린다
-          locked ? `${group.ko} · 잠김` : group.ko,
+          locked ? `${group.ko} · 잠김 (${group.rank} 트레이너부터)` : group.ko,
         ),
       );
       const row = el('div', 'sky-tier-stages');

@@ -189,7 +189,14 @@ export class LocalCareerStore implements CareerStore {
     const career = touchCareer(file.career);
     const db = await openDb(this.dbName);
     const tx = db.transaction(STORE, 'readwrite');
+    // 쓰기가 실제로 끝난 뒤 돌려준다 (불러오자마자 [게스트로 플레이]를 눌러도 새 세이브를 읽게, 2026-10-28)
+    const done = new Promise<void>((resolve, reject) => {
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error ?? new Error('세이브를 쓰지 못했습니다.'));
+      tx.onabort = () => reject(tx.error ?? new Error('세이브 쓰기가 취소되었습니다.'));
+    });
     await requestToPromise(tx.objectStore(STORE).put({ slot, career } satisfies StoredSave));
+    await done;
     return career;
   }
 }

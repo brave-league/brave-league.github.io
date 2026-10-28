@@ -9,7 +9,8 @@ export interface PromotionData {
   rank: string;
   capacity: number;
   levelCap: number;
-  unlockedGroup: '중급' | '고급' | null;
+  /** 새로 열린 프리배틀 ('중급'·'마스터' 등, src/app/freeBattle.ts freeBattleUnlockedBy) */
+  unlockedGroup: string | null;
   portrait: string | null;
   champion: boolean;
 }
@@ -75,6 +76,8 @@ export class PromotionPopup {
       body.append(
         el('p', 'promotion-popup-line', `• 포켓몬의 레벨 제한이 Lv.${this.data.levelCap}까지 상승했다!`),
         el('p', 'promotion-popup-line', `• 사파리존에 Lv.${RANK_TABLE[rankOf(this.data.rank)].safariMax}까지의 포켓몬이 등장한다!`),
+        // 챔피언 배틀 해금 (2026-10-28)
+        ...(this.data.unlockedGroup ? [el('p', 'promotion-popup-line', `• 프리배틀에서 ${this.data.unlockedGroup}배틀이 해금됐다!`)] : []),
         el('p', 'promotion-popup-special', '앞으로도 목표를 향해 달려나가자!'),
       );
     } else {
