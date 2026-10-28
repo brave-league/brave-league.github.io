@@ -48,6 +48,14 @@
   - 다시 돌린 검사: `league-match` 20·`hud-shortcuts` 14·`league-heal` 7 통과.
   - 캡처 `sponsor-contract.png`.
 
+## 2026-10-29 시험 이어하기 멈춤 (시험 배틀이 '끝냄'으로 저장된 세이브)
+
+- probe `probe/exam-resume.setup.js` — `story.active = { id: 'tutorial-exam', checkpoint: '시험', doneSteps: ['t1-010'] }` 게스트 세이브로 입장 → 대사 넘김 → VS 화면.
+  - 실행: `PBL_SHOW_LOGIN=1 npx electron scripts/shot-main.cjs 검증기록/probe/exam-resume.png 1280 760 검증기록/probe/exam-resume.setup.js 1500`
+  - 고치기 전(HEAD main.ts): 대사 뒤 `vs: false`·오류 없음 (제보와 같음). 고친 뒤: 시험이 처음부터 → `vs: true`·대여 카드 6장.
+- 실제 사이트(인앱 브라우저, 게스트 새 게임): VS 화면에서 새로고침 → 이어하기 → VS 화면 다시 뜸 (끝낸 스텝 없는 보통 경우는 원래도 정상).
+- 새 버전 알림: `npm run build` → `vite preview`(5181)로 연 뒤 같은 버전에선 안 뜸 → `dist/index.html` 의 메인 스크립트 이름을 바꿔 새 배포처럼 → 탭 복귀 사건에 0.1초 안에 문구 표시 · 2.7초 뒤 사라짐 · 다시 확인해도 중복 없음 · `vite:preloadError` 에 다시 뜸. 시험 뒤 `dist/index.html` 원래대로.
+
 ## 2026-10-28 스토리 이어하기 검은 화면 (체크포인트 없는 이벤트 스토리)
 
 - probe `probe/story-resume-veil.setup.js` — `story.active = { id: 'story-9-copy'(유리의 점검2), checkpoint: '' }` 인 게스트 세이브로 입장 → 첫 대사 때 막 여부 → 클릭으로 넘겨 VS 화면까지.

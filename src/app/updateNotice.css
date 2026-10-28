@@ -1,0 +1,27 @@
+/* 새 버전 알림 (src/app/updateNotice.ts, 2026-10-29): 위쪽 가운데 2초. 스토리 암전 막(1650)보다 위, 클릭은 통과 */
+.update-notice {
+  position: fixed;
+  top: 24px;
+  left: 50%;
+  z-index: 5000;
+  max-width: min(720px, calc(100vw - 32px));
+  padding: 14px 22px;
+  border: 2px solid #8fd0ff;
+  border-radius: 12px;
+  background: rgba(10, 16, 32, 0.94);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: 18px;
+  line-height: 1.5;
+  text-align: center;
+  word-break: keep-all;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -12px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.update-notice.is-on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}

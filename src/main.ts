@@ -191,6 +191,7 @@ import { installTouchSupport } from './ui/touchInput';
 import { installMobileFullscreen } from './ui/fullscreen';
 import { preloadImages, preloadWithin } from './ui/preload';
 import { registerAssetCache } from './app/serviceWorker';
+import { watchForUpdates } from './app/updateNotice';
 import { startPresence } from './app/presence';
 import { skyArtUrls } from './ui/skyArt';
 import { seasonMapUrl } from './ui/mapBackground';
@@ -238,6 +239,8 @@ async function main(): Promise<void> {
       : '저장된 게임 파일로 오프라인 실행 중입니다.',
   );
   const assetCacheReady = registerAssetCache();
+  // 게임을 켠 채 새 배포가 나가면 2초 안내 (2026-10-29, src/app/updateNotice.ts)
+  watchForUpdates();
   // 지금 접속자 수 채널에 들어간다 (로그인 화면을 건너뛰는 접속도 세도록 시작할 때, 2026-10-28 src/app/presence.ts)
   startPresence();
   // 웹: 목장 지도(지난번 계절)·스카이 UI 그림·목장 화면 코드를 로그인 화면 동안 미리 받는다 (2026-10-21, 사용자 지시)
@@ -4997,15 +5000,24 @@ async function main(): Promise<void> {
       }
       // 전투 튜토리얼(시험) 도중에 껐으면 시험을 처음부터 다시 한다 (2026-10-25 사용자 결정).
       // tutorialStarted 는 새로 시작한 세이브에만 있어서, 튜토리얼이 생기기 전의 옛 세이브는 끌려가지 않는다.
-      // 시험 스토리가 진행 중(story.active)이면 아래 이어하기가 그 체크포인트부터 다시 재생한다.
+      // 2026-10-29: 시험 스토리(tutorial-exam)가 진행 중으로 남아 있어도 체크포인트 이어하기 대신 처음부터 한다.
+      // 시험 배틀은 기다리지 않는 배틀(교체 실습)이라, 배틀이 '끝냄'으로 저장된 뒤 끊기면(예: VS 화면 도중 새 배포)
+      // 이어하기가 배틀을 건너뛰고 '교체 가능' 사건만 영영 기다리며 멈췄다. 대여는 세이브에 없으니 다시 해도 잃는 것이 없다.
+      // 다른 스토리(마을 등)가 진행 중이면 아래 이어하기가 그 체크포인트부터 다시 재생한다.
+      const examActive = save?.story?.active?.id === 'tutorial-exam';
       if (
         save &&
         hasChosenStarter(save) &&
         save.flags.tutorialStarted &&
         !save.flags.tutorialDone &&
-        !save.story?.active &&
+        (!save.story?.active || examActive) &&
         !save.story?.done?.['tutorial-exam']
       ) {
+        // 남은 진행 표시(끝낸 스텝 포함)를 지운다 — 시험 스토리는 새로 시작할 때 진행을 처음부터 다시 적는다
+        if (examActive) {
+          save = withUpdatedAt({ ...save, story: { ...save.story!, active: null } });
+          await store.save(save).catch(() => undefined);
+        }
         rosterByKey = new Map(roster.map((entry) => [entry.key, entry]));
         activeCareer = save;
         activeStore = store;

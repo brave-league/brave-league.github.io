@@ -1,0 +1,22 @@
+{
+  "timeline": [
+    {
+      "at": "dialog",
+      "veil": false,
+      "fade": false,
+      "dialog": "리그 지원자 하나, 시험을 시작합니다.",
+      "vs": false,
+      "cards": 0
+    },
+    {
+      "at": "after-clicks",
+      "top": "friendly-meta",
+      "veil": false,
+      "fade": false,
+      "dialog": "대여 포켓몬 여섯 마리를 드리겠습니다.출전할 세 마리를",
+      "vs": true,
+      "cards": 6
+    }
+  ],
+  "errors": []
+}
