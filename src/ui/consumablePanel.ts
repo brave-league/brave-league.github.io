@@ -1,10 +1,12 @@
 // 가방 소모품 사용 창 (2026-10-24): 튼튼밀크·푹신한털·기술머신·경험사탕(2026-10-26).
 // 대상 선택 → (기술머신이면) 기술 선택 → 4칸이면 교체 기술 선택.
+// 폼 체인지 도구(2026-10-28, 로토무 카탈로그·그라시데아꽃·운석·굴레의항아리·비추는거울·꿀): 쓸 수 있는 포켓몬 선택 → 바꿀 모습
+// → (로토무) 전용기 칸이 없으면 잊을 기술 선택. 도구는 남는다.
 // 2026-10-27 사용자 지시: 튼튼밀크·푹신한털·경험사탕은 목록 줄마다 [−] 개수 [+] · [사용] · [최대치까지 사용].
 //   쓴 뒤에도 창이 닫히지 않고 목록 스크롤도 그대로다 (결과는 아래 안내 줄에).
 import { itemIconEl } from '../assets/itemIcon';
 import { portraitUrl, type RosterEntry } from '../assets/roster';
-import { atExpCap, EXP_CANDY, isBottleCap, isExpCandy, tmMovesFor, type ConsumableId } from '../app/consumables';
+import { atExpCap, EXP_CANDY, FORM_TOOLS, formMovesFor, formToolGroup, isBottleCap, isExpCandy, isFormTool, tmMovesFor, type ConsumableId } from '../app/consumables';
 import { IV_MAX, ivChoices, ivOf, STAT_KO } from '../app/lab';
 import { STAT_KEYS, type StatKey } from '../game/build';
 import { FRIENDSHIP_ITEM } from '../app/friendship';
@@ -31,7 +33,7 @@ export interface ConsumablePanelOptions {
   onClose: () => void;
 }
 
-type Step = 'target' | 'move' | 'replace' | 'stat';
+type Step = 'target' | 'move' | 'replace' | 'stat' | 'form';
 
 export class ConsumablePanel {
   readonly root: HTMLElement;
@@ -75,7 +77,7 @@ export class ConsumablePanel {
     icon.append(itemIconEl(this.options.itemId));
     const heading = el('div', 'consumable-heading');
     heading.append(
-      el('p', 'consumable-kicker', '소모품'),
+      el('p', 'consumable-kicker', isFormTool(this.options.itemId) ? '폼 체인지 (써도 없어지지 않음)' : '소모품'),
       el('h2', 'consumable-title', this.itemName),
     );
     if (this.step === 'target') {
@@ -88,6 +90,8 @@ export class ConsumablePanel {
           `${this.target?.nickname || this.targetEntry()?.ko || '포켓몬'}에게 가르칠 기술을 고르세요.`,
         ),
       );
+    } else if (this.step === 'form') {
+      heading.append(el('p', 'consumable-lead', `${this.target?.nickname || this.targetEntry()?.ko || '포켓몬'}을(를) 어떤 모습으로 바꿀까요?`));
     } else if (this.step === 'stat') {
       heading.append(
         el('p', 'consumable-lead', `${this.target?.nickname || this.targetEntry()?.ko || '포켓몬'}의 개체값을 최대로 올릴 능력치를 고르세요.`),
@@ -107,18 +111,19 @@ export class ConsumablePanel {
     if (this.step === 'target') body.append(this.targetList());
     else if (this.step === 'move') body.append(this.moveList());
     else if (this.step === 'stat') body.append(this.statList());
+    else if (this.step === 'form') body.append(this.formList());
     else body.append(this.replaceList());
 
     const foot = el('footer', 'consumable-foot');
     // 안내 줄은 아래 고정칸에 (목록을 내려 둔 채로도 결과가 보이게 — 2026-10-27)
     if (this.notice) foot.append(el('p', `consumable-notice${this.noticeOk ? ' is-ok' : ''}`, this.notice));
     if (this.step !== 'target') {
-      const back = el('button', 'consumable-back', this.step === 'replace' ? '기술 다시 고르기' : '대상 다시 고르기');
+      const back = el('button', 'consumable-back', this.step === 'replace' ? (isFormTool(this.options.itemId) ? '모습 다시 고르기' : '기술 다시 고르기') : '대상 다시 고르기');
       back.type = 'button';
       back.disabled = this.busy;
       back.addEventListener('click', () => {
         if (this.step === 'replace') {
-          this.step = 'move';
+          this.step = isFormTool(this.options.itemId) ? 'form' : 'move';
           this.pendingMove = null;
         } else {
           this.step = 'target';
@@ -240,7 +245,7 @@ export class ConsumablePanel {
       return list;
     }
     // 기술머신·병뚜껑은 한 번에 하나씩 (줄을 눌러 고른다)
-    const multi = this.options.itemId !== 'movemc' && !isBottleCap(this.options.itemId);
+    const multi = this.options.itemId !== 'movemc' && !isFormTool(this.options.itemId) && !isBottleCap(this.options.itemId);
     if (multi) list.append(el('p', 'consumable-owned', `가진 개수 ${this.owned}개`));
     for (const mon of mons) {
       const entry = this.options.byKey.get(mon.speciesKey);
@@ -270,6 +275,12 @@ export class ConsumablePanel {
         const full = ivChoices(mon).length === 0;
         text.append(el('span', '', full ? `개체값 ${ivText} · 모두 최대` : `개체값 ${ivText}`));
         row.disabled = full;
+      } else if (isFormTool(this.options.itemId)) {
+        const itemId = this.options.itemId;
+        const group = formToolGroup(itemId, mon);
+        const who = FORM_TOOLS[itemId].map((row) => this.options.byKey.get(row.no)?.ko ?? row.no).join('·');
+        text.append(el('span', '', group ? `지금: ${group.forms.find((form) => form.key === mon.speciesKey)?.ko ?? entry.ko}` : `${who}만 쓸 수 있음`));
+        row.disabled = !group;
       } else if (isExpCandy(this.options.itemId)) {
         const capped = atExpCap(this.career, entry, mon);
         text.append(el('span', '', capped ? '레벨 제한에 닿음' : '경험치를 받을 수 있음'));
@@ -294,7 +305,7 @@ export class ConsumablePanel {
           void this.use(null);
           return;
         }
-        this.step = this.options.itemId === 'bottlecap' ? 'stat' : 'move';
+        this.step = this.options.itemId === 'bottlecap' ? 'stat' : isFormTool(this.options.itemId) ? 'form' : 'move';
         this.render();
       });
       list.append(row);
@@ -323,6 +334,50 @@ export class ConsumablePanel {
     return list;
   }
 
+  /** 폼 체인지 도구: 바꿀 모습 (지금 모습은 못 고른다). 전용기 칸이 없으면 잊을 기술을 고르러 간다 */
+  private formList(): HTMLElement {
+    const list = el('div', 'consumable-moves consumable-forms');
+    const mon = this.target;
+    const itemId = this.options.itemId;
+    const group = mon && isFormTool(itemId) ? formToolGroup(itemId, mon) : null;
+    if (!mon || !group || !isFormTool(itemId)) return list;
+    const hasSignature = group.forms.some((form) => form.move);
+    for (const form of group.forms) {
+      const entry = this.options.byKey.get(form.key);
+      if (!entry) continue;
+      const current = form.key === mon.speciesKey;
+      const button = el('button', `consumable-move consumable-form${current ? ' is-current' : ''}`);
+      button.type = 'button';
+      button.dataset.form = form.key;
+      button.disabled = current || this.busy;
+      const img = document.createElement('img');
+      img.className = 'consumable-form-face';
+      img.src = portraitUrl(entry, mon.shiny, mon.gender === 'female');
+      img.alt = '';
+      img.draggable = false;
+      const info = el('span', 'consumable-move-info');
+      const move = form.move ? DATA.moves[form.move] : null;
+      const types = entry.types.map((type) => DATA.types[type]?.ko ?? type).join('/');
+      const ability = entry.abilities[0] ? (DATA.abilities[entry.abilities[0].id]?.ko ?? entry.abilities[0].id) : '';
+      const extra = !hasSignature ? (ability ? ` · ${ability}` : '') : move ? ` · 전용기 ${move.ko}` : ' · 가전 전용기를 잊는다';
+      info.append(el('strong', '', form.ko), el('span', '', current ? `지금 모습 · ${types}` : `${types}${extra}`));
+      button.append(img, info);
+      button.addEventListener('click', () => {
+        const plan = formMovesFor(itemId, mon, form.key);
+        if (plan?.needsReplace) {
+          this.pendingMove = form.key;
+          this.step = 'replace';
+          this.notice = `${move?.ko ?? '전용기'}을(를) 배울 칸이 없습니다. 잊을 기술을 고르세요.`;
+          this.noticeOk = false;
+          this.render();
+          return;
+        }
+        void this.use(form.key);
+      });
+      list.append(button);
+    }
+    return list;
+  }
   private moveList(): HTMLElement {
     const list = el('div', 'consumable-moves');
     const entry = this.targetEntry();
@@ -399,7 +454,9 @@ export class ConsumablePanel {
       const name = before.nickname || this.targetEntry()?.ko || '포켓몬';
       const text = isExpCandy(itemId)
         ? candyMessage(this.itemName, EXP_CANDY[itemId], before, after)
-        : itemId === 'bottlecap' && moveId
+        : isFormTool(itemId) && moveId
+          ? formMessage(name, FORM_TOOLS[itemId].flatMap((row) => row.forms).find((form) => form.key === moveId)?.ko ?? '다른 모습', before, after)
+          : itemId === 'bottlecap' && moveId
           ? `은색병뚜껑을 사용해 ${name}의 ${STAT_KO[moveId as StatKey] ?? moveId} 개체값이 최대(V)가 됐습니다.`
           : itemId === 'goldbottlecap'
             ? `금색병뚜껑을 사용해 ${name}의 모든 개체값이 최대(V)가 됐습니다.`
@@ -418,6 +475,13 @@ export class ConsumablePanel {
   }
 }
 
+/** 폼 체인지 도구 결과 문구: 바뀐 모습과 배운·잊은 기술 */
+function formMessage(name: string, formKo: string, before: OwnedPokemon, after: OwnedPokemon | undefined): string {
+  const learned = (after?.moves ?? []).filter((id) => !before.moves.includes(id)).map((id) => DATA.moves[id]?.ko ?? id);
+  const forgot = before.moves.filter((id) => !(after?.moves ?? []).includes(id)).map((id) => DATA.moves[id]?.ko ?? id);
+  const parts = [learned.length ? `${learned.join('·')}을(를) 배웠다` : '', forgot.length ? `${forgot.join('·')}을(를) 잊었다` : ''].filter(Boolean);
+  return `${name}이(가) ${formKo}(으)로 바뀌었다!${parts.length ? ` (${parts.join(', ')})` : ''}`;
+}
 /** 경험사탕 결과 문구: 받은 경험치(제한에 닿으면 실제 오른 만큼)와 레벨 업 */
 function candyMessage(name: string, amount: number, before: OwnedPokemon, after: OwnedPokemon | undefined): string {
   const gained = after ? Math.max(0, after.exp - before.exp) : amount;

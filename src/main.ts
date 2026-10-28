@@ -5,7 +5,8 @@ import { preloadItemIcons } from './assets/itemIcon';
 import { preloadMegaFx } from './assets/megaFx';
 import { preloadSwapFx } from './assets/releaseFx';
 import { preloadRings } from './assets/ring';
-import { ASSET_BASE, loadMegaForms, loadRoster, portraitUrl, type RosterEntry } from './assets/roster';
+import { ASSET_BASE, loadFormChanges, loadMegaForms, loadRoster, portraitUrl, type RosterEntry } from './assets/roster';
+import { abilityForms, heldItemForm, setFormData } from './game/forms';
 import { loadHeadlessSpriteSet, loadSpriteSet } from './assets/spriteSet';
 import { preloadVfx } from './assets/vfx';
 import { createAuthService } from './app/auth';
@@ -49,7 +50,7 @@ import { TICK_MS, VIEW_H, VIEW_W } from './config';
 import { ABILITIES } from './game/abilities';
 import { ABILITY_TEXT } from './game/abilityText';
 import { ailmentFxSetting, ailmentFxSettings } from './game/ailmentFx';
-import { defaultBuild } from './game/build';
+import { baseStatsOf, defaultBuild } from './game/build';
 import { DATA, levelUpMovesAt, loadGameData } from './game/data';
 import { DAMAGE_DEFS, damageValue } from './game/damage';
 import {
@@ -142,7 +143,7 @@ import { ensureLeagueSeason, LEAGUE_FINAL_DAY, leagueRoundDays } from './app/lea
 import { rebuildLeagueStandings } from './app/leagueStandings';
 import { simulateCpuDay } from './app/leagueSim';
 import { migrateSeasonLength } from './app/seasonMigration';
-import { awardTrophy, backfillTrophies, buyDecor, buyFloorTiles, decorOf, eraseFloor, moveDecor, moveFloor, paintFloor, placeDecor, removeDecor } from './app/decor';
+import { awardTrophy, backfillTrophies, buyDecor, hasTrophy, buyFloorTiles, decorOf, eraseFloor, moveDecor, moveFloor, paintFloor, placeDecor, removeDecor } from './app/decor';
 import { declineLeague, leagueEntryDue, registerLeague, rosterDue, rosterIds } from './app/leagueEntry';
 import { leagueOfRank, playerLeague } from './app/standings';
 import {
@@ -2294,7 +2295,8 @@ async function main(): Promise<void> {
       },
     });
     // 리그 트로피 가구 (2026-10-27): 1·2위가 받는다. 브레이브는 1위만
-    const trophy = winnerId === 'player' || (runnerUpId === 'player' && league !== 'brave');
+    // 리그마다 한 번만 받는다 (2026-10-28 사용자) — 이미 받았으면 트로피도 '받았습니다' 안내도 없다
+    const trophy = (winnerId === 'player' || (runnerUpId === 'player' && league !== 'brave')) && !hasTrophy(career, league);
     if (trophy) career = awardTrophy(career, league);
     // 병뚜껑 (2026-10-28): 1·2위
     if (winnerId === 'player' || runnerUpId === 'player') {
@@ -5211,6 +5213,8 @@ async function main(): Promise<void> {
   devScreen.home?.setRoster(roster);
   // 메가스톤 -> 메가진화한 모습 (스톤 92개 중 이 게임에 그 모습이 있는 것만)
   const megaForms = await loadMegaForms();
+  // 폼 체인지 모습 (2026-10-28, src/game/forms.ts)
+  setFormData(await loadFormChanges());
   preloadVfx();
   // 발밑의 진영 링도 미리 받아 둔다 (배틀이 시작되자마자 보이도록).
   preloadRings();
@@ -5338,21 +5342,52 @@ async function main(): Promise<void> {
     return { entry: form.form, sprites };
   }
 
+  /**
+   * 지닌 도구로 정해지는 모습 (폼 체인지 2단계, 2026-10-28): 자시안 녹슨검 · 자마젠타 녹슨방패 · 기라티나 백금옥/큰백금옥 ·
+   * 디아루가 큰금강옥 · 펄기아 큰백옥 · 오거폰 가면 · 아르세우스·실버디 플레이트 · 게노세크트 카세트.
+   * 그 모습의 종족값·타입으로 나오고, 지금 특성을 그 모습이 가질 수 없으면(오리진 기라티나 → 부유, 가면 오거폰) 그 모습의 첫 특성을 쓴다.
+   */
+  function withHeldItemForm(pick: Pick): Pick {
+    const def = heldItemForm(pick.entry.key, pick.build.item);
+    if (!def) return pick;
+    const ability = def.form.abilities.some((entry) => entry.id === pick.build.ability)
+      ? pick.build.ability
+      : (def.form.abilities[0]?.id ?? pick.build.ability);
+    return { ...pick, entry: def.form, build: { ...pick.build, base: baseStatsOf(def.form), ability } };
+  }
+
+  /** 특성이 배틀 중에 바꿀 모습들의 그림을 미리 불러온다 (폼 체인지 1단계). 이로치·성별은 물려준다 */
+  async function formLooksOf(pick: Pick, headless = false): Promise<Record<string, MegaLook>> {
+    const looks: Record<string, MegaLook> = {};
+    for (const def of abilityForms(pick.entry.key, pick.build)) {
+      looks[def.id] = {
+        entry: def.form,
+        sprites: await (headless ? loadHeadlessSpriteSet : loadSpriteSet)(def.form, pick.shiny, pick.gender === 'female'),
+      };
+    }
+    return looks;
+  }
+
   /** 팀 전원의 스프라이트를 불러와 배틀에 넘길 꼴로 만든다. 포켓몬 하나만 넘기면 한 마리짜리 팀으로 친다. */
   async function loadTeam(side: Pick | TeamPick, headless = false): Promise<TeamSetup> {
     const team: TeamPick =
       'members' in side ? side : { members: [side], control: 'ai', autoSend: true, mega: 'auto' };
     const members = await Promise.all(
-      team.members.map(async (pick) => ({
-        ...pick,
-        // 암컷 그림이 따로 있는 포켓몬은 그 그림을 불러온다 (없으면 수컷과 같은 그림이 온다).
-        sprites: await (headless ? loadHeadlessSpriteSet : loadSpriteSet)(
-          pick.entry,
-          pick.shiny,
-          pick.gender === 'female',
-        ),
-        mega: await megaOf(pick, headless),
-      })),
+      team.members.map(async (raw) => {
+        // 지닌 도구로 정해지는 모습이면 처음부터 그 모습으로 나온다 (폼 체인지 2단계, 2026-10-28)
+        const pick = withHeldItemForm(raw);
+        return {
+          ...pick,
+          // 암컷 그림이 따로 있는 포켓몬은 그 그림을 불러온다 (없으면 수컷과 같은 그림이 온다).
+          sprites: await (headless ? loadHeadlessSpriteSet : loadSpriteSet)(
+            pick.entry,
+            pick.shiny,
+            pick.gender === 'female',
+          ),
+          mega: await megaOf(pick, headless),
+          forms: await formLooksOf(pick, headless),
+        };
+      }),
     );
     return { members, control: team.control, autoSend: team.autoSend, mega: team.mega, noSwitch: team.noSwitch };
   }

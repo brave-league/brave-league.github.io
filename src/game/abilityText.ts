@@ -134,7 +134,7 @@ export const ABILITY_TEXT: Record<string, () => string> = {
   sturdy: () =>
     '쓰러질 피해를 받으면 HP 와 상관없이 HP 1 로 버틴다. 배틀에 한 번뿐이다 (교체해도 되살아나지 않는다).',
   disguise: () => '처음 맞는 공격기 한 방을 막고, 대신 최대 HP 의 1/8 을 잃는다. 배틀에 한 번뿐이다 (교체해도 되살아나지 않는다).',
-  iceface: () => '처음 맞는 물리 기술 한 방을 막는다. 눈이 내리기 시작하면 다시 막을 수 있다.',
+  iceface: () => '처음 맞는 물리 기술 한 방을 막고 나이스페이스(방어·특방↓ 스피드↑)가 된다. 눈이 내리기 시작하면 다시 아이스페이스가 되어 막을 수 있다.',
   unaware: () => '피해를 주고받을 때 상대의 랭크 변화를 무시한다.',
   levitate: () => `${typeKo('Ground')} 기술을 받지 않는다. 떠 있어서 필드의 효과와 압정·독압정·끈적끈적네트도 받지 않는다.`,
   eelevate: () =>
@@ -305,6 +305,9 @@ export const ABILITY_TEXT: Record<string, () => string> = {
   // 날씨
   drizzle: startWeather('rain'),
   drought: startWeather('sun'),
+  // 원시회귀 (2026-10-28)
+  primordialsea: () => `${ENTRY} 아주 강한 비를 내린다. 이 포켓몬이 필드에 있는 동안 끝나지 않고 다른 날씨로 바뀌지 않으며, 불꽃 공격기가 통하지 않는다.`,
+  desolateland: () => `${ENTRY} 아주 강한 햇살을 내리쬔다. 이 포켓몬이 필드에 있는 동안 끝나지 않고 다른 날씨로 바뀌지 않으며, 물 공격기가 통하지 않는다.`,
   sandstream: startWeather('sand'),
   snowwarning: startWeather('snow'),
   orichalcumpulse: () => `${startWeather('sun')()} 쾌청일 때 공격이 1.33배가 된다.`,
@@ -356,7 +359,15 @@ export const ABILITY_TEXT: Record<string, () => string> = {
   pickup: () => `도구가 없을 때, 상대가 써서 없앤 도구를 ${TURN()}마다 주워 온다.`,
   magician: () => '도구가 없을 때 공격기를 맞히면 상대의 도구를 빼앗는다.',
   pickpocket: () => '도구가 없을 때 접촉하는 기술에 맞으면 때린 상대의 도구를 빼앗는다.',
-  multitype: () => `${ENTRY} 지닌 플레이트의 타입으로 바뀐다 (아르세우스만).`,
+  multitype: () => `${ENTRY} 지닌 플레이트의 타입으로 바뀐다 (아르세우스만). 모습도 그 타입으로 바뀌고 심판의뭉치가 그 타입이 된다.`,
+  // 폼 체인지 (2026-10-28, src/game/forms.ts)
+  rkssystem: () => '지닌 플레이트의 타입 모습으로 나오고 멀티어택이 그 타입이 된다 (실버디만, 이 게임은 메모리 대신 플레이트).',
+  stancechange: () => '공격기를 쓰면 블레이드폼(공격·특공↑ 방어·특방↓), 킹실드를 쓰면 실드폼이 된다. 교체해 나가면 실드폼.',
+  zenmode: () => 'HP 가 절반 이하가 되면 달마모드(불꽃·에스퍼, 특공·방어↑)가 되고, 회복하면 돌아온다.',
+  schooling: () => 'Lv.20 이상이고 HP 가 1/4 을 넘으면 군집의 모습(능력치 크게↑)이 된다. 1/4 이하면 단독의 모습.',
+  shieldsdown: () => 'HP 가 절반을 넘는 동안은 유성의 모습으로 상태이상에 걸리지 않고, 절반 이하가 되면 코어(공격·특공·스피드↑)가 된다.',
+  powerconstruct: () => 'HP 가 절반 이하가 되면 퍼펙트폼이 된다. 늘어난 최대 HP 만큼 HP 도 회복한다 (배틀 끝까지).',
+  zerotohero: () => '한 번 교체해 나갔다가 다시 나오면 마이티폼(능력치 크게↑)이 된다 (배틀 끝까지).',
 
   // 교체·팀
   shadowtag: trapper('같은 특성이 없는 상대가'),

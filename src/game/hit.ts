@@ -1,10 +1,11 @@
 // 공격기 한 번의 피해에 들어가는 값들을 한 곳에서 구한다.
 // 실제 판정(game.ts)과 AI 의 예상(ai.ts)이 같은 계산을 쓰도록 여기에 모았다.
 import { effectOf, itemEffectOf, type AbilityEffect, type HitCtx } from './abilities';
-import { TERRAIN_INFO, WEATHER_INFO, terrainNow, weatherNow } from './climate';
+import { TERRAIN_INFO, WEATHER_INFO, strongWeatherBlocks, terrainNow, weatherNow } from './climate';
 import { DATA, STRUGGLE_ID, movePower, typeMultiplier } from './data';
 import { FIELD, screenReduction } from './field';
 import { dealsFullDamage } from './fullDamage';
+import { itemMoveType } from './forms';
 import { flingPower } from './items';
 import { hasCat, type MoveDef } from './moveParser';
 import type { Pokemon } from './pokemon';
@@ -69,7 +70,8 @@ export function hitInfo(user: Pokemon, target: Pokemon, move: MoveDef, crit = fa
 
   const weather = weatherNow();
   const terrain = terrainNow();
-  let type = (!typeless && mine.moveType?.(move)) || move.type;
+  // 지닌 도구로 타입이 바뀌는 기술: 심판의뭉치·멀티어택(플레이트) · 테크노버스터(카세트) · 덩굴방망이(가면) (src/game/forms.ts)
+  let type = (!typeless && (itemMoveType(user.item, move) ?? mine.moveType?.(move))) || move.type;
   // 감전: 이번 턴에 쓰는 기술이 전기 타입이 된다.
   if (user.electrifyTicks > 0 && move.category !== 'Status') type = 'Electric';
   // 웨더볼·대지의파동: 날씨·필드가 있으면 그 타입이 되고 위력이 두 배다.
@@ -135,7 +137,9 @@ export function hitInfo(user: Pokemon, target: Pokemon, move: MoveDef, crit = fa
     (move.ohkoImmuneType !== null && target.types.includes(move.ohkoImmuneType)) ||
     (theirs.absorb?.type === type && !(bypassAirborne || (FIELD.gravity > 0 && type === 'Ground'))) ||
     (Boolean(theirs.immune?.(hit)) && !bypassAirborne) ||
-    powderBlocked(target, move);
+    powderBlocked(target, move) ||
+    // 끝의대지(쾌청)는 물, 시작의바다(비)는 불꽃 공격기를 막는다 (원시회귀, 2026-10-28)
+    (move.category !== 'Status' && strongWeatherBlocks(type));
 
   // 내던지기의 위력은 던지는 도구가, 무게 기술의 위력은 두 포켓몬의 몸무게가 정한다.
   const base = move.weightPower
@@ -252,7 +256,7 @@ export function traitCtx(user: Pokemon, target: Pokemon, move: MoveDef): HitCtx 
     target,
     move,
     index: 0,
-    type: mine.moveType?.(move) ?? move.type,
+    type: itemMoveType(user.item, move) ?? mine.moveType?.(move) ?? move.type,
     physical: move.category === 'Physical',
     contact: move.contact === 'contact' && !noContact(mine, move),
     eff: 1,

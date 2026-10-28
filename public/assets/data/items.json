@@ -3333,5 +3333,131 @@
     "desc": "A candy packed with energy. Gives 3000 Exp. Points to a Pokémon.",
     "champions": false,
     "sv": false
+  },
+  "dousedrive": {
+    "ko": "아쿠아카세트",
+    "name": "Douse Drive",
+    "kind": "held",
+    "koDesc": "게노세크트에게 지니게 하면 테크노버스터가 물타입이 되고 아쿠아카세트 모습이 된다.",
+    "desc": "Holder's Techno Blast is Water type.",
+    "champions": false,
+    "sv": true
+  },
+  "shockdrive": {
+    "ko": "번개카세트",
+    "name": "Shock Drive",
+    "kind": "held",
+    "koDesc": "게노세크트에게 지니게 하면 테크노버스터가 전기타입이 되고 번개카세트 모습이 된다.",
+    "desc": "Holder's Techno Blast is Electric type.",
+    "champions": false,
+    "sv": true
+  },
+  "burndrive": {
+    "ko": "블레이즈카세트",
+    "name": "Burn Drive",
+    "kind": "held",
+    "koDesc": "게노세크트에게 지니게 하면 테크노버스터가 불꽃타입이 되고 블레이즈카세트 모습이 된다.",
+    "desc": "Holder's Techno Blast is Fire type.",
+    "champions": false,
+    "sv": true
+  },
+  "chilldrive": {
+    "ko": "프리즈카세트",
+    "name": "Chill Drive",
+    "kind": "held",
+    "koDesc": "게노세크트에게 지니게 하면 테크노버스터가 얼음타입이 되고 프리즈카세트 모습이 된다.",
+    "desc": "Holder's Techno Blast is Ice type.",
+    "champions": false,
+    "sv": true
+  },
+  "rotomcatalog": {
+    "ko": "로토무 카탈로그",
+    "name": "Rotom Catalog",
+    "kind": "consumable",
+    "koDesc": "로토무에게 쓰면 히트·워시·프로스트·스핀·커트 로토무나 보통 로토무로 모습을 바꿀 수 있다. 써도 없어지지 않는다.",
+    "desc": "Changes Rotom's form. Not consumed.",
+    "champions": false,
+    "sv": true
+  },
+  "gracidea": {
+    "ko": "그라시데아꽃",
+    "name": "Gracidea",
+    "kind": "consumable",
+    "koDesc": "쉐이미에게 쓰면 랜드폼과 스카이폼을 오갈 수 있다. 써도 없어지지 않는다.",
+    "desc": "Changes Shaymin's form. Not consumed.",
+    "champions": false,
+    "sv": true
+  },
+  "meteorite": {
+    "ko": "운석",
+    "name": "Meteorite",
+    "kind": "consumable",
+    "koDesc": "테오키스에게 쓰면 노말·어택·디펜스·스피드폼으로 바꿀 수 있다. 써도 없어지지 않는다.",
+    "desc": "Changes Deoxys's form. Not consumed.",
+    "champions": false,
+    "sv": true
+  },
+  "prisonbottle": {
+    "ko": "굴레의항아리",
+    "name": "Prison Bottle",
+    "kind": "consumable",
+    "koDesc": "후파에게 쓰면 굴레에 빠진 후파와 굴레를 벗어난 후파를 오갈 수 있다. 써도 없어지지 않는다.",
+    "desc": "Changes Hoopa's form. Not consumed.",
+    "champions": false,
+    "sv": true
+  },
+  "revealglass": {
+    "ko": "비추는거울",
+    "name": "Reveal Glass",
+    "kind": "consumable",
+    "koDesc": "랜드로스·러브로스에게 쓰면 화신폼과 영물폼을 오갈 수 있다. 써도 없어지지 않는다.",
+    "desc": "Changes Landorus's and Enamorus's forms. Not consumed.",
+    "champions": false,
+    "sv": true
+  },
+  "oricorionectar": {
+    "ko": "꿀",
+    "name": "Nectar",
+    "kind": "consumable",
+    "koDesc": "춤추새에게 쓰면 이글이글·파칙파칙·훌라훌라스타일 중 하나로 바꿀 수 있다. 써도 없어지지 않는다.",
+    "desc": "Changes Oricorio's style. Not consumed.",
+    "champions": false,
+    "sv": true
+  },
+  "scrollofdarkness": {
+    "ko": "악의 족자",
+    "name": "Scroll of Darkness",
+    "kind": "held",
+    "koDesc": "치고마에게 지니게 하면 일격의 태세 우라오스로 진화한다.",
+    "desc": "Kubfu evolves into Single Strike Urshifu.",
+    "champions": false,
+    "sv": true
+  },
+  "scrollofwaters": {
+    "ko": "물의 족자",
+    "name": "Scroll of Waters",
+    "kind": "held",
+    "koDesc": "치고마에게 지니게 하면 연격의 태세 우라오스로 진화한다.",
+    "desc": "Kubfu evolves into Rapid Strike Urshifu.",
+    "champions": false,
+    "sv": true
+  },
+  "redorb": {
+    "ko": "주홍구슬",
+    "name": "Red Orb",
+    "kind": "held",
+    "koDesc": "그란돈에게 지니게 하면 배틀에서 원시회귀해 원시그란돈이 된다.",
+    "desc": "If held by a Groudon, this item triggers its Primal Reversion in battle.",
+    "champions": false,
+    "sv": true
+  },
+  "blueorb": {
+    "ko": "쪽빛구슬",
+    "name": "Blue Orb",
+    "kind": "held",
+    "koDesc": "가이오가에게 지니게 하면 배틀에서 원시회귀해 원시가이오가가 된다.",
+    "desc": "If held by a Kyogre, this item triggers its Primal Reversion in battle.",
+    "champions": false,
+    "sv": true
   }
 }

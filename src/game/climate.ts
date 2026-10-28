@@ -14,7 +14,21 @@ export const CLIMATE = {
   terrainTicks: 0,
   /** 에어록·날씨부정이 필드에 있어서 날씨의 효과가 꺼져 있는지 (날씨 자체는 남아 있다) */
   weatherOff: false,
+  /**
+   * 아주 강한 날씨 (원시회귀의 끝의대지·시작의바다, 2026-10-28): 그 특성의 포켓몬이 필드에 있는 동안 끝나지 않고
+   * 다른 날씨로 바뀌지 않으며, 쾌청이면 물 공격기·비면 불꽃 공격기가 통하지 않는다 (hit.ts)
+   */
+  strong: false,
 };
+
+/** 아주 강한 날씨를 부르는 특성 → 그 날씨 */
+export const STRONG_WEATHER: Record<string, Weather> = { desolateland: 'sun', primordialsea: 'rain' };
+
+/** 지금 아주 강한 날씨 때문에 이 타입의 공격기가 통하지 않는지 */
+export function strongWeatherBlocks(type: string): boolean {
+  const weather = weatherNow();
+  return CLIMATE.strong && ((weather === 'sun' && type === 'Water') || (weather === 'rain' && type === 'Fire'));
+}
 
 /** 지금 효과가 있는 날씨. 날씨가 없거나 에어록으로 꺼져 있으면 null */
 export function weatherNow(): Weather | null {
@@ -31,6 +45,7 @@ export function resetClimate(): void {
   CLIMATE.terrain = null;
   CLIMATE.terrainTicks = 0;
   CLIMATE.weatherOff = false;
+  CLIMATE.strong = false;
 }
 
 /** 날씨별 이름·색, 그리고 웨더볼·기분파가 바뀌는 타입 */

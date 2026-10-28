@@ -54,6 +54,7 @@ import {
 } from './effects';
 import {
   CLIMATE,
+  STRONG_WEATHER,
   SAND_IMMUNE_TYPES,
   TERRAIN_INFO,
   WEATHER_INFO,
@@ -71,6 +72,7 @@ import { isPermanentTicks } from './durations';
 import { duringText } from './durationText';
 import { critChance, hitInfo, ohkoAccuracy, traitBlocked, traitCtx } from './hit';
 import type { Gender } from './gender';
+import { STICKY_FORMS } from './forms';
 import { FLING_AILMENT, GEMS, ITEMS } from './items';
 import { hasCat, type Ailment, type Hazard, type MoveDef, type StageKey } from './moveParser';
 import { Pokemon, entryCostOf, noHazards, type Intent, type MegaLook, type SideHazards } from './pokemon';
@@ -96,6 +98,8 @@ export interface Fighter {
    * 어떤 스톤을 지녔는지(build.item)와 이 포켓몬이 맞는지는 팀을 만들 때(main.ts) 정한다.
    */
   mega: MegaLook | null;
+  /** 특성이 배틀 중에 바꿀 수 있는 모습들 (폼 체인지, 2026-10-28 src/game/forms.ts). 없으면 빈 값 */
+  forms?: Record<string, MegaLook>;
   /** 부상으로 인한 전투 시작 랭크 -2 (전투 중 유지) */
   injuryStages?: Partial<Record<import('./build').StatKey, number>>;
   /** 허리 부상: 전투 최대 HP 배율 */
@@ -382,6 +386,7 @@ export class Game implements Battle {
       fighter.gender,
     );
     pokemon.mega = fighter.mega;
+    pokemon.forms = fighter.forms ?? {};
     pokemon.injuryStages = fighter.injuryStages ?? {};
     pokemon.injuryHpScale = fighter.injuryHpScale ?? 1;
     pokemon.applyInjuryHp();
@@ -550,6 +555,13 @@ export class Game implements Battle {
     for (const fighter of order) {
       effectOf(fighter).onStart?.(fighter, this.foeOf(fighter), this);
     }
+  }
+
+  /** 폼 체인지 (2026-10-28, src/game/forms.ts): 모습을 갈아 끼우고 특성 이름이나 text 를 머리 위에 띄운다 */
+  setForm(who: Pokemon, id: string | null, text?: string): boolean {
+    if (!who.setForm(id)) return false;
+    this.announce(who, text);
+    return true;
   }
 
   announce(who: Pokemon, text?: string): void {
@@ -1325,6 +1337,8 @@ export class Game implements Battle {
       : null;
     // 재생력·자연회복: 교체해 나갈 때 (쓰러져 나갈 때는 아니다)
     if (out.alive) effectOf(out).onLeave?.(out, this);
+    // 폼 체인지한 모습은 교체해 나가면 원래대로 (마이티폼·퍼펙트폼·들킨 모습·나이스페이스는 그대로, src/game/forms.ts)
+    if (out.alive && out.form !== null && !STICKY_FORMS.has(out.form)) out.setForm(null);
     out.leaveField(this.tick);
     // 쓰러져서 나가는 것이 아니라 스스로·기술로 물러나는 것이면 볼로 빨려 들어가는 연출을 건다.
     // 이 연출(회수)이 다 끝난 뒤에야 들어오는 쪽이 나오므로, 그만큼 기다리게 한다 (순서대로 보이게).
@@ -1701,11 +1715,15 @@ export class Game implements Battle {
 
   /** 날씨를 바꾼다. 이미 그 날씨면 아무 일도 없고 false 를 돌려준다. (누가 바꿨는지는 아직 쓰지 않는다.) */
   setWeather(weather: Weather, by: Pokemon): boolean {
-    if (CLIMATE.weather === weather) return false;
+    // 끝의대지·시작의바다 (원시회귀): 아주 강한 날씨는 그 특성만 부를 수 있고, 다른 날씨로 덮어쓸 수 없다
+    const strong = Boolean(by.ability && STRONG_WEATHER[by.ability] === weather);
+    if (CLIMATE.strong && !strong) return false;
+    if (CLIMATE.weather === weather && (CLIMATE.strong || !strong)) return false;
     CLIMATE.weather = weather;
-    // 그 날씨의 바위를 든 포켓몬이 부르면 더 오래 간다.
+    CLIMATE.strong = strong;
+    // 그 날씨의 바위를 든 포켓몬이 부르면 더 오래 간다. 아주 강한 날씨는 그 포켓몬이 필드를 떠날 때까지 (stepClimate)
     const extended = effectOf(by).extendWeather === weather;
-    CLIMATE.weatherTicks = Math.round(STATS.weatherTicks * (extended ? STATS.climateExtend : 1));
+    CLIMATE.weatherTicks = strong ? Number.MAX_SAFE_INTEGER : Math.round(STATS.weatherTicks * (extended ? STATS.climateExtend : 1));
     this.notice(WEATHER_TEXT[weather][0], WEATHER_INFO[weather].color);
     this.notifyClimate();
     return true;
@@ -1748,6 +1766,11 @@ export class Game implements Battle {
     if (off !== CLIMATE.weatherOff) {
       CLIMATE.weatherOff = off;
       this.notifyClimate();
+    }
+    // 아주 강한 날씨는 그 특성의 포켓몬이 필드에 없으면(교체·기절) 바로 끝난다
+    if (CLIMATE.strong && !this.fighters.some((f) => f.alive && f.ability !== null && STRONG_WEATHER[f.ability] === CLIMATE.weather)) {
+      CLIMATE.strong = false;
+      CLIMATE.weatherTicks = 1;
     }
     const weather = CLIMATE.weather;
     if (weather && --CLIMATE.weatherTicks <= 0) {
@@ -2152,6 +2175,10 @@ export class Game implements Battle {
       return;
     }
     if (index === 0) effectOf(user).onUse?.(user, move, this);
+    // 메로엣타가 옛노래를 부르면 보이스폼 ↔ 스텝폼 (폼 체인지, 2026-10-28)
+    if (index === 0 && move.id === 'relicsong' && (user.form !== null || user.forms.meloettapirouette)) {
+      this.setForm(user, user.form === null ? 'meloettapirouette' : null, user.form === null ? '스텝폼' : '보이스폼');
+    }
 
     // 잠꼬대: 잠들어 있으면 아무 기술이나 하나 골라 그 효과를 그대로 낸다 (그 기술의 PP 는 쓰지 않는다).
     if (move.sleepTalk) {

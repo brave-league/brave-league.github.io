@@ -273,11 +273,27 @@ export function addDecorOwned(career: CareerSaveV1, key: string, count = 1): Car
 }
 
 /** 리그 트로피를 보관함에 (1·2위, 브레이브는 1위만 — 부르는 쪽이 정한다) */
-export function awardTrophy(career: CareerSaveV1, league: LeagueId): CareerSaveV1 {
+/** 리그마다 트로피를 이미 받았는지 남기는 플래그 (팔거나 치워도 다시 주지 않게) */
+const trophyFlag = (league: LeagueId): string => `trophyGot:${league}`;
+
+/**
+ * 이 리그 트로피를 이미 받았는지 (2026-10-28 사용자: 트로피는 한 번 받으면 다시 받지 않는다).
+ * 플래그가 생기기 전 세이브는 보관함·목장에 있는지로 본다.
+ */
+export function hasTrophy(career: CareerSaveV1, league: LeagueId): boolean {
+  if (career.flags[trophyFlag(league)]) return true;
   const state = decorOf(career);
   const id = TROPHY_ID[league];
-  state.owned[id] = (state.owned[id] ?? 0) + 1;
-  return withDecor(career, state);
+  return (state.owned[id] ?? 0) + state.placed.filter((entry) => entry.item === id).length > 0;
+}
+
+/** 리그 트로피를 준다 — 리그마다 한 번만. 이미 받았으면 그대로 돌려준다 (main.ts 는 hasTrophy 로 '받았습니다' 안내도 건너뛴다) */
+export function awardTrophy(career: CareerSaveV1, league: LeagueId): CareerSaveV1 {
+  if (hasTrophy(career, league)) return career;
+  const state = decorOf(career);
+  const id = TROPHY_ID[league];
+  state.owned[id] = 1;
+  return withDecor({ ...career, flags: { ...career.flags, [trophyFlag(league)]: true } }, state);
 }
 
 const TROPHY_BACKFILL_FLAG = 'trophyBackfill:v1';
@@ -305,7 +321,9 @@ export function backfillTrophies(career: CareerSaveV1, rank: string): { career: 
     state.owned[id] = 1;
     added.push(league);
   }
-  const flagged = { ...career, flags: { ...career.flags, [TROPHY_BACKFILL_FLAG]: true } };
+  // 등급으로 이미 이긴 리그는 받은 것으로 적는다 (나중에 팔아도 다시 받지 않게, 2026-10-28)
+  const got = Object.fromEntries((RANK_LEAGUES[rank] ?? []).map((league) => [trophyFlag(league), true]));
+  const flagged = { ...career, flags: { ...career.flags, ...got, [TROPHY_BACKFILL_FLAG]: true } };
   return { career: added.length > 0 ? withDecor(flagged, state) : withUpdatedAt(flagged), added };
 }
 

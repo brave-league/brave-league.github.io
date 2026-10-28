@@ -57,6 +57,11 @@ export interface Battle {
   hurt(who: Pokemon, amount: number): void;
   heal(who: Pokemon, amount: number): void;
   setAbility(who: Pokemon, id: string): void;
+  /**
+   * 폼 체인지 (2026-10-28): who 의 모습을 id 의 모습(null = 원래 모습)으로 갈아 끼우고 머리 위에 알린다.
+   * 그 모습의 그림이 없거나(미리 불러 두지 않음) 이미 그 모습이면 false.
+   */
+  setForm(who: Pokemon, id: string | null, text?: string): boolean;
   /** 날씨를 바꾼다. 이미 그 날씨면 아무 일도 없고 false 를 돌려준다. */
   setWeather(weather: Weather, by: Pokemon): boolean;
   /** 필드를 깐다. 이미 그 필드면 아무 일도 없고 false 를 돌려준다. */
@@ -626,6 +631,8 @@ export const ABILITIES: Record<string, AbilityEffect> = {
       if (hit.target.abilityState.broken) return false;
       hit.target.abilityState.broken = 1;
       battle.announce(hit.target);
+      // 들킨 모습으로 (폼 체인지, 2026-10-28 — 그림이 없으면 그대로)
+      hit.target.setForm('mimikyubusted');
       battle.hurt(hit.target, fraction(hit.target, 1 / 8));
       return true;
     },
@@ -635,11 +642,15 @@ export const ABILITIES: Record<string, AbilityEffect> = {
       if (!hit.physical || hit.target.abilityState.broken) return false;
       hit.target.abilityState.broken = 1;
       battle.announce(hit.target);
+      // 나이스페이스로 (방어·특방이 내려가고 스피드가 오른다, 폼 체인지 2026-10-28)
+      hit.target.setForm('eiscuenoice');
       return true;
     },
     // 눈이 내리기 시작하면 얼음이 되살아난다.
     onClimate: (self) => {
-      if (weatherNow() === 'snow') self.abilityState.broken = 0;
+      if (weatherNow() !== 'snow') return;
+      self.abilityState.broken = 0;
+      self.setForm(null);
     },
   },
   unaware: { ignoreStages: true },
@@ -975,6 +986,9 @@ export const ABILITIES: Record<string, AbilityEffect> = {
   // ---- 날씨 ----
   drizzle: startWeather('rain'),
   drought: startWeather('sun'),
+  // 원시회귀 (2026-10-28): 아주 강한 비·쾌청 (지속·덮어쓰기 막기·물/불꽃 무효는 game.ts setWeather·stepClimate · hit.ts)
+  primordialsea: startWeather('rain'),
+  desolateland: startWeather('sun'),
   sandstream: startWeather('sand'),
   snowwarning: startWeather('snow'),
   orichalcumpulse: {
@@ -994,6 +1008,10 @@ export const ABILITIES: Record<string, AbilityEffect> = {
   slushrush: weatherSpeed('snow'),
   flowergift: {
     stat: (_self, key) => ((key === 'atk' || key === 'spd') && weatherNow() === 'sun' ? 1.5 : 1),
+    // 쾌청이면 포지폼, 아니면 원래 모습 (폼 체인지 그림, 2026-10-28)
+    onClimate: (self) => {
+      self.setForm(weatherNow() === 'sun' ? 'cherrimsunshine' : null);
+    },
   },
   solarpower: {
     stat: (_self, key) => (key === 'spa' && weatherNow() === 'sun' ? 1.5 : 1),
@@ -1024,6 +1042,12 @@ export const ABILITIES: Record<string, AbilityEffect> = {
   forecast: {
     onClimate: (self, battle) => {
       const weather = weatherNow();
+      // 태양·빗방울·설운의 모습 (폼 체인지, 2026-10-28). 모습의 타입이 곧 날씨 타입이다
+      const form = weather === 'sun' ? 'castformsunny' : weather === 'rain' ? 'castformrainy' : weather === 'snow' ? 'castformsnowy' : null;
+      if (form === null ? self.form !== null : self.forms[form]) {
+        if (self.setForm(form)) battle.announce(self);
+        return;
+      }
       const type = weather && weather !== 'sand' ? WEATHER_INFO[weather].type : null;
       const next = type ? [type] : self.baseTypes;
       if (next.join() === self.types.join()) return;
@@ -1136,6 +1160,58 @@ export const ABILITIES: Record<string, AbilityEffect> = {
       }
     },
   },
+  // 실버디 AR시스템: 메모리 대신 플레이트를 지니면 그 타입 모습으로 나온다 (사용자 결정, 모습은 main.ts withHeldItemForm,
+  // 멀티어택 타입은 forms.ts itemMoveType). 등장할 때 알리기만 한다
+  rkssystem: {
+    onStart: (self, _foe, battle) => {
+      if (self.item && PLATE_TYPES[self.item] && (self.entry.dataId ?? '').startsWith('silvally')) battle.announce(self);
+    },
+  },
+  // ---- 폼 체인지 (2026-10-28 사용자, 1단계): 모습은 미리 불러 둔 Pokemon.forms 에서 갈아 끼운다 (src/game/forms.ts) ----
+  // 킬가르도 배틀스위치: 공격기를 쓰면 블레이드폼, 킹실드를 쓰면 실드폼. 교체해 나가면 실드폼으로 돌아간다 (game.ts place)
+  stancechange: {
+    onUse: (self, move, battle) => {
+      if (move.id === 'kingsshield') battle.setForm(self, null, '실드폼');
+      else if (move.category !== 'Status') battle.setForm(self, 'aegislashblade', '블레이드폼');
+    },
+  },
+  // 불비달마 달마모드: HP 가 절반 이하면 달마모드, 넘으면 원래 모습 (가라르는 그림이 없어 바뀌지 않는다)
+  zenmode: {
+    onTick: (self, _foe, battle) => {
+      battle.setForm(self, self.hp <= self.maxHp / 2 ? 'darmanitanzen' : null, self.hp <= self.maxHp / 2 ? '달마모드' : '노말모드');
+    },
+  },
+  // 약어리 어군: Lv.20 이상이고 HP 가 1/4 를 넘으면 군집의 모습, 그 밖에는 단독의 모습
+  schooling: {
+    onTick: (self, _foe, battle) => {
+      const school = self.level >= 20 && self.hp > self.maxHp / 4;
+      battle.setForm(self, school ? 'wishiwashischool' : null, school ? '군집의 모습' : '단독의 모습');
+    },
+  },
+  // 메테노 리밋실드: HP 가 절반을 넘으면 유성의 모습(상태이상에 걸리지 않음), 절반 이하면 코어 (색은 개체마다)
+  shieldsdown: {
+    onTick: (self, _foe, battle) => {
+      const core = Object.keys(self.forms).find((id) => id.startsWith('minior'));
+      if (!core) return;
+      battle.setForm(self, self.hp <= self.maxHp / 2 ? core : null, self.hp <= self.maxHp / 2 ? '코어' : '유성의 모습');
+    },
+    ailmentImmune: (self) => self.form === null && self.entry.no === '0774',
+  },
+  // 지가르데 스웜체인지: HP 가 절반 이하가 되면 퍼펙트폼 (최대 HP 가 는 만큼 HP 도 는다, 배틀 끝까지)
+  powerconstruct: {
+    onTick: (self, _foe, battle) => {
+      if (self.form === null && self.hp > 0 && self.hp <= self.maxHp / 2) battle.setForm(self, 'zygardecomplete', '퍼펙트폼');
+    },
+  },
+  // 돌핀맨 마이티체인지: 한 번 교체해 나갔다가 다시 나오면 마이티폼 (배틀 끝까지)
+  zerotohero: {
+    onLeave: (self) => {
+      if (self.form === null) self.abilityState.hero = 1;
+    },
+    onStart: (self, _foe, battle) => {
+      if (self.abilityState.hero) battle.setForm(self, 'palafinhero', '마이티폼');
+    },
+  },
   multitype: {
     onStart: (self, _foe, battle) => {
       const type = self.item ? PLATE_TYPES[self.item] : undefined;
@@ -1201,16 +1277,14 @@ export const ABILITIES: Record<string, AbilityEffect> = {
 // ---- 구현하지 않은 특성과 그 이유 ----
 
 const REASONS: Record<string, string[]> = {
-  '메모리 도구 데이터가 없음': ['rkssystem'],
   '더블배틀이 없음': [
     'aromaveil', 'battery', 'commander', 'curiousmedicine', 'friendguard', 'healer', 'hospitality',
     'minus', 'plus', 'powerofalchemy', 'propellertail', 'receiver', 'stalwart', 'symbiosis', 'telepathy',
   ],
 
-  '폼체인지·변신이 없음': [
-    'hungerswitch', 'schooling', 'shieldsdown', 'stancechange', 'zenmode', 'terashift',
-    'zerotohero',
-  ],
+  // 2026-10-28 폼 체인지: 배틀스위치·달마모드·어군·리밋실드·마이티체인지·스웜체인지·AR시스템은 구현했다
+  '배고픈 모양 그림에 공격 모션이 없음': ['hungerswitch'],
+  '테라스탈이 없음': ['terashift'],
   '이 게임에 해당하는 요소가 없음': [
     'ballfetch', 'honeygather', 'runaway', 'anticipation', 'forewarn',
     'perishbody', 'cutecharm', 'rivalry', 'gulpmissile', 'toxicdebris', 'electromorphosis',

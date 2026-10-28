@@ -48,6 +48,27 @@
   - 다시 돌린 검사: `league-match` 20·`hud-shortcuts` 14·`league-heal` 7 통과.
   - 캡처 `sponsor-contract.png`.
 
+## 2026-10-28 폼 체인지 3단계 · 치고마 족자 · 원시회귀
+
+- `probe/form-change-3` 21 — 로스터 10모습 · 그라시데아꽃 쉐이미 스카이(특성 하늘의은총, 기술 그대로) ↔ 랜드 · 운석 테오키스 어택·디펜스·스피드·노말 · 굴레의항아리 후파(에스퍼/악) · 비추는거울 랜드로스(모래의힘 → 위협)·러브로스(심술꾸러기(H) → 노가드코트) · 꿀 춤추새 파칙파칙(전기)·훌라훌라(에스퍼) · 다른 종엔 못 씀 · 도구 그대로 1개 · 치고마 물의 족자 → 0892-0001, 악의 족자 → 0892, 없으면 진화 없음 · 도구 9개 데이터·5,000G · 상점 진화 탭(도구 6 + 족자), 구슬은 배틀 탭 · 주홍구슬 그란돈 → 원시(땅/불꽃, 끝의대지) 아주 강한 쾌청, 가이오가가 비를 불러도 안 바뀜, 파도타기 무효, 그란돈이 나가면 날씨 끝 · 쪽빛구슬 가이오가 → 원시(시작의바다) 아주 강한 비, 화염방사 무효 · 꿀 사용 창 춤추새만, 3스타일(지금 모습 막힘). 캡처 = 꿀 사용 창(뒤는 원시가이오가 배틀, '비 영구').
+  - `PBL_SHOW_LOGIN=1 npx electron scripts/shot-main.cjs 검증기록/probe/form-change-3.png 1280 720 검증기록/probe/form-change-3.setup.js 300`
+- 회귀: `form-change` 25 · `rotom-catalog` 14 · `npm run build`.
+- `probe/form-item-icons` 1 — 폼 체인지 도구 아이콘 14개(카세트 4·카탈로그·그라시데아꽃·운석·굴레의항아리·비추는거울·꿀·족자 2·구슬 2)가 itemIconEl 로 40px 로 읽힘. 캡처 = 아이콘 판.
+  - `npx electron scripts/shot-main.cjs 검증기록/probe/form-item-icons.png 1280 720 검증기록/probe/form-item-icons.setup.js 300`
+
+## 2026-10-28 폼 체인지 1·2단계 · 로토무 카탈로그
+
+- `probe/form-change` 25 — 실제 배틀(`pbl.startBattle` → `loadTeam`)로 팀을 만들고 특성 훅·`resolveStrike`·`switchOut` 을 직접: 자시안 녹슨검(공 150)·자마젠타 녹슨방패(방 140)·기라티나 큰백금옥(오리진·부유)·디아루가 큰금강옥·펄기아 큰백옥·오거폰 화덕의가면(풀/불꽃, 덩굴방망이 불꽃)·아르세우스 불구슬(불꽃, 심판의뭉치 불꽃)·실버디 물방울플레이트(물, 멀티어택 물)·게노세크트 아쿠아카세트(테크노버스터 물)·도구 없는 기라티나는 그대로 · 킬가르도 섀도우크로 → 블레이드(공↑방↓) · 킹실드 → 실드 · 교체해 나가면 실드 · 불비달마 HP 40% 달마모드(불꽃/에스퍼) → 회복하면 원래 · 메로엣타 옛노래 스텝(노말/격투) ↔ 보이스 · 지가르데 45% → 퍼펙트폼(최대 HP 183 → 291, 그만큼 HP 증가) · 로스터 지가르데 특성에 스웜체인지 · 약어리 Lv30 군집 → HP 20% 단독 · 메테노 유성 화상 면역 → 40% 코어(개체마다 한 색) · 돌핀맨 나갔다 들어오면 마이티 · 따라큐 들킨 모습 · 빙큐보 나이스페이스(스피드↑) · 쾌청 캐스퐁 태양의 모습(불꽃)·체리꼬 포지폼 · 가라르 불비달마·모르페코는 폼 없음. 캡처 = 블레이드폼 킬가르도 vs 오리진폼 기라티나.
+  - `npx electron scripts/shot-main.cjs 검증기록/probe/form-change.png 1280 720 검증기록/probe/form-change.setup.js 500`
+- `probe/rotom-catalog` 14 — 로스터 5모습·타입 · 4칸(전용기 없음) → 히트는 잊을 기술 필요, 4번째 칸에 오버히트 · 카탈로그 그대로 1개 · 히트→워시 같은 칸에 하이드로펌프 · 보통으로 하이드로펌프 잊음 · 3칸이면 빈 칸에 리프스톰 · 같은 모습·로토무 아닌 포켓몬은 못 씀 · 도구 5개 데이터/5,000G/레어/40px 아이콘 · 가방 사용 창: 로토무만 고를 수 있고 모습 6줄(지금 모습 막힘). 캡처 = 모습 고르기 창.
+  - `npx electron scripts/shot-main.cjs 검증기록/probe/rotom-catalog.png 1280 720 검증기록/probe/rotom-catalog.setup.js 300`
+- 회귀: `explosion` 10 · `mega-ampharos` 9 · `mega-friendship` 7(PBL_SHOW_LOGIN=1) 통과, `npm run build` 통과.
+
+## 2026-10-28 리그 트로피는 리그마다 한 번만
+
+- `probe/trophy-once` 7 — `awardTrophy`·`hasTrophy`·`backfillTrophies` 직접: 처음 보관함 1개 + `trophyGot:brave` · 두 번째도 1개 · 목장에 놓아(보관함 0·놓인 1) 둬도 그대로 · 보관함·목장에서 없어져도 표시로 안 줌 · 표시 없는 옛 세이브도 보관함에 있으면 안 줌 · 마스터 트로피는 따로 1개 · 챔피언 세이브 보충이 다섯 리그 모두 받은 표시.
+  - `npx electron scripts/shot-main.cjs 검증기록/probe/trophy-once.png 1280 720 검증기록/probe/trophy-once.setup.js 100`
+
 ## 2026-10-28 로그인 화면 접속자 수 · 게스트 세이브 내보내기/불러오기
 
 - `probe/login-online` 5 — 실제 Supabase(.env.local)로: 표시 '1명 접속 중' → 같은 채널에 두 번째 클라이언트(키 probe-second)를 붙이면 2명 → 떼면 1명 · [전체화면] 바로 왼쪽(10px)·같은 높이 · 초록 원 rgb(52,208,88). 캡처 = 로그인 화면 오른쪽 위.

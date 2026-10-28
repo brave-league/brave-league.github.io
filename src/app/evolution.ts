@@ -57,6 +57,9 @@ const ITEM_EVOLUTIONS: Record<string, Record<string, string>> = {
   tartapple: { applin: 'flapple' },
   syrupyapple: { applin: 'dipplin' },
   crackedpot: { sinistea: 'polteageist' },
+  // 치고마 족자 (2026-10-28 사용자, 폼 체인지): 악의 족자 → 일격의 태세 · 물의 족자 → 연격의 태세 우라오스
+  scrollofdarkness: { kubfu: 'urshifu' },
+  scrollofwaters: { kubfu: 'urshifurapidstrike' },
   chippedpot: { sinistea: 'polteageist' },
   unremarkableteacup: { poltchageist: 'sinistcha' },
   masterpieceteacup: { poltchageist: 'sinistcha' },

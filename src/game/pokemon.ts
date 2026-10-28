@@ -750,6 +750,63 @@ export class Pokemon {
   }
 
   /**
+   * 폼 체인지로 바뀔 수 있는 모습들 (폼 id → 모습). 특성이 배틀 중에 바꾸는 것만 담는다 — 지닌 도구로 정해지는
+   * 모습(오리진폼·플레이트 등)은 팀을 만들 때 처음부터 그 모습으로 나온다 (main.ts). Game 이 팀을 만들 때 채운다 (2026-10-28).
+   */
+  forms: Record<string, MegaLook> = {};
+  /** 지금 폼 체인지한 모습의 id (원래 모습이면 null) */
+  form: string | null = null;
+  /** 폼 체인지하기 전의 모습 (원래 모습으로 돌아갈 때 쓴다) */
+  private formBase: {
+    entry: RosterEntry;
+    sprites: SpriteSet;
+    types: readonly string[];
+    stats: StatBlock;
+    maxHp: number;
+  } | null = null;
+
+  /**
+   * 폼 체인지 (2026-10-28): 모습·타입·종족값을 id 의 모습으로(null 이면 원래 모습으로) 갈아 끼운다.
+   * 메가진화와 같이 레벨·성격·노력치·랭크·상태이상·기술·PP·쿨타임·지닌 도구·**특성**은 그대로다(바꾸는 특성이 그대로 남아야 되돌린다).
+   * 최대 HP 가 늘면 그만큼 지금 HP 도 는다(스웜체인지), 줄면 넘치는 만큼만 깎는다.
+   * 메가진화했거나 변신 중이면 바꾸지 않는다. 일루전 중이면 그림은 흉내 내는 모습 그대로 둔다.
+   * @returns 실제로 바뀌었으면 true
+   */
+  setForm(id: string | null): boolean {
+    if (this.megaed || this.transformSnapshot || id === this.form) return false;
+    const look = id === null ? this.formBase : this.forms[id];
+    if (!look) return false;
+    if (!this.formBase) {
+      this.formBase = { entry: this.entry, sprites: this.ownSprites, types: this.baseTypes, stats: this.stats, maxHp: this.maxHp };
+    }
+    const before = this.maxHp;
+    this.entry = look.entry;
+    this.ownSprites = look.sprites;
+    if (!this.disguise) this.sprites = look.sprites;
+    if (id === null) {
+      this.types = this.formBase.types;
+      this.baseTypes = this.formBase.types;
+      this.stats = this.formBase.stats;
+    } else {
+      this.types = look.entry.types;
+      this.baseTypes = look.entry.types;
+      this.stats = calcStats(look.entry, { ...this.build, base: baseStatsOf(look.entry) });
+    }
+    this.maxHp = this.stats.hp;
+    this.applyInjuryHp();
+    const gain = this.maxHp - before;
+    this.hp = Math.max(0, Math.min(this.maxHp, this.hp + Math.max(0, gain)));
+    this.form = id;
+    // 재생 중이던 모션을 새 모습의 같은 모션으로 이어서 갈아 끼운다 (메가진화와 같다)
+    const tick = this.animTick;
+    this.anim = this.sprites.anims[this.animName] ?? this.sprites.anims.Idle;
+    this.setAnimTick(tick);
+    this.headOffset = Math.max(60, (this.sprites.anims.Idle.meta.frameHeight * SPRITE_SCALE * this.sprites.anims.Idle.meta.scale) / 2 + 6);
+    if (id === null) this.formBase = null;
+    return true;
+  }
+
+  /**
    * 메가진화한 채로 쓰러졌을 때 원래 모습으로 돌아간다. 기절 모션은 원래 모습의 것으로 재생된다.
    * 되살아나도 메가진화한 모습으로 돌아오지는 않는다 (한 배틀에 한 번뿐인 메가진화라서다).
    */

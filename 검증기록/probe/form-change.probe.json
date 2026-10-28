@@ -1,0 +1,305 @@
+{
+  "checks": {
+    "zacianCrowned": true,
+    "zamazentaCrowned": true,
+    "giratinaOrigin": true,
+    "arceusFire": true,
+    "silvallyWater": true,
+    "genesectDouse": true,
+    "dialgaPalkiaOrigin": true,
+    "ogerponHearthflame": true,
+    "noItemNoForm": true,
+    "stanceBlade": true,
+    "stanceShield": true,
+    "stanceRevertsOnLeave": true,
+    "zenMode": true,
+    "meloettaRelicSong": true,
+    "powerConstruct": true,
+    "zygardeAbilityInRoster": true,
+    "schooling": true,
+    "shieldsDown": true,
+    "zeroToHero": true,
+    "disguiseBusted": true,
+    "iceFaceNoice": true,
+    "castformSunny": true,
+    "cherrimSunshine": true,
+    "galarZenSkipped": true,
+    "morpekoSkipped": true
+  },
+  "info": {
+    "items": [
+      {
+        "key": "0888-0001",
+        "ko": "자시안(검왕)",
+        "form": null,
+        "types": [
+          "Fairy",
+          "Steel"
+        ],
+        "atk": 170,
+        "def": 135,
+        "spe": 168,
+        "hp": "167/167",
+        "ability": "intrepidsword"
+      },
+      {
+        "key": "0487-0001",
+        "ko": "기라티나(오리진폼)",
+        "form": null,
+        "types": [
+          "Ghost",
+          "Dragon"
+        ],
+        "atk": 140,
+        "def": 120,
+        "spe": 110,
+        "hp": "225/225",
+        "ability": "levitate"
+      },
+      {
+        "key": "0493-0006",
+        "ko": "아르세우스(불꽃)",
+        "form": null,
+        "types": [
+          "Fire"
+        ],
+        "atk": 140,
+        "def": 140,
+        "spe": 140,
+        "hp": "195/195",
+        "ability": "multitype"
+      },
+      {
+        "key": "0889-0001",
+        "ko": "자마젠타(방패왕)",
+        "form": null,
+        "types": [
+          "Fighting",
+          "Steel"
+        ],
+        "atk": 140,
+        "def": 160,
+        "spe": 148,
+        "hp": "167/167",
+        "ability": "dauntlessshield"
+      },
+      {
+        "key": "0773-0010",
+        "ko": "실버디(물)",
+        "form": null,
+        "types": [
+          "Water"
+        ],
+        "atk": 115,
+        "def": 115,
+        "spe": 115,
+        "hp": "170/170",
+        "ability": "rkssystem"
+      },
+      {
+        "key": "0649-0001",
+        "ko": "게노세크트(아쿠아카세트)",
+        "form": null,
+        "types": [
+          "Bug",
+          "Steel"
+        ],
+        "atk": 140,
+        "def": 115,
+        "spe": 119,
+        "hp": "146/146",
+        "ability": "download"
+      }
+    ],
+    "judgment": "Fire",
+    "multiattack": "Water",
+    "technoblast": "Water",
+    "items2": [
+      {
+        "key": "0483-0001",
+        "ko": "디아루가(오리진폼)",
+        "form": null,
+        "types": [
+          "Steel",
+          "Dragon"
+        ],
+        "atk": 120,
+        "def": 140,
+        "spe": 110,
+        "hp": "175/175",
+        "ability": "pressure"
+      },
+      {
+        "key": "1017-0002",
+        "ko": "오거폰(화덕의가면)",
+        "form": null,
+        "types": [
+          "Grass",
+          "Fire"
+        ],
+        "atk": 140,
+        "def": 104,
+        "spe": 130,
+        "hp": "155/155",
+        "ability": "moldbreaker"
+      },
+      {
+        "key": "0484-0001",
+        "ko": "펄기아(오리진폼)",
+        "form": null,
+        "types": [
+          "Water",
+          "Dragon"
+        ],
+        "atk": 120,
+        "def": 120,
+        "spe": 140,
+        "hp": "165/165",
+        "ability": "pressure"
+      },
+      {
+        "key": "0487",
+        "ko": "기라티나",
+        "form": null,
+        "types": [
+          "Ghost",
+          "Dragon"
+        ],
+        "atk": 120,
+        "def": 140,
+        "spe": 110,
+        "hp": "225/225",
+        "ability": "pressure"
+      }
+    ],
+    "ivycudgel": "Fire",
+    "aegBlade": "aegislashblade",
+    "afterSwitch": {
+      "switched": true,
+      "out": null,
+      "now": "불비달마"
+    },
+    "zygarde": {
+      "before": {
+        "hp": 82,
+        "max": 183
+      },
+      "after": {
+        "key": "0718-0002",
+        "ko": "지가르데(퍼펙트폼)",
+        "form": "zygardecomplete",
+        "types": [
+          "Dragon",
+          "Ground"
+        ],
+        "atk": 120,
+        "def": 141,
+        "spe": 105,
+        "hp": "190/291",
+        "ability": "powerconstruct"
+      }
+    },
+    "school": {
+      "key": "0746-0001",
+      "ko": "약어리(군집의 모습)",
+      "form": "wishiwashischool",
+      "types": [
+        "Water"
+      ],
+      "atk": 98,
+      "def": 92,
+      "spe": 32,
+      "hp": "76/76",
+      "ability": "schooling"
+    },
+    "miniorForms": [
+      "miniorblue"
+    ],
+    "minior": {
+      "key": "0774-0005",
+      "ko": "메테노(옥색 코어)",
+      "form": "miniorblue",
+      "types": [
+        "Rock",
+        "Flying"
+      ],
+      "atk": 120,
+      "def": 80,
+      "spe": 140,
+      "hp": "54/135",
+      "ability": "shieldsdown"
+    },
+    "palafin": {
+      "key": "0964-0001",
+      "ko": "돌핀맨(마이티폼)",
+      "form": "palafinhero",
+      "types": [
+        "Water"
+      ],
+      "atk": 180,
+      "def": 117,
+      "spe": 120,
+      "hp": "175/175",
+      "ability": "zerotohero"
+    },
+    "weather": {
+      "cast": {
+        "key": "0351-0001",
+        "ko": "캐스퐁(태양의 모습)",
+        "form": "castformsunny",
+        "types": [
+          "Fire"
+        ],
+        "atk": 90,
+        "def": 90,
+        "spe": 90,
+        "hp": "145/145",
+        "ability": "forecast"
+      },
+      "cher": {
+        "key": "0421-0001",
+        "ko": "체리꼬(포지폼)",
+        "form": "cherrimsunshine",
+        "types": [
+          "Grass"
+        ],
+        "atk": 80,
+        "def": 90,
+        "spe": 105,
+        "hp": "145/145",
+        "ability": "flowergift"
+      }
+    },
+    "shot": [
+      {
+        "key": "0681-0001",
+        "ko": "킬가르도(블레이드폼)",
+        "form": "aegislashblade",
+        "types": [
+          "Steel",
+          "Ghost"
+        ],
+        "atk": 160,
+        "def": 70,
+        "spe": 80,
+        "hp": "135/135",
+        "ability": "stancechange"
+      },
+      {
+        "key": "0487-0001",
+        "ko": "기라티나(오리진폼)",
+        "form": null,
+        "types": [
+          "Ghost",
+          "Dragon"
+        ],
+        "atk": 140,
+        "def": 120,
+        "spe": 110,
+        "hp": "176/225",
+        "ability": "levitate"
+      }
+    ]
+  },
+  "failed": []
+}

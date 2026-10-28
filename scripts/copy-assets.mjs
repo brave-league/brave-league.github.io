@@ -69,6 +69,23 @@ const FORM_SUFFIXES = [
   // 루가루암 한밤중·황혼의 모습 (2026-10-26): tracker 폼 폴더 0745/0001 Midnight · 0745/0002 Dusk
   ['-midnight', 'Midnight'],
   ['-dusk', 'Dusk'],
+  // 로토무 가전 모습 (2026-10-28 사용자): 로토무 카탈로그로 바꾸는 목장 폼. 폴더 0479/0001 히트 · 0002 워시 · 0003 프로스트 · 0004 스핀 · 0005 커트
+  ['-heat', 'Heat'],
+  ['-wash', 'Wash'],
+  ['-frost', 'Frost'],
+  ['-fan', 'Fan'],
+  ['-mow', 'Mow'],
+  // 목장에서 도구로 바꾸는 모습 (2026-10-28 사용자, 폼 체인지 3단계): 쉐이미 그라시데아꽃 · 테오키스 운석 · 후파 굴레의항아리 ·
+  // 랜드로스·러브로스 비추는거울 · 춤추새 꿀 (하늘하늘스타일은 그림이 없다) · 우라오스 연격은 치고마가 물의 족자로 진화
+  ['-sky', 'Sky'],
+  ['-attack', 'Attack'],
+  ['-defense', 'Defense'],
+  ['-speed', 'Speed'],
+  ['-unbound', 'Unbound'],
+  ['-therian', 'Therian'],
+  ['-pom-pom', 'Pom_Pom'],
+  ['-pau', 'Pa_U'],
+  ['-rapid-strike', 'Rapid_Strike'],
 ];
 // 폼 접미사가 가리키는 tracker 폼 이름. 폼마다 스프라이트 폴더가 따로 있어서 기본 모습 그림으로는 쓰지 않는다.
 const FORM_NAMES = FORM_SUFFIXES.map(([, name]) => name);
@@ -303,6 +320,8 @@ const abilityData = readData('abilities.json');
 const itemData = readData('items.json');
 // 특성 칸의 순서: 기본, 두 번째, 숨겨진 특성
 const ABILITY_SLOTS = ['0', '1', 'H'];
+// 특별 칸(S)의 특성을 두 번째 특성으로 넣는 종 (지가르데 스웜체인지, 2026-10-28). 개굴닌자 유대변화는 그림이 없어 넣지 않는다
+const SPECIAL_ABILITY_DATA_IDS = new Set(['zygarde']);
 
 // 한글 기술 설명: "한글명 (영문명) | 분류 | ... | 효과  ※챔피언스 변경: ..."
 const moveDescKo = new Map();
@@ -1746,10 +1765,16 @@ for (const line of readLines('포켓몬 목록.txt')) {
     // 타입 (영문 키, types.json 참고)
     types: data?.types ?? [],
     // 가질 수 있는 특성 (abilities.json 의 키). slot: 0 = 기본, 1 = 두 번째, H = 숨겨진 특성
-    abilities: ABILITY_SLOTS.filter((slot) => abilityData[data?.abilities?.[slot]]).map((slot) => ({
-      id: data.abilities[slot],
-      slot,
-    })),
+    abilities: [
+      ...ABILITY_SLOTS.filter((slot) => abilityData[data?.abilities?.[slot]]).map((slot) => ({
+        id: data.abilities[slot],
+        slot,
+      })),
+      // 데이터의 특별 칸(S): 지가르데 스웜체인지만 두 번째 특성으로 고를 수 있게 한다 (2026-10-28 사용자, 폼 체인지)
+      ...(SPECIAL_ABILITY_DATA_IDS.has(dataId) && abilityData[data?.abilities?.S] && !data?.abilities?.['1']
+        ? [{ id: data.abilities.S, slot: '1' }]
+        : []),
+    ].sort((a, b) => ABILITY_SLOTS.indexOf(a.slot) - ABILITY_SLOTS.indexOf(b.slot)),
     // 종족값 [hp, atk, def, spa, spd, spe]. 종족값 파일에 없으면 null
     base: baseStats.get(en.toLowerCase()) ?? null,
     spritePath,
@@ -2245,6 +2270,100 @@ for (const [id, stone] of megaStones) {
   megaForms[id] = { fromKey: before.key, form: entry };
 }
 
+// ---- 폼 체인지 (2026-10-28 사용자: 1단계 특성 · 2단계 지닌 도구) ----
+// 배틀 중에만 바뀌는 모습. 메가진화한 모습처럼 목록(roster)에는 넣지 않고 data/forms.json 에
+// { 원래 모습 key: [{ id, items, form: 목록 항목 꼴 }] } 로 적는다. 게임은 src/game/forms.ts 가 읽는다.
+// - items 가 있으면 그 도구를 지니고 배틀에 나올 때부터 그 모습 (자시안 녹슨검, 아르세우스 플레이트 등)
+// - items 가 없으면 특성이 배틀 중에 바꾼다 (킬가르도 배틀스위치 등). 그림이 없는 모습(지우개굴닌자·가라르 달마모드)은 사용자 결정으로 뺀다
+// 종족값 파일에 줄이 없는 모습(타입만 다른 아르세우스·실버디·게노세크트·체리꼬)은 원래 모습의 종족값을 쓴다.
+const PLATE_IDS = {
+  Bug: 'insectplate', Dark: 'dreadplate', Dragon: 'dracoplate', Electric: 'zapplate', Fighting: 'fistplate', Fire: 'flameplate',
+  Flying: 'skyplate', Ghost: 'spookyplate', Grass: 'meadowplate', Ground: 'earthplate', Ice: 'icicleplate', Poison: 'toxicplate',
+  Psychic: 'mindplate', Rock: 'stoneplate', Steel: 'ironplate', Water: 'splashplate', Fairy: 'pixieplate',
+};
+const BATTLE_FORMS = [
+  { base: 'Aegislash', data: 'aegislashblade', folder: 'Blade', stats: 'Aegislash-blade' },
+  { base: 'Darmanitan', data: 'darmanitanzen', folder: 'Zen', stats: 'Darmanitan-zen' },
+  { base: 'Wishiwashi', data: 'wishiwashischool', folder: 'School', stats: 'Wishiwashi-school' },
+  // 메테노 코어: 색은 개체마다 정해진다 (src/game/forms.ts). 빨간 코어의 데이터 id 는 'minior'
+  ...['Red', 'Orange', 'Yellow', 'Green', 'Blue', 'Indigo', 'Violet'].map((color) => ({
+    base: 'Minior',
+    id: `minior${color.toLowerCase()}`,
+    data: color === 'Red' ? 'minior' : `minior${color.toLowerCase()}`,
+    folder: color,
+    stats: `Minior-${color.toLowerCase()}`,
+  })),
+  { base: 'Morpeko', data: 'morpekohangry', folder: 'Hangry', stats: 'Morpeko-hangry' },
+  { base: 'Palafin', data: 'palafinhero', folder: 'Hero', stats: 'Palafin-hero' },
+  { base: 'Zygarde', data: 'zygardecomplete', folder: 'Complete', stats: 'Zygarde-complete' },
+  { base: 'Meloetta', data: 'meloettapirouette', folder: 'Pirouette', stats: 'Meloetta-pirouette' },
+  { base: 'Mimikyu', data: 'mimikyubusted', folder: 'Busted', stats: 'Mimikyu-busted' },
+  { base: 'Eiscue', data: 'eiscuenoice', folder: 'Noice', stats: 'Eiscue-noice' },
+  { base: 'Castform', data: 'castformsunny', folder: 'Sunny', stats: 'Castform-sunny' },
+  { base: 'Castform', data: 'castformrainy', folder: 'Rainy', stats: 'Castform-rainy' },
+  { base: 'Castform', data: 'castformsnowy', folder: 'Snowy', stats: 'Castform-snowy' },
+  { base: 'Cherrim', data: 'cherrimsunshine', folder: 'Sunshine', stats: 'Cherrim' },
+  { base: 'Zacian', data: 'zaciancrowned', folder: 'Crowned_Sword', stats: 'Zacian-crowned', items: ['rustedsword'] },
+  { base: 'Zamazenta', data: 'zamazentacrowned', folder: 'Crowned_Shield', stats: 'Zamazenta-crowned', items: ['rustedshield'] },
+  { base: 'Giratina', data: 'giratinaorigin', folder: 'Origin', stats: 'Giratina-origin', items: ['griseousorb', 'griseouscore'] },
+  { base: 'Dialga', data: 'dialgaorigin', folder: 'Origin', stats: 'Dialga-origin', items: ['adamantcrystal'] },
+  { base: 'Palkia', data: 'palkiaorigin', folder: 'Origin', stats: 'Palkia-origin', items: ['lustrousglobe'] },
+  // 원시회귀 (2026-10-28 사용자): 쪽빛구슬·주홍구슬을 지니면 배틀 내내 원시 모습 (시작의바다·끝의대지)
+  { base: 'Kyogre', data: 'kyogreprimal', folder: 'Primal', stats: 'Kyogre-primal', items: ['blueorb'] },
+  { base: 'Groudon', data: 'groudonprimal', folder: 'Primal', stats: 'Groudon-primal', items: ['redorb'] },
+  { base: 'Ogerpon', data: 'ogerponwellspring', folder: 'Wellspring', stats: 'Ogerpon-wellspring-mask', items: ['wellspringmask'] },
+  { base: 'Ogerpon', data: 'ogerponhearthflame', folder: 'Hearthflame', stats: 'Ogerpon-hearthflame-mask', items: ['hearthflamemask'] },
+  { base: 'Ogerpon', data: 'ogerponcornerstone', folder: 'Cornerstone', stats: 'Ogerpon-cornerstone-mask', items: ['cornerstonemask'] },
+  // 아르세우스는 플레이트로, 실버디는 메모리 대신 플레이트로 (사용자 결정) 타입·모습이 바뀐다
+  ...Object.entries(PLATE_IDS).flatMap(([type, plate]) => [
+    { base: 'Arceus', data: `arceus${type.toLowerCase()}`, folder: type, stats: 'Arceus', items: [plate] },
+    { base: 'Silvally', data: `silvally${type.toLowerCase()}`, folder: type, stats: 'Silvally', items: [plate] },
+  ]),
+  // 게노세크트 카세트 (도구는 자료/data/items.json, 그림은 자료/item/폼체인지)
+  { base: 'Genesect', data: 'genesectdouse', folder: 'Douse', stats: 'Genesect', items: ['dousedrive'] },
+  { base: 'Genesect', data: 'genesectshock', folder: 'Shock', stats: 'Genesect', items: ['shockdrive'] },
+  { base: 'Genesect', data: 'genesectburn', folder: 'Burn', stats: 'Genesect', items: ['burndrive'] },
+  { base: 'Genesect', data: 'genesectchill', folder: 'Chill', stats: 'Genesect', items: ['chilldrive'] },
+];
+const battleForms = {};
+const battleFormSkipped = [];
+for (const def of BATTLE_FORMS) {
+  const before = roster.find((entry) => entry.en.toLowerCase() === def.base.toLowerCase());
+  const data = pokemonData[def.data];
+  if (!before || !before.available || !data) {
+    battleFormSkipped.push(`${def.data}: ${!data ? '데이터 없음' : `${def.base} 이(가) 출전할 수 없음`}`);
+    continue;
+  }
+  const no = before.no;
+  const formDir = Object.entries(tracker[no]?.subgroups ?? {}).find(([, group]) => normName(group.name) === normName(def.folder))?.[0];
+  const spritePath = formDir ? `${no}/${formDir}` : null;
+  const entry = {
+    key: spritePath ? spritePath.replace('/', '-') : `${no}-${def.data}`,
+    no,
+    ko: data.ko ?? before.ko,
+    en: data.name ?? def.base,
+    dataId: def.data,
+    types: data.types ?? before.types,
+    abilities: ABILITY_SLOTS.filter((slot) => abilityData[data.abilities?.[slot]]).map((slot) => ({ id: data.abilities[slot], slot })),
+    base: baseStats.get(def.stats.toLowerCase()) ?? before.base,
+    spritePath,
+    portrait: false,
+    shiny: null,
+    female: null,
+    femaleShiny: null,
+    genderRate: before.genderRate,
+    available: false,
+    faintAnim: null,
+    extraAnims: [],
+  };
+  const reason = collectSprites(entry, def.folder, {});
+  if (reason !== null || !entry.base) {
+    battleFormSkipped.push(`${def.data}: ${reason ?? '종족값 없음'}`);
+    continue;
+  }
+  (battleForms[before.key] ??= []).push({ id: def.id ?? def.data, items: def.items ?? null, form: entry });
+}
+
 // 로그인 화면 배경 모션 (자료/ui/web_motion_asset, src/ui/braveMotion.ts): 배경 1672×941 + 가운데 몬스터볼.
 for (const name of ['background', 'pokeball']) {
   copyExact(path.join(SRC, 'ui', 'web_motion_asset', 'assets', `${name}.png`), path.join(OUT, 'ui', 'brave', 'motion', `${name}.png`));
@@ -2301,11 +2420,13 @@ for (const season of ['spring', 'summer', 'autumn', 'winter']) {
 // 가구 (2026-10-27, 자료/가구 — 이름·가격·크기는 src/app/furnitureCatalog.ts): 비밀기지 도트 154개 + 리그 트로피 5개.
 // 트로피는 고해상도 자료/가구/트로피2 (887×1774) 를 192×384 로 줄여 trophy_<리그>.png 로 둔다 (scripts/trophy-resize.mjs).
 {
-  const furnitureDir = path.join(SRC, '..', '가구', '가구');
+  // 가구 원본 폴더는 자료/가구 로 옮겨졌다 (2026-10-28 확인). 예전 자리(자료 옆 가구)도 찾는다.
+  const furnitureRoot = [path.join(SRC, '가구'), path.join(SRC, '..', '가구')].find((dir) => fs.existsSync(path.join(dir, '가구'))) ?? path.join(SRC, '가구');
+  const furnitureDir = path.join(furnitureRoot, '가구');
   for (const file of fs.readdirSync(furnitureDir)) {
     if (file.endsWith('.webp')) copy(path.join(furnitureDir, file), path.join(OUT, 'ui', 'furniture', 'items', file));
   }
-  const trophyDir = path.join(SRC, '..', '가구', '트로피2');
+  const trophyDir = path.join(furnitureRoot, '트로피2');
   for (const [league, file] of Object.entries(TROPHY_SOURCES)) {
     writeResizedPng(path.join(trophyDir, file), path.join(OUT, 'ui', 'furniture', 'trophies', `trophy_${league}.png`), 192, 384);
   }
@@ -2608,6 +2729,12 @@ for (const [id, item] of Object.entries(itemData)) {
 fs.writeFileSync(path.join(DATA_OUT, 'items.json'), JSON.stringify(items));
 // 메가스톤 -> 메가진화한 모습. 배틀에서 스톤을 지닌 포켓몬을 이 모습으로 갈아 끼운다.
 fs.writeFileSync(path.join(DATA_OUT, 'mega.json'), JSON.stringify(megaForms));
+// 폼 체인지 모습 (src/game/forms.ts)
+fs.writeFileSync(path.join(DATA_OUT, 'forms.json'), JSON.stringify(battleForms));
+console.log(
+  `폼 체인지 ${Object.values(battleForms).reduce((sum, list) => sum + list.length, 0)}개 (${Object.keys(battleForms).length}종)` +
+    (battleFormSkipped.length ? ` · 뺀 것 ${battleFormSkipped.length}개: ${battleFormSkipped.join(', ')}` : ''),
+);
 
 // ---- 몸무게 ----
 // 자료/data/pokemon_weights.json (PokeAPI 에서 받은 값)을 게임이 이름으로 바로 찾는 표로 바꾼다.

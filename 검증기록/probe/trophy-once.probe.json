@@ -1,0 +1,45 @@
+{
+  "checks": {
+    "firstGives": true,
+    "secondNoMore": true,
+    "placedNoMore": true,
+    "goneStillNoMore": true,
+    "oldSaveOwnedNoMore": true,
+    "otherLeagueGives": true,
+    "backfillFlags": true
+  },
+  "info": {
+    "first": {
+      "owned": 1,
+      "placed": 0
+    },
+    "second": {
+      "owned": 1,
+      "placed": 0
+    },
+    "placed": {
+      "owned": 0,
+      "placed": 1
+    },
+    "gone": {
+      "owned": 0,
+      "placed": 0
+    },
+    "old": {
+      "owned": 1,
+      "placed": 0
+    },
+    "other": {
+      "owned": 1,
+      "placed": 0
+    },
+    "backAdded": [
+      "junior",
+      "super",
+      "hyper",
+      "master",
+      "brave"
+    ]
+  },
+  "failed": []
+}

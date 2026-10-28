@@ -121,6 +121,16 @@ export async function loadMegaForms(): Promise<Record<string, MegaForm>> {
 }
 
 /**
+ * 폼 체인지 모습 (2026-10-28, data/forms.json): 원래 모습 key → [{ id, items, form }]. src/game/forms.ts 가 쓴다.
+ * 없으면(아직 npm run assets 전) 빈 값 — 폼 체인지 없이 돈다.
+ */
+export async function loadFormChanges(): Promise<Record<string, Array<{ id: string; items: string[] | null; form: RosterEntry }>>> {
+  const response = await fetch(`${ASSET_BASE}data/forms.json`).catch(() => null);
+  if (!response?.ok) return {};
+  return response.json();
+}
+
+/**
  * 포켓몬(과 이로치 여부, 성별)의 초상화 주소.
  * 그 조합의 초상화가 없으면 있는 것 중 가장 가까운 것을 쓴다 (암컷 이로치 → 암컷 → 이로치 → 기본).
  */

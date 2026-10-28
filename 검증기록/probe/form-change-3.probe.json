@@ -1,0 +1,80 @@
+{
+  "checks": {
+    "rosterForms": true,
+    "shayminSky": true,
+    "shayminBack": true,
+    "deoxysForms": true,
+    "hoopaUnbound": true,
+    "landorusTherian": true,
+    "enamorusTherian": true,
+    "oricorioStyles": true,
+    "wrongSpecies": true,
+    "notConsumed": true,
+    "kubfuScrolls": true,
+    "itemData": true,
+    "shopEvolutionTab": true,
+    "orbsBattleTab": true,
+    "groudonPrimal": true,
+    "strongSunHolds": true,
+    "waterBlocked": true,
+    "endsWhenLeaves": true,
+    "kyogrePrimal": true,
+    "onlyOricorio": true,
+    "threeStyles": true
+  },
+  "info": {
+    "roster": [
+      "0386-0001 테오키스(어택폼)",
+      "0386-0002 테오키스(디펜스폼)",
+      "0386-0003 테오키스(스피드폼)",
+      "0492-0001 쉐이미(스카이폼)",
+      "0645-0001 랜드로스(영물폼)",
+      "0720-0001 후파(굴레를 벗어난 후파)",
+      "0741-0001 춤추새(파칙파칙스타일)",
+      "0741-0002 춤추새(훌라훌라스타일)",
+      "0892-0001 우라오스(연격의 태세)",
+      "0905-0001 러브로스(영물폼)"
+    ],
+    "after": [
+      "shaymin:0492:naturalcure",
+      "deoxys:0386:pressure",
+      "hoopa:0720-0001:magician",
+      "landorus:0645-0001:intimidate",
+      "enamorus:0905-0001:overcoat",
+      "oricorio:0741-0002:dancer"
+    ],
+    "kubfu": {
+      "rapid": "0892-0001",
+      "single": "0892",
+      "none": null
+    },
+    "items": [
+      "gracidea 그라시데아꽃 consumable 5000",
+      "meteorite 운석 consumable 5000",
+      "prisonbottle 굴레의항아리 consumable 5000",
+      "revealglass 비추는거울 consumable 5000",
+      "oricorionectar 꿀 consumable 5000",
+      "scrollofdarkness 악의 족자 held 5000",
+      "scrollofwaters 물의 족자 held 5000",
+      "redorb 주홍구슬 held 5000",
+      "blueorb 쪽빛구슬 held 5000"
+    ],
+    "primal": {
+      "groudon": "그란돈(원시회귀의 모습) Ground/Fire desolateland",
+      "weather": "sun",
+      "strong": true
+    },
+    "afterLeave": {
+      "switched": true,
+      "weather": null,
+      "strong": false
+    },
+    "kyogre": "가이오가(원시회귀의 모습) primordialsea rain true",
+    "styleRows": [
+      "이글이글스타일지금 모습 · 불꽃/비행 (막힘)",
+      "파칙파칙스타일전기/비행 · 무희",
+      "훌라훌라스타일에스퍼/비행 · 무희"
+    ]
+  },
+  "failed": []
+}

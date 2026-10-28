@@ -164,3 +164,15 @@
 .consumable-type.consumable-iv { min-width: 34px; background: #5b6b8f; text-align: center; }
 .consumable-stat.is-v .consumable-iv { background: #c99a1e; }
 .consumable-stat:disabled { opacity: .5; cursor: default; }
+
+/* 로토무 카탈로그: 바꿀 모습 줄 (2026-10-28) */
+.consumable-form-face {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.consumable-form.is-current {
+  opacity: 0.6;
+}

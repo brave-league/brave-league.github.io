@@ -1,0 +1,75 @@
+{
+  "checks": {
+    "rosterForms": true,
+    "needsReplace": true,
+    "toHeat": true,
+    "heatToWash": true,
+    "toNormalForgets": true,
+    "freeSlot": true,
+    "sameFormRejected": true,
+    "nonRotomRejected": true,
+    "stillOwned": true,
+    "itemData": true,
+    "icons": true,
+    "onlyRotomSelectable": true,
+    "sixForms": true,
+    "panelPlanReplacesSignature": true
+  },
+  "info": {
+    "forms": [
+      "0479-0001 로토무(히트로토무) Electric/Fire true",
+      "0479-0002 로토무(워시로토무) Electric/Water true",
+      "0479-0003 로토무(프로스트로토무) Electric/Ice true",
+      "0479-0004 로토무(스핀로토무) Electric/Flying true",
+      "0479-0005 로토무(커트로토무) Electric/Grass true"
+    ],
+    "heat": {
+      "key": "0479-0001",
+      "moves": [
+        "thunderbolt",
+        "shadowball",
+        "voltswitch",
+        "overheat"
+      ],
+      "inv": 1
+    },
+    "wash": [
+      "thunderbolt",
+      "shadowball",
+      "voltswitch",
+      "hydropump"
+    ],
+    "normal": [
+      "thunderbolt",
+      "shadowball",
+      "voltswitch"
+    ],
+    "items": [
+      "dousedrive 아쿠아카세트 held 5000 rare",
+      "shockdrive 번개카세트 held 5000 rare",
+      "burndrive 블레이즈카세트 held 5000 rare",
+      "chilldrive 프리즈카세트 held 5000 rare",
+      "rotomcatalog 로토무 카탈로그 consumable 5000 rare"
+    ],
+    "icons": [
+      40,
+      40,
+      40,
+      40,
+      40
+    ],
+    "targets": [
+      "파이리 Lv.5로토무만 쓸 수 있음 disabled=true",
+      "로토무(히트로토무) Lv.5지금: 히트로토무 disabled=false"
+    ],
+    "formRows": [
+      "보통 로토무전기/고스트 · 가전 전용기를 잊는다",
+      "히트로토무지금 모습 · 전기/불꽃 (막힘)",
+      "워시로토무전기/물 · 전용기 하이드로펌프",
+      "프로스트로토무전기/얼음 · 전용기 눈보라",
+      "스핀로토무전기/비행 · 전용기 에어슬래시",
+      "커트로토무전기/풀 · 전용기 리프스톰"
+    ]
+  },
+  "failed": []
+}

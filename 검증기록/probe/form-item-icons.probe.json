@@ -1,0 +1,24 @@
+{
+  "checks": {
+    "allIconsLoaded": true
+  },
+  "info": {
+    "loaded": [
+      "dousedrive:40",
+      "shockdrive:40",
+      "burndrive:40",
+      "chilldrive:40",
+      "rotomcatalog:40",
+      "gracidea:40",
+      "meteorite:40",
+      "prisonbottle:40",
+      "revealglass:40",
+      "oricorionectar:40",
+      "scrollofdarkness:40",
+      "scrollofwaters:40",
+      "redorb:40",
+      "blueorb:40"
+    ]
+  },
+  "failed": []
+}
