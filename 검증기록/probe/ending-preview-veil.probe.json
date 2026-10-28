@@ -1,0 +1,50 @@
+{
+  "checks": {
+    "chainedToAfter": true,
+    "popupNotUnderVeil": true,
+    "noVeilAfterEnding": true,
+    "dialogVisible": true,
+    "creditsShown": true,
+    "stopClearsCredits": true,
+    "noListStillClears": true
+  },
+  "info": {
+    "afterKinds": [
+      "scene",
+      "bgm",
+      "fade",
+      "promotion",
+      "fade"
+    ],
+    "titleAtPopup": "미리보기 · 엔딩 뒤 · 챔피언 (크레딧 직후)",
+    "atPopup": {
+      "veils": 0,
+      "credits": 0
+    },
+    "logA": [
+      "배경음: ending",
+      "배경음 줄여 끄기: 300ms",
+      "이어서: 엔딩 뒤 · 챔피언 (크레딧 직후) (ending-after)",
+      "배경음: story-village"
+    ],
+    "afterA": {
+      "veils": 0,
+      "credits": 0
+    },
+    "topAtDialog": "DIV.tutorial-dialog-lines",
+    "afterStop": {
+      "veils": 0,
+      "credits": 0
+    },
+    "logD": [
+      "배경음: ending",
+      "배경음 줄여 끄기: 300ms",
+      "⚠ 이어 갈 스토리 'ending-after' 가 없어 여기서 끝냅니다"
+    ],
+    "afterD": {
+      "veils": 0,
+      "credits": 0
+    }
+  },
+  "failed": []
+}

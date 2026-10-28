@@ -215,9 +215,13 @@ export class StoryRunner {
     this.done = new Set(options.doneSteps ?? []);
   }
 
+  /** stop() 하면 끝까지 기다리는 연출(엔딩 크레딧)도 바로 걷는다 */
+  private readonly halt = new AbortController();
+
   /** 미리보기 중단 등 */
   stop(): void {
     this.stopped = true;
+    this.halt.abort();
   }
 
   /** 끝까지 재생한다. 오류로 멈춰도 무대·막기·규칙은 반드시 걷는다. */
@@ -720,7 +724,9 @@ export class StoryRunner {
       // 맨 끝 큰 글자: 칸이 없으면(예전 스텝) THE END, 비우면 없음
       endText: this.text(step.endText ?? 'THE END').trim(),
       endMs: Math.max(500, Number(step.endMs) || 3500),
-    });
+    }, this.halt.signal);
+    // 멈췄으면 배경음은 건드리지 않는다 (그사이 다른 미리보기가 튼 곡을 줄여 끄지 않게)
+    if (this.stopped) return;
     const fade = Math.max(0, Number(step.fadeOutMs) || 0);
     if (fade > 0) {
       if (this.host.bgmFade) await this.host.bgmFade(fade);

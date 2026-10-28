@@ -4590,20 +4590,290 @@
           "note": "챔피언 승급 팝업 (승급은 결승에서 이미 됨). 이 아래에 엔딩 뒤 이야기를 넣으세요"
         },
         {
-          "id": "ea-005",
-          "kind": "fade",
-          "mode": "out",
-          "ms": 600
+          "id": "smvrx8oiy1",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "기본2",
+          "text": "어서 와, 챔피언!",
+          "effect": "jump"
         },
         {
-          "id": "ea-006",
+          "id": "smvrx8z882",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "...세계 최초 목장 출신 챔피언이네."
+        },
+        {
+          "id": "smvrx9cal3",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "미소",
+          "text": "장난인 거 알지? 네가 자랑스러워."
+        },
+        {
+          "id": "smvrx9ut54",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "",
+          "text": "...{플레이어}. 그동안 미안했어."
+        },
+        {
+          "id": "smvrxbpe87",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "",
+          "text": "네 덕분에 리그 심사에도 붙었어. 이번에야 말로 리그에서 {플레이어}를 꼭 만나러 갈게."
+        },
+        {
+          "id": "smvrxa9fz5",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "기본2",
+          "text": "카일, 사과할 때는 돈이 될 만한걸 주면서 하는거야!"
+        },
+        {
+          "id": "smvrxb71z6",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "",
+          "text": "오로라, 넌 여전히 뇌를 거치지 않고 말하는구나."
+        },
+        {
+          "id": "smvrxdrny8",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "기본2",
+          "text": "{플레이어}, 챔피언이 됐다고 해도 넌 여전히 우리 친구야."
+        },
+        {
+          "id": "smvrxeqag9",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "기본2",
+          "text": "그러니까 배틀하자!",
+          "effect": "jump"
+        },
+        {
+          "id": "smvrxewkoa",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "",
+          "text": "지, 지금...?"
+        },
+        {
+          "id": "smvrxf54nb",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "미소",
+          "text": "딱 좋네. 마침 기다리고 있었어."
+        },
+        {
+          "id": "smvryr85ip",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "기본2",
+          "text": "6마리를 사용하는 전심전력 배틀이야!",
+          "effect": "jump"
+        },
+        {
+          "id": "smvrxh8w0d",
+          "kind": "choice",
+          "title": "누구와 배틀할까?",
+          "style": "cards",
+          "variable": "friend",
+          "options": [
+            {
+              "value": "A",
+              "label": "오로라",
+              "character": "오로라",
+              "expression": "기본2",
+              "mon": "0130",
+              "confirm": "오로라와 배틀하시겠습니까?"
+            },
+            {
+              "value": "B",
+              "label": "카일",
+              "character": "카일",
+              "mon": "0362",
+              "confirm": "카일과 배틀하시겠습니까?"
+            },
+            {
+              "value": "C",
+              "label": "유리",
+              "character": "유리",
+              "expression": "미소",
+              "mon": "0700",
+              "confirm": "유리와 배틀하시겠습니까?"
+            }
+          ]
+        },
+        {
+          "id": "smvrxkpude",
+          "kind": "branch",
+          "variable": "choice",
+          "cases": [
+            {
+              "value": "A",
+              "label": "오로라전"
+            },
+            {
+              "value": "B",
+              "label": "카일전"
+            },
+            {
+              "value": "C",
+              "label": "유리전"
+            }
+          ],
+          "otherwise": ""
+        },
+        {
+          "id": "smvrxs4fam",
           "kind": "scene",
-          "scene": "home"
+          "scene": "image",
+          "value": "ui/ending/aurora.webp",
+          "dim": 0
         },
         {
-          "id": "ea-007",
-          "kind": "bgm",
-          "bgm": "home"
+          "id": "smvrxt4zzn",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "기본2",
+          "text": "좋아, 각오하라고. {플레이어!}"
+        },
+        {
+          "id": "smvrxtql9o",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "기본2",
+          "text": "이 오로라님의 진심 배틀을 보여주마!"
+        },
+        {
+          "id": "smvrxm6sli",
+          "kind": "battle",
+          "opponent": "오로라",
+          "opponentCharacter": "오로라",
+          "team": [
+            {
+              "species": "0129",
+              "level": 5,
+              "nature": "",
+              "ability": "",
+              "moves": [],
+              "item": null,
+              "iv": 31,
+              "gender": null,
+              "shiny": false
+            }
+          ],
+          "player": "party",
+          "count": 1,
+          "map": "",
+          "bgm": "league-battle",
+          "exp": true,
+          "noFatigue": true,
+          "friendship": true,
+          "variable": "battle",
+          "select": {
+            "source": "party",
+            "title": "배틀",
+            "subtitle": "",
+            "pick": 6,
+            "pickMin": 1,
+            "rentals": [],
+            "rentalCount": 0,
+            "rentalLevel": 5
+          }
+        },
+        {
+          "id": "smvrxl69uf",
+          "kind": "label",
+          "name": "오로라전"
+        },
+        {
+          "id": "smvrxlk4jg",
+          "kind": "label",
+          "name": "카일전"
+        },
+        {
+          "id": "smvrxmir1j",
+          "kind": "battle",
+          "opponent": "카일",
+          "opponentCharacter": "카일",
+          "team": [
+            {
+              "species": "0129",
+              "level": 5,
+              "nature": "",
+              "ability": "",
+              "moves": [],
+              "item": null,
+              "iv": 31,
+              "gender": null,
+              "shiny": false
+            }
+          ],
+          "player": "party",
+          "count": 1,
+          "map": "",
+          "bgm": "league-battle",
+          "exp": true,
+          "noFatigue": true,
+          "friendship": true,
+          "variable": "battle",
+          "select": {
+            "source": "party",
+            "title": "배틀",
+            "subtitle": "",
+            "pick": 6,
+            "pickMin": 1,
+            "rentals": [],
+            "rentalCount": 0,
+            "rentalLevel": 5
+          }
+        },
+        {
+          "id": "smvrxlkngh",
+          "kind": "label",
+          "name": "유리전"
+        },
+        {
+          "id": "smvrxmjolk",
+          "kind": "battle",
+          "opponent": "유리",
+          "opponentCharacter": "유리",
+          "team": [
+            {
+              "species": "0129",
+              "level": 5,
+              "nature": "",
+              "ability": "",
+              "moves": [],
+              "item": null,
+              "iv": 31,
+              "gender": null,
+              "shiny": false
+            }
+          ],
+          "player": "party",
+          "count": 1,
+          "map": "",
+          "bgm": "league-battle",
+          "exp": true,
+          "noFatigue": true,
+          "friendship": true,
+          "variable": "battle",
+          "select": {
+            "source": "party",
+            "title": "배틀",
+            "subtitle": "",
+            "pick": 6,
+            "pickMin": 1,
+            "rentals": [],
+            "rentalCount": 0,
+            "rentalLevel": 5
+          }
         },
         {
           "id": "ea-008",

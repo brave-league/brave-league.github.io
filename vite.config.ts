@@ -658,6 +658,30 @@ function audioDevPlugin(): Plugin {
       req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
       req.on('error', reject);
     });
+  /**
+   * 폴더에 직접 넣어 관리하는 칸 (2026-10-28 사용자: bgm/TEMA = 캐릭터 배틀 테마곡, src/app/sound.ts 의 perFile 칸).
+   * manifest.json 을 읽을 때마다 폴더의 음원 파일과 files 를 맞춘다 (넣은 곡은 올리고, 지운 곡은 뺀다). 바뀌었을 때만 쓴다.
+   */
+  const FOLDER_SYNCED = [['bgm', 'TEMA']] as const;
+  const AUDIO_EXTS = ['.mp3', '.ogg', '.wav', '.m4a', '.flac', '.aac', '.opus'];
+  const syncFolders = (): void => {
+    const manifest = readManifest();
+    let changed = false;
+    for (const [kind, category] of FOLDER_SYNCED) {
+      const dir = path.join(AUDIO_OUT, kind, category);
+      const disk = fs.existsSync(dir)
+        ? fs.readdirSync(dir).filter((name) => AUDIO_EXTS.includes(path.extname(name).toLowerCase()) && fs.statSync(path.join(dir, name)).isFile())
+        : [];
+      const key = `${kind}:${category}`;
+      const entry = manifest.categories[key] ?? { files: [] };
+      // 있던 순서는 그대로 두고 새 곡은 뒤에 붙인다
+      const files = [...entry.files.filter((name) => disk.includes(name)), ...disk.filter((name) => !entry.files.includes(name)).sort()];
+      if (JSON.stringify(files) === JSON.stringify(entry.files)) continue;
+      manifest.categories[key] = { ...entry, files };
+      changed = true;
+    }
+    if (changed) writeManifest(manifest);
+  };
   return {
     name: 'pbl-audio-dev',
     apply: 'serve',
@@ -673,6 +697,13 @@ function audioDevPlugin(): Plugin {
         } catch {
           res.statusCode = 400;
           return res.end('bad path');
+        }
+        if (rel === 'manifest.json') {
+          try {
+            syncFolders();
+          } catch (error) {
+            console.warn('[pbl-audio-dev] 폴더 맞추기 실패', error);
+          }
         }
         const out = path.resolve(AUDIO_OUT);
         const file = path.resolve(out, rel);
@@ -707,11 +738,12 @@ function audioDevPlugin(): Plugin {
             const kind = body.kind === 'bgm' || body.kind === 'sfx' || body.kind === 'move' ? body.kind : null;
             const category = String(body.category ?? '');
             if (!kind) return reply(400, { error: 'kind는 bgm, sfx 또는 move' });
-            if (!/^[a-z0-9-]+$/.test(category)) return reply(400, { error: 'category가 잘못됐습니다' });
+            // 대문자 칸(캐릭터 테마곡 TEMA)도 받는다
+            if (!/^[A-Za-z0-9-]+$/.test(category)) return reply(400, { error: 'category가 잘못됐습니다' });
             const original = path.basename(String(body.name ?? ''));
             const name = original.replace(/[^\p{L}\p{N}._ -]/gu, '_').trim().slice(0, 120);
             const ext = path.extname(name).toLowerCase();
-            if (!['.mp3', '.ogg', '.wav', '.m4a', '.flac', '.aac', '.opus'].includes(ext)) {
+            if (!AUDIO_EXTS.includes(ext)) {
               return reply(400, { error: '지원하지 않는 음원 형식입니다' });
             }
             const dir = path.join(AUDIO_OUT, kind, category);

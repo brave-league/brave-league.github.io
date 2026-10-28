@@ -10,6 +10,22 @@ export interface SoundCategory {
   kind: SoundKind;
   ko: string;
   desc: string;
+  /** 칸 안에서 랜덤이 아니라 곡을 하나씩 고르는 칸 (배경음 id = '<칸>/<파일 이름>', 예: 캐릭터 테마곡) */
+  perFile?: boolean;
+}
+
+/**
+ * 배경음 id 를 칸과 파일로 나눈다 (2026-10-28). 'TEMA/오로라테마.mp3' → 칸 TEMA 의 그 곡 하나,
+ * 'home' → 칸 home 안에서 랜덤 (file = null).
+ */
+export function splitSoundId(id: string): { category: string; file: string | null } {
+  const at = id.indexOf('/');
+  return at < 0 ? { category: id, file: null } : { category: id.slice(0, at), file: id.slice(at + 1) };
+}
+
+/** 곡 하나를 고른 배경음의 보이는 이름: '오로라테마.mp3' → '오로라테마' */
+export function soundFileLabel(file: string): string {
+  return file.replace(/\.[a-z0-9]+$/i, '');
 }
 
 export const SOUND_CATEGORIES: SoundCategory[] = [
@@ -42,6 +58,9 @@ export const SOUND_CATEGORIES: SoundCategory[] = [
   { id: 'final-battle', kind: 'bgm', ko: '리그 결승 배틀 중', desc: '리그 결승(5판 3선) 배틀 중' },
   { id: 'victory', kind: 'bgm', ko: '승리 결과', desc: '배틀에서 이겨 결과 창이 뜰 때' },
   { id: 'ending', kind: 'bgm', ko: '엔딩 크레딧', desc: '브레이브 리그 우승 뒤 엔딩 크레딧 (끝나면 줄여 끈다)' },
+  // 캐릭터 배틀 테마곡 (2026-10-28 사용자): bgm/TEMA/ 폴더의 곡을 스토리 생성기에서 **한 곡씩** 고른다 (id 'TEMA/<파일 이름>').
+  // 개발 서버에서는 폴더에 파일을 넣기만 해도 manifest 에 올라간다 (vite.config.ts audioDevPlugin 의 폴더 맞추기).
+  { id: 'TEMA', kind: 'bgm', ko: '캐릭터 테마곡', desc: '캐릭터별 배틀 테마 — 스토리 생성기에서 곡을 하나씩 고른다 (폴더 bgm/TEMA)', perFile: true },
   { id: 'click', kind: 'sfx', ko: '버튼 클릭', desc: '일반 버튼을 누를 때' },
   { id: 'center-heal', kind: 'sfx', ko: '포켓몬센터 회복', desc: '회복이 끝났을 때' },
   { id: 'exploration-return', kind: 'sfx', ko: '탐험 복귀', desc: '탐험에서 돌아온 팝업이 열릴 때' },
@@ -215,9 +234,16 @@ export class SoundManager {
     return this.manifestTask;
   }
 
+  /** 칸의 파일들. 곡 하나를 고른 id('TEMA/오로라테마.mp3')면 그 곡이 있을 때만 [그 곡] */
   async filesFor(kind: SoundKind, id: string): Promise<string[]> {
-    const manifest = await this.loadManifest();
-    return [...(manifest.categories[`${kind}:${id}`]?.files ?? [])];
+    const { category, file } = splitSoundId(id);
+    const files = (await this.loadManifest()).categories[`${kind}:${category}`]?.files ?? [];
+    return file ? files.filter((entry) => entry === file) : [...files];
+  }
+
+  /** 이미 받아 둔 목록에서 칸의 파일들 (스토리 생성기 선택칸용 — 목록을 받기 전이면 빈 배열) */
+  knownFiles(kind: SoundKind, category: string): string[] {
+    return [...(this.manifest?.categories[`${kind}:${category}`]?.files ?? [])];
   }
 
   async playBgm(id: string): Promise<void> {
@@ -416,22 +442,26 @@ export class SoundManager {
   }
 
   private async pickFile(kind: SoundKind, id: string): Promise<string | null> {
-    const key = `${kind}:${id}`;
+    // 'TEMA/오로라테마.mp3' 처럼 곡 하나를 고른 id 면 그 곡만, 아니면 칸 안에서 랜덤
+    const { category, file: wanted } = splitSoundId(id);
+    const key = `${kind}:${category}`;
+    const usable = (files: string[]): boolean => (wanted ? files.includes(wanted) : files.length > 0);
     let files = (await this.loadManifest()).categories[key]?.files ?? [];
     // 목록은 창을 연 때 한 번 받아 두므로, 그 뒤에 넣은 곡(예: 엔딩 크레딧 THE END)은 모른다 (2026-10-28).
-    // 없는 칸이면 목록을 한 번만 다시 받아 본다 — 칸마다 한 번이라 정말 빈 칸이 배틀 중에 계속 받아 오지는 않는다.
-    if (files.length === 0 && !this.missRetried.has(key)) {
-      this.missRetried.add(key);
+    // 없는 칸·곡이면 목록을 한 번만 다시 받아 본다 — id 마다 한 번이라 정말 빈 칸이 배틀 중에 계속 받아 오지는 않는다.
+    if (!usable(files) && !this.missRetried.has(`${kind}:${id}`)) {
+      this.missRetried.add(`${kind}:${id}`);
       files = (await this.refreshManifest()).categories[key]?.files ?? [];
     }
-    if (files.length === 0) return null;
-    const file = files[Math.floor(Math.random() * files.length)];
-    return `${ASSET_BASE}audio/${kind}/${encodeURIComponent(id)}/${encodeURIComponent(file)}`;
+    if (!usable(files)) return null;
+    const file = wanted ?? files[Math.floor(Math.random() * files.length)];
+    return `${ASSET_BASE}audio/${kind}/${encodeURIComponent(category)}/${encodeURIComponent(file)}`;
   }
 
+  /** 소리 크기 = 전역 × 칸별 (곡 하나를 고른 id 는 그 칸의 크기) */
   private volumeFor(kind: SoundKind, id: string): number {
     const master = kind === 'bgm' ? this.master.bgm : this.master.sfx;
-    return Math.max(0, Math.min(1, (master / 100) * (this.categoryVolume(id) / 100)));
+    return Math.max(0, Math.min(1, (master / 100) * (this.categoryVolume(splitSoundId(id).category) / 100)));
   }
 
   private applyBgmVolume(): void {

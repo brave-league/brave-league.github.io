@@ -48,6 +48,12 @@
   - 다시 돌린 검사: `league-match` 20·`hud-shortcuts` 14·`league-heal` 7 통과.
   - 캡처 `sponsor-contract.png`.
 
+## 2026-10-28 캐릭터 배틀 테마곡 (bgm/TEMA)
+
+- `probe/story-tema-bgm` 15 — ① 소리 목록 `bgm:TEMA` = 오로라·유리·카일테마 + 실행 전에 폴더에 잠깐 넣은 `probe-sync.mp3` 도 자동으로 올라옴(개발 서버 폴더 맞추기) ② 선택칸에 곡마다 한 줄('캐릭터 테마곡 · 오로라테마' = `TEMA/오로라테마.mp3`), 'TEMA' 랜덤 줄은 없음 · 배틀 스텝 '배틀 배경음'에서 카일테마를 고르면 스텝 값이 바뀜 ③ 검사: 고른 테마곡 오류 없음 · 없는 곡은 '없는 배경음' 2개 · 사용자가 고친 `stories.json` 오류 0(맵 오류는 probe 에서 맵 목록을 못 받아 뺌) ④ `filesFor` · 유리테마 그대로 재생(랜덤 아님) · 오로라테마로 바뀜 · 미리보기 bgm 스텝이 ⚠ 없이 카일테마 재생 ⑤ 업로드 API 가 대문자 칸 TEMA 를 받음. 캡처 = 배틀 스텝 폼 + 배경음 목록을 펼친 모습(`probe-sync` 줄은 폴더 맞추기 확인용으로 잠깐 넣은 파일).
+  - `cp public/assets/audio/bgm/TEMA/오로라테마.mp3 public/assets/audio/bgm/TEMA/probe-sync.mp3` → `PBL_SHOW_LOGIN=1 npx electron scripts/shot-main.cjs 검증기록/probe/story-tema-bgm.png 1280 720 검증기록/probe/story-tema-bgm.setup.js 100` → `rm public/assets/audio/bgm/TEMA/probe-sync.mp3` → 개발 서버에서 `manifest.json` 을 한 번 받으면 목록에서 빠짐(임시 probe 로 확인, `bgm:TEMA` 3곡으로 돌아옴).
+  - 함께: `ending-preview-bgm` 5 · `ending-preview-veil` 7 다시 통과(veil 은 사용자가 채운 ending-after 대사에서 멈추지 않게 앞·끝만 남긴 사본으로 잇도록 고침). `ending-after` 는 사용자가 채운 대사에서 멈춰 3개 실패 — `인수인계/README.md` 맨 위 절.
+
 ## 2026-10-28 엔딩 크레딧 · 엔딩 뒤 스토리 (브레이브 리그 우승)
 
 - 흐름·규칙은 `인수인계/README.md` 맨 위 절. 크레딧·흐름 probe 는 `window.__pbl.playEnding()`(시상식을 닫은 직후와 같은 경로)을 쓴다.
@@ -64,6 +70,8 @@
   - `PBL_SHOW_LOGIN=1 npx electron scripts/shot-main.cjs 검증기록/probe/ending-after.png 1280 720 검증기록/probe/ending-after.setup.js 300`
 - `probe/ending-preview-bgm` 5 — 생성기 미리보기 배경음(사용자 제보 '미리보기에서 브금이 안 나옴'): 받아 둔 소리 목록에서 `bgm:ending` 을 지워 '창을 연 뒤에 곡을 넣음'을 흉내 내도 `ending-credits` 미리보기 5초 뒤 THE END.mp3 재생 중 · 크레딧 폼 첫 칸 = '엔딩 배경음'(값 ending, ▶) · 배경음 칸 하나뿐 · 곡 없는 배경음이면 미리보기 막대에 ⚠. 고친 뒤 `ending-credits` 22 · `ending-after` 27 다시 통과.
   - `PBL_SHOW_LOGIN=1 npx electron scripts/shot-main.cjs 검증기록/probe/ending-preview-bgm.png 1280 720 검증기록/probe/ending-preview-bgm.setup.js 100`
+- `probe/ending-preview-veil` 7 — 사용자 제보 '엔딩 크레딧 미리보기 뒤 다른 미리보기가 전부 검은 화면': ① `ending-credits`(빨리 보려고 액자·글자·THE END 를 비운 사본) 미리보기가 chain 으로 `ending-after` 까지 이어져 마을 + 챔피언 팝업(막 없음) → [확인] → 끝난 뒤 `.story-veil`·`.story-credits` 0개 ② 이어서 다른 스토리(대사 한 줄) 미리보기 → 대사창 가운데 맨 위 요소가 대사창 ③ 원래 길이 크레딧 2.5초 뒤 [■ 멈추기] → 크레딧 화면·막 바로 사라짐 ④ 목록 없이 chain → 막을 걷고 `⚠ 이어 갈 스토리…`. **고치기 전 코드로 같은 probe 를 돌리면 6개 실패**(막 1개 남음, 대사창 위 맨 위 요소 = `.story-veil is-on`, 멈춘 뒤 크레딧 화면 남음) — 원인 확인. 캡처는 ② 의 대사창(probe 는 생성기를 열지 않아 생성기 CSS 가 없어 바탕·막대는 안 보인다). `ending-preview-bgm` 5 · `ending-credits` 22 · `ending-after` 27 다시 통과.
+  - `PBL_SHOW_LOGIN=1 npx electron scripts/shot-main.cjs 검증기록/probe/ending-preview-veil.png 1280 720 검증기록/probe/ending-preview-veil.setup.js 100`
 
 ## 2026-10-28 스토리 생성기 엔딩샷 3장
 

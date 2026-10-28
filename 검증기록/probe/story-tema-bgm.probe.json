@@ -1,0 +1,50 @@
+{
+  "checks": {
+    "manifestHasThemes": true,
+    "folderSyncAdds": true,
+    "optionsPerSong": true,
+    "noRandomTemaOption": true,
+    "battleRowHasThemes": true,
+    "pickSetsStep": true,
+    "themeNoError": true,
+    "missingThemeError": true,
+    "userStoriesNoErrors": true,
+    "filesForPicked": true,
+    "playsPicked": true,
+    "switchesSong": true,
+    "previewPlaysTheme": true,
+    "previewNoWarning": true,
+    "uploadAcceptsTema": true
+  },
+  "info": {
+    "tema": [
+      "오로라테마.mp3",
+      "유리테마.mp3",
+      "카일테마.mp3",
+      "probe-sync.mp3"
+    ],
+    "themeOptions": [
+      "TEMA/오로라테마.mp3 = 캐릭터 테마곡 · 오로라테마",
+      "TEMA/유리테마.mp3 = 캐릭터 테마곡 · 유리테마",
+      "TEMA/카일테마.mp3 = 캐릭터 테마곡 · 카일테마",
+      "TEMA/probe-sync.mp3 = 캐릭터 테마곡 · probe-sync"
+    ],
+    "missingErrors": [
+      "없는 배경음: TEMA/없는곡.mp3",
+      "없는 배경음: TEMA/없는곡.mp3"
+    ],
+    "userStoryErrors": [],
+    "play1": {
+      "src": "http://127.0.0.1:5174/assets/audio/bgm/TEMA/유리테마.mp3",
+      "paused": false,
+      "time": 1.433872,
+      "volume": 0.5
+    },
+    "previewSrc": "http://127.0.0.1:5174/assets/audio/bgm/TEMA/카일테마.mp3",
+    "previewLog": [
+      "배경음: TEMA/카일테마.mp3"
+    ],
+    "uploadStatus": 200
+  },
+  "failed": []
+}

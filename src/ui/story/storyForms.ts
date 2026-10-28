@@ -1,7 +1,7 @@
 // 스토리 생성기 입력칸 (2026-10-25). 스텝 종류마다 고칠 칸을 만든다.
 // 값이 바뀌면 바로 스텝 객체를 고치고 onChange 를 부른다 (목록 요약·더티 표시). 모양이 바뀌는 칸(종류 고르기 등)은 rerender.
 import type { RosterEntry } from '../../assets/roster';
-import { SOUND_CATEGORIES, sound } from '../../app/sound';
+import { SOUND_CATEGORIES, sound, soundFileLabel } from '../../app/sound';
 import { NATURES } from '../../game/build';
 import { DATA } from '../../game/data';
 import {
@@ -356,11 +356,29 @@ export function soundPicker(
 
 const option = (value: string, label: string) => ({ value, label });
 
+/**
+ * 배경음 선택칸 목록. 곡을 하나씩 고르는 칸(캐릭터 테마곡 TEMA, 2026-10-28)은 칸 대신 폴더의 곡마다 한 줄
+ * ('캐릭터 테마곡 · 오로라테마' = 'TEMA/오로라테마.mp3'). 곡 목록은 생성기를 열 때 받아 둔 소리 목록에서 읽는다.
+ */
 export function bgmOptions(extra: { value: string; label: string }[] = []): { value: string; label: string }[] {
-  return [
-    ...extra,
-    ...SOUND_CATEGORIES.filter((entry) => entry.kind === 'bgm').map((entry) => option(entry.id, `${entry.ko} (${entry.id})`)),
-  ];
+  const list = [...extra];
+  for (const entry of SOUND_CATEGORIES) {
+    if (entry.kind !== 'bgm') continue;
+    if (!entry.perFile) {
+      list.push(option(entry.id, `${entry.ko} (${entry.id})`));
+      continue;
+    }
+    for (const file of sound.knownFiles('bgm', entry.id)) list.push(option(`${entry.id}/${file}`, `${entry.ko} · ${soundFileLabel(file)}`));
+  }
+  return list;
+}
+
+/** 생성기 검사에서 '있는 배경음'으로 볼 id: 모든 칸 + 곡을 하나씩 고르는 칸의 곡들 */
+export function bgmIds(): string[] {
+  return SOUND_CATEGORIES.filter((entry) => entry.kind === 'bgm').flatMap((entry) => [
+    entry.id,
+    ...(entry.perFile ? sound.knownFiles('bgm', entry.id).map((file) => `${entry.id}/${file}`) : []),
+  ]);
 }
 
 export function sfxOptions(extra: { value: string; label: string }[] = []): { value: string; label: string }[] {

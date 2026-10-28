@@ -26,13 +26,19 @@ export interface StoryPreviewOptions {
   rank: string;
   /** 끝나거나 멈췄을 때 */
   onEnd: (log: string[]) => void;
+  /** chain 스텝이 이어 갈 스토리를 찾을 목록 (생성기에서 고치는 중인 목록). 없으면 chain 에서 끝난다 */
+  stories?: () => readonly StoryDef[];
 }
+
+/** chain 으로 이어 가는 스토리 수 한도 (서로 가리키는 chain 이 끝없이 돌지 않게) */
+const MAX_CHAIN = 8;
 
 /** 미리보기 한 번. stop() 으로 언제든 멈춘다. */
 export class StoryPreview {
   private readonly base = el('div', 'story-preview-base');
   private readonly bar = el('div', 'story-preview-bar story-ui-always');
   private readonly status = el('span', 'story-preview-status', '미리보기 중');
+  private readonly title = el('strong', 'story-preview-title');
   private readonly byKey: Map<string, RosterEntry>;
   private career: CareerSaveV1;
   private runner: StoryRunner | null = null;
@@ -87,7 +93,14 @@ export class StoryPreview {
     const stop = el('button', 'story-preview-button is-stop', '■ 멈추기');
     stop.type = 'button';
     stop.addEventListener('click', () => this.stop());
-    this.bar.append(el('strong', 'story-preview-title', `미리보기 · ${options.story.title}`), this.status, event, next, stop);
+    this.title.textContent = `미리보기 · ${options.story.title}`;
+    this.bar.append(this.title, this.status, event, next, stop);
+  }
+
+  /** 막대 상태 줄 + 기록 (⚠ 로 시작하면 끝날 때 생성기 상태 줄에 뜬다) */
+  private note(text: string): void {
+    this.log.push(text);
+    this.status.textContent = text;
   }
 
   private emit(event: string, detail?: string): void {
@@ -98,10 +111,43 @@ export class StoryPreview {
   async start(): Promise<void> {
     document.body.append(this.base, this.bar);
     const host = this.host();
-    this.runner = new StoryRunner(this.options.story, host, this.options.characters, { startIndex: this.options.startIndex });
+    let story: StoryDef | null = this.options.story;
+    let startIndex = this.options.startIndex;
+    // chain 스텝이 넘겨준 검은 막. 게임처럼 이어지는 스토리가 받아 걷고, 못 이어 가면 여기서 걷는다.
+    // (2026-10-28: 미리보기는 chain 을 몰라 이 막을 아무도 걷지 않았다 → 엔딩 크레딧(chain ending-after)을 본 뒤
+    //  다른 스토리 미리보기가 전부 검은 화면. 생성기 창은 막보다 위라 멀쩡해 보였다)
+    let veil: HTMLElement | null = null;
     try {
-      await this.runner.run();
+      for (let hops = 0; story && !this.ended; hops += 1) {
+        const handed = veil as HTMLElement | null;
+        veil = null;
+        this.runner = new StoryRunner(story, host, this.options.characters, {
+          startIndex,
+          startVeiled: Boolean(handed),
+          onReady: () => handed?.remove(),
+        });
+        await this.runner.run();
+        handed?.remove();
+        veil = this.runner.handoffVeil;
+        const chainTo = this.runner.chainTo;
+        story = null;
+        if (!chainTo || this.ended) break;
+        const next = this.options.stories?.().find((entry) => entry.id === chainTo);
+        if (!next) {
+          this.note(`⚠ 이어 갈 스토리 '${chainTo}' 가 없어 여기서 끝냅니다`);
+          break;
+        }
+        if (hops + 1 >= MAX_CHAIN) {
+          this.note(`⚠ chain 이 ${MAX_CHAIN}번 넘게 이어져 멈췄습니다 (서로 가리키는지 확인하세요)`);
+          break;
+        }
+        this.note(`이어서: ${next.title} (${next.id})`);
+        this.title.textContent = `미리보기 · ${next.title}`;
+        story = JSON.parse(JSON.stringify(next)) as StoryDef;
+        startIndex = 0;
+      }
     } finally {
+      veil?.remove();
       this.finish();
     }
   }
@@ -126,10 +172,7 @@ export class StoryPreview {
 
   private host(): StoryHost {
     const preview = this;
-    const note = (text: string): void => {
-      preview.log.push(text);
-      preview.status.textContent = text;
-    };
+    const note = (text: string): void => preview.note(text);
     return {
       preview: true,
       career: () => preview.career,

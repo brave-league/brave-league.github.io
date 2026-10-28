@@ -195,8 +195,11 @@ function preload(urls: string[], timeoutMs: number): Promise<void> {
   return Promise.race([Promise.all(loads).then(() => undefined), new Promise<void>((resolve) => setTimeout(resolve, timeoutMs))]);
 }
 
-/** 크레딧을 재생한다. 끝나거나 [건너뛰기]를 누르면 끝난다. skipped = 건너뛰었는지 */
-export function playCredits(view: CreditsView): Promise<{ skipped: boolean }> {
+/**
+ * 크레딧을 재생한다. 끝나거나 [건너뛰기]를 누르면 끝난다. skipped = 건너뛰었는지.
+ * signal: 스토리가 멈추면(미리보기 [■ 멈추기]) 건너뛰기처럼 바로 걷는다 — 안 그러면 검은 크레딧 화면이 몇 분 동안 남는다.
+ */
+export function playCredits(view: CreditsView, signal?: AbortSignal): Promise<{ skipped: boolean }> {
   const overlay = el('div', 'story-credits');
   overlay.setAttribute('role', 'dialog');
   overlay.setAttribute('aria-label', '엔딩 크레딧');
@@ -228,6 +231,8 @@ export function playCredits(view: CreditsView): Promise<{ skipped: boolean }> {
       timers.push(window.setTimeout(resolve, Math.max(0, ms)));
     });
   skip.addEventListener('click', () => finish(true));
+  if (signal?.aborted) finish(true);
+  else signal?.addEventListener('abort', () => finish(true), { once: true });
 
   const timeline = creditsTimeline(view.scenes.length, view.holdMs, view.walkers.length);
 

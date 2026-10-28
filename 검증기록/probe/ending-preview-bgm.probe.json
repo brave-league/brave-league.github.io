@@ -10,7 +10,7 @@
     "bgm": {
       "src": "http://127.0.0.1:5174/assets/audio/bgm/ending/THE END.mp3",
       "paused": false,
-      "time": 4.872539,
+      "time": 4.870622,
       "volume": 0.5,
       "error": null
     },

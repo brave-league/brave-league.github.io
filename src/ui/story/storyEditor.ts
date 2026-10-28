@@ -13,11 +13,12 @@ import {
   renderStoryText,
 } from '../../app/story/storyData';
 import { STEP_KINDS, type StoryCharacter, type StoryDef, type StoryFile, type StoryStep } from '../../app/story/storyTypes';
-import { SOUND_CATEGORIES } from '../../app/sound';
+import { SOUND_CATEGORIES, sound } from '../../app/sound';
 import { DATA } from '../../game/data';
 import { el } from '../dom';
 import { checkAll, checkStory, type StoryIssue } from './storyCheck';
 import {
+  bgmIds,
   checkbox,
   defaultStep,
   kindGroup,
@@ -198,7 +199,8 @@ export class StoryEditor {
   private async reload(first = false): Promise<void> {
     if (!first && this.dirty && !(await this.ask('저장하지 않은 편집이 있습니다. 파일을 다시 읽을까요?'))) return;
     this.setStatus('불러오는 중…');
-    const [file, characters] = await Promise.all([loadStories(true), this.fetchCharacters()]);
+    // 소리 목록도 새로 받는다: 배경음 선택칸의 캐릭터 테마곡(bgm/TEMA 폴더의 곡들)이 여기서 채워진다
+    const [file, characters] = await Promise.all([loadStories(true), this.fetchCharacters(), sound.refreshManifest()]);
     this.file = clone(file);
     this.characters = characters;
     // 저장하지 않은 임시 편집이 있으면 되살릴지 묻는다
@@ -365,7 +367,7 @@ export class StoryEditor {
     return {
       stories: this.file.stories,
       characters: this.characters,
-      bgm: new Set(SOUND_CATEGORIES.filter((entry) => entry.kind === 'bgm').map((entry) => entry.id)),
+      bgm: new Set(bgmIds()),
       sfx: new Set(SOUND_CATEGORIES.filter((entry) => entry.kind === 'sfx').map((entry) => entry.id)),
       maps: new Set(this.options.maps()),
       species: new Set(this.options.roster.map((entry) => entry.key)),
@@ -963,6 +965,8 @@ export class StoryEditor {
       playerName: this.preview.name,
       starterKey: this.preview.starter,
       rank: this.preview.rank,
+      // chain 스텝은 고치는 중인(저장 전) 목록에서 찾아 이어서 재생한다
+      stories: () => this.file.stories,
       onEnd: (log) => {
         this.root.hidden = false;
         const warnings = log.filter((line) => line.startsWith('⚠'));
