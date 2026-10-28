@@ -1,0 +1,33 @@
+{
+  "checks": {
+    "staleManifestStillPlays": true,
+    "bgmOnTop": true,
+    "bgmOnce": true,
+    "bgmValue": true,
+    "missingWarned": true
+  },
+  "info": {
+    "bgm": {
+      "src": "http://127.0.0.1:5174/assets/audio/bgm/ending/THE END.mp3",
+      "paused": false,
+      "time": 4.872539,
+      "volume": 0.5,
+      "error": null
+    },
+    "firstLabels": [
+      "엔딩 배경음",
+      "액자 모양",
+      "배경"
+    ],
+    "bgmLabels": [
+      "엔딩 배경음",
+      "끝날 때 배경음 줄이기 (ms)"
+    ],
+    "status": "⚠ 배경음 'probe-none' 에 넣은 곡이 없습니다 (개발자 설정 → 배경음 에서 넣어 주세요)",
+    "log": [
+      "배경음: probe-none",
+      "⚠ 배경음 'probe-none' 에 넣은 곡이 없습니다 (개발자 설정 → 배경음 에서 넣어 주세요)"
+    ]
+  },
+  "failed": []
+}

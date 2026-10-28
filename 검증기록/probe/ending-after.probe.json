@@ -102,34 +102,34 @@
     ],
     "pages": [
       {
-        "t": 6758,
+        "t": 6710,
         "text": "제작|무너33"
       },
       {
-        "t": 8963,
+        "t": 8919,
         "text": "테스터|Reska|본게|이민경|망치"
       },
       {
-        "t": 11171,
+        "t": 11127,
         "text": "Special Thanks|무근깨|행복개|왕재덕"
       },
       {
-        "t": 13987,
+        "t": 13933,
         "text": "END:THE END",
         "size": 120
       }
     ],
     "pageGaps": [
-      2205,
+      2209,
       2208,
-      2816
+      2806
     ],
     "endShown": {
-      "last": 6421
+      "last": 6450
     },
     "bgmAfterCredits": {
       "category": "ending",
-      "volume": 0.49997999999988824
+      "volume": 0.5
     },
     "popupText": "CHAMPION?당신은 이제 챔피언이다!• 포켓몬의 레벨 제한이 Lv.100까지 상승했다!• 사파리존에 Lv.65까지의 포켓몬이 등장한다!앞으로도 목표를 향해 달려나가자!확인",
     "backdrop": "url(\"http://127.0.0.1:5174/assets/map/마을.png\")",

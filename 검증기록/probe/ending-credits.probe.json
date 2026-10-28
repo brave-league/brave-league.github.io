@@ -32,7 +32,7 @@
       "0001",
       "0025"
     ],
-    "overlayAt": 185,
+    "overlayAt": 164,
     "skip": {
       "text": "건너뛰기 ▶▶",
       "left": 1109,
@@ -40,7 +40,7 @@
       "right": 1258
     },
     "rise": {
-      "earlyY": 208,
+      "earlyY": 221,
       "settledY": 0
     },
     "firstImage": "http://127.0.0.1:5174/assets/ui/story/characters/시험관/기본.webp",
@@ -76,7 +76,7 @@
       "walkMs": 106900
     },
     "walk": {
-      "x1": 37,
+      "x1": 36,
       "x2": 80,
       "pxPerSec": 22
     },
@@ -97,11 +97,11 @@
       "0025"
     ],
     "gaps": [
-      8238,
-      8243,
       8239,
-      8251,
-      8232
+      8244,
+      8239,
+      8243,
+      8240
     ],
     "livePositions": [
       -80,
@@ -111,7 +111,7 @@
       638,
       799
     ],
-    "elapsed": 42865
+    "elapsed": 42880
   },
   "failed": []
 }

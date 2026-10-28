@@ -159,6 +159,8 @@ export class SoundManager {
   private bgmCategory = '';
   /** 배경음 요청 세대. 늦게 도착한 이전 요청이 새 곡을 덮어쓰지 않게 한다 (2026-10-25). */
   private bgmToken = 0;
+  /** 목록에 없어서 이미 한 번 다시 받아 본 칸 (pickFile) */
+  private readonly missRetried = new Set<string>();
   private suspended = false;
   private bgmWasPlaying = false;
   private readonly activeAudios = new Set<HTMLAudioElement>();
@@ -414,8 +416,14 @@ export class SoundManager {
   }
 
   private async pickFile(kind: SoundKind, id: string): Promise<string | null> {
-    const manifest = await this.loadManifest();
-    const files = manifest.categories[`${kind}:${id}`]?.files ?? [];
+    const key = `${kind}:${id}`;
+    let files = (await this.loadManifest()).categories[key]?.files ?? [];
+    // 목록은 창을 연 때 한 번 받아 두므로, 그 뒤에 넣은 곡(예: 엔딩 크레딧 THE END)은 모른다 (2026-10-28).
+    // 없는 칸이면 목록을 한 번만 다시 받아 본다 — 칸마다 한 번이라 정말 빈 칸이 배틀 중에 계속 받아 오지는 않는다.
+    if (files.length === 0 && !this.missRetried.has(key)) {
+      this.missRetried.add(key);
+      files = (await this.refreshManifest()).categories[key]?.files ?? [];
+    }
     if (files.length === 0) return null;
     const file = files[Math.floor(Math.random() * files.length)];
     return `${ASSET_BASE}audio/${kind}/${encodeURIComponent(id)}/${encodeURIComponent(file)}`;

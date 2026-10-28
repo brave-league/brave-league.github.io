@@ -1403,6 +1403,11 @@ export function stepForm(step: StoryStep, context: FormContext): HTMLElement {
       // 액자 장면: 배경 + 대사창 인물 + 대사 (대사를 비우면 그림만). 세피아로 한 장씩 아래에서 올라와 머물다 사라진다
       if (!Array.isArray(step.scenes)) step.scenes = [];
       form.append(
+        // 배경음은 장면 목록 아래에 묻히지 않게 맨 위에 둔다 (2026-10-28) — ▶ 로 들어 보고, 미리보기도 이 곡으로 튼다
+        row('엔딩 배경음', soundPicker('bgm', bgmOptions([option('', '(그대로)')]), step.bgm, (value) => {
+          step.bgm = value;
+          change();
+        }), '▶ 를 누르면 들어 봅니다 · 미리보기도 이 곡으로 재생됩니다 (처음 값: 엔딩 크레딧 = THE END.mp3)'),
         row('액자 모양', select(Object.entries(CREDIT_FRAME_LABELS).map(([value, label]) => option(value, label)), step.frame ?? 'polaroid', (value) => {
           step.frame = value as typeof step.frame;
           change();
@@ -1459,10 +1464,6 @@ export function stepForm(step: StoryStep, context: FormContext): HTMLElement {
           step.endMs = Math.max(500, value ?? 3500);
           change();
         }, { min: 500, step: 100 }), '앞뒤로 1.2초씩 흐려지며 나타나고 사라집니다'),
-        row('배경음', soundPicker('bgm', bgmOptions([option('', '(그대로)')]), step.bgm, (value) => {
-          step.bgm = value;
-          change();
-        })),
         row('끝날 때 배경음 줄이기 (ms)', numberInput(step.fadeOutMs, (value) => {
           step.fadeOutMs = Math.max(0, value ?? 0);
           change();

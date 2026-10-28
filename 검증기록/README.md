@@ -62,6 +62,8 @@
   - `npx electron scripts/shot-main.cjs 검증기록/probe/ending-theend.png 1280 720 검증기록/probe/ending-theend.setup.js 100`
 - `probe/ending-after` 27 — ending-flow 와 같고 팝업 [확인] 뒤까지: 두 스토리 완료 · 팝업 한 번만 · 목장으로(배경·막 없음) · 목장 배경음 · 등급 챔피언 유지.
   - `PBL_SHOW_LOGIN=1 npx electron scripts/shot-main.cjs 검증기록/probe/ending-after.png 1280 720 검증기록/probe/ending-after.setup.js 300`
+- `probe/ending-preview-bgm` 5 — 생성기 미리보기 배경음(사용자 제보 '미리보기에서 브금이 안 나옴'): 받아 둔 소리 목록에서 `bgm:ending` 을 지워 '창을 연 뒤에 곡을 넣음'을 흉내 내도 `ending-credits` 미리보기 5초 뒤 THE END.mp3 재생 중 · 크레딧 폼 첫 칸 = '엔딩 배경음'(값 ending, ▶) · 배경음 칸 하나뿐 · 곡 없는 배경음이면 미리보기 막대에 ⚠. 고친 뒤 `ending-credits` 22 · `ending-after` 27 다시 통과.
+  - `PBL_SHOW_LOGIN=1 npx electron scripts/shot-main.cjs 검증기록/probe/ending-preview-bgm.png 1280 720 검증기록/probe/ending-preview-bgm.setup.js 100`
 
 ## 2026-10-28 스토리 생성기 엔딩샷 3장
 

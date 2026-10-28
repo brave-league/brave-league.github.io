@@ -154,7 +154,12 @@ export class StoryPreview {
         if (!id) return;
         note(`배경음: ${id}`);
         if (id === 'stop') sound.stopBgm();
-        else void sound.playBgm(id);
+        else {
+          // 곡 파일이 없으면 조용히 넘어가지 말고 막대·기록에 알린다 (2026-10-28)
+          void sound.playBgm(id).then(async () => {
+            if ((await sound.filesFor('bgm', id)).length === 0) note(`⚠ 배경음 '${id}' 에 넣은 곡이 없습니다 (개발자 설정 → 배경음 에서 넣어 주세요)`);
+          });
+        }
       },
       bgmFade: (ms) => {
         note(`배경음 줄여 끄기: ${ms}ms`);
