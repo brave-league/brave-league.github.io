@@ -2786,7 +2786,23 @@ async function main(): Promise<void> {
         const entry = rosterByKey.get(key);
         if (!entry || (rentalWithStarter && key === starter?.speciesKey) || rentals.some((mon) => mon.speciesKey === key)) continue;
         const level = Math.max(1, Math.floor(select.rentalLevel) || 5);
-        rentals.push(level === 5 ? createStarterOwned(entry, now) : createWildOwned(entry, level, now));
+        const rental = level === 5 ? createStarterOwned(entry, now) : createWildOwned(entry, level, now);
+        // 대여 포켓몬은 자기 타입 공격기를 하나는 갖게 한다 (2026-10-29 사용자 지시).
+        // 브케인·리아코·치코리타는 Lv.5 레벨업 기술이 노말뿐이라, 레벨업 표에서 가장 먼저 배우는 자기 타입 공격기를 넣는다.
+        const hasStab = rental.moves.some((id) => DATA.moves[id]?.category !== 'Status' && entry.types.includes(DATA.moves[id]?.type ?? ''));
+        const stab = hasStab
+          ? undefined
+          : (DATA.levelup[entry.dataId ?? ''] ?? [])
+              .map(([, id]) => id)
+              .find((id) => DATA.moves[id] && DATA.moves[id].category !== 'Status' && entry.types.includes(DATA.moves[id].type));
+        if (stab) {
+          const moves = [...rental.moves];
+          // 4개가 차 있으면 변화기(없으면 마지막)를 바꾼다
+          const statusAt = moves.findIndex((id) => DATA.moves[id]?.category === 'Status');
+          moves[moves.length < 4 ? moves.length : statusAt >= 0 ? statusAt : 3] = stab;
+          rental.moves = moves;
+        }
+        rentals.push(rental);
       }
     }
     const rentalIds = new Set(rentals.map((mon) => mon.id));
