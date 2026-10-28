@@ -1,0 +1,25 @@
+{
+  "timeline": [
+    {
+      "at": "dialog",
+      "veil": false,
+      "veils": 0,
+      "dialog": "하나, 잘 지냈어?",
+      "vs": false
+    },
+    {
+      "at": "after-clicks",
+      "top": "friendly-center",
+      "veil": false,
+      "veils": 0,
+      "dialog": "시작하자고.",
+      "vs": true
+    }
+  ],
+  "active": {
+    "id": "story-9-copy",
+    "checkpoint": "",
+    "vars": {},
+    "doneSteps": []
+  }
+}

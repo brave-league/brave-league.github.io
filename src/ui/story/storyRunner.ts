@@ -149,6 +149,15 @@ const STATEFUL = new Set<StoryStep['kind']>([
   'flag',
 ]);
 
+/**
+ * 플레이어가 보고 눌러야 하는 스텝 (2026-10-28): 이 스텝이 올 때 암전 막이 덮여 있으면 먼저 걷는다.
+ * 막(.story-veil, z-index 1650)은 대사창·선택지·VS 화면보다 위에 있고 클릭까지 받아서,
+ * 덮인 채로 이 스텝이 오면 아무것도 안 보이고 넘길 수도 없다 (그대로 멈춘다).
+ * 예) 체크포인트 없는 이벤트 스토리를 VS 화면에서 껐다가 '이어하기' → 검은 막 아래에서 첫 대사가 기다리던 문제.
+ * 지금 스토리들은 막을 덮은 채 이 스텝을 쓰지 않으므로(암전 → 장면 → 밝아짐/날짜 연출) 원래 연출은 바뀌지 않는다.
+ */
+const NEEDS_SIGHT = new Set<StoryStep['kind']>(['say', 'system', 'choice', 'itemChoice', 'battle', 'promotion', 'guide']);
+
 /** 어떤 선택자와도 맞지 않는 값: '모두 막기' */
 const NOTHING = '.__story-nothing__';
 const BLOCK_ALL: GuardPolicy = { allow: [NOTHING], deny: [] };
@@ -248,6 +257,12 @@ export class StoryRunner {
           this.host.log(`체크포인트 '${this.options.checkpoint}' 가 없어 처음부터 재생합니다.`);
         }
       }
+      // 이어하기인데 되살릴 체크포인트가 없으면(첫 체크포인트 전에 껐다 — 체크포인트 없는 이벤트 스토리는 늘 이렇다)
+      // 처음부터 다시 재생한다. 이어하기는 검은 막(startVeiled)을 덮고 시작하는데 restoreAt 처럼 걷어 줄 곳이 없어서,
+      // 막은 첫 대사·VS 화면 직전에 아래 NEEDS_SIGHT 가 걷는다 (스스로 암전 → 밝아짐 하는 스토리는 그 연출대로).
+      const restored = Boolean(this.options.checkpoint) && index > 0;
+      // 이 첫 걷기는 정상이라 기록(host.log)에 적지 않는다
+      let quietReveal = !restored && Boolean(this.options.checkpoint || this.options.doneSteps);
       // 새로 시작할 때만 진행을 처음으로 적는다 (이어하기는 저장된 '끝낸 스텝'을 지우면 안 된다)
       if (!this.host.preview && !this.options.checkpoint && !this.options.doneSteps) {
         const career = this.host.career();
@@ -263,6 +278,12 @@ export class StoryRunner {
         if (STATEFUL.has(step.kind) && this.done.has(step.id)) {
           index += 1;
           continue;
+        }
+        // 막이 덮인 채 대사·선택·배틀이 오면 먼저 걷는다 (위 NEEDS_SIGHT)
+        if (NEEDS_SIGHT.has(step.kind) && this.stage.isVeiled()) {
+          if (!quietReveal) this.host.log(`스텝 ${index + 1} (${step.kind}) 앞에서 화면이 검게 덮여 있어 걷습니다.`);
+          quietReveal = false;
+          await this.stage.fade('in', 300);
         }
         let jump: number | 'end' | null = null;
         try {

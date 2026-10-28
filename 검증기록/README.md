@@ -48,6 +48,14 @@
   - 다시 돌린 검사: `league-match` 20·`hud-shortcuts` 14·`league-heal` 7 통과.
   - 캡처 `sponsor-contract.png`.
 
+## 2026-10-28 스토리 이어하기 검은 화면 (체크포인트 없는 이벤트 스토리)
+
+- probe `probe/story-resume-veil.setup.js` — `story.active = { id: 'story-9-copy'(유리의 점검2), checkpoint: '' }` 인 게스트 세이브로 입장 → 첫 대사 때 막 여부 → 클릭으로 넘겨 VS 화면까지.
+  - 실행: `PBL_SHOW_LOGIN=1 npx electron scripts/shot-main.cjs 검증기록/probe/story-resume-veil.png 1280 760 검증기록/probe/story-resume-veil.setup.js 1500`
+  - 고치기 전: `veil: true` · 클릭이 `story-veil is-on` 에 걸리고 대사가 첫 줄('하나, 잘 지냈어?')에서 안 넘어감 · VS 없음 (제보와 같음).
+  - 고친 뒤: 첫 대사 때 `veil: false` · 클릭으로 '시작하자고.'까지 넘어가 VS 화면(`vs: true`). 캡처 `story-resume-veil.png`.
+- 전 스토리 훑기(node): 암전(fade out) 중에 오는 스텝은 chain·setDate·scene·bgm·credits 뿐 → 새 안전장치(`NEEDS_SIGHT`)는 지금 스토리의 연출을 바꾸지 않는다. `typecheck` 통과.
+
 ## 2026-10-28 홍보 사이트 (public/promo)
 
 - 움직이는 WebP 만들기(`scripts/promo-capture.cjs`, 1280×720 화면 밖 → 960px): 첫 시험은 capturePage 로 평균 182ms 간격(뚝뚝) → paint 이벤트로 바꿔 720px 평균 83ms. 960px 는 장면에 따라 92~168ms(실제로 흐른 시간을 프레임 길이로 넣어 속도는 실제와 같다).
