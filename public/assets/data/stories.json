@@ -2451,14 +2451,24 @@
               "shiny": false
             }
           ],
-          "player": "starter",
+          "player": "party",
           "count": 1,
           "map": "",
           "bgm": "league-battle",
           "exp": true,
           "noFatigue": true,
           "friendship": true,
-          "variable": "battle"
+          "variable": "battle",
+          "select": {
+            "source": "party",
+            "title": "배틀",
+            "subtitle": "",
+            "pick": 3,
+            "pickMin": 1,
+            "rentals": [],
+            "rentalCount": 0,
+            "rentalLevel": 5
+          }
         },
         {
           "id": "smvqtkkc58",
@@ -2509,7 +2519,7 @@
     },
     {
       "id": "story-9-copy-1-copy-copy",
-      "title": "오로라 갸라도스 (복사)",
+      "title": "오로라 사탕",
       "enabled": true,
       "priority": 0,
       "repeat": "once",
@@ -2714,14 +2724,24 @@
               "shiny": false
             }
           ],
-          "player": "starter",
+          "player": "party",
           "count": 1,
           "map": "",
           "bgm": "league-battle",
           "exp": true,
           "noFatigue": true,
           "friendship": true,
-          "variable": "battle"
+          "variable": "battle",
+          "select": {
+            "source": "party",
+            "title": "배틀",
+            "subtitle": "",
+            "pick": 3,
+            "pickMin": 1,
+            "rentals": [],
+            "rentalCount": 0,
+            "rentalLevel": 5
+          }
         },
         {
           "id": "smvqqd2l18",
@@ -2951,14 +2971,24 @@
               "shiny": false
             }
           ],
-          "player": "starter",
+          "player": "party",
           "count": 1,
           "map": "",
           "bgm": "league-battle",
           "exp": true,
           "noFatigue": true,
           "friendship": true,
-          "variable": "battle"
+          "variable": "battle",
+          "select": {
+            "source": "party",
+            "title": "배틀",
+            "subtitle": "",
+            "pick": 3,
+            "pickMin": 1,
+            "rentals": [],
+            "rentalCount": 0,
+            "rentalLevel": 5
+          }
         },
         {
           "id": "smvqs5p298",
@@ -3174,14 +3204,24 @@
               "shiny": false
             }
           ],
-          "player": "starter",
+          "player": "party",
           "count": 1,
           "map": "",
           "bgm": "league-battle",
           "exp": true,
           "noFatigue": true,
           "friendship": true,
-          "variable": "battle"
+          "variable": "battle",
+          "select": {
+            "source": "party",
+            "title": "배틀",
+            "subtitle": "",
+            "pick": 3,
+            "pickMin": 1,
+            "rentals": [],
+            "rentalCount": 0,
+            "rentalLevel": 5
+          }
         },
         {
           "id": "smvqs5p298",
@@ -3405,14 +3445,24 @@
               "shiny": false
             }
           ],
-          "player": "starter",
+          "player": "party",
           "count": 1,
           "map": "",
           "bgm": "league-battle",
           "exp": true,
           "noFatigue": true,
           "friendship": true,
-          "variable": "battle"
+          "variable": "battle",
+          "select": {
+            "source": "party",
+            "title": "배틀",
+            "subtitle": "",
+            "pick": 3,
+            "pickMin": 1,
+            "rentals": [],
+            "rentalCount": 0,
+            "rentalLevel": 5
+          }
         },
         {
           "id": "smvqs5p298",
@@ -3590,14 +3640,24 @@
               "shiny": false
             }
           ],
-          "player": "starter",
+          "player": "party",
           "count": 1,
           "map": "",
           "bgm": "league-battle",
           "exp": true,
           "noFatigue": true,
           "friendship": true,
-          "variable": "battle"
+          "variable": "battle",
+          "select": {
+            "source": "party",
+            "title": "배틀",
+            "subtitle": "",
+            "pick": 3,
+            "pickMin": 1,
+            "rentals": [],
+            "rentalCount": 0,
+            "rentalLevel": 5
+          }
         },
         {
           "id": "smvqsrxoz5",
@@ -3704,7 +3764,7 @@
           "kind": "say",
           "speaker": "카일",
           "expression": "카일2",
-          "text": "...너가 뭘 알아."
+          "text": "...네가 뭘 알아."
         },
         {
           "id": "smvqvbq5ux",
@@ -3772,14 +3832,24 @@
               "shiny": false
             }
           ],
-          "player": "starter",
+          "player": "party",
           "count": 1,
           "map": "",
           "bgm": "league-battle",
           "exp": true,
           "noFatigue": true,
           "friendship": true,
-          "variable": "battle"
+          "variable": "battle",
+          "select": {
+            "source": "party",
+            "title": "배틀",
+            "subtitle": "",
+            "pick": 3,
+            "pickMin": 1,
+            "rentals": [],
+            "rentalCount": 0,
+            "rentalLevel": 5
+          }
         },
         {
           "id": "smvqsrxoz5",
