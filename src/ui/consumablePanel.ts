@@ -4,7 +4,9 @@
 //   쓴 뒤에도 창이 닫히지 않고 목록 스크롤도 그대로다 (결과는 아래 안내 줄에).
 import { itemIconEl } from '../assets/itemIcon';
 import { portraitUrl, type RosterEntry } from '../assets/roster';
-import { atExpCap, EXP_CANDY, isExpCandy, tmMovesFor, type ConsumableId } from '../app/consumables';
+import { atExpCap, EXP_CANDY, isBottleCap, isExpCandy, tmMovesFor, type ConsumableId } from '../app/consumables';
+import { IV_MAX, ivChoices, ivOf, STAT_KO } from '../app/lab';
+import { STAT_KEYS, type StatKey } from '../game/build';
 import { FRIENDSHIP_ITEM } from '../app/friendship';
 import { inventoryOf } from '../app/inventory';
 import { DATA } from '../game/data';
@@ -29,7 +31,7 @@ export interface ConsumablePanelOptions {
   onClose: () => void;
 }
 
-type Step = 'target' | 'move' | 'replace';
+type Step = 'target' | 'move' | 'replace' | 'stat';
 
 export class ConsumablePanel {
   readonly root: HTMLElement;
@@ -86,6 +88,10 @@ export class ConsumablePanel {
           `${this.target?.nickname || this.targetEntry()?.ko || '포켓몬'}에게 가르칠 기술을 고르세요.`,
         ),
       );
+    } else if (this.step === 'stat') {
+      heading.append(
+        el('p', 'consumable-lead', `${this.target?.nickname || this.targetEntry()?.ko || '포켓몬'}의 개체값을 최대로 올릴 능력치를 고르세요.`),
+      );
     } else {
       heading.append(el('p', 'consumable-lead', '기술 칸이 가득 찼습니다. 잊을 기술을 고르세요.'));
     }
@@ -100,6 +106,7 @@ export class ConsumablePanel {
     const body = el('div', 'consumable-body');
     if (this.step === 'target') body.append(this.targetList());
     else if (this.step === 'move') body.append(this.moveList());
+    else if (this.step === 'stat') body.append(this.statList());
     else body.append(this.replaceList());
 
     const foot = el('footer', 'consumable-foot');
@@ -232,7 +239,8 @@ export class ConsumablePanel {
       list.append(el('p', 'consumable-empty', '포켓몬이 없습니다.'));
       return list;
     }
-    const multi = this.options.itemId !== 'movemc';
+    // 기술머신·병뚜껑은 한 번에 하나씩 (줄을 눌러 고른다)
+    const multi = this.options.itemId !== 'movemc' && !isBottleCap(this.options.itemId);
     if (multi) list.append(el('p', 'consumable-owned', `가진 개수 ${this.owned}개`));
     for (const mon of mons) {
       const entry = this.options.byKey.get(mon.speciesKey);
@@ -257,6 +265,11 @@ export class ConsumablePanel {
         const friendship = Math.max(0, Math.min(255, Math.floor(mon.friendship ?? 0)));
         text.append(el('span', '', `친밀도 ${friendship}`));
         row.disabled = friendship >= 255;
+      } else if (isBottleCap(this.options.itemId)) {
+        const ivText = STAT_KEYS.map((stat) => (ivOf(mon, stat) >= IV_MAX ? 'V' : ivOf(mon, stat))).join('/');
+        const full = ivChoices(mon).length === 0;
+        text.append(el('span', '', full ? `개체값 ${ivText} · 모두 최대` : `개체값 ${ivText}`));
+        row.disabled = full;
       } else if (isExpCandy(this.options.itemId)) {
         const capped = atExpCap(this.career, entry, mon);
         text.append(el('span', '', capped ? '레벨 제한에 닿음' : '경험치를 받을 수 있음'));
@@ -277,10 +290,35 @@ export class ConsumablePanel {
       }
       row.addEventListener('click', () => {
         this.target = mon;
-        this.step = 'move';
+        if (this.options.itemId === 'goldbottlecap') {
+          void this.use(null);
+          return;
+        }
+        this.step = this.options.itemId === 'bottlecap' ? 'stat' : 'move';
         this.render();
       });
       list.append(row);
+    }
+    return list;
+  }
+
+  /** 은색병뚜껑: 올릴 능력치 (이미 V 면 못 고른다) */
+  private statList(): HTMLElement {
+    const list = el('div', 'consumable-moves consumable-stats');
+    const mon = this.target;
+    if (!mon) return list;
+    for (const stat of STAT_KEYS) {
+      const value = ivOf(mon, stat);
+      const maxed = value >= IV_MAX;
+      const button = el('button', `consumable-move consumable-stat${maxed ? ' is-v' : ''}`);
+      button.type = 'button';
+      button.dataset.stat = stat;
+      button.disabled = maxed || this.busy;
+      const info = el('span', 'consumable-move-info');
+      info.append(el('strong', '', STAT_KO[stat]), el('span', '', maxed ? `개체값 V (${IV_MAX}) · 이미 최대` : `개체값 ${value} → ${IV_MAX}`));
+      button.append(el('span', 'consumable-type consumable-iv', maxed ? 'V' : String(value)), info);
+      button.addEventListener('click', () => void this.use(stat as StatKey));
+      list.append(button);
     }
     return list;
   }
@@ -358,8 +396,13 @@ export class ConsumablePanel {
       this.busy = false;
       const after = next.owned.find((mon) => mon.id === before.id);
       const itemId = this.options.itemId;
+      const name = before.nickname || this.targetEntry()?.ko || '포켓몬';
       const text = isExpCandy(itemId)
         ? candyMessage(this.itemName, EXP_CANDY[itemId], before, after)
+        : itemId === 'bottlecap' && moveId
+          ? `은색병뚜껑을 사용해 ${name}의 ${STAT_KO[moveId as StatKey] ?? moveId} 개체값이 최대(V)가 됐습니다.`
+          : itemId === 'goldbottlecap'
+            ? `금색병뚜껑을 사용해 ${name}의 모든 개체값이 최대(V)가 됐습니다.`
         : itemId === 'milk'
           ? '튼튼밀크를 사용해 피로도를 20 줄였습니다.'
           : this.options.itemId === 'pluffyfur'

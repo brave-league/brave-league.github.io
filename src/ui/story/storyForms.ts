@@ -21,6 +21,13 @@ import { learnableMoveIds } from '../../app/story/storyData';
 import { DAYS_PER_SEASON, DAYS_PER_WEEK } from '../../app/gameTime';
 import { LEAGUE_FINAL_DAY } from '../../app/leagueFixtures';
 import { FURNITURE } from '../../app/furnitureCatalog';
+
+/** 스토리 '배경 → assets 그림' 에서 바로 고를 수 있는 그림 (자료/ui/엔딩샷 → public/assets/ui/ending) */
+const SCENE_IMAGE_PRESETS: { path: string; ko: string }[] = [
+  { path: 'ui/ending/aurora.webp', ko: '엔딩샷 · 오로라' },
+  { path: 'ui/ending/yuri.webp', ko: '엔딩샷 · 유리' },
+  { path: 'ui/ending/kyle.webp', ko: '엔딩샷 · 카일' },
+];
 import { FLOOR_THEMES } from '../homeFacilities';
 import { el } from '../dom';
 import { STORY_EVENTS } from './storyCheck';
@@ -1216,6 +1223,14 @@ export function stepForm(step: StoryStep, context: FormContext): HTMLElement {
         })));
       }
       if (step.scene === 'image') {
+        // 미리 넣어 둔 그림 (2026-10-28: 엔딩샷 3장). 고르면 아래 경로 칸이 채워진다
+        const preset = SCENE_IMAGE_PRESETS.some((entry) => entry.path === step.value) ? step.value! : '';
+        form.append(row('넣어 둔 그림', select([option('', '(직접 입력)'), ...SCENE_IMAGE_PRESETS.map((entry) => option(entry.path, entry.ko))], preset, (value) => {
+          if (!value) return;
+          step.value = value;
+          change();
+          context.rerender();
+        })));
         form.append(row('그림 경로', textInput(step.value ?? '', (value) => {
           step.value = value;
           change();

@@ -1,0 +1,16 @@
+{
+  "checks": {
+    "presetSelect": true,
+    "pickSetsPath": true,
+    "imagesLoad": true
+  },
+  "info": {
+    "options": [
+      "(직접 입력)",
+      "엔딩샷 · 오로라",
+      "엔딩샷 · 유리",
+      "엔딩샷 · 카일"
+    ]
+  },
+  "failed": []
+}

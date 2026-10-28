@@ -22,8 +22,8 @@ export function inventoryOf(career: CareerSaveV1): Record<string, number> {
   return out;
 }
 
-/** 게임에서 없앤 도구 (2026-10-28: 은색병뚜껑) */
-export const REMOVED_ITEMS: readonly string[] = ['bottlecap'];
+/** 게임에서 없앤 도구 (2026-10-28 은색병뚜껑을 뺐다가 같은 날 소모품으로 되살렸다 — 지금은 없음) */
+export const REMOVED_ITEMS: readonly string[] = [];
 
 /** 없앤 도구를 가방·지닌 도구에서 뺀다 (그대로면 null) */
 export function dropRemovedItems(career: CareerSaveV1): CareerSaveV1 | null {

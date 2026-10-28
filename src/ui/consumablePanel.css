@@ -159,3 +159,8 @@
 .consumable-use-max:disabled { opacity: 0.45; cursor: default; }
 .consumable-foot .consumable-notice { flex: 1 1 auto; align-self: center; margin: 0; }
 .consumable-notice.is-ok { color: #2e7d32; }
+
+/* 은색병뚜껑: 능력치 고르기 (2026-10-28) */
+.consumable-type.consumable-iv { min-width: 34px; background: #5b6b8f; text-align: center; }
+.consumable-stat.is-v .consumable-iv { background: #c99a1e; }
+.consumable-stat:disabled { opacity: .5; cursor: default; }

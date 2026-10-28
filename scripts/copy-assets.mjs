@@ -2339,6 +2339,14 @@ for (const [from, to] of [
 copy(path.join(SRC, 'ui', '연구소', '특성.webp'), path.join(OUT, 'ui', 'lab', 'ability.webp'));
 copy(path.join(SRC, 'ui', '연구소', '성격.webp'), path.join(OUT, 'ui', 'lab', 'nature.webp'));
 copy(path.join(SRC, 'ui', '연구소', '개체값.webp'), path.join(OUT, 'ui', 'lab', 'iv.webp'));
+// 엔딩샷 (스토리 생성기 '배경 → assets 그림', 2026-10-28)
+for (const [from, to] of [
+  ['오로라엔딩.webp', 'aurora.webp'],
+  ['유리엔딩.webp', 'yuri.webp'],
+  ['카일엔딩.webp', 'kyle.webp'],
+]) {
+  copy(path.join(SRC, 'ui', '엔딩샷', from), path.join(OUT, 'ui', 'ending', to));
+}
 // 건축 모드 망치 (2026-10-26)
 copy(
   path.join(SRC, 'ui', 'hammer.webp'),

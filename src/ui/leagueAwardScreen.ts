@@ -28,6 +28,9 @@ export interface LeagueAwardData {
   promotions: string[];
   winPrize: number;
   runnerPrize: number;
+  /** 상금과 함께 주는 도구 (2026-10-28, 예: '은색병뚜껑', '금색병뚜껑 3개') */
+  winItem?: string;
+  runnerItem?: string;
   championIsPlayer: boolean;
   runnerUpIsPlayer: boolean;
   brave: boolean;
@@ -123,10 +126,10 @@ export class LeagueAwardScreen {
       { text: '상금으로 5000G를 수여합니다!', scene: 'mvp' },
       { text: `대망의 ${data.leagueKo} 우승 트레이너는...`, scene: 'intro' },
       { text: `${data.champion.name}입니다! 우승 축하합니다!`, scene: 'champion' },
-      { text: `상금으로 ${data.winPrize.toLocaleString('ko-KR')}G를 수여합니다!`, scene: 'champion' },
+      { text: prizeText(data.winPrize, data.winItem), scene: 'champion' },
       { text: `다음으로 ${data.leagueKo} 준우승 트레이너는...`, scene: 'intro' },
       { text: `${data.runnerUp.name}입니다! 준우승 축하합니다!`, scene: 'runnerup' },
-      { text: `상금으로 ${data.runnerPrize.toLocaleString('ko-KR')}G를 수여합니다!`, scene: 'runnerup' },
+      { text: prizeText(data.runnerPrize, data.runnerItem), scene: 'runnerup' },
     ];
     if (data.brave) {
       lines.push(
@@ -296,4 +299,13 @@ function nextLeagueName(leagueKo: string): string {
   if (leagueKo.includes('하이퍼')) return '마스터 리그';
   if (leagueKo.includes('마스터')) return '브레이브 리그';
   return '상위 리그';
+}
+
+/** '상금으로 10,000G와 은색병뚜껑을 수여합니다!' (도구가 없으면 상금만) */
+function prizeText(money: number, item?: string): string {
+  const gold = `${money.toLocaleString('ko-KR')}G`;
+  if (!item) return `상금으로 ${gold}를 수여합니다!`;
+  const last = item.charCodeAt(item.length - 1);
+  const object = last >= 0xac00 && last <= 0xd7a3 && (last - 0xac00) % 28 > 0 ? '을' : '를';
+  return `상금으로 ${gold}와 ${item}${object} 수여합니다!`;
 }

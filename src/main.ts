@@ -81,7 +81,7 @@ import { EvolvePanel } from './ui/evolvePanel';
 import { evolutionTarget, evolveOwned, setEvolutionPeriod, snoozeNotice } from './app/evolution';
 import { applyActionFatigue, canParticipate, injuryHpScale, injuryStages, participationBlockReason } from './app/fatigue';
 import { battleExpMultiplier, battleFatigueCost, battleGroupUnlocked, officialMatchFatigueCost } from './app/battleUpgrades';
-import { buyInventoryItem, dropRemovedItems, equipInventoryItem, sellInventoryItem, unequipItem } from './app/inventory';
+import { addInventory, buyInventoryItem, dropRemovedItems, equipInventoryItem, sellInventoryItem, unequipItem } from './app/inventory';
 import { canPlayToday as canPlayCasinoToday } from './app/casino';
 import {
   buySponsorSlot,
@@ -156,6 +156,7 @@ import {
 } from './app/leagueMatch';
 import {
   LEAGUE_PRIZES,
+  leagueCapPrize,
   ensureLeagueFinal,
   finalReady,
   finalSeries,
@@ -2288,6 +2289,11 @@ async function main(): Promise<void> {
     // 리그 트로피 가구 (2026-10-27): 1·2위가 받는다. 브레이브는 1위만
     const trophy = winnerId === 'player' || (runnerUpId === 'player' && league !== 'brave');
     if (trophy) career = awardTrophy(career, league);
+    // 병뚜껑 (2026-10-28): 1·2위
+    if (winnerId === 'player' || runnerUpId === 'player') {
+      const cap = leagueCapPrize(league, winnerId === 'player' ? 'win' : 'runnerUp');
+      career = addInventory(career, cap.item, cap.qty);
+    }
     let promotion: import('./ui/promotionPopup').PromotionData | null = null;
     const previousRank = rankOf(current.player.rank);
     if (final.playerIn) {
@@ -2448,10 +2454,18 @@ async function main(): Promise<void> {
       promotions,
       winPrize: LEAGUE_PRIZES[league].win,
       runnerPrize: LEAGUE_PRIZES[league].runnerUp,
+      winItem: capPrizeLabel(leagueCapPrize(league, 'win')),
+      runnerItem: capPrizeLabel(leagueCapPrize(league, 'runnerUp')),
       championIsPlayer: winnerId === 'player',
       runnerUpIsPlayer: runnerUpId === 'player',
       brave: league === 'brave',
     };
+  }
+
+  /** '은색병뚜껑' / '금색병뚜껑 3개' */
+  function capPrizeLabel(cap: { item: string; qty: number }): string {
+    const ko = DATA.items[cap.item]?.ko ?? cap.item;
+    return cap.qty > 1 ? `${ko} ${cap.qty}개` : ko;
   }
 
   async function openLeagueAward(

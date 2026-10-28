@@ -34,6 +34,16 @@ export const LEAGUE_PRIZES: Record<LeagueId, LeaguePrize> = {
   brave: { win: 50000, runnerUp: 25000 },
 };
 
+/**
+ * 결승 1·2위 도구 보상 (2026-10-28 사용자 지시, 트로피·상금에 더해서).
+ * 주니어·슈퍼·하이퍼 1·2위 은색병뚜껑 1 · 마스터 1·2위 금색병뚜껑 1 · 브레이브 1위 금색병뚜껑 3 (2위 금색병뚜껑 1).
+ */
+export function leagueCapPrize(league: LeagueId, place: 'win' | 'runnerUp'): { item: string; qty: number } {
+  if (league === 'brave') return { item: 'goldbottlecap', qty: place === 'win' ? 3 : 1 };
+  if (league === 'master') return { item: 'goldbottlecap', qty: 1 };
+  return { item: 'bottlecap', qty: 1 };
+}
+
 const FINAL_SERIES_KEY = (season: number): string => `leagueFinalSeries:${season}`;
 const FINAL_SQUAD_KEY = (season: number): string => `leagueFinalSquad:${season}`;
 

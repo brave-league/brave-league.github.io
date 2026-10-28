@@ -1,0 +1,30 @@
+{
+  "checks": {
+    "data": true,
+    "explorationDrops": true,
+    "notDropped": true,
+    "notInShop": true,
+    "fullDisabled": true,
+    "noStepper": true,
+    "vLocked": true,
+    "silverOne": true,
+    "goldFullDisabled": true,
+    "goldAll": true
+  },
+  "info": {
+    "grades": [
+      "rare",
+      "rare"
+    ],
+    "seenCount": 248,
+    "shopTabs": [
+      "배틀",
+      "진화",
+      "나무열매",
+      "메가스톤"
+    ],
+    "silverMsg": "은색병뚜껑을 사용해 파이리의 특수공격 개체값이 최대(V)가 됐습니다.",
+    "goldMsg": "금색병뚜껑을 사용해 꼬부기의 모든 개체값이 최대(V)가 됐습니다."
+  },
+  "failed": []
+}

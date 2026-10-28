@@ -1,0 +1,29 @@
+{
+  "checks": {
+    "table": true,
+    "juniorText": true,
+    "braveText": true,
+    "noItemText": true,
+    "mainGrants": true
+  },
+  "info": {
+    "table": {
+      "junior": "bottlecapx1,bottlecapx1",
+      "super": "bottlecapx1,bottlecapx1",
+      "hyper": "bottlecapx1,bottlecapx1",
+      "master": "goldbottlecapx1,goldbottlecapx1",
+      "brave": "goldbottlecapx3,goldbottlecapx1"
+    },
+    "junior": [
+      "상금으로 5000G를 수여합니다!",
+      "상금으로 10,000G와 은색병뚜껑을 수여합니다!",
+      "상금으로 5,000G와 은색병뚜껑을 수여합니다!"
+    ],
+    "brave": [
+      "상금으로 5000G를 수여합니다!",
+      "상금으로 50,000G와 금색병뚜껑 3개를 수여합니다!",
+      "상금으로 25,000G와 금색병뚜껑을 수여합니다!"
+    ]
+  },
+  "failed": []
+}
