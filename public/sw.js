@@ -64,7 +64,9 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   // 화면 이동(HTML)은 항상 네트워크에서 새로 받는다. 설치 앱이 옛 index.html 을 계속 켜는 것을 막는다.
+  // 게임 주소(…/ · …/index.html)만 다룬다 — 홍보 사이트(promo/) 같은 다른 페이지를 게임 index.html 자리에 넣지 않게 (2026-10-28)
   if (request.mode === 'navigate') {
+    if (url.pathname !== SCOPE.pathname && url.pathname !== new URL(INDEX).pathname) return;
     event.respondWith(
       fetch(request, { cache: 'no-store' })
         .then((response) => {

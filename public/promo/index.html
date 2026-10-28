@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>포켓몬 브레이브 리그 — 실시간 포켓몬 리그 팬 게임</title>
+    <meta name="description" content="턴을 기다리지 않는 실시간 포켓몬 배틀. 목장에서 키우고, 주니어 리그부터 브레이브 리그까지 올라 챔피언이 되어라. 설치 없이 브라우저에서 바로 플레이하는 비상업적 팬 게임." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="포켓몬 브레이브 리그" />
+    <meta property="og:description" content="실시간으로 싸우는 포켓몬 리그. 목장에서 키우고, 리그에서 증명하라. 브라우저에서 바로 플레이." />
+    <meta property="og:image" content="media/og.png" />
+    <meta name="theme-color" content="#0b0716" />
+    <link rel="icon" type="image/png" href="../icons/icon-192.png" />
+    <link rel="stylesheet" href="promo.css" />
+  </head>
+  <body>
+    <!-- 홍보 사이트 (2026-10-28). 게임 화면은 scripts/promo-capture.cjs 로 찍은 움직이는 WebP (media/). 게임은 사이트 위 경로(../) -->
+    <header class="topbar">
+      <a class="topbar-brand" href="#top"><img src="../assets/ui/title-logo.png" alt="" />브레이브 리그</a>
+      <nav class="topbar-nav" aria-label="바로가기">
+        <a href="#battle">배틀</a>
+        <a href="#ranch">목장</a>
+        <a href="#league">리그</a>
+        <a href="#story">스토리</a>
+      </nav>
+      <a class="btn btn-small" href="../">플레이</a>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <img class="hero-bg" src="media/login.webp" alt="" />
+        <div class="hero-shade"></div>
+        <div class="hero-inner">
+          <img class="hero-logo" src="../assets/ui/title-logo.png" alt="포켓몬 브레이브 리그" />
+          <p class="hero-kicker">REAL-TIME POKÉMON LEAGUE</p>
+          <h1 class="hero-title">턴을 기다리지 마라.<br /><span>실시간으로 싸우는</span> 포켓몬 리그.</h1>
+          <p class="hero-lead">목장에서 키우고, 훈련하고, 주니어 리그부터 브레이브 리그까지 올라 챔피언이 되어라.<br />설치 없이 브라우저에서 바로. PC·모바일 모두.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="../">지금 바로 플레이 <span aria-hidden="true">▶</span></a>
+            <a class="btn btn-ghost" href="https://discord.gg/vKxQPScEBj" target="_blank" rel="noopener noreferrer">디스코드 참여</a>
+          </div>
+          <ul class="hero-chips">
+            <li>무료</li>
+            <li>게스트로 바로 시작</li>
+            <li>Google 로그인으로 이어하기</li>
+          </ul>
+        </div>
+        <div class="parade" data-parade="0025,0006,0448,0133,0130,0094,0143,0149,0658,0700,0445,0197" aria-hidden="true"></div>
+      </section>
+
+      <section class="stats" aria-label="숫자로 보는 브레이브 리그">
+        <div><strong data-count="1025">1,025</strong><span>종의 포켓몬</span></div>
+        <div><strong data-count="793">793</strong><span>개의 기술 이펙트</span></div>
+        <div><strong data-count="89">89</strong><span>가지 메가진화</span></div>
+        <div><strong data-count="67">67</strong><span>가지 폼 체인지</span></div>
+        <div><strong data-count="6">6</strong><span>단계 트레이너 등급</span></div>
+      </section>
+
+      <section class="feature" id="battle">
+        <div class="feature-media">
+          <img src="media/battle.webp" alt="리자몽과 갸라도스의 실시간 배틀 화면" loading="lazy" />
+        </div>
+        <div class="feature-text">
+          <p class="eyebrow">REAL-TIME BATTLE</p>
+          <h2>기술이 날아다니는<br />실시간 배틀</h2>
+          <p>턴이 없다. 포켓몬이 필드를 누비며 기술마다 다른 사거리와 쿨타임으로 싸운다. 불꽃이 퍼지고 파도가 몰아치는 793가지 기술 이펙트.</p>
+          <ul class="ticks">
+            <li>원작 그대로의 타입 상성·특성·지닌 도구·급소</li>
+            <li>날씨·필드·설치기·상태이상까지 실시간으로</li>
+            <li>위기의 순간엔 교체 — 벤치의 동료가 기다린다</li>
+            <li>작전으로 공격적·방어적 성향을 정해 두는 AI 동료</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="duo" id="forms">
+        <div class="duo-head">
+          <p class="eyebrow">MEGA EVOLUTION · FORM CHANGE</p>
+          <h2>배틀 한가운데서<br />모습이 바뀐다</h2>
+        </div>
+        <div class="duo-grid">
+          <figure class="card">
+            <img src="media/mega.webp" alt="리자몽이 메가리자몽X로 메가진화하는 장면" loading="lazy" />
+            <figcaption><strong>메가진화</strong>메가스톤을 쥐여 주고 친밀도를 쌓아라. 배틀 중 원하는 순간에 메가진화!</figcaption>
+          </figure>
+          <figure class="card">
+            <img src="media/legend.webp" alt="원시그란돈과 검왕 자시안의 배틀" loading="lazy" />
+            <figcaption><strong>원시회귀 · 폼 체인지</strong>주홍구슬 그란돈은 끝의대지를, 녹슨검 자시안은 검왕의 모습으로. 킬가르도·불비달마·메테노는 특성으로 변신한다.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <div class="parade parade-band" data-parade="0003,0009,0059,0038,0282,0359,0131,0700,0448,0196,0471,0612" aria-hidden="true"></div>
+
+      <section class="feature feature-flip" id="ranch">
+        <div class="feature-media">
+          <img src="media/ranch.webp" alt="포켓몬들이 뛰노는 목장" loading="lazy" />
+        </div>
+        <div class="feature-text">
+          <p class="eyebrow">RANCH LIFE</p>
+          <h2>포켓몬이 뛰노는<br />나만의 목장</h2>
+          <p>계절과 시간이 흐르는 목장에서 하루를 보낸다. 잡은 포켓몬은 목장을 뛰어다니고, 하루하루의 선택이 리그의 승패를 가른다.</p>
+          <ul class="ticks">
+            <li>훈련으로 능력치를, 탐험으로 도구와 알을</li>
+            <li>사파리존에서 포획 — 전설의 포켓몬도</li>
+            <li>알 부화장 · 연구소 · 포켓몬센터 · 아르바이트</li>
+            <li>가구와 바닥 타일로 목장 꾸미기, 리그 트로피 장식</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="league" id="league">
+        <div class="league-text">
+          <p class="eyebrow">LEAGUE</p>
+          <h2>주니어에서 챔피언까지</h2>
+          <p>매주 리그전, 시즌 끝의 결승은 5판 3선. 1·2위는 승급과 트로피를 손에 넣는다. 등급이 오를수록 키울 수 있는 레벨과 목장이 넓어진다.</p>
+        </div>
+        <ol class="ladder">
+          <li><b>주니어</b><span>Lv.20</span></li>
+          <li><b>슈퍼</b><span>Lv.30</span></li>
+          <li><b>하이퍼</b><span>Lv.40</span></li>
+          <li><b>마스터</b><span>Lv.50</span></li>
+          <li><b>브레이브</b><span>Lv.65</span></li>
+          <li class="is-top"><b>챔피언</b><span>Lv.100</span></li>
+        </ol>
+        <figure class="league-media">
+          <img src="media/award.webp" alt="브레이브 리그 우승 시상식" loading="lazy" />
+        </figure>
+      </section>
+
+      <section class="feature" id="story">
+        <div class="feature-media">
+          <img src="media/story.webp" alt="오로라·유리·카일과의 대화 장면" loading="lazy" />
+        </div>
+        <div class="feature-text">
+          <p class="eyebrow">STORY</p>
+          <h2>목장 출신 트레이너의<br />성장 이야기</h2>
+          <p>시끌벅적한 오로라, 날 선 유리, 수줍은 라이벌 카일. 친구들과 부딪치고 경쟁하며 리그의 정점을 향해 간다. 그 끝에 기다리는 엔딩까지 — 직접 확인하라.</p>
+          <ul class="ticks">
+            <li>캐릭터마다 고유한 배틀 테마곡</li>
+            <li>선택에 따라 달라지는 대결 상대</li>
+            <li>계절과 등급에 맞춰 찾아오는 이벤트</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="gallery" aria-label="게임 화면">
+        <figure class="card">
+          <img src="media/cards.webp" alt="누구와 배틀할지 고르는 친구 카드" loading="lazy" />
+          <figcaption>누구와 배틀할까? 친구를 골라 승부</figcaption>
+        </figure>
+        <figure class="card">
+          <img src="media/starting.webp" alt="세 가지 스타팅을 고르는 화면" loading="lazy" />
+          <figcaption>세 가지 스타팅 — 브레이브 · 오리지널 · 운명</figcaption>
+        </figure>
+      </section>
+
+      <section class="more" aria-label="그리고 더">
+        <h2>그리고 더</h2>
+        <ul class="more-grid">
+          <li><b>프리배틀 21단계</b>초급부터 챔피언 배틀까지, Lv.100 야생과 대결</li>
+          <li><b>지하투기장</b>레드팀과 블루팀, 승부를 예측해 베팅</li>
+          <li><b>타이틀매치</b>강자들과의 특별한 한판</li>
+          <li><b>스폰서 계약</b>성적이 오르면 스폰서가 찾아온다</li>
+          <li><b>뉴스 · 순위표</b>리그 소식과 라이벌의 성적을 한눈에</li>
+          <li><b>어디서나 이어하기</b>Google 로그인 · 게스트 세이브 내보내기</li>
+        </ul>
+      </section>
+
+      <section class="cta">
+        <div class="parade parade-cta" data-parade="0006,0009,0003,0025,0133" aria-hidden="true"></div>
+        <h2>지금, 리그에 도전하라</h2>
+        <p>가입 없이 게스트로 바로 시작할 수 있다.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="../">플레이하기 <span aria-hidden="true">▶</span></a>
+          <a class="btn btn-ghost" href="https://discord.gg/vKxQPScEBj" target="_blank" rel="noopener noreferrer">디스코드</a>
+          <a class="btn btn-ghost" href="https://gall.dcinside.com/mgallery/board/view/?id=rayquaza&amp;no=236366" target="_blank" rel="noopener noreferrer">갤러리 소개글</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>비상업적 팬 게임 · 스프라이트: PMD SpriteCollab (CC BY-NC 4.0)</p>
+      <p>Pokémon 및 관련 명칭은 Nintendo · Creatures · GAME FREAK 의 상표입니다. 이 사이트와 게임은 공식 제품이 아니며 어떤 회사와도 관련이 없습니다.</p>
+      <p><a href="../privacy.html">개인정보 처리방침</a> · <a href="../terms.html">이용약관</a></p>
+    </footer>
+    <script src="promo.js" defer></script>
+  </body>
+</html>

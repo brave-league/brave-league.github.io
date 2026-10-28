@@ -17,6 +17,17 @@
 
 > 10-27 저녁~10-28 오전 작업(가구·로스터·사파리 전설·설치기 작전·파워 시리즈·연구소 개체값·병뚜껑·엔딩샷)은 이 파일이 아니라 `검증기록/README.md`의 같은 날짜 절에 적혀 있다.
 
+## 최근 작업 (2026-10-28 밤): 홍보 사이트 (public/promo)
+
+- 사용자: 홍보용 사이트, 움직이는 WebP 를 많이, 게임 캡처 적극 활용, 소개는 맡김. → **`public/promo/`**(index.html · promo.css · promo.js · media/) — 빌드하면 `dist/promo/`, 배포 주소 `https://brave-league.github.io/promo/`. 게임은 `../`.
+  - 구성: 첫 화면(로그인 화면의 움직이는 배경 + 로고 + '턴을 기다리지 마라. 실시간으로 싸우는 포켓몬 리그.' + 플레이·디스코드) → 숫자(1,025종 · 기술 793 · 메가 89 · 폼 67 · 등급 6) → 실시간 배틀 → 메가진화·폼 체인지 → 목장 → 리그(등급 사다리 Lv.20~100 + 시상식) → 스토리 → 친구 카드·스타팅 → 그리고 더 → 마지막 권유 → 고지(비상업적 팬 게임 · PMD SpriteCollab · 상표 고지).
+  - 움직이는 WebP 7개 + 정지 2개(`media/`, 합 약 14MB, 첫 화면 배경 0.4MB 말고는 `loading="lazy"`). 사이 띠마다 **게임의 걸음 그림으로 걷는 포켓몬 행렬**(promo.js 가 `assets/sprite/<번호>/AnimData.xml`·`Walk-Anim.png` 를 읽어 오른쪽 보는 줄로 걷게 함). 스크롤하면 섹션이 떠오르고 숫자가 올라간다. 글꼴은 게임 것(Galmuri11/9 · Black Han Sans). `prefers-reduced-motion` 이면 움직임 끔. 모바일 375px 가로 넘침 없음.
+- **캡처 도구 `scripts/promo-capture.cjs`**: vite 를 띄워 게임을 화면 밖 일렉트론으로 열고 `scripts/promo/<장면>.setup.js` 로 장면을 만든 뒤, 화면 밖 그리기의 **paint 이벤트**로 프레임을 받아(capturePage 는 한 장에 150ms+ 라 뚝뚝 끊겼다) 크로미움 캔버스로 WebP 를 굽고, **RIFF(VP8X·ANIM·ANMF)를 직접 엮어 움직이는 WebP** 로 만든다(외부 도구 없음).
+  - `npx electron scripts/promo-capture.cjs <setup.js> <out.webp> [장수] [간격ms] [가로] [품질] [대기ms] [크롭]` · 로그인 화면이 필요한 장면은 `PBL_SHOW_LOGIN=1` · `PROMO_PREVIEW=1` 이면 가운데 장 PNG.
+  - 장면: login(배경만, 판·로고 가림) · battle(리자몽·루카리오 vs 갸라도스·님피아) · mega(메가리자몽X `requestMega`) · legend(원시그란돈 vs 검왕 자시안) · ranch(브레이브 세이브 19마리, 스폰서 결정됨으로 — 아니면 '스폰서 기능이 업데이트' 창이 가림) · story(튜토리얼 마을 대사, 1.7초마다 넘김) · award(브레이브 시상식) · cards(`window.__promoStop='cards'` 를 앞에 붙인 story) · starting(새 게임 스타팅 화면).
+- 함께 고침 **`public/sw.js`**: 화면 이동이면 무엇이든 응답을 게임 `index.html` 캐시 자리에 넣었다 → 홍보 페이지를 연 뒤 오프라인으로 게임을 켜면 홍보 페이지가 떴을 것. 게임 주소(`/`·`/index.html`)만 다루게.
+- 검증: 브라우저 창에서 데스크톱·모바일(375) 확인(콘솔 오류 없음, 행렬 29마리 걷기, 섹션 나타남), `build` 에 `dist/promo` 포함.
+
 ## 최근 작업 (2026-10-28 밤): 폼 체인지 3단계 · 치고마 족자 · 원시회귀
 
 - 사용자 '제안대로 구현':

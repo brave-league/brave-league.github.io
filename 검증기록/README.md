@@ -48,6 +48,15 @@
   - 다시 돌린 검사: `league-match` 20·`hud-shortcuts` 14·`league-heal` 7 통과.
   - 캡처 `sponsor-contract.png`.
 
+## 2026-10-28 홍보 사이트 (public/promo)
+
+- 움직이는 WebP 만들기(`scripts/promo-capture.cjs`, 1280×720 화면 밖 → 960px): 첫 시험은 capturePage 로 평균 182ms 간격(뚝뚝) → paint 이벤트로 바꿔 720px 평균 83ms. 960px 는 장면에 따라 92~168ms(실제로 흐른 시간을 프레임 길이로 넣어 속도는 실제와 같다).
+  - `PBL_SHOW_LOGIN=1 npx electron scripts/promo-capture.cjs scripts/promo/login.setup.js public/promo/media/login.webp 44 90 960 0.66 200`
+  - `npx electron scripts/promo-capture.cjs scripts/promo/battle.setup.js public/promo/media/battle.webp 60 80 960 0.66 200` (mega 44 70 · legend 56 80 · story 70 90 · award 40 90 같은 꼴, ranch 는 PBL_SHOW_LOGIN=1)
+  - 정지: cards(`window.__promoStop='cards';` + story.setup.js) · starting(PBL_SHOW_LOGIN=1) — `2 200 1280 0.82 300`
+- 장면마다 가운데 장을 PNG 로 열어 확인: 로그인 배경(첫 판은 판·접속자 수가 보여 가렸다) · 배틀 · 메가진화 연출 · 원시그란돈/검왕 · 목장(첫 판은 스폰서 업데이트 창이 가려 세이브에 스폰서 결정됨을 넣었다) · 유리 대사 · 시상식 · 친구 카드 · 스타팅.
+- 브라우저 창(vite 5173 `/promo/index.html`): 콘솔 오류 없음 · 걷는 포켓몬 29마리 · 숫자 올라감 · 섹션 나타남 · 모바일 375px 가로 넘침 없음 · 단어 중간 줄바꿈 없앰(keep-all) · 위 막대 링크로 이동해도 제목이 안 가려짐(scroll-margin) · 뒤집힌 섹션(목장)의 영상 칸이 넓은 쪽으로. `npm run build` → `dist/promo`.
+
 ## 2026-10-28 폼 체인지 3단계 · 치고마 족자 · 원시회귀
 
 - `probe/form-change-3` 21 — 로스터 10모습 · 그라시데아꽃 쉐이미 스카이(특성 하늘의은총, 기술 그대로) ↔ 랜드 · 운석 테오키스 어택·디펜스·스피드·노말 · 굴레의항아리 후파(에스퍼/악) · 비추는거울 랜드로스(모래의힘 → 위협)·러브로스(심술꾸러기(H) → 노가드코트) · 꿀 춤추새 파칙파칙(전기)·훌라훌라(에스퍼) · 다른 종엔 못 씀 · 도구 그대로 1개 · 치고마 물의 족자 → 0892-0001, 악의 족자 → 0892, 없으면 진화 없음 · 도구 9개 데이터·5,000G · 상점 진화 탭(도구 6 + 족자), 구슬은 배틀 탭 · 주홍구슬 그란돈 → 원시(땅/불꽃, 끝의대지) 아주 강한 쾌청, 가이오가가 비를 불러도 안 바뀜, 파도타기 무효, 그란돈이 나가면 날씨 끝 · 쪽빛구슬 가이오가 → 원시(시작의바다) 아주 강한 비, 화염방사 무효 · 꿀 사용 창 춤추새만, 3스타일(지금 모습 막힘). 캡처 = 꿀 사용 창(뒤는 원시가이오가 배틀, '비 영구').
