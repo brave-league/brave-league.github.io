@@ -65,6 +65,19 @@ export class SponsorScreen {
   show(): void {
     document.body.append(this.root);
     window.addEventListener('keydown', this.onKey, true);
+    // 붙인 뒤에도 몸통이 비었거나 크기가 0이면 한 번 다시 그리고, 상태를 콘솔에 남긴다 (빈 화면 제보 원인 찾기용)
+    requestAnimationFrame(() => {
+      const body = this.root.querySelector<HTMLElement>('.sponsor-body');
+      const empty = !body || body.childElementCount === 0 || body.getBoundingClientRect().height < 4;
+      if (!empty || !this.root.isConnected) return;
+      console.warn('스폰서 창 몸통이 비어 다시 그립니다', {
+        tab: this.tab,
+        children: body?.childElementCount ?? null,
+        height: body?.getBoundingClientRect().height ?? null,
+        sponsor: this.career.sponsor,
+      });
+      this.render();
+    });
   }
 
   close(): void {
@@ -103,9 +116,17 @@ export class SponsorScreen {
     }
     head.append(tabs);
     const body = el('div', `sponsor-body is-${this.tab}`);
-    if (this.tab === 'contract') body.append(...this.contractTab());
-    else if (this.tab === 'status') body.append(this.statusTab());
-    else body.append(this.upgradeTab());
+    // 빈 화면 방어 (2026-10-29 제보: 계약 탭 몸통이 통째로 비어 보임, 원인 미확인).
+    // 내용을 그리다 오류가 나거나 아무것도 안 그려지면 빈 판 대신 안내 + [다시 시도]를 띄우고 원인을 콘솔에 남긴다.
+    try {
+      if (this.tab === 'contract') body.append(...this.contractTab());
+      else if (this.tab === 'status') body.append(this.statusTab());
+      else body.append(this.upgradeTab());
+    } catch (error) {
+      console.error('스폰서 창 내용을 그리지 못했습니다', { tab: this.tab, sponsor: this.career.sponsor }, error);
+      body.replaceChildren();
+    }
+    if (body.childElementCount === 0) body.append(this.failBox());
     const foot = el('footer', 'sponsor-foot');
     if (this.message) foot.append(el('p', 'sponsor-message', this.message));
     if (this.options.forced && canPickSponsor(this.career)) {
@@ -124,6 +145,15 @@ export class SponsorScreen {
     if (this.options.notice) panel.append(el('p', 'sponsor-notice', this.options.notice));
     panel.append(body, foot);
     this.root.replaceChildren(panel);
+  }
+
+  /** 내용을 못 그렸을 때 빈 판 대신 (다시 시도 = 같은 탭을 다시 그림) */
+  private failBox(): HTMLElement {
+    const box = el('div', 'sponsor-fail');
+    const retry = skyButton('다시 시도', 'sponsor-retry');
+    retry.addEventListener('click', () => this.render());
+    box.append(el('p', 'sponsor-fail-text', '스폰서 목록을 불러오지 못했습니다.\n다시 시도해도 안 되면 새로고침해 주세요.'), retry);
+    return box;
   }
 
   private logo(def: SponsorDef, className: string): HTMLImageElement {

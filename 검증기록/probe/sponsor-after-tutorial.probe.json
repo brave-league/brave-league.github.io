@@ -1,0 +1,61 @@
+{
+  "opened": true,
+  "forcedRefuse": false,
+  "bodyClass": "sponsor-body is-contract",
+  "bodyChildren": 2,
+  "lead": "이번 시즌의 스폰서 계약 후보 목록입니다. 어떤 스폰서와 계약할지 결정해 주세요.",
+  "cards": 8,
+  "logosLoaded": 8,
+  "rects": {
+    "body": [
+      122,
+      142,
+      1036,
+      473
+    ],
+    "left": [
+      122,
+      142,
+      702,
+      473
+    ],
+    "grid": [
+      138,
+      189,
+      670,
+      341
+    ],
+    "right": [
+      838,
+      142,
+      320,
+      473
+    ]
+  },
+  "sponsor": {
+    "bundle": 1,
+    "offers": {
+      "silph": 10300,
+      "tower": 12400,
+      "frontier": 14900,
+      "center": 9000,
+      "mania": 7000,
+      "bikers": 6700,
+      "fighters": 11600,
+      "devon": 9700
+    },
+    "maniaTypes": [
+      "Normal",
+      "Fairy",
+      "Poison"
+    ],
+    "contracts": [],
+    "decided": false,
+    "lateAllowed": false,
+    "progress": {},
+    "streak": 0,
+    "injuries": 0,
+    "paid": []
+  },
+  "errors": []
+}

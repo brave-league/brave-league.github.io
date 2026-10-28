@@ -1,0 +1,26 @@
+{
+  "info": {
+    "steps": [
+      "game1",
+      "game2",
+      "game3",
+      "result",
+      "award",
+      "award-closed"
+    ],
+    "matchLabel": "브레이브 리그 결승",
+    "resultButtons": [
+      "sky-button is-primary|확인"
+    ],
+    "trophyMsg": "브레이브 리그 트로피를 받았습니다!\n건축 모드(망치) > 가구 > 트로피에서 목장에 장식할 수 있습니다.",
+    "after": {
+      "rank": "챔피언",
+      "storyActive": "ending-credits",
+      "endingDone": false,
+      "credits": true,
+      "veil": 1,
+      "promotion": false
+    }
+  },
+  "errors": []
+}

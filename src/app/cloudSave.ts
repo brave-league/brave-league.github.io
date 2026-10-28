@@ -60,7 +60,14 @@ export interface RemoteCareerStore {
    */
   save(career: CareerSaveV1, slot?: number, expectedRevision?: number | null): Promise<RemoteSave>;
   delete(slot: number): Promise<void>;
+  /** 이 계정에서 초기화한 세이브의 saveId 목록 (2026-10-29). 못 읽으면 빈 목록 */
+  resetSaveIds?(): Promise<string[]>;
+  /** 초기화한 세이브의 saveId 를 계정에 적는다 — 다른 기기의 옛 로컬 캐시가 되살리지 못하게 */
+  addResetSaveIds?(ids: readonly string[]): Promise<void>;
 }
+
+/** 계정(user_metadata)에 남겨 두는 초기화한 세이브 id 수 (오래된 것부터 버린다) */
+const RESET_IDS_MAX = 20;
 
 /** 다른 기기에서 먼저 저장했을 때 */
 export class SaveConflictError extends Error {
@@ -168,6 +175,24 @@ export class SupabaseCareerStore implements RemoteCareerStore {
     if (error) throw new Error(`클라우드 세이브를 지우지 못했습니다: ${error.message}`);
     this.revisions.delete(slot);
   }
+
+  /**
+   * 초기화 기록은 표를 새로 만들지 않고 로그인 계정의 user_metadata.pblResetSaveIds 에 둔다 (2026-10-29).
+   * getUser 는 서버에 물어 최신 값을 받는다 (다른 기기에서 방금 초기화한 것도 보이게).
+   */
+  async resetSaveIds(): Promise<string[]> {
+    const { data, error } = await this.client().auth.getUser();
+    if (error) throw new Error(`계정 정보를 읽지 못했습니다: ${error.message}`);
+    const ids: unknown = data.user?.user_metadata?.pblResetSaveIds;
+    return Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string') : [];
+  }
+
+  async addResetSaveIds(ids: readonly string[]): Promise<void> {
+    const before = await this.resetSaveIds();
+    const next = [...before.filter((id) => !ids.includes(id)), ...ids].slice(-RESET_IDS_MAX);
+    const { error } = await this.client().auth.updateUser({ data: { pblResetSaveIds: next } });
+    if (error) throw new Error(`초기화 기록을 남기지 못했습니다: ${error.message}`);
+  }
 }
 
 /**
@@ -201,6 +226,16 @@ export class SyncedCareerStore implements CareerStore {
   async delete(slot = DEFAULT_SLOT): Promise<void> {
     // 초기화 도중 클라우드 삭제가 실패해도, 다음 sync 가 옛 세이브를 되살리지 않게 표시한다.
     markSaveReset();
+    // 위 표시는 이 기기에만 남는다. 지우는 세이브의 id 를 계정에도 적어, 같은 계정으로 플레이했던 다른 기기·브라우저의
+    // 옛 로컬 캐시를 sync 가 클라우드에 다시 올리지 않게 한다 (2026-10-29). 못 적어도 초기화는 계속한다.
+    const ids = new Set<string>();
+    const local = await this.local.load(slot).catch(() => null);
+    if (local?.saveId) ids.add(local.saveId);
+    const remote = await this.remote.load(slot).catch(() => null);
+    if (remote?.career.saveId) ids.add(remote.career.saveId);
+    if (ids.size > 0 && this.remote.addResetSaveIds) {
+      await this.remote.addResetSaveIds([...ids]).catch((error) => console.warn('초기화 기록을 계정에 남기지 못했습니다', error));
+    }
     await this.local.delete(slot);
     this.pending.delete(slot);
     try {
@@ -233,7 +268,7 @@ export class SyncedCareerStore implements CareerStore {
    * 둘 다 있으면 updatedAt이 더 최신인 쪽을 쓰고, 한쪽만 있으면 그쪽을 복사한다.
    */
   async sync(slot = DEFAULT_SLOT): Promise<CareerSaveV1 | null> {
-    const local = await this.local.load(slot);
+    let local = await this.local.load(slot);
     let remote: RemoteSave | null = null;
     try {
       remote = await this.remote.load(slot);
@@ -241,6 +276,22 @@ export class SyncedCareerStore implements CareerStore {
       // 오프라인이면 로컬로 계속 플레이하고 다음에 다시 시도한다.
       console.warn('클라우드 세이브를 읽지 못했습니다. 로컬 세이브로 계속합니다.', error);
       return local;
+    }
+    // 다른 기기에서 초기화한 세이브 (2026-10-29): 이 기기의 옛 로컬 캐시나, 이미 되살아난 클라우드 행이면 버린다.
+    // 초기화 뒤 새로 시작한 세이브·가져온 게스트 세이브는 saveId 가 달라 건드리지 않는다.
+    const resetIds = new Set(await (this.remote.resetSaveIds?.() ?? Promise.resolve([])).catch(() => [] as string[]));
+    if (local && resetIds.has(local.saveId)) {
+      await this.local.delete(slot);
+      this.pending.delete(slot);
+      local = null;
+    }
+    if (remote && resetIds.has(remote.career.saveId)) {
+      try {
+        await this.remote.delete(slot);
+      } catch (error) {
+        console.warn('초기화한 클라우드 세이브를 지우지 못했습니다', error);
+      }
+      remote = null;
     }
 
     if (!local && !remote) return null;

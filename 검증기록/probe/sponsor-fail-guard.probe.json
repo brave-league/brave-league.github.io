@@ -1,0 +1,19 @@
+{
+  "checks": {
+    "normalCards": true,
+    "normalNoFail": true,
+    "failShown": true,
+    "retryButton": true,
+    "headAndClose": true,
+    "logged": true,
+    "retryStillSafe": true
+  },
+  "info": {
+    "errors": [
+      "스폰서 창 내용을 그리지 못했습니다  Cannot read properties of undefined (reading 'silph')",
+      "스폰서 창 내용을 그리지 못했습니다  Cannot read properties of undefined (reading 'silph')"
+    ],
+    "failText": "스폰서 목록을 불러오지 못했습니다.\n다시 시도해도 안 되면 새로고침해 주세요."
+  },
+  "failed": []
+}

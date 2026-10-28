@@ -48,6 +48,26 @@
   - 다시 돌린 검사: `league-match` 20·`hud-shortcuts` 14·`league-heal` 7 통과.
   - 캡처 `sponsor-contract.png`.
 
+## 2026-10-29 세이브 초기화 점검 (게스트)
+
+- `probe/save-reset-a.setup.js` → `probe/save-reset-b.setup.js` 를 같은 일렉트론 저장소로 차례로 (a 는 초기화 뒤 새로고침돼 probe.json 이 안 남는 게 정상).
+  - a: 챔피언 · 7시즌 · 987만 G · 도구 · 8마리 · 모든 스토리 끝냄 · 스폰서 계약 · 트로피 5개(받은 표시) 세이브 → 설정 > [세이브 초기화] > 예 > 예.
+  - b: 세이브 없음 → 게스트 입장이 캐릭터 선택부터 → 이름 '새사람' · 오리지널 · 이상해씨 → 시험 진입 뒤 세이브를 막 만든 새 세이브(`createStarterCareer`)와 비교: 최상위 키 같음, 등급 주니어 · 1시즌 1일 낮 · 500 G · 1마리 · 도구 없음 · 스토리 끝낸 것 없음 · 스폰서/꾸미기 없음 · 트로피 표시 없음 · 리그 결승 없음 · 목장 동물 기본. 다른 건 시험 진행 표시(`tutorialStarted`·`starterId`·`story.active`)뿐 = 정상.
+  - 세이브 밖 localStorage 에 남는 것: 소리·배틀 맵·마지막 계절(미리 받을 지도)·UI 선택·생성기 클립보드·**포켓몬 위치(개체 id 별 — 새 포켓몬은 id 가 달라 영향 없음, 찌꺼기만 남음)**. 게임 진행 값은 없음.
+- 코드로 본 구멍(Google 계정): 초기화는 이 기기 로컬 + 클라우드 행을 지우고 '초기화함' 표시를 **이 기기 localStorage 에만** 남긴다. 다른 기기·브라우저에 옛 로컬 캐시가 있으면 그 기기의 `sync()`(`local && !remote` → 올림)가 옛 세이브를 클라우드에 되살린다. → 고침(아래).
+- `probe/cloud-reset-sync.setup.js` — `SyncedCareerStore` 를 가짜 로컬(기기 A·B…)·가짜 클라우드(행 + user_metadata 흉내)로: A 초기화 → 로컬·클라우드 삭제 · 지운 saveId 계정 기록 → B 의 옛 로컬 캐시는 sync 때 버리고 안 올림 · 이미 되살아난 클라우드 행도 버림 · A 가 새로 시작한 세이브는 올라가고 B 도 받음 · 다른 saveId(가져온 게스트) 그대로 · 기록을 못 읽으면 예전처럼 — 11/11. 실제 Supabase `auth.updateUser` 는 배포 뒤 Google 계정으로 확인 필요.
+
+## 2026-10-29 스폰서 창 빈 화면 방어
+
+- `probe/sponsor-fail-guard.setup.js` — ① 보통 스폰서 상태: 카드 8장 · 안내 없음 ② 그리다 오류가 나는 상태(`offers` 없음): 빈 판 대신 '스폰서 목록을 불러오지 못했습니다' + [다시 시도] · 제목·[닫기] 그대로 · 콘솔 `스폰서 창 내용을 그리지 못했습니다` + 오류 · 다시 시도해도 안전 — 7/7. 캡처 ②.
+- `probe/sponsor-after-tutorial.setup.js` — 튜토리얼 직후 세이브로 HUD [스폰서]: 1280·1620×910 모두 정상(제보 화면 재현 안 됨).
+
+## 2026-10-29 브레이브 우승 뒤 엔딩이 안 나옴 (제보)
+
+- `probe/brave-ending-real.setup.js` — 실제 경로: 여름 14일 브레이브 결승 3연승 → 결과 [확인] → 트로피 안내 → 시상식 넘겨 닫기 → 3초 뒤 등급 챔피언 · `ending-credits` 진행 중 · 크레딧 화면 · 오류 없음. 다른 스토리를 튜토리얼만 본 세이브로도 같음(scratchpad). → 재현 안 됨.
+  - 실행: `PBL_SHOW_LOGIN=1 npx electron scripts/shot-main.cjs 검증기록/probe/brave-ending-real.png 1280 720 검증기록/probe/brave-ending-real.setup.js 300`
+- `probe/ending-missed.setup.js` — 챔피언 + `trophyGot:brave` + 엔딩 기록 없음 → 접속하면 크레딧(`credits: true`, `ending-credits` 진행 중). `window.__endingSeen = true;` 를 앞에 붙여 엔딩 본 세이브 → 안 나옴(`credits: false`). `typecheck` 통과.
+
 ## 2026-10-29 시험 이어하기 멈춤 (시험 배틀이 '끝냄'으로 저장된 세이브)
 
 - probe `probe/exam-resume.setup.js` — `story.active = { id: 'tutorial-exam', checkpoint: '시험', doneSteps: ['t1-010'] }` 게스트 세이브로 입장 → 대사 넘김 → VS 화면.

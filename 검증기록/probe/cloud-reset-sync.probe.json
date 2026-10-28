@@ -1,0 +1,19 @@
+{
+  "checks": {
+    "aLocalGone": true,
+    "cloudGone": true,
+    "idRecorded": true,
+    "bGetsNothing": true,
+    "bLocalDropped": true,
+    "bNoUpload": true,
+    "resurrectedRowDropped": true,
+    "newSaveUploaded": true,
+    "bGetsNewSave": true,
+    "otherSaveKept": true,
+    "readFailFallsBack": true
+  },
+  "info": {
+    "oldId": "01066436-63cb-4de2-9991-ca4c01faa9c9"
+  },
+  "failed": []
+}

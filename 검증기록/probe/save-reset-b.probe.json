@@ -1,0 +1,174 @@
+{
+  "saveGone": true,
+  "localStorageKeys": [
+    "pbl-dev-home-v3",
+    "pbl-dev-home-view-v2",
+    "pbl-player-build-v1",
+    "pbl-player-home-positions-v1",
+    "pbl.map",
+    "pbl.story.monClipboard",
+    "pbl:lastSeason"
+  ],
+  "characterSelect": true,
+  "modes": [
+    "brave",
+    "original",
+    "mystery"
+  ],
+  "newSave": true,
+  "topKeys": {
+    "saved": [
+      "battleUpgrades",
+      "boxes",
+      "center",
+      "createdAt",
+      "explorationUpgrades",
+      "flags",
+      "hatchery",
+      "hatcheryUpgrades",
+      "inventory",
+      "inventoryOrder",
+      "league",
+      "news",
+      "owned",
+      "partTimeUpgrades",
+      "party",
+      "pendingEarlyDischarges",
+      "pendingNormalDischarges",
+      "player",
+      "ranch",
+      "safariUpgrades",
+      "saveId",
+      "story",
+      "training",
+      "updatedAt",
+      "version"
+    ],
+    "fresh": [
+      "battleUpgrades",
+      "boxes",
+      "center",
+      "createdAt",
+      "explorationUpgrades",
+      "flags",
+      "hatchery",
+      "hatcheryUpgrades",
+      "inventory",
+      "inventoryOrder",
+      "league",
+      "news",
+      "owned",
+      "partTimeUpgrades",
+      "party",
+      "pendingEarlyDischarges",
+      "pendingNormalDischarges",
+      "player",
+      "ranch",
+      "safariUpgrades",
+      "saveId",
+      "story",
+      "training",
+      "updatedAt",
+      "version"
+    ]
+  },
+  "saved": {
+    "name": "새사람",
+    "rank": "주니어",
+    "season": 1,
+    "day": 1,
+    "period": "낮",
+    "money": 500,
+    "owned": 1,
+    "party": 1,
+    "inventory": {},
+    "story": {
+      "active": {
+        "id": "tutorial-exam",
+        "checkpoint": "시험",
+        "vars": {},
+        "doneSteps": []
+      },
+      "done": {}
+    },
+    "sponsor": null,
+    "decor": null,
+    "news": {
+      "items": [],
+      "lastWeekKey": "",
+      "lastSeenKey": "",
+      "champion": "레드"
+    },
+    "league": {
+      "final": null,
+      "keys": [
+        "season",
+        "week",
+        "schedule",
+        "standings"
+      ]
+    },
+    "flags": {
+      "season14:v1": true,
+      "starterChosen": true,
+      "tutorialStarted": true,
+      "starterId": "b4af9f31-d1ca-4476-bc81-ad1f6037431d"
+    },
+    "ranch": {
+      "animals": [
+        {
+          "id": "ranch-miltank-1",
+          "kind": "miltank",
+          "slot": 0,
+          "ready": false
+        }
+      ]
+    }
+  },
+  "fresh": {
+    "name": "새사람",
+    "rank": "주니어",
+    "season": 1,
+    "day": 1,
+    "period": "낮",
+    "money": 500,
+    "owned": 1,
+    "party": 1,
+    "inventory": {},
+    "story": {
+      "active": null,
+      "done": {}
+    },
+    "sponsor": null,
+    "decor": null,
+    "news": {
+      "items": [],
+      "lastWeekKey": "",
+      "lastSeenKey": "",
+      "champion": "레드"
+    },
+    "league": {
+      "final": null,
+      "keys": [
+        "season",
+        "week",
+        "schedule",
+        "standings"
+      ]
+    },
+    "flags": {
+      "season14:v1": true,
+      "starterChosen": true
+    },
+    "ranch": {
+      "animals": [
+        {
+          "id": "ranch-miltank-1",
+          "kind": "miltank",
+          "slot": 0,
+          "ready": false
+        }
+      ]
+    }
+  }
+}

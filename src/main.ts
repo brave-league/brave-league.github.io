@@ -2604,12 +2604,42 @@ async function main(): Promise<void> {
     }
   }
 
+  /**
+   * 엔딩을 놓친 챔피언 (2026-10-29 제보: 브레이브 1위 시상식 뒤 엔딩 크레딧·후일담이 안 나옴).
+   * 엔딩은 시상식을 닫는 순간 한 번만 재생되는데, 그때 실패하면(예: 게임을 켠 채 새 배포 → 크레딧 화면 파일 404,
+   * 오류는 runStory 가 삼키고 목장으로) 다시 볼 길이 없었다. 브레이브 트로피를 받은 챔피언인데 엔딩 크레딧을
+   * 끝낸 기록이 없으면 목장이 조용할 때 엔딩을 다시 재생한다. 실패가 되풀이되지 않게 접속마다 한 번만 시도한다.
+   */
+  let endingRetried = false;
+  function endingMissed(career: CareerSaveV1): boolean {
+    return (
+      rankOf(career.player.rank) === '챔피언' &&
+      hasTrophy(career, 'brave') &&
+      !career.story?.done?.['ending-credits'] &&
+      !career.story?.active
+    );
+  }
+
   /** 목장이 보일 때: 조건이 맞는 스토리가 있으면 목장이 조용해지길 기다렸다가 시작한다. 시작했으면 true */
   async function maybeStartStory(): Promise<boolean> {
     if (storyRunning || storyChecking || !activeCareer || !farm) return false;
     storyChecking = true;
     let picked: StoryDef | null = null;
     try {
+      if (!endingRetried && endingMissed(activeCareer) && (await findEventStory('brave-champion', activeCareer))) {
+        for (let i = 0; i < 150 && !homeIdleForStory(); i++) {
+          await new Promise((resolve) => window.setTimeout(resolve, 200));
+        }
+        if (!homeIdleForStory() || !activeCareer || !endingMissed(activeCareer)) return false;
+        endingRetried = true;
+        // 시상식 뒤와 같이: 검은 막을 덮고 엔딩 스토리 (승급 팝업은 '엔딩 뒤' 스토리가 띄운다)
+        const veil = document.createElement('div');
+        veil.style.cssText = 'position:fixed;inset:0;z-index:1650;background:#000;';
+        document.body.append(veil);
+        storyChecking = false;
+        void playEndingStory(veil, null);
+        return true;
+      }
       const data = await import('./app/story/storyData');
       const { stories } = await data.loadStories();
       const pick = (): StoryDef | null => {
