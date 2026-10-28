@@ -133,7 +133,8 @@
           },
           "counterLead": true,
           "wait": false,
-          "resultScreen": false
+          "resultScreen": false,
+          "leadStatusOnly": true
         },
         {
           "id": "t1-011",
