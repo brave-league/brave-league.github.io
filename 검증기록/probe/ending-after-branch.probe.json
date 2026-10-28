@@ -1,0 +1,63 @@
+{
+  "checks": {
+    "pick오로라": true,
+    "pick카일": true,
+    "pick유리": true,
+    "noNewWarnsNow": true,
+    "warnsVariableMismatch": true,
+    "warnsUnreachable": true,
+    "cardArtVisible": true
+  },
+  "info": {
+    "오로라": {
+      "battles": [
+        "오로라"
+      ],
+      "rewards": 2,
+      "ended": true,
+      "warnings": []
+    },
+    "카일": {
+      "battles": [
+        "카일"
+      ],
+      "rewards": 2,
+      "ended": true,
+      "warnings": []
+    },
+    "유리": {
+      "battles": [
+        "유리"
+      ],
+      "rewards": 2,
+      "ended": true,
+      "warnings": []
+    },
+    "newWarnsNow": [],
+    "brokenWarns": [
+      "#32: 바로 앞 31번 스텝(표지로 이동 '배틀끝')에서 늘 다른 곳으로 넘어가 이 스텝은 실행되지 않습니다 — 앞에 표지를 두거나 순서를 확인하세요.",
+      "#18: 분기가 읽는 변수 'choice' 를 이 스토리에서 정하는 스텝이 없어 늘 '그 밖'으로 갑니다 (이 스토리에서 정하는 변수: friend, battle)."
+    ],
+    "shotCards": [
+      {
+        "label": "오로라",
+        "cardW": 305,
+        "artW": 301,
+        "top": "story-choice-character"
+      },
+      {
+        "label": "카일",
+        "cardW": 305,
+        "artW": 301,
+        "top": "story-choice-character"
+      },
+      {
+        "label": "유리",
+        "cardW": 305,
+        "artW": 301,
+        "top": "story-choice-character"
+      }
+    ]
+  },
+  "failed": []
+}

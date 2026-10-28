@@ -433,7 +433,7 @@
           "player": "starter",
           "count": 1,
           "map": "마을",
-          "bgm": "league-battle",
+          "bgm": "TEMA/오로라테마.mp3",
           "exp": true,
           "noFatigue": true,
           "friendship": true,
@@ -518,7 +518,7 @@
           "player": "starter",
           "count": 1,
           "map": "마을",
-          "bgm": "league-battle",
+          "bgm": "TEMA/카일테마.mp3",
           "exp": true,
           "noFatigue": true,
           "friendship": true,
@@ -621,7 +621,7 @@
           "player": "starter",
           "count": 1,
           "map": "마을",
-          "bgm": "league-battle",
+          "bgm": "TEMA/유리테마.mp3",
           "exp": true,
           "noFatigue": true,
           "friendship": true,
@@ -1990,7 +1990,7 @@
           "player": "party",
           "count": 1,
           "map": "야외 체육관",
-          "bgm": "league-battle",
+          "bgm": "TEMA/유리테마.mp3",
           "exp": true,
           "noFatigue": true,
           "friendship": true,
@@ -2454,7 +2454,7 @@
           "player": "party",
           "count": 1,
           "map": "",
-          "bgm": "league-battle",
+          "bgm": "TEMA/오로라테마.mp3",
           "exp": true,
           "noFatigue": true,
           "friendship": true,
@@ -2727,7 +2727,7 @@
           "player": "party",
           "count": 1,
           "map": "",
-          "bgm": "league-battle",
+          "bgm": "TEMA/유리테마.mp3",
           "exp": true,
           "noFatigue": true,
           "friendship": true,
@@ -2974,7 +2974,7 @@
           "player": "party",
           "count": 1,
           "map": "",
-          "bgm": "league-battle",
+          "bgm": "TEMA/유리테마.mp3",
           "exp": true,
           "noFatigue": true,
           "friendship": true,
@@ -3207,7 +3207,7 @@
           "player": "party",
           "count": 1,
           "map": "",
-          "bgm": "league-battle",
+          "bgm": "TEMA/유리테마.mp3",
           "exp": true,
           "noFatigue": true,
           "friendship": true,
@@ -3458,7 +3458,7 @@
           "player": "party",
           "count": 1,
           "map": "",
-          "bgm": "league-battle",
+          "bgm": "TEMA/유리테마.mp3",
           "exp": true,
           "noFatigue": true,
           "friendship": true,
@@ -3493,7 +3493,7 @@
           "kind": "say",
           "speaker": "유리",
           "expression": "",
-          "text": "배틀이란 건, 생각보다 즐거운 거였을지도 모르겠네."
+          "text": "배틀이란 건 생각보다 즐거운 거였을지도."
         },
         {
           "id": "smvqqd2pb9",
@@ -3663,7 +3663,7 @@
           "player": "party",
           "count": 1,
           "map": "",
-          "bgm": "league-battle",
+          "bgm": "TEMA/카일테마.mp3",
           "exp": true,
           "noFatigue": true,
           "friendship": true,
@@ -3855,7 +3855,7 @@
           "player": "party",
           "count": 1,
           "map": "",
-          "bgm": "league-battle",
+          "bgm": "TEMA/카일테마.mp3",
           "exp": true,
           "noFatigue": true,
           "friendship": true,
@@ -4037,7 +4037,7 @@
           "player": "party",
           "count": 1,
           "map": "",
-          "bgm": "league-battle",
+          "bgm": "TEMA/카일테마.mp3",
           "exp": true,
           "noFatigue": true,
           "friendship": true,
@@ -4258,7 +4258,7 @@
           "player": "party",
           "count": 1,
           "map": "",
-          "bgm": "league-battle",
+          "bgm": "TEMA/카일테마.mp3",
           "exp": true,
           "noFatigue": true,
           "friendship": true,
@@ -4711,7 +4711,7 @@
         {
           "id": "smvrxkpude",
           "kind": "branch",
-          "variable": "choice",
+          "variable": "friend",
           "cases": [
             {
               "value": "A",
@@ -4729,6 +4729,11 @@
           "otherwise": ""
         },
         {
+          "id": "smvrxl69uf",
+          "kind": "label",
+          "name": "오로라전"
+        },
+        {
           "id": "smvrxs4fam",
           "kind": "scene",
           "scene": "image",
@@ -4738,16 +4743,18 @@
         {
           "id": "smvrxt4zzn",
           "kind": "say",
-          "speaker": "오로라",
-          "expression": "기본2",
-          "text": "좋아, 각오하라고. {플레이어!}"
+          "speaker": "",
+          "expression": "",
+          "text": "좋아, 각오하라고.",
+          "name": "오로라"
         },
         {
           "id": "smvrxtql9o",
           "kind": "say",
-          "speaker": "오로라",
-          "expression": "기본2",
-          "text": "이 오로라님의 진심 배틀을 보여주마!"
+          "speaker": "",
+          "expression": "",
+          "text": "이 오로라님의 진심 배틀을 보여주마!",
+          "name": "오로라"
         },
         {
           "id": "smvrxm6sli",
@@ -4756,28 +4763,109 @@
           "opponentCharacter": "오로라",
           "team": [
             {
-              "species": "0129",
-              "level": 5,
-              "nature": "",
-              "ability": "",
-              "moves": [],
-              "item": null,
+              "species": "0130",
+              "level": 50,
+              "nature": "adamant",
+              "ability": "intimidate",
+              "moves": [
+                "crunch",
+                "earthquake",
+                "waterfall",
+                "splash"
+              ],
+              "item": "gyaradosite",
               "iv": 31,
-              "gender": null,
+              "gender": "male",
+              "shiny": false
+            },
+            {
+              "species": "0272",
+              "level": 50,
+              "nature": "",
+              "ability": "swiftswim",
+              "moves": [
+                "solarbeam",
+                "gigadrain",
+                "muddywater"
+              ],
+              "item": "shellbell",
+              "iv": 31,
+              "gender": "male",
+              "shiny": false
+            },
+            {
+              "species": "0237",
+              "level": 50,
+              "nature": "",
+              "ability": "technician",
+              "moves": [
+                "bulletpunch",
+                "machpunch",
+                "tripleaxel",
+                "lowkick"
+              ],
+              "item": "choiceband",
+              "iv": 31,
+              "gender": "male",
+              "shiny": false
+            },
+            {
+              "species": "0741",
+              "level": 50,
+              "nature": "adamant",
+              "ability": "dancer",
+              "moves": [
+                "featherdance",
+                "quiverdance",
+                "dualwingbeat"
+              ],
+              "item": "sitrusberry",
+              "iv": 31,
+              "gender": "female",
+              "shiny": false
+            },
+            {
+              "species": "0182",
+              "level": 50,
+              "nature": "adamant",
+              "ability": "chlorophyll",
+              "moves": [
+                "petaldance",
+                "synthesis",
+                "sleeppowder"
+              ],
+              "item": "bigroot",
+              "iv": 31,
+              "gender": "female",
+              "shiny": false
+            },
+            {
+              "species": "0185",
+              "level": 50,
+              "nature": "adamant",
+              "ability": "rockhead",
+              "moves": [
+                "headsmash",
+                "earthquake",
+                "mudslap"
+              ],
+              "item": "hardstone",
+              "iv": 31,
+              "gender": "male",
               "shiny": false
             }
           ],
           "player": "party",
           "count": 1,
-          "map": "",
-          "bgm": "league-battle",
+          "map": "노을 언덕",
+          "bgm": "TEMA/오로라테마.mp3",
           "exp": true,
           "noFatigue": true,
           "friendship": true,
           "variable": "battle",
           "select": {
             "source": "party",
-            "title": "배틀",
+            "title": "최종전",
             "subtitle": "",
             "pick": 6,
             "pickMin": 1,
@@ -4787,14 +4875,37 @@
           }
         },
         {
-          "id": "smvrxl69uf",
-          "kind": "label",
-          "name": "오로라전"
+          "id": "smvs0u6qc8",
+          "kind": "goto",
+          "label": "배틀끝"
         },
         {
           "id": "smvrxlk4jg",
           "kind": "label",
           "name": "카일전"
+        },
+        {
+          "id": "smvs0pkio2",
+          "kind": "scene",
+          "scene": "image",
+          "value": "ui/ending/kyle.webp",
+          "dim": 0
+        },
+        {
+          "id": "smvs0pzip3",
+          "kind": "say",
+          "speaker": "",
+          "expression": "",
+          "text": "달라진 모습을 보여줄게.",
+          "name": "카일"
+        },
+        {
+          "id": "smvs0qj8f4",
+          "kind": "say",
+          "speaker": "",
+          "expression": "",
+          "text": "진심으로 승부야...!",
+          "name": "카일"
         },
         {
           "id": "smvrxmir1j",
@@ -4803,28 +4914,112 @@
           "opponentCharacter": "카일",
           "team": [
             {
-              "species": "0129",
-              "level": 5,
-              "nature": "",
-              "ability": "",
-              "moves": [],
-              "item": null,
+              "species": "0362",
+              "level": 50,
+              "nature": "adamant",
+              "ability": "moody",
+              "moves": [
+                "iciclespear",
+                "freezedry",
+                "sheercold",
+                "earthquake"
+              ],
+              "item": "glalitite",
               "iv": 31,
-              "gender": null,
+              "gender": "male",
+              "shiny": false
+            },
+            {
+              "species": "0076",
+              "level": 50,
+              "nature": "adamant",
+              "ability": "rockhead",
+              "moves": [
+                "rockblast",
+                "rollout",
+                "earthquake",
+                "rockpolish"
+              ],
+              "item": "hardstone",
+              "iv": 31,
+              "gender": "male",
+              "shiny": false
+            },
+            {
+              "species": "0101",
+              "level": 50,
+              "nature": "modest",
+              "ability": "static",
+              "moves": [
+                "thunderbolt",
+                "electroweb",
+                "thunderwave",
+                "electroball"
+              ],
+              "item": "focussash",
+              "iv": 31,
+              "gender": "female",
+              "shiny": false
+            },
+            {
+              "species": "0621",
+              "level": 50,
+              "nature": "adamant",
+              "ability": "roughskin",
+              "moves": [
+                "scaleshot",
+                "dragonclaw",
+                "thunderfang",
+                "crunch"
+              ],
+              "item": "rockyhelmet",
+              "iv": 31,
+              "gender": "male",
+              "shiny": false
+            },
+            {
+              "species": "0034",
+              "level": 50,
+              "nature": "adamant",
+              "ability": "rivalry",
+              "moves": [
+                "drillrun",
+                "bodypress",
+                "earthquake",
+                "megapunch"
+              ],
+              "item": "leftovers",
+              "iv": 31,
+              "gender": "male",
+              "shiny": false
+            },
+            {
+              "species": "0461",
+              "level": 50,
+              "nature": "adamant",
+              "ability": "pressure",
+              "moves": [
+                "iciclespear",
+                "tripleaxel",
+                "nightslash"
+              ],
+              "item": "kingsrock",
+              "iv": 31,
+              "gender": "female",
               "shiny": false
             }
           ],
           "player": "party",
           "count": 1,
-          "map": "",
-          "bgm": "league-battle",
+          "map": "노을 언덕",
+          "bgm": "TEMA/카일테마.mp3",
           "exp": true,
           "noFatigue": true,
           "friendship": true,
           "variable": "battle",
           "select": {
             "source": "party",
-            "title": "배틀",
+            "title": "최종전",
             "subtitle": "",
             "pick": 6,
             "pickMin": 1,
@@ -4834,9 +5029,45 @@
           }
         },
         {
+          "id": "smvs0vpfia",
+          "kind": "goto",
+          "label": "배틀끝"
+        },
+        {
           "id": "smvrxlkngh",
           "kind": "label",
           "name": "유리전"
+        },
+        {
+          "id": "smvs0pjrx1",
+          "kind": "scene",
+          "scene": "image",
+          "value": "ui/ending/yuri.webp",
+          "dim": 0
+        },
+        {
+          "id": "smvs0rg0d5",
+          "kind": "say",
+          "speaker": "",
+          "expression": "",
+          "text": "마지막에 나를 골라주다니.",
+          "name": "유리"
+        },
+        {
+          "id": "smvs0s81a6",
+          "kind": "say",
+          "speaker": "",
+          "expression": "",
+          "text": "살짝 감동인걸.",
+          "name": "유리"
+        },
+        {
+          "id": "smvs0sj6e7",
+          "kind": "say",
+          "speaker": "",
+          "expression": "",
+          "text": "진심으로 배틀하자.",
+          "name": "유리"
         },
         {
           "id": "smvrxmjolk",
@@ -4845,28 +5076,113 @@
           "opponentCharacter": "유리",
           "team": [
             {
-              "species": "0129",
-              "level": 5,
-              "nature": "",
-              "ability": "",
-              "moves": [],
-              "item": null,
+              "species": "0700",
+              "level": 50,
+              "nature": "modest",
+              "ability": "pixilate",
+              "moves": [
+                "yawn",
+                "drainingkiss",
+                "moonblast",
+                "mistyterrain"
+              ],
+              "item": "fairyfeather",
               "iv": 31,
-              "gender": null,
+              "gender": "female",
+              "shiny": false
+            },
+            {
+              "species": "0212",
+              "level": 50,
+              "nature": "adamant",
+              "ability": "technician",
+              "moves": [
+                "bulletpunch",
+                "swordsdance",
+                "ironhead",
+                "xscissor"
+              ],
+              "item": "scizorite",
+              "iv": 31,
+              "gender": "male",
+              "shiny": false
+            },
+            {
+              "species": "0359",
+              "level": 50,
+              "nature": "adamant",
+              "ability": "pressure",
+              "moves": [
+                "meanlook",
+                "shadowsneak",
+                "focusenergy",
+                "suckerpunch"
+              ],
+              "item": "blackglasses",
+              "iv": 31,
+              "gender": "female",
+              "shiny": false
+            },
+            {
+              "species": "0208",
+              "level": 50,
+              "nature": "adamant",
+              "ability": "rockhead",
+              "moves": [
+                "earthquake",
+                "headsmash",
+                "irondefense",
+                "bodypress"
+              ],
+              "item": "steelixite",
+              "iv": 31,
+              "gender": "female",
+              "shiny": false
+            },
+            {
+              "species": "0937",
+              "level": 50,
+              "nature": "adamant",
+              "ability": "weakarmor",
+              "moves": [
+                "bitterblade",
+                "bulkup",
+                "poltergeist",
+                "destinybond"
+              ],
+              "item": "leftovers",
+              "iv": 31,
+              "gender": "male",
+              "shiny": false
+            },
+            {
+              "species": "0460",
+              "level": 50,
+              "nature": "modest",
+              "ability": "snowwarning",
+              "moves": [
+                "sheercold",
+                "blizzard",
+                "icebeam",
+                "woodhammer"
+              ],
+              "item": "choicespecs",
+              "iv": 15,
+              "gender": "female",
               "shiny": false
             }
           ],
           "player": "party",
           "count": 1,
-          "map": "",
-          "bgm": "league-battle",
+          "map": "노을 언덕",
+          "bgm": "TEMA/유리테마.mp3",
           "exp": true,
           "noFatigue": true,
           "friendship": true,
           "variable": "battle",
           "select": {
             "source": "party",
-            "title": "배틀",
+            "title": "최종전",
             "subtitle": "",
             "pick": 6,
             "pickMin": 1,
@@ -4876,10 +5192,89 @@
           }
         },
         {
-          "id": "ea-008",
-          "kind": "fade",
-          "mode": "in",
-          "ms": 600
+          "id": "smvs0vsw6b",
+          "kind": "goto",
+          "label": "배틀끝"
+        },
+        {
+          "id": "smvs0ublp9",
+          "kind": "label",
+          "name": "배틀끝"
+        },
+        {
+          "id": "smvs10iuoh",
+          "kind": "scene",
+          "scene": "map",
+          "value": "마을",
+          "dim": 0
+        },
+        {
+          "id": "smvs0waa7c",
+          "kind": "say",
+          "speaker": "오로라",
+          "expression": "기본2",
+          "text": "...재밌었다. 막 두근두근 거렸어.",
+          "bgm": "ending"
+        },
+        {
+          "id": "smvs0x6wgd",
+          "kind": "say",
+          "speaker": "카일",
+          "expression": "",
+          "text": "챔피언이 되도 {플레이어}는 변하지 않았구나."
+        },
+        {
+          "id": "smvs0xqpxe",
+          "kind": "say",
+          "speaker": "유리",
+          "expression": "미소",
+          "text": "그럼. 누가 가르쳤는데."
+        },
+        {
+          "id": "smvs0ybezf",
+          "kind": "say",
+          "speaker": "",
+          "expression": "",
+          "text": "..."
+        },
+        {
+          "id": "smvs0ynctg",
+          "kind": "say",
+          "speaker": "",
+          "expression": "",
+          "text": "다들 고마워.",
+          "effect": "flash"
+        },
+        {
+          "id": "smvs11fqgi",
+          "kind": "say",
+          "speaker": "",
+          "expression": "",
+          "text": "앞으로도 자주 나와 배틀해줘.",
+          "effect": "flash"
+        },
+        {
+          "id": "smvs16taml",
+          "kind": "give",
+          "reward": {
+            "kind": "item",
+            "item": "goldbottlecap",
+            "amount": 6
+          },
+          "popup": true
+        },
+        {
+          "id": "smvs17vuxn",
+          "kind": "give",
+          "reward": {
+            "kind": "money",
+            "amount": 100000
+          },
+          "popup": true
+        },
+        {
+          "id": "smvs12hy7j",
+          "kind": "end"
         }
       ]
     }

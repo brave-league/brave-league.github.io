@@ -175,9 +175,11 @@
   info.cardImages = [...(choice?.querySelectorAll('.story-choice-card') ?? [])].map((card) => {
     const img = card.querySelector('.story-choice-character');
     const box = img?.getBoundingClientRect();
-    return { src: img?.getAttribute('src') ?? null, natural: img?.naturalWidth ?? 0, w: Math.round(box?.width ?? 0), h: Math.round(box?.height ?? 0), opacity: img ? getComputedStyle(img).opacity : null };
+    // 그림칸 폭도 본다 (2026-10-28: 카드가 <button> 이라 그림칸이 폭 0 으로 줄어 그림이 잘려도 그림 상자 크기만으로는 통과했다)
+    const art = card.querySelector('.story-choice-art')?.getBoundingClientRect();
+    return { src: img?.getAttribute('src') ?? null, natural: img?.naturalWidth ?? 0, w: Math.round(box?.width ?? 0), h: Math.round(box?.height ?? 0), artW: Math.round(art?.width ?? 0), opacity: img ? getComputedStyle(img).opacity : null };
   });
-  checks.friendCardImages = info.cardImages.length === 3 && info.cardImages.every((row) => row.natural > 0 && row.w > 20 && row.h > 20 && row.opacity !== '0');
+  checks.friendCardImages = info.cardImages.length === 3 && info.cardImages.every((row) => row.natural > 0 && row.w > 20 && row.h > 20 && row.artW > 100 && row.opacity !== '0');
   choice?.querySelector('[data-value="kyle"]')?.click();
   (await until(() => document.querySelector('.story-choice-overlay [data-answer="yes"]')))?.click();
   const friend = await until(() => (window.__pbl?.game?.fighters ? window.__pbl.game : null), 25000);

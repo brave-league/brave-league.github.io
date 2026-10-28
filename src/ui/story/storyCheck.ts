@@ -115,6 +115,42 @@ export function checkStory(story: StoryDef, context: StoryCheckContext): StoryIs
     }
   });
 
+  // 이 스토리에서 값을 정하는 변수 (2026-10-28: 선택지는 'friend' 에 적는데 갈림길은 기본값 'choice' 를 읽어
+  // 고른 친구와 상관없이 늘 같은 갈래로 가던 ending-after 를 잡으려고). '@' 로 시작하는 건 게임이 넣는 변수라 보지 않는다
+  const written = new Set<string>();
+  for (const step of story.steps) {
+    const name =
+      step.kind === 'choice' || step.kind === 'setVar' || step.kind === 'check'
+        ? step.variable
+        : step.kind === 'itemChoice'
+          ? step.variable || '@item'
+          : step.kind === 'battle'
+            ? step.variable || '@battle'
+            : '';
+    if (!name) continue;
+    written.add(name);
+    if (step.kind === 'choice' || step.kind === 'itemChoice') written.add(`${name}:label`);
+  }
+
+  // 무조건 넘어가는 스텝(이동·끝·이어서·'그 밖'이 있는 갈림길) 바로 뒤는 표지·체크포인트가 나오기 전까지 실행되지 않는다
+  // (2026-10-28: '유리전' 표지 뒤에 '배틀끝' 이동을 먼저 두어 유리 배틀이 통째로 건너뛰어지던 것)
+  let jumpedAt = -1;
+  story.steps.forEach((step, index) => {
+    if (step.kind === 'label' || step.kind === 'checkpoint') {
+      jumpedAt = -1;
+      return;
+    }
+    if (jumpedAt >= 0) {
+      const jump = story.steps[jumpedAt];
+      const what = jump.kind === 'goto' ? `표지로 이동 '${jump.label}'` : jump.kind === 'end' ? '끝' : jump.kind === 'chain' ? '다른 스토리로 이어서' : '그 밖이 있는 분기';
+      add('warn', index, `바로 앞 ${jumpedAt + 1}번 스텝(${what})에서 늘 다른 곳으로 넘어가 이 스텝은 실행되지 않습니다 — 앞에 표지를 두거나 순서를 확인하세요.`);
+      jumpedAt = -2; // 같은 덩어리에서는 첫 스텝에만 알린다
+      return;
+    }
+    if (jumpedAt === -2) return;
+    if (step.kind === 'goto' || step.kind === 'end' || step.kind === 'chain' || (step.kind === 'branch' && step.otherwise)) jumpedAt = index;
+  });
+
   const character = (id: string | undefined) => context.characters.find((entry) => entry.id === id);
   const checkCharacter = (index: number, id: string | undefined, expression: string | undefined, where: string): void => {
     if (!id) return;
@@ -174,6 +210,10 @@ export function checkStory(story: StoryDef, context: StoryCheckContext): StoryIs
         break;
       case 'branch':
         if (!step.variable) add('error', index, '분기할 변수 이름이 비었습니다.');
+        else if (!step.variable.startsWith('@') && !written.has(step.variable)) {
+          const names = [...written].filter((name) => !name.startsWith('@') && !name.endsWith(':label'));
+          add('warn', index, `분기가 읽는 변수 '${step.variable}' 를 이 스토리에서 정하는 스텝이 없어 늘 '그 밖'으로 갑니다${names.length ? ` (이 스토리에서 정하는 변수: ${names.join(', ')})` : ''}.`);
+        }
         for (const entry of step.cases) {
           if (!labels.has(entry.label)) add('error', index, `분기 표지 '${entry.label}' 가 없습니다.`);
         }

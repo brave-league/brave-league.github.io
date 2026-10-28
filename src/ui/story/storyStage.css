@@ -131,6 +131,9 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
+  /* 카드는 <button> 이라 브라우저 기본값이 align-items: flex-start 다 → 그림칸(.story-choice-art)이 폭 0 으로 줄어
+     트레이너 그림이 통째로 잘려 안 보였다 (2026-10-28 찾음: 튜토리얼2 친구 선택·엔딩 뒤 '누구와 배틀할까?'). 꼭 늘인다 */
+  align-items: stretch;
   overflow: hidden;
   padding: 0;
   border: 2px solid rgba(255, 255, 255, 0.6);
