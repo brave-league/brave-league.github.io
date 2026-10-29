@@ -6,13 +6,17 @@
 // - 옮길 때마다 바로 저장한다(onChange). 규칙은 src/app/boxStorage.ts (목장 수용량·목장 최소 1마리·박스는 차면 늘어남).
 // - 칸 그림은 박스 아이콘(자료/ui/pokemon box ui, 68×56 → assets/box/<regular|shiny>/<key>.png). 없으면 초상화.
 // - [검색]: 이름(닉네임)으로 찾아 그 박스로 가서 칸을 반짝이고 정보를 띄운다.
+// - [놓아주기] (2026-10-29 사용자): 박스에 있는 포켓몬을 골랐을 때만 눌린다 → '정말로 놓아주시겠습니까?' → 놓아준다(되돌릴 수 없음).
+//   스타팅·합체·리그 등록 등은 까닭을 띄우고 막는다. 규칙은 src/app/release.ts. 놓아주기는 이 화면에만 있다.
 import { ASSET_BASE, portraitUrl, type RosterEntry } from '../assets/roster';
 import { findSpot, idAt, moveMon, normalizeBoxes, type BoxSpot } from '../app/boxStorage';
+import { releaseBlock, releaseMon } from '../app/release';
 import { ranchCapacity } from '../app/safariCatch';
+import { DATA } from '../game/data';
 import type { CareerSaveV1, OwnedPokemon } from '../shared/types';
 import { appScale, el } from './dom';
 import { MonInfoPanel } from './monInfoPanel';
-import { skyButton, useSkyArt } from './skyDialog';
+import { alertSky, confirmSky, skyButton, useSkyArt } from './skyDialog';
 import { injuriesOf, injuryDef } from '../app/fatigue';
 import './boxScreen.css';
 
@@ -71,6 +75,7 @@ export class BoxScreen {
   private readonly info: MonInfoPanel;
   private readonly searchRow: HTMLElement;
   private readonly searchInput: HTMLInputElement;
+  private readonly releaseButton: HTMLButtonElement;
   private press: { spot: BoxSpot; id: string; x: number; y: number; pointerId: number } | null = null;
   private drag: { spot: BoxSpot; id: string; ghost: HTMLImageElement } | null = null;
   private flipTimer = 0;
@@ -126,7 +131,13 @@ export class BoxScreen {
     search.dataset.action = 'search';
     search.append(el('span', 'box-foot-icon', '⌕'), el('span', '', '검색'));
     search.addEventListener('click', () => this.toggleSearch());
-    foot.append(list, search);
+    // 놓아주기: 박스에 있는 포켓몬을 골랐을 때만 눌린다 (render 가 켜고 끈다)
+    this.releaseButton = el('button', 'box-foot-button is-release');
+    this.releaseButton.type = 'button';
+    this.releaseButton.dataset.action = 'release';
+    this.releaseButton.append(el('span', 'box-foot-icon', '✕'), el('span', '', '놓아주기'));
+    this.releaseButton.addEventListener('click', () => void this.releaseSelected());
+    foot.append(list, search, this.releaseButton);
     this.searchRow = el('form', 'box-search');
     this.searchRow.hidden = true;
     this.searchInput = document.createElement('input');
@@ -184,7 +195,8 @@ export class BoxScreen {
   }
 
   private onKey = (event: KeyboardEvent): void => {
-    if (event.code !== 'Escape') return;
+    // 놓아주기 확인 창이 떠 있으면 그 창이 Esc 를 받는다 (박스가 닫히지 않게)
+    if (event.code !== 'Escape' || document.querySelector('.sky-dialog-backdrop')) return;
     event.preventDefault();
     event.stopPropagation();
     if (this.drag) {
@@ -220,6 +232,9 @@ export class BoxScreen {
     this.boxGrid.replaceChildren(
       ...Array.from({ length: 30 }, (_, index) => this.slot({ area: 'box', box: this.boxIndex, index })),
     );
+    // 놓아주기: 포켓몬을 고르면 켠다. 놓아줄 수 있는 건 박스의 포켓몬뿐이고, 목장 포켓몬·스타팅 등은 눌렀을 때 까닭을 띄운다
+    // (목장에 있는 스타팅도 '스타팅 포켓몬은 놓아줄 수 없습니다!' 를 보게)
+    this.releaseButton.disabled = !(this.selected && this.monOf(this.selected)) || this.busy;
     this.showInfo();
   }
 
@@ -443,6 +458,52 @@ export class BoxScreen {
     return null;
   }
 
+  // ── 놓아주기 ───────────────────────────────────────────────────
+
+  /**
+   * 고른 포켓몬을 놓아준다 (probe 도 이 길로 부른다). 막히면 까닭을 띄우고, 아니면 '정말로 놓아주시겠습니까?' 를 묻는다.
+   * @returns 막힌 까닭 · 'cancel'(그만둠) · null(놓아줌)
+   */
+  async releaseSelected(): Promise<string | null> {
+    if (this.busy || !this.selected) return null;
+    const found = this.monOf(this.selected);
+    if (!found) return null;
+    const block = releaseBlock(this.career, found.mon.id);
+    if (block) {
+      await alertSky(block);
+      return block;
+    }
+    const name = found.mon.nickname || found.entry.ko;
+    const item = found.mon.item ? (DATA.items[found.mon.item]?.ko ?? found.mon.item) : '';
+    const ok = await confirmSky(
+      `${withObject(name)} 정말로 놓아주시겠습니까?\n놓아준 포켓몬은 다시 돌아오지 않습니다.` +
+        (item ? `\n(지니고 있던 ${withTopic(item)} 가방으로 돌아옵니다)` : ''),
+      document.body,
+      { yes: '놓아준다', no: '그만둔다' },
+    );
+    if (!ok) return 'cancel';
+    const result = releaseMon(this.career, found.mon.id);
+    if ('error' in result) {
+      this.say(result.error);
+      return result.error;
+    }
+    this.busy = true;
+    try {
+      await this.options.onChange(result.career);
+      this.career = result.career;
+      this.boxes = normalizeBoxes(this.career);
+      this.selected = null;
+      this.say(`${withObject(name)} 놓아주었습니다. 잘 지내!`);
+    } catch (error) {
+      console.error('놓아준 결과를 저장하지 못했습니다', error);
+      this.say('저장하지 못했습니다');
+    } finally {
+      this.busy = false;
+      this.render();
+    }
+    return null;
+  }
+
   // ── 검색 ───────────────────────────────────────────────────────
 
   private toggleSearch(): void {
@@ -471,4 +532,21 @@ export class BoxScreen {
     window.setTimeout(() => cell?.classList.remove('is-found'), 1600);
     return true;
   }
+}
+
+/** 받침이 있는지 (한글 끝 글자 · 숫자 · 영문 L/M/N) */
+function hasFinal(word: string): boolean {
+  const ch = word.trim().slice(-1);
+  const code = ch.charCodeAt(0);
+  if (code >= 0xac00 && code <= 0xd7a3) return (code - 0xac00) % 28 !== 0;
+  if (/[0-9]/.test(ch)) return '013678'.includes(ch);
+  return /[lmn]/i.test(ch);
+}
+/** '피카츄를' · '리자몽을' */
+function withObject(word: string): string {
+  return word + (hasFinal(word) ? '을' : '를');
+}
+/** '먹다남은음식은' · '구애스카프는' */
+function withTopic(word: string): string {
+  return word + (hasFinal(word) ? '은' : '는');
 }

@@ -9,6 +9,8 @@
 // - 개체는 프리배틀 야생과 같은 createWildOwned (개체값·성격·특성·성별 랜덤, 그 레벨에 배우는 기술 중 무작위 4개).
 //   마리마다 1/512 로 이로치.
 // - 해금은 세이브 flags['safari:<id>'] 에 적는다. 가격 0 인 맵(야생의 들판)은 처음부터 열려 있다.
+// - 챔피언의 들판 (2026-10-29 사용자): 목록 맨 끝, 챔피언 트레이너가 되면 열린다(돈으로 못 연다, 등급으로 판단해 따로 적지 않는다).
+//   야생의 들판 그림을 쓰고 모든 타입이 나오며(종족값 제한 없음) 전설·환상·울트라비스트·패러독스가 마리마다 5%.
 import { rankColumn, rankOf } from './ranks';
 import { ASSET_BASE, type RosterEntry } from '../assets/roster';
 import { expProfileOf, wildEligible } from '../game/exp';
@@ -23,7 +25,25 @@ export interface SafariMap {
   price: number;
   /** 영문 타입 키 2개, 또는 ['all'] */
   types: string[];
+  /** 그림을 빌려 오는 맵 id (없으면 자기 id) — 챔피언의 들판은 야생의 들판 그림 */
+  image?: string;
+  /** 이 등급이 되면 열린다 (돈으로 해금하지 않는다) */
+  rank?: string;
+  /** 전설류가 마리마다 나올 확률 (없으면 SAFARI_SPECIAL_RATE) */
+  specialRate?: number;
 }
+
+/** 챔피언의 들판 (2026-10-29): 자료의 맵 목록(map info.json)에 없는 맵이라 여기서 덧붙인다 */
+export const CHAMPION_FIELD: SafariMap = {
+  id: 'map_champion',
+  name: '챔피언의 들판',
+  tier: 4,
+  price: 0,
+  types: ['all'],
+  image: 'map_01',
+  rank: '챔피언',
+  specialRate: 0.05,
+};
 
 /** 한 번 들어가면 나오는 야생 수 (기본 5 — 2026-10-23 사용자 지시) */
 export const SAFARI_MON_COUNT = 5;
@@ -44,7 +64,7 @@ let mapsTask: Promise<SafariMap[]> | null = null;
 export function loadSafariMaps(): Promise<SafariMap[]> {
   mapsTask ??= fetch(`${ASSET_BASE}data/safari_maps.json`).then((response) => {
     if (!response.ok) throw new Error(`사파리 맵 목록을 읽지 못했습니다 (HTTP ${response.status}, npm run assets).`);
-    return response.json() as Promise<SafariMap[]>;
+    return (response.json() as Promise<SafariMap[]>).then((maps) => [...maps.filter((map) => map.id !== CHAMPION_FIELD.id), CHAMPION_FIELD]);
   });
   mapsTask.catch(() => {
     mapsTask = null;
@@ -52,17 +72,17 @@ export function loadSafariMaps(): Promise<SafariMap[]> {
   return mapsTask;
 }
 
-/** 목록 순서: 가격 오름차순, 같으면 id 순 */
+/** 목록 순서: 가격 오름차순, 같으면 id 순. 등급으로 열리는 맵(챔피언의 들판)은 맨 끝 */
 export function sortSafariMaps(maps: SafariMap[]): SafariMap[] {
-  return [...maps].sort((a, b) => a.price - b.price || a.id.localeCompare(b.id));
+  return [...maps].sort((a, b) => Number(Boolean(a.rank)) - Number(Boolean(b.rank)) || a.price - b.price || a.id.localeCompare(b.id));
 }
 
 export function safariMapImage(map: SafariMap): string {
-  return `${ASSET_BASE}safari/${map.id}.webp`;
+  return `${ASSET_BASE}safari/${map.image ?? map.id}.webp`;
 }
 
 export function safariThumb(map: SafariMap): string {
-  return `${ASSET_BASE}safari/thumb/${map.id}.webp`;
+  return `${ASSET_BASE}safari/thumb/${map.image ?? map.id}.webp`;
 }
 
 /** 등급에 따른 야생 레벨 범위 [최소, 최대]. 모르는 등급(옛 세이브)은 주니어 */
@@ -73,12 +93,13 @@ export function safariLevelRange(rank: string | undefined): [number, number] {
 const flagOf = (map: SafariMap): string => `safari:${map.id}`;
 
 export function isSafariUnlocked(career: CareerSaveV1, map: SafariMap): boolean {
+  if (map.rank) return rankOf(career.player.rank) === map.rank;
   return map.price <= 0 || career.flags[flagOf(map)] === true;
 }
 
 /** 해금: 돈을 내고 flags 에 적는다. 이미 열렸거나 돈이 모자라면 null */
 export function unlockSafari(career: CareerSaveV1, map: SafariMap): CareerSaveV1 | null {
-  if (isSafariUnlocked(career, map) || career.player.money < map.price) return null;
+  if (map.rank || isSafariUnlocked(career, map) || career.player.money < map.price) return null;
   return withUpdatedAt({
     ...career,
     player: { ...career.player, money: career.player.money - map.price },
@@ -133,6 +154,8 @@ export function baseTotal(entry: RosterEntry): number {
  */
 export const SAFARI_MAP_RULES: Record<string, { maxBaseTotal?: number; note?: string }> = {
   map_01: { maxBaseTotal: 350, note: '약한 포켓몬들만 출현합니다.' },
+  // 챔피언의 들판 (2026-10-29): 종족값 제한 없음, 전설류 5%
+  map_champion: { note: '전설·환상·울트라비스트·패러독스 포켓몬 출현률 5%' },
 };
 
 const randomInt = (low: number, high: number): number => low + Math.floor(Math.random() * (high - low + 1));
@@ -169,7 +192,7 @@ export function rollSafariMons(
   rank: string | undefined,
   count = safariMonCount(map),
   shinyRate = SAFARI_SHINY_RATE,
-  specialRate = SAFARI_SPECIAL_RATE,
+  specialRate = map.specialRate ?? SAFARI_SPECIAL_RATE,
 ): { entry: RosterEntry; owned: OwnedPokemon }[] {
   const [low, high] = safariLevelRange(rank);
   const pools = new Map<number, RosterEntry[]>();
@@ -184,7 +207,7 @@ export function rollSafariMons(
   const out: { entry: RosterEntry; owned: OwnedPokemon }[] = [];
   const special = safariSpecialUnlocked(rank) ? safariSpecialPool(roster, map) : [];
   for (let i = 0; i < count; i++) {
-    // 브레이브·챔피언: 마리마다 3% 로 전설류 (레벨은 같은 범위에서)
+    // 브레이브·챔피언: 마리마다 3%(챔피언의 들판 5%) 로 전설류 (레벨은 같은 범위에서)
     if (special.length > 0 && Math.random() < specialRate) {
       const entry = special[Math.floor(Math.random() * special.length)];
       const owned = createWildOwned(entry, randomInt(low, high));

@@ -177,7 +177,8 @@ export class SafariLobby {
 
   private card(map: SafariMap): HTMLElement {
     const unlocked = isSafariUnlocked(this.career, map);
-    const card = el('article', `safari-card${unlocked ? '' : ' is-locked'}`);
+    // 챔피언의 들판(등급으로 열리는 맵)은 금색 테두리·배지로 야생의 들판(같은 그림)과 구분한다 (2026-10-29)
+    const card = el('article', `safari-card${unlocked ? '' : ' is-locked'}${map.rank ? ' is-champion' : ''}`);
     card.dataset.map = map.id;
     const thumb = document.createElement('img');
     thumb.className = 'safari-thumb';
@@ -186,8 +187,10 @@ export class SafariLobby {
     thumb.draggable = false;
     thumb.decoding = 'async';
     const text = el('div', 'safari-text');
+    const name = el('strong', 'safari-name', map.name);
+    if (map.rank) name.append(el('span', 'safari-badge', map.rank));
     text.append(
-      el('strong', 'safari-name', map.name),
+      name,
       this.typeDescription(map),
       el('span', 'safari-count', `등장 포켓몬 수 ${safariSpawnCount(this.career)}마리`),
     );
@@ -198,6 +201,9 @@ export class SafariLobby {
       enter.disabled = this.busy;
       enter.addEventListener('click', () => void this.enter(map));
       action.append(enter);
+    } else if (map.rank) {
+      // 돈으로 못 연다: 그 등급이 되면 열린다
+      action.append(el('span', 'safari-need', `${map.rank} 트레이너부터`));
     } else if (this.career.player.money >= map.price) {
       const unlock = skyButton(`해금 ${gold(map.price)}`);
       unlock.dataset.action = 'unlock';

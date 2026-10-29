@@ -1,0 +1,36 @@
+{
+  "checks": {
+    "lastIsChampion": true,
+    "lockedForBrave": true,
+    "openForChampion": true,
+    "sameImage": true,
+    "rate5": true,
+    "wildRate3": true,
+    "noBaseCap": true,
+    "allTypes": true,
+    "lastLocked": true,
+    "scrolls": true,
+    "lastVisibleAfterScroll": true
+  },
+  "info": {
+    "errors": [],
+    "champion": {
+      "special": 4.67,
+      "strong": 3778,
+      "types": 18
+    },
+    "wild": {
+      "special": 3,
+      "strong": 0,
+      "types": 18
+    },
+    "cards": 11,
+    "lastText": "챔피언의 들판챔피언모든 타입이 등장합니다.전설·환상·울트라비스트·패러독스 포켓몬 출현률 5%등장 포켓몬 수 5마리챔피언 트레이너부터",
+    "scroll": {
+      "client": 484,
+      "scroll": 1104,
+      "overflow": "auto"
+    }
+  },
+  "failed": []
+}

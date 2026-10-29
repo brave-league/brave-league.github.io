@@ -135,34 +135,15 @@ function pageScript(userSrc, steedSrc, steedXml, rowFrom, userSideRow, gameSideR
   const win = new BrowserWindow({ show: false, webPreferences: { offscreen: true } });
   await win.loadURL('about:blank');
   for (const job of JOBS) {
-    // 게임 크기로 그려 둔 걸음 그림이 있으면 그것을 먼저 (줄 순서만 바꾼다)
-    const ready = path.join(job.src, 'Walk-Anim.png');
-    if (fs.existsSync(ready)) {
-      const src = `data:image/png;base64,${fs.readFileSync(ready).toString('base64')}`;
-      const out = await win.webContents.executeJavaScript(`(async () => {
-        const img = new Image(); img.src = ${JSON.stringify(src)}; await img.decode();
-        const fw = img.width / 4, fh = img.height / 8;
-        const K = ${job.readyScale ?? 1}, FW = ${job.readyFrameW ?? 'fw'}, FOOT = ${READY_FOOT_Y};
-        const c = document.createElement('canvas'); c.width = FW * 4; c.height = img.height;
-        const g = c.getContext('2d');
-        g.imageSmoothingEnabled = false;
-        // 게임 줄 row 에 사용자 줄 from 을 (배율이 있으면 칸마다 가운데·발밑을 고정해 키운다)
-        ${JSON.stringify(ROW_FROM)}.forEach((from, row) => {
-          for (let f = 0; f < 4; f++) {
-            const dw = Math.round(fw * K), dh = Math.round(fh * K);
-            const dx = Math.round(f * FW + FW / 2 - (fw * K) / 2), dy = Math.round(row * fh + FOOT * (1 - K));
-            g.drawImage(img, f * fw, from * fh, fw, fh, dx, dy, dw, dh);
-          }
-        });
-        return JSON.stringify({ size: [c.width, c.height], png: c.toDataURL('image/png') });
-      })()`);
-      const { size, png } = JSON.parse(out);
-      console.log(path.basename(job.src), 'Walk-Anim.png →', size.join('×'), job.readyScale ? `— 줄 순서 + ${job.readyScale}배` : '— 줄 순서만 바꿈');
-      if (!DIAG) {
-        fs.mkdirSync(path.dirname(job.out), { recursive: true });
-        fs.writeFileSync(job.out, Buffer.from(png.split(',')[1], 'base64'));
-        console.log('  →', path.relative(path.resolve(ROOT, '..'), job.out));
-      }
+    // 게임 크기로 그려 둔 걸음 그림이 있으면 그것을 먼저 (줄 순서만 바꾼다).
+    // 이로치(2026-10-29 사용자): <원본>/shiny/Walk-Anim.png 도 같은 변환으로 <결과 폴더>/shiny/Walk-Anim.png 에 —
+    // copy-assets 가 '걸음 그림 한 장' 폴더의 shiny/ 를 이로치 그림으로 본다 (크기가 같아야 함).
+    const sets = [
+      { input: path.join(job.src, 'Walk-Anim.png'), output: job.out },
+      { input: path.join(job.src, 'shiny', 'Walk-Anim.png'), output: path.join(path.dirname(job.out), 'shiny', 'Walk-Anim.png') },
+    ].filter((set) => fs.existsSync(set.input));
+    if (sets.length > 0) {
+      for (const set of sets) await convertReady(win, job, set.input, set.output);
       continue;
     }
     const file = fs.readdirSync(job.src).find((name) => name.toLowerCase().endsWith('.png'));
@@ -181,3 +162,31 @@ function pageScript(userSrc, steedSrc, steedXml, rowFrom, userSideRow, gameSideR
   }
   app.quit();
 })();
+
+/** 게임 크기 걸음 그림 한 장: 줄 순서를 게임 순서로, readyScale 이 있으면 칸마다 가운데·발밑을 고정해 키운다 */
+async function convertReady(win, job, input, output) {
+  const src = `data:image/png;base64,${fs.readFileSync(input).toString('base64')}`;
+  const out = await win.webContents.executeJavaScript(`(async () => {
+    const img = new Image(); img.src = ${JSON.stringify(src)}; await img.decode();
+    const fw = img.width / 4, fh = img.height / 8;
+    const K = ${job.readyScale ?? 1}, FW = ${job.readyFrameW ?? 'fw'}, FOOT = ${READY_FOOT_Y};
+    const c = document.createElement('canvas'); c.width = FW * 4; c.height = img.height;
+    const g = c.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    // 게임 줄 row 에 사용자 줄 from 을 (배율이 있으면 칸마다 가운데·발밑을 고정해 키운다)
+    ${JSON.stringify(ROW_FROM)}.forEach((from, row) => {
+      for (let f = 0; f < 4; f++) {
+        const dw = Math.round(fw * K), dh = Math.round(fh * K);
+        const dx = Math.round(f * FW + FW / 2 - (fw * K) / 2), dy = Math.round(row * fh + FOOT * (1 - K));
+        g.drawImage(img, f * fw, from * fh, fw, fh, dx, dy, dw, dh);
+      }
+    });
+    return JSON.stringify({ size: [c.width, c.height], png: c.toDataURL('image/png') });
+  })()`);
+  const { size, png } = JSON.parse(out);
+  console.log(path.relative(SPRITE, input), '→', size.join('×'), job.readyScale ? `— 줄 순서 + ${job.readyScale}배` : '— 줄 순서만 바꿈');
+  if (DIAG) return;
+  fs.mkdirSync(path.dirname(output), { recursive: true });
+  fs.writeFileSync(output, Buffer.from(png.split(',')[1], 'base64'));
+  console.log('  →', path.relative(path.resolve(ROOT, '..'), output));
+}

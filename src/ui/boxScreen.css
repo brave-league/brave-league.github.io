@@ -456,3 +456,13 @@
   object-fit: contain;
   image-rendering: pixelated;
 }
+
+/* 놓아주기 (2026-10-29): 박스에 있는 포켓몬을 골랐을 때만 */
+.box-foot-button.is-release {
+  color: #c23a2c;
+}
+.box-foot-button.is-release:disabled {
+  color: #b9b5c8;
+  cursor: default;
+  box-shadow: none;
+}

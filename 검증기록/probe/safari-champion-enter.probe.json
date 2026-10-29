@@ -1,0 +1,27 @@
+{
+  "checks": {
+    "unlockedCard": true,
+    "inSafari": true,
+    "bgIsWildField": false,
+    "popupLine": true
+  },
+  "info": {
+    "errors": [],
+    "bgImages": [
+      "http://127.0.0.1:5174/assets/safari/items/pokeball.webp",
+      "http://127.0.0.1:5174/assets/safari/items/pokeball.webp",
+      "http://127.0.0.1:5174/assets/safari/items/oranberry.webp",
+      "http://127.0.0.1:5174/assets/safari/items/floatstone.webp"
+    ],
+    "safariMons": 5,
+    "popupLines": [
+      "• 포켓몬의 레벨 제한이 Lv.100까지 상승했다!",
+      "• 사파리존에 Lv.65까지의 포켓몬이 등장한다!",
+      "• 프리배틀에서 챔피언배틀이 해금됐다!",
+      "• 사파리존의 '챔피언의 들판'이 해금되었다!"
+    ]
+  },
+  "failed": [
+    "bgIsWildField"
+  ]
+}

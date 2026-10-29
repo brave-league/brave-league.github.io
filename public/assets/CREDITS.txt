@@ -7260,8 +7260,14 @@ Male variant: head and mane edited from supplied female walking sheet; original 
 [sprite/0898/0001]
 그림: 따로 넣어 둔 걸음 그림 한 장(자료/sprite/0898/0001/Walk-Anim.png)을 그대로 씀. 나머지 모션(Attack·Hurt·Idle·Faint)은 그 한 장을 가리키게 해서 그림을 늘리지 않음. 격자(4프레임, 그림을 분석해 4프레임으로 봄)·그림자는 그림에 맞춰 발밑 표시(그림자 시트)를 찍어 만듦.
 
+[sprite-shiny/0898/0001/0001]
+이로치 그림: 따로 준비한 걸음 그림 한 장(자료/sprite/0898/0001/shiny/Walk-Anim.png)을 그대로 씀. 나머지 모션(Attack·Hurt·Idle·Faint)은 그 한 장을 가리키게 해서 그림을 늘리지 않음. 격자(4프레임, 그림을 분석해 4프레임으로 봄).
+
 [sprite/0898/0002]
 그림: 따로 넣어 둔 걸음 그림 한 장(자료/sprite/0898/0002/Walk-Anim.png)을 그대로 씀. 나머지 모션(Attack·Hurt·Idle·Faint)은 그 한 장을 가리키게 해서 그림을 늘리지 않음. 격자(4프레임, 그림을 분석해 4프레임으로 봄)·그림자는 그림에 맞춰 발밑 표시(그림자 시트)를 찍어 만듦.
+
+[sprite-shiny/0898/0002/0001]
+이로치 그림: 따로 준비한 걸음 그림 한 장(자료/sprite/0898/0002/shiny/Walk-Anim.png)을 그대로 씀. 나머지 모션(Attack·Hurt·Idle·Faint)은 그 한 장을 가리키게 해서 그림을 늘리지 않음. 격자(4프레임, 그림을 분석해 4프레임으로 봄).
 
 [sprite/0899]
 2024-12-02 04:05:53.670232	<@!224988883182551040>	CUR	CC_BY-NC_4	Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,RearUp,Swing,Double,Rotate,Hop

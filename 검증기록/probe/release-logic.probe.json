@@ -1,0 +1,31 @@
+{
+  "checks": {
+    "released": true,
+    "ownedGone": true,
+    "boxSlotEmpty": true,
+    "itemBack": true,
+    "listsClean": true,
+    "othersKept": true,
+    "squadsSkipReleased": true,
+    "blockStarter": true,
+    "blockEvolvedStarter": true,
+    "oldSaveStarter": true,
+    "blockFused": true,
+    "blockRosterRegular": true,
+    "blockRosterPreseason": true,
+    "notJoinedFree": true,
+    "blockHospital": true,
+    "blockExploring": true,
+    "blockRanch": true,
+    "errorPath": true
+  },
+  "info": {
+    "friendly": [
+      "pikachu"
+    ],
+    "final": [
+      "pikachu"
+    ]
+  },
+  "failed": []
+}

@@ -1,0 +1,28 @@
+{
+  "checks": {
+    "disabledWithoutPick": true,
+    "starterBlocked": true,
+    "ranchBlocked": true,
+    "confirmText": true,
+    "saved": true,
+    "slotGone": true,
+    "creditsNoMew": true,
+    "creditsHasCelebi": true
+  },
+  "info": {
+    "errors": [],
+    "starterMsg": "스타팅 포켓몬은 놓아줄 수 없습니다!",
+    "ranchMsg": "박스에 있는 포켓몬만 놓아줄 수 있습니다",
+    "confirmMsg": "뮤를 정말로 놓아주시겠습니까?\n놓아준 포켓몬은 다시 돌아오지 않습니다.\n(지니고 있던 먹다남은음식은 가방으로 돌아옵니다)",
+    "toast": "뮤를 놓아주었습니다. 잘 지내!",
+    "creditSprites": [
+      "sprite/0006/AnimData.xml",
+      "sprite/0133/AnimData.xml",
+      "sprite/0251/AnimData.xml",
+      "sprite/0006/Walk-Anim.png",
+      "sprite/0025/AnimData.xml",
+      "sprite/0251/Walk-Anim.png"
+    ]
+  },
+  "failed": []
+}

@@ -14,6 +14,7 @@ import { DATA } from '../game/data';
 import { normalizeBoxes, putInBox } from './boxStorage';
 import { normalizeOwned, withUpdatedAt } from './career';
 import { registeredIds } from './leagueEntry';
+import { starterIdOf } from './release';
 import { ranchCapacity } from './safariCatch';
 
 export type FusionToolId = 'reinsofunity' | 'dnasplicers';
@@ -82,7 +83,7 @@ export function fusionPartnerBlock(career: CareerSaveV1, partner: OwnedPokemon):
   if (exploring(career, partner)) return '탐험중';
   if ((partner.hospitalTurns ?? 0) > 0) return '입원중';
   if (registeredIds(career).includes(partner.id)) return '리그 로스터·벤치에 등록됨';
-  if (String(career.flags.starterId ?? '') === partner.id) return '첫 파트너는 합체 상대로 쓸 수 없음';
+  if (starterIdOf(career) === partner.id) return '첫 파트너는 합체 상대로 쓸 수 없음';
   return null;
 }
 
