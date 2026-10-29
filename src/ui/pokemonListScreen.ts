@@ -10,6 +10,7 @@ import { el } from './dom';
 import { relearnableMoves } from '../app/moveEdit';
 import { skyButton } from './skyDialog';
 import { MonInfoPanel } from './monInfoPanel';
+import { promptNickname } from './nicknameDialog';
 import { TacticsForm } from './tacticsForm';
 import './pokemonListScreen.css';
 
@@ -24,6 +25,8 @@ export interface PokemonListOptions {
   onChangeMoves: (monId: string, moves: string[], pp: number[]) => Promise<CareerSaveV1>;
   /** 개체별 작전 지시 저장 (2026-10-25). 모든 배틀에 자동 적용된다. */
   onChangeTactics: (monId: string, tactics: Tactics) => Promise<CareerSaveV1>;
+  /** 정보창 [이름바꾸기] = 별명 (2026-10-29). null 이면 원래 이름으로 */
+  onRename: (monId: string, nickname: string | null) => Promise<CareerSaveV1>;
   onClose: () => void;
 }
 
@@ -209,6 +212,7 @@ export class PokemonListScreen {
     new MonInfoPanel(info, {
       onMoveReorder: (from, to) => void this.reorderMoves(mon, from, to),
       moveActions: () => actions,
+      onRename: () => void this.rename(mon),
     }).open(entry, mon);
     detail.append(info);
     return detail;
@@ -370,6 +374,21 @@ export class PokemonListScreen {
       this.busy = false;
       this.render();
     }
+  }
+
+  /** [이름바꾸기]: 별명을 묻고 저장한다 (목록·정보창 모두 새 이름으로 다시 그린다) */
+  private async rename(mon: OwnedPokemon): Promise<void> {
+    if (this.busy) return;
+    const entry = this.options.byKey.get(mon.speciesKey);
+    const answer = await promptNickname(mon.nickname, entry?.ko ?? '');
+    if (answer === undefined) return;
+    try {
+      this.career = await this.options.onRename(mon.id, answer);
+      this.notice = '';
+    } catch (error) {
+      this.notice = `이름을 바꾸지 못했습니다: ${(error as Error).message}`;
+    }
+    this.render();
   }
 
   private async reorderMoves(mon: OwnedPokemon, from: number, to: number): Promise<void> {

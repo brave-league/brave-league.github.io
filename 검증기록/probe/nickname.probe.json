@@ -1,0 +1,23 @@
+{
+  "checks": {
+    "cut8": true,
+    "spaces": true,
+    "empty": true,
+    "speciesNameClears": true,
+    "boxButton": true,
+    "boxSaved": true,
+    "boxPanel": true,
+    "listButton": true,
+    "listSaved": true,
+    "listReset": true,
+    "ranchSaved": true,
+    "evolveKeeps": true
+  },
+  "info": {
+    "errors": [],
+    "boxButton": "이름바꾸기",
+    "dialogTitle": "새 이름을 지어 주세요",
+    "boxSaved": "번개찌릿찌릿대장"
+  },
+  "failed": []
+}

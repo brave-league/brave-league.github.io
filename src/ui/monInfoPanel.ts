@@ -170,6 +170,8 @@ export interface MonInfoPanelOptions {
   onMoveReorder?: (from: number, to: number) => void;
   /** 기술 칸 오른쪽에 세로로 붙일 버튼 묶음 (기술 변경·도구) */
   moveActions?: () => HTMLElement;
+  /** 이름 옆 [이름바꾸기] 를 눌렀을 때 (2026-10-29, 별명). 없으면 버튼을 그리지 않는다 */
+  onRename?: (mon: OwnedPokemon) => void;
 }
 
 export class MonInfoPanel {
@@ -211,6 +213,19 @@ export class MonInfoPanel {
       const badge = el('span', `mi-v-badge${perfect === 6 ? ' is-six' : ''}`, `${perfect}V`);
       badge.setAttribute('aria-label', `개체값 최고 ${perfect}개`);
       title.append(badge);
+    }
+    // [이름바꾸기] (2026-10-29 사용자): 이름·성별·레벨(·배지)은 예전 자리 그대로 두고 그 오른쪽에 붙인다.
+    // 줄은 가운데 정렬이라 버튼이 자리를 차지하면 이름이 밀리므로, 줄 내용을 한 묶음으로 감싸고 버튼은 그 묶음 오른쪽에 띄운다.
+    if (this.options.onRename) {
+      const rename = el('button', 'mi-rename', '이름바꾸기');
+      rename.type = 'button';
+      rename.dataset.action = 'rename';
+      rename.title = '이름 바꾸기';
+      rename.setAttribute('aria-label', '이름 바꾸기');
+      rename.addEventListener('click', () => this.options.onRename?.(mon));
+      const main = el('span', 'mi-title-main');
+      main.append(...title.childNodes, rename);
+      title.replaceChildren(main);
     }
     const sub = el('div', 'mi-sub', `${nature?.ko ?? mon.nature} 성격`);
     const head = el('div', 'mi-head');

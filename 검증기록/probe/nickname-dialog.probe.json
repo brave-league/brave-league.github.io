@@ -1,0 +1,14 @@
+{
+  "checks": {
+    "cut8": true,
+    "spaces": true,
+    "empty": true,
+    "speciesNameClears": true,
+    "boxButton": true
+  },
+  "info": {
+    "errors": [],
+    "boxButton": "이름바꾸기",
+    "dialogTitle": "새 이름을 지어 주세요"
+  }
+}

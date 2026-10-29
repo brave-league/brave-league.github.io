@@ -44,6 +44,7 @@ import {
   FRIENDSHIP_WIN,
 } from './app/friendship';
 import { isConsumable, useConsumable } from './app/consumables';
+import { setNickname } from './app/nickname';
 import { accountDbName, guestDbName, LocalCareerStore, type CareerStore } from './app/save';
 import { loadStarters } from './assets/starters';
 import { TICK_MS, VIEW_H, VIEW_W } from './config';
@@ -628,6 +629,17 @@ async function main(): Promise<void> {
         onOpenNews: () => void openNewsArchive(),
         // 스폰서 (2026-10-27, 뉴스 왼쪽)
         onOpenSponsor: () => void openSponsor(),
+        // 정보창 [이름바꾸기] = 별명 (2026-10-29, src/app/nickname.ts)
+        onRenameMon: async (monId, nickname) => {
+          if (!activeCareer || !activeStore) return null;
+          const next = setNickname(activeCareer, rosterByKey, monId, nickname);
+          if (!next) return null;
+          if (next !== activeCareer) {
+            activeCareer = next;
+            await activeStore.save(next);
+          }
+          return next.owned.find((mon) => mon.id === monId) ?? null;
+        },
         onMenuSelect: (menuId, label) => {
           // 일요일에는 배틀과 외출을 열지 않는다 (2026-10-25: 배틀도 잠금)
           // 스토리(튜토리얼 가이드) 중에는 잠그지 않는다 — 일요일에 탐험 튜토리얼이 막히지 않게 (2026-10-26)
@@ -4295,6 +4307,16 @@ async function main(): Promise<void> {
         if (!activeCareer) throw new Error('세이브를 찾지 못했습니다.');
         const next = setOwnedTactics(activeCareer, monId, tactics);
         activeCareer = next;
+        await store.save(next);
+        return next;
+      },
+      onRename: async (monId, nickname) => {
+        if (!activeCareer) throw new Error('세이브를 찾지 못했습니다.');
+        const next = setNickname(activeCareer, rosterByKey, monId, nickname);
+        if (!next) throw new Error('포켓몬을 찾지 못했습니다.');
+        if (next === activeCareer) return next;
+        activeCareer = next;
+        home.refreshPartners(partyMons(next, rosterByKey));
         await store.save(next);
         return next;
       },

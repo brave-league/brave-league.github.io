@@ -1,0 +1,39 @@
+/* 별명 짓기 창 (2026-10-29, src/ui/nicknameDialog.ts): 확인 창 판 + 입력칸 */
+.nickname-hint {
+  margin: -6px 0 10px;
+  color: #6c6884;
+  font-family: var(--font-text);
+  font-size: 14px;
+  text-align: center;
+}
+.nickname-field {
+  position: relative;
+  margin: 0 auto 14px;
+  width: min(320px, 100%);
+}
+.nickname-input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 46px;
+  padding: 0 64px 0 16px;
+  border: 2px solid #8fb8e8;
+  border-radius: 12px;
+  background: #fff;
+  color: #1b2447;
+  font-family: var(--font-ui);
+  font-size: 20px;
+  outline: none;
+}
+.nickname-input:focus {
+  border-color: #2f7fd8;
+  box-shadow: 0 0 0 3px rgba(47, 127, 216, 0.2);
+}
+.nickname-count {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  translate: 0 -50%;
+  color: #8a86a0;
+  font-family: var(--font-text);
+  font-size: 14px;
+}

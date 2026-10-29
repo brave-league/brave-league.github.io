@@ -280,6 +280,8 @@ export interface DevHomeOptions {
   onOpenNews?: () => void;
   /** player: HUD 왼쪽 스폰서 아이콘 (뉴스 왼쪽, 2026-10-27) */
   onOpenSponsor?: () => void;
+  /** player: 정보창 [이름바꾸기] → 저장하고 바뀐 개체를 돌려준다 (2026-10-29). 없으면 버튼을 그리지 않는다 */
+  onRenameMon?: (monId: string, nickname: string | null) => Promise<OwnedPokemon | null>;
   /** 경기일 낮/황혼에 잠긴 탭을 눌렀을 때 (친선전 안내 팝업) */
   onMenuBlocked?: (menuId: string) => void;
   /** 목장이 다시 보일 때마다 (경기일 버튼·메뉴 잠금 갱신) */
@@ -449,6 +451,7 @@ export class DevHomeScreen {
   private readonly onOpenStandings?: () => void;
   private readonly onOpenNews?: () => void;
   private readonly onOpenSponsor?: () => void;
+  private readonly onRenameMon?: (monId: string, nickname: string | null) => Promise<OwnedPokemon | null>;
   private readonly onMenuBlocked?: (menuId: string) => void;
   private readonly onShown?: () => void;
   private readonly menu?: HomeMenu;
@@ -521,6 +524,7 @@ export class DevHomeScreen {
     this.onOpenStandings = options.onOpenStandings;
     this.onOpenNews = options.onOpenNews;
     this.onOpenSponsor = options.onOpenSponsor;
+    this.onRenameMon = options.onRenameMon;
     this.onMenuBlocked = options.onMenuBlocked;
     this.onShown = options.onShown;
     this.onLearnMoves = options.onLearnMoves;
@@ -832,7 +836,8 @@ export class DevHomeScreen {
     }
 
     // 정보: 포켓몬 클릭(끌기·길게 누르기 제외) → 오른쪽 아래 정보창
-    this.info = new MonInfoPanel(this.root);
+    // 정보창 [이름바꾸기] (2026-10-29, 목장 플레이어 화면만)
+    this.info = new MonInfoPanel(this.root, this.onRenameMon ? { onRename: (mon) => void this.renameMon(mon.id) } : {});
 
     // 빈 땅(세계 층) 드래그 = 시점 이동, 휠 = 커서 기준 줌. 포켓몬·버튼·판 위는 각자 처리한다.
     world.addEventListener('pointerdown', (event) => this.startPan(event));
@@ -2373,6 +2378,23 @@ export class DevHomeScreen {
   private closeInfo(): void {
     this.selectedId = null;
     this.info.close();
+  }
+
+  /** 별명을 묻고(nicknameDialog) 저장한 뒤 정보창을 다시 그린다 */
+  async renameMon(id: string): Promise<void> {
+    const mon = this.mons.find((item) => item.id === id);
+    const entry = mon ? this.byKey.get(mon.key) : undefined;
+    if (!mon?.owned || !entry || !this.onRenameMon) return;
+    const { promptNickname } = await import('./nicknameDialog');
+    const answer = await promptNickname(mon.owned.nickname, entry.ko);
+    if (answer === undefined) return;
+    try {
+      const updated = await this.onRenameMon(id, answer);
+      if (updated) mon.owned = updated;
+    } catch (error) {
+      console.error('별명을 저장하지 못했습니다', error);
+    }
+    if (this.selectedId === id) this.openInfo();
   }
 
   private openInfo(): void {

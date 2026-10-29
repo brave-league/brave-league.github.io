@@ -10,12 +10,14 @@
 //   스타팅·합체·리그 등록 등은 까닭을 띄우고 막는다. 규칙은 src/app/release.ts. 놓아주기는 이 화면에만 있다.
 import { ASSET_BASE, portraitUrl, type RosterEntry } from '../assets/roster';
 import { findSpot, idAt, moveMon, normalizeBoxes, type BoxSpot } from '../app/boxStorage';
+import { setNickname } from '../app/nickname';
 import { releaseBlock, releaseMon } from '../app/release';
 import { ranchCapacity } from '../app/safariCatch';
 import { DATA } from '../game/data';
 import type { CareerSaveV1, OwnedPokemon } from '../shared/types';
 import { appScale, el } from './dom';
 import { MonInfoPanel } from './monInfoPanel';
+import { promptNickname } from './nicknameDialog';
 import { alertSky, confirmSky, skyButton, useSkyArt } from './skyDialog';
 import { injuriesOf, injuryDef } from '../app/fatigue';
 import './boxScreen.css';
@@ -157,7 +159,8 @@ export class BoxScreen {
     this.infoWrap = el('section', 'box-info');
     this.infoEmpty = el('p', 'box-info-empty', '포켓몬을 누르면 정보가 보입니다');
     this.infoWrap.append(this.infoEmpty);
-    this.info = new MonInfoPanel(this.infoWrap);
+    // 이름 옆 [이름바꾸기] = 별명 (2026-10-29)
+    this.info = new MonInfoPanel(this.infoWrap, { onRename: (mon) => void this.rename(mon.id) });
 
     this.cursor = el('div', 'box-cursor');
     this.cursor.hidden = true;
@@ -456,6 +459,30 @@ export class BoxScreen {
       this.render();
     }
     return null;
+  }
+
+  // ── 별명 ───────────────────────────────────────────────────────
+
+  /** 별명을 묻고 저장한다 (probe 도 이 길로 부른다) */
+  async rename(id: string): Promise<void> {
+    if (this.busy) return;
+    const found = this.monOf(id);
+    if (!found) return;
+    const answer = await promptNickname(found.mon.nickname, found.entry.ko);
+    if (answer === undefined) return;
+    const next = setNickname(this.career, this.options.byKey, id, answer);
+    if (!next || next === this.career) return;
+    this.busy = true;
+    try {
+      await this.options.onChange(next);
+      this.career = next;
+    } catch (error) {
+      console.error('별명을 저장하지 못했습니다', error);
+      this.say('저장하지 못했습니다');
+    } finally {
+      this.busy = false;
+      this.render();
+    }
   }
 
   // ── 놓아주기 ───────────────────────────────────────────────────
