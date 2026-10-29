@@ -68,6 +68,8 @@ export interface OwnedPokemon {
   learnedMoves?: string[];
   /** 목장 알림(말풍선) 상태. 알림이 실제로 있는지는 pendingMoves·진화 조건으로 판단하고, 여기에는 순서·나중에만 둔다. */
   notices?: Partial<Record<PokemonNoticeKind, PokemonNotice>>;
+  /** 급소 진화 조건을 채움 (가라르파오리: 한 판 안에서 급소 3번, 2026-10-29). 진화하면 지운다 */
+  critEvolveReady?: boolean;
   item: string | null;
   /** 즐겨찾기 — 선택 목록에서 최상단 (2026-10-24) */
   favorite?: boolean;

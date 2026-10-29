@@ -72,6 +72,8 @@ export interface Pick {
   injuryStages?: Partial<Record<StatKey, number>>;
   /** 허리 부상: 전투 최대 HP 배율 (1 = 정상) */
   injuryHpScale?: number;
+  /** 세이브 개체 id (배틀 뒤 이 개체에 기록할 것: 급소 진화 등). 개발용 픽은 없다 */
+  ownedId?: string;
 }
 
 /** 한쪽 진영의 팀: 포켓몬 1~6마리(첫 번째가 먼저 나온다)와 교체 방식 */

@@ -104,6 +104,8 @@ export interface Fighter {
   injuryStages?: Partial<Record<import('./build').StatKey, number>>;
   /** 허리 부상: 전투 최대 HP 배율 */
   injuryHpScale?: number;
+  /** 세이브 개체 id (배틀 뒤 기록용, 2026-10-29 급소 진화) */
+  ownedId?: string;
 }
 
 /** 교체를 누가 정하는지: manual = 사람이 버튼으로, ai = AI 가 상성을 보고 */
@@ -389,6 +391,7 @@ export class Game implements Battle {
     pokemon.forms = fighter.forms ?? {};
     pokemon.injuryStages = fighter.injuryStages ?? {};
     pokemon.injuryHpScale = fighter.injuryHpScale ?? 1;
+    pokemon.ownedId = fighter.ownedId ?? null;
     pokemon.applyInjuryHp();
     return pokemon;
   }
@@ -3110,6 +3113,8 @@ export class Game implements Battle {
     mine.onDealt?.(taken, this);
     theirs.onHit?.(taken, this);
     if (crit) theirs.onCrit?.(taken, this);
+    // 이 판에서 맞힌 급소 수 (가라르파오리 급소 진화, 2026-10-29). 상대가 쓰러져도 판이 끝날 때까지 쌓인다
+    if (crit) user.critsLanded++;
     // 위기회피·도망태세: 이 한 방으로 HP 가 절반 아래로 내려갔으면 교체해 나간다.
     const half = target.maxHp / 2;
     if (theirs.exitAtHalf && target.alive && before > half && target.hp <= half && this.switchOut(target)) {

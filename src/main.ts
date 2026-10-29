@@ -82,7 +82,7 @@ import { MegaButton } from './ui/megaButton';
 import { MoveDemo } from './ui/moveDemo';
 import { MoveLearnPanel } from './ui/moveLearnPanel';
 import { EvolvePanel } from './ui/evolvePanel';
-import { evolutionTarget, evolveOwned, setEvolutionPeriod, snoozeNotice } from './app/evolution';
+import { evolutionTarget, evolveOwned, recordCritEvolution, setEvolutionPeriod, snoozeNotice } from './app/evolution';
 import { applyActionFatigue, canParticipate, injuryHpScale, injuryStages, participationBlockReason } from './app/fatigue';
 import { battleExpMultiplier, battleFatigueCost, battleGroupUnlocked, officialMatchFatigueCost } from './app/battleUpgrades';
 import { addInventory, buyInventoryItem, dropRemovedItems, equipInventoryItem, sellInventoryItem, unequipItem } from './app/inventory';
@@ -1018,7 +1018,20 @@ async function main(): Promise<void> {
       friendship: normalized.friendship ?? 0,
       injuryStages: injuryStages(normalized),
       injuryHpScale: injuryHpScale(normalized),
+      ownedId: mon.id,
     };
+  }
+
+  /**
+   * 이 판에서 내 포켓몬이 맞힌 급소 수로 급소 진화 조건(가라르파오리 → 창파나이트, 2026-10-29)을 적는다.
+   * 판이 끝난 직후의 game 을 본다 (상대가 쓰러져도 판이 안 끝났으면 계속 쌓인 수).
+   */
+  function withCritEvolution(career: CareerSaveV1): CareerSaveV1 {
+    const landed = new Map<string, number>();
+    for (const mon of game?.teams[0] ?? []) {
+      if (mon.ownedId && mon.critsLanded > 0) landed.set(mon.ownedId, (landed.get(mon.ownedId) ?? 0) + mon.critsLanded);
+    }
+    return landed.size > 0 ? recordCritEvolution(career, rosterByKey, landed) : career;
   }
 
   /**
@@ -1155,7 +1168,7 @@ async function main(): Promise<void> {
     const won = winner === 0;
     const outcome = title.titleOutcome(activeCareer, match, won);
     const rewarded = won && !outcome.practice;
-    const result = applyBattleResult(activeCareer, rosterByKey, ids, foes, rewarded, battleExpMultiplier(activeCareer));
+    const result = applyBattleResult(withCritEvolution(activeCareer), rosterByKey, ids, foes, rewarded, battleExpMultiplier(activeCareer));
     let career = applyActionFatigue(result.career, ids, battleFatigueCost(activeCareer)).career;
     if (rewarded) {
       career = title.markCleared({ ...career, player: { ...career.player, money: career.player.money + outcome.gold } }, match.id);
@@ -1431,7 +1444,7 @@ async function main(): Promise<void> {
     const winner = game?.winnerSide ?? null;
     const gameResult = forfeit ? 'L' : winner === 0 ? 'W' : winner === 1 ? 'L' : 'D';
     let recorded = friendly.recordFriendlyGame(
-      activeCareer,
+      withCritEvolution(activeCareer),
       activeCareer.player.season,
       plan.week,
       gameResult,
@@ -2003,7 +2016,7 @@ async function main(): Promise<void> {
     const friendly = await import('./app/friendly');
     const winner = game?.winnerSide ?? null;
     const gameResult = forfeit ? 'L' : winner === 0 ? 'W' : winner === 1 ? 'L' : 'D';
-    let recorded = recordLeagueGame(activeCareer, round, gameResult, ids);
+    let recorded = recordLeagueGame(withCritEvolution(activeCareer), round, gameResult, ids);
     for (let guard = 0; forfeit && !friendly.friendlySeriesScore(recorded.series.results).done && guard < 5; guard++) {
       recorded = recordLeagueGame(recorded.career, round, 'L', []);
     }
@@ -2262,7 +2275,7 @@ async function main(): Promise<void> {
     const current = activeCareer;
     const winner = game?.winnerSide ?? null;
     const gameResult = forfeit ? 'L' : winner === 0 ? 'W' : winner === 1 ? 'L' : 'D';
-    let recorded = recordFinalGame(current, gameResult, ids);
+    let recorded = recordFinalGame(withCritEvolution(current), gameResult, ids);
     for (let guard = 0; forfeit && !finalSeriesScore(recorded.series.results).done && guard < 7; guard++) {
       recorded = recordFinalGame(recorded.career, 'L', []);
     }
@@ -3056,7 +3069,7 @@ async function main(): Promise<void> {
         const outcome: BattleOutcome = won ? 'win' : draw ? 'draw' : 'lose';
         const base = activeCareer ?? current;
         const result = applyBattleResult(
-          base,
+          withCritEvolution(base),
           rosterByKey,
           savedIds,
           request.exp ? foes : [],
@@ -3946,7 +3959,7 @@ async function main(): Promise<void> {
     const draw = winner === null;
     // 배틀 중에 바꾼 배속도 activeCareer 에 들어 있으므로, 그 최신 세이브를 기준으로 보상을 계산한다.
     const result = applyBattleResult(
-      activeCareer ?? snapshot,
+      withCritEvolution(activeCareer ?? snapshot),
       rosterByKey,
       ids,
       wilds,

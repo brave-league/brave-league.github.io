@@ -112,6 +112,13 @@ interface SpecialEvolution {
   /** 페어리 타입 기술을 하나 이상 알고 있어야 한다 (님피아) */
   fairyMove?: boolean;
 }
+/**
+ * 배틀 한 판 안에서 급소를 crits 번 맞히면 진화 조건을 채우는 포켓몬 (2026-10-29 사용자, 원작 가라르파오리).
+ * 상대가 쓰러져도 그 판이 끝날 때까지 센다. 채우면 OwnedPokemon.critEvolveReady 가 남아 진화할 때까지 유지된다.
+ */
+export const CRIT_EVOLUTIONS: Record<string, { to: string; crits: number }> = {
+  farfetchdgalar: { to: 'sirfetchd', crits: 3 },
+};
 const F = FRIENDSHIP_EVOLVE_MIN;
 const SPECIAL_EVOLUTIONS: Record<string, SpecialEvolution[]> = {
   rockruff: [
@@ -208,6 +215,11 @@ export function evolutionTarget(
   if (itemTarget) return itemTarget;
   const special = specialEvolutionTarget(entry, mon, byKey);
   if (special !== undefined) return special;
+  const crit = CRIT_EVOLUTIONS[entry.dataId ?? ''];
+  if (crit) {
+    if (!mon.critEvolveReady) return null;
+    return [...byKey.values()].find((candidate) => candidate.dataId === crit.to && candidate.available) ?? null;
+  }
   const options = expProfileOf(entry).evo ?? [];
   if (options.length === 0) return null;
   let stats: ReturnType<typeof ownedStats> | null = null;
@@ -267,6 +279,26 @@ export function withNotice(mon: OwnedPokemon, kind: PokemonNoticeKind, at: numbe
   return { ...mon, notices: { ...mon.notices, [kind]: { at, snoozed: false } } };
 }
 
+/**
+ * 배틀 한 판이 끝난 뒤: 그 판에서 급소를 정해진 수 이상 맞힌 개체는 급소 진화 조건을 채운다 (진화 알림).
+ * landed: 세이브 개체 id → 그 판에서 맞힌 급소 수. 출전하지 않은 id(대여 등)는 무시한다.
+ */
+export function recordCritEvolution(
+  career: CareerSaveV1,
+  byKey: Map<string, RosterEntry>,
+  landed: Map<string, number>,
+  now: number = Date.now(),
+): CareerSaveV1 {
+  let changed = false;
+  const owned = career.owned.map((mon) => {
+    const rule = CRIT_EVOLUTIONS[byKey.get(mon.speciesKey)?.dataId ?? ''];
+    if (!rule || mon.critEvolveReady || (landed.get(mon.id) ?? 0) < rule.crits) return mon;
+    changed = true;
+    return withNotice({ ...mon, critEvolveReady: true }, 'evolve', now);
+  });
+  return changed ? withUpdatedAt({ ...career, owned }) : career;
+}
+
 /** '나중에': 그 알림을 말풍선에서 내린다 (세로 아이콘 목록에는 남는다). */
 export function snoozeNotice(career: CareerSaveV1, monId: string, kind: PokemonNoticeKind): CareerSaveV1 {
   let changed = false;
@@ -323,6 +355,8 @@ export function evolveOwned(
       ability,
       // 도구(연결의끈·진화의 돌 등)로 진화하면 그 도구를 소모한다.
       ...(itemTarget ? { item: null } : {}),
+      // 급소 진화 조건은 진화하면 다 쓴 것
+      critEvolveReady: undefined,
     },
     to,
   );

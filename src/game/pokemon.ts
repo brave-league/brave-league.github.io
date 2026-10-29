@@ -223,6 +223,10 @@ export class Pokemon {
   injuryStages: Partial<Record<StatKey, number>> = {};
   /** 허리 부상: 전투 최대 HP 배율 */
   injuryHpScale = 1;
+  /** 세이브 개체 id (개발용 픽·대여는 없음) */
+  ownedId: string | null = null;
+  /** 이 판에서 맞힌 급소 수 (교체·메가진화해도 판이 끝날 때까지 쌓인다, 2026-10-29 급소 진화) */
+  critsLanded = 0;
   /** 특성 ID (효과는 abilities.ts). 미라·트레이스 같은 특성으로 배틀 중에 바뀔 수 있다. */
   ability: string | null;
   /** 화학변화가스 때문에 특성이 꺼져 있는지 (Game 이 매 틱 정한다) */
