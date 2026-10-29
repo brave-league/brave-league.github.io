@@ -3,7 +3,7 @@
 // - 빠른 발걸음: 날짜가 바뀔 때마다 즉시 귀환할 확률 +10/20/30%
 // - 동료 모집 (2026-10-26, 수분 보충 자리): 동시에 탐험 보낼 수 있는 포켓몬 수 +1/+2 (10,000 / 20,000G)
 //   예전 수분 보충은 없앴다 — 산 세이브는 쓴 돈을 한 번 돌려준다 (refundWaterUpgrade). 탐험 피로도는 늘 +20.
-// - 냄새 탐지: 알 발견 확률 +3/6/9%p
+// - 냄새 탐지: 알 발견 확률 +10/20/30%p (2026-10-29 사용자: 3/6/9 → 10/20/30)
 import type { CareerSaveV1, ExplorationUpgrades } from '../shared/types';
 import { withUpdatedAt } from './career';
 
@@ -61,9 +61,9 @@ export const EXPLORATION_UPGRADE_CATEGORIES: ExplorationUpgradeCategory[] = [
     desc: '포켓몬 알을 가져올 확률을 높입니다.',
     levels: [
       { level: 0, effect: '기본값', price: 0 },
-      { level: 1, effect: '알 발견 확률 +3%', price: 5000 },
-      { level: 2, effect: '알 발견 확률 +6%', price: 10000 },
-      { level: 3, effect: '알 발견 확률 +9%', price: 15000 },
+      { level: 1, effect: '알 발견 확률 +10%', price: 5000 },
+      { level: 2, effect: '알 발견 확률 +20%', price: 10000 },
+      { level: 3, effect: '알 발견 확률 +30%', price: 15000 },
     ],
   },
 ];
@@ -139,9 +139,9 @@ export function explorationEarlyReturnChance(career: CareerSaveV1): number {
   return explorationLevel(career, 'quick') * 0.1;
 }
 
-/** 냄새 탐지로 더해지는 알 발견 확률 (0 / 0.03 / 0.06 / 0.09) */
+/** 냄새 탐지로 더해지는 알 발견 확률 (0 / 0.1 / 0.2 / 0.3) */
 export function explorationEggBonus(career: CareerSaveV1): number {
-  return explorationLevel(career, 'smell') * 0.03;
+  return explorationLevel(career, 'smell') * 0.1;
 }
 
 /** 탐험 피로도 증가량 (수분 보충을 없애 늘 20, 2026-10-26) */

@@ -302,7 +302,7 @@ export interface ExplorationUpgrades {
   water: number;
   /** 동료 모집: 동시에 보낼 수 있는 탐험 +1/+2 (2026-10-26) */
   party?: number;
-  /** 냄새 탐지 (알 발견 확률 +3/6/9%p, 2026-10-24) */
+  /** 냄새 탐지 (알 발견 확률 +10/20/30%p, 2026-10-24 · 10-29 상향) */
   smell: number;
 }
 

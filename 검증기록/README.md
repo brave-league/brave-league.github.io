@@ -48,6 +48,10 @@
   - 다시 돌린 검사: `league-match` 20·`hud-shortcuts` 14·`league-heal` 7 통과.
   - 캡처 `sponsor-contract.png`.
 
+## 2026-10-29 냄새 탐지 상향
+
+- 개발 서버에서 `explorationEggBonus` 단계 0~3 = 0 / 0.1 / 0.2 / 0.3, 업그레이드 글 '알 발견 확률 +10% / +20% / +30%' 확인. `typecheck` 통과.
+
 ## 2026-10-29 게스트 세이브 → 구글 계정 이전 (+ 덮어쓰기 방지 보강)
 
 - 내장 브라우저(개발 서버)에서 확인. Electron 프로브는 `isElectronApp` 이라 버튼이 숨어 못 쓴다.
