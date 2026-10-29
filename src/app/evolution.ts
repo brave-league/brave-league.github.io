@@ -22,6 +22,7 @@ const LINKING_CORD_EVOLUTIONS: Record<string, string> = {
   kadabra: 'alakazam',
   machoke: 'machamp',
   graveler: 'golem',
+  graveleralola: 'golemalola',
   haunter: 'gengar',
 };
 
@@ -42,9 +43,9 @@ const ITEM_EVOLUTIONS: Record<string, Record<string, string>> = {
     magneton: 'magnezone',
     nosepass: 'probopass',
   },
-  firestone: { vulpix: 'ninetales', growlithe: 'arcanine', eevee: 'flareon', pansear: 'simisear', capsakid: 'scovillain' },
+  firestone: { vulpix: 'ninetales', growlithe: 'arcanine', growlithehisui: 'arcaninehisui', eevee: 'flareon', pansear: 'simisear', capsakid: 'scovillain' },
   waterstone: { poliwhirl: 'poliwrath', shellder: 'cloyster', staryu: 'starmie', eevee: 'vaporeon', lombre: 'ludicolo', panpour: 'simipour' },
-  leafstone: { gloom: 'vileplume', weepinbell: 'victreebel', exeggcute: 'exeggutor', nuzleaf: 'shiftry', pansage: 'simisage', eevee: 'leafeon' },
+  leafstone: { voltorbhisui: 'electrodehisui', gloom: 'vileplume', weepinbell: 'victreebel', exeggcute: 'exeggutor', nuzleaf: 'shiftry', pansage: 'simisage', eevee: 'leafeon' },
   moonstone: { nidorina: 'nidoqueen', nidorino: 'nidoking', clefairy: 'clefable', jigglypuff: 'wigglytuff', skitty: 'delcatty', munna: 'musharna' },
   sunstone: { gloom: 'bellossom', sunkern: 'sunflora', cottonee: 'whimsicott', petilil: 'lilligant', helioptile: 'heliolisk' },
   shinystone: { togetic: 'togekiss', roselia: 'roserade', minccino: 'cinccino', floette: 'florges' },
@@ -137,6 +138,38 @@ const SPECIAL_EVOLUTIONS: Record<string, SpecialEvolution[]> = {
     { to: 'espeon', friendship: F, periods: ['낮', '황혼'] },
     { to: 'umbreon', friendship: F, periods: ['밤'] },
   ],
+  // ── 지역폼 (2026-10-29 사용자: 원작대로). 진화 자료(pokemon_exp.json evo)는 도감 번호 하나에 묶여 있어
+  // 지역폼도 일반 진화형으로 진화했고, 번호에 진화형이 둘이면(나옹 → 페르시온/나이킹 등) 개체마다 아무거나 골랐다.
+  // 여기 적은 종은 아래 규칙만 쓴다 (빈 배열 = 레벨업 진화 없음: 도구로만 진화하거나 아직 조건이 없는 종).
+  rattataalola: [{ to: 'raticatealola', level: 20, periods: ['밤'] }],
+  diglettalola: [{ to: 'dugtrioalola', level: 26 }],
+  meowth: [{ to: 'persian', level: 28 }],
+  meowthalola: [{ to: 'persianalola', friendship: F }],
+  meowthgalar: [{ to: 'perrserker', level: 28 }],
+  geodudealola: [{ to: 'graveleralola', level: 25 }],
+  graveleralola: [], // 연결의끈 → 알로라딱구리
+  grimeralola: [{ to: 'mukalola', level: 38 }],
+  ponytagalar: [{ to: 'rapidashgalar', level: 40 }],
+  mrmime: [], // 마임꽁꽁은 가라르마임맨만
+  mrmimegalar: [{ to: 'mrrime', level: 42 }],
+  wooper: [{ to: 'quagsire', level: 20 }],
+  wooperpaldea: [{ to: 'clodsire', level: 20 }],
+  corsola: [], // 산호르곤은 가라르코산호만
+  corsolagalar: [{ to: 'cursola', level: 38 }],
+  zigzagoongalar: [{ to: 'linoonegalar', level: 20 }],
+  linoone: [], // 가로막구리는 가라르직구리만
+  linoonegalar: [{ to: 'obstagoon', level: 35, periods: ['밤'] }],
+  zoruahisui: [{ to: 'zoroarkhisui', level: 30 }],
+  sliggoohisui: [{ to: 'goodrahisui', level: 50 }],
+  // 도구로만 진화: 알로라모래두지·알로라식스테일·가라르달막화(얼음의돌), 가라르야돈(가라두구팔찌·머리장식),
+  // 히스이가디(불꽃의돌), 히스이찌리리공(리프의돌). 가라르데스마스(데스판)는 원작 조건이 아직 없다.
+  sandshrewalola: [],
+  vulpixalola: [],
+  darumakagalar: [],
+  slowpokegalar: [],
+  growlithehisui: [],
+  voltorbhisui: [],
+  yamaskgalar: [],
   // 원작처럼 원시의힘을 알고 있으면 진화 (레벨 조건 없음, 2026-10-29 사용자)
   piloswine: [{ to: 'mamoswine', knowsMove: 'ancientpower' }],
   pichu: [{ to: 'pikachu', friendship: F }],
