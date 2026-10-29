@@ -45,10 +45,10 @@
     async save(career) { remote.career = career; remote.deleted = false; remote.updatedAt = new Date().toISOString(); return { career, revision: 2, updatedAt: remote.updatedAt }; },
   };
   const synced = new SyncedCareerStore(fakeLocal, fakeRemote);
-  markSaveReset();
+  markSaveReset([done.saveId]); // 2026-10-29: 지운 세이브 id 를 적는다
   const blocked = await synced.sync(0);
   checks.resetBlocksCloudRestore = blocked === null && remote.deleted === true && local === null;
-  checks.resetKeyKeptUntilSave = localStorage.getItem('pbl.save-reset-pending') === '1';
+  checks.resetKeyKeptUntilSave = localStorage.getItem('pbl.save-reset-pending') !== null;
 
   // 새 세이브 저장 → 초기화 표시 제거
   await synced.save(fresh, 0);

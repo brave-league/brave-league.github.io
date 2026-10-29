@@ -14,6 +14,7 @@ import { startPresence, watchOnlineCount } from '../app/presence';
 import { DEFAULT_SLOT, LocalCareerStore, SaveFormatError, downloadSaveFile, guestDbName, readSaveFile } from '../app/save';
 import { rankLabel } from '../app/ranks';
 import { confirmSky } from './skyDialog';
+import { clearGuestTransfer, isMovedGuest, readGuestTransfer, takeLoginNotice, withoutMoved } from '../app/guestTransfer';
 import './loginScreen.css';
 
 /** 개발 서버에서만 보이는 DEV 메뉴. 로그인/세이브 흐름과 무관하게 화면만 고른다. */
@@ -261,7 +262,7 @@ export class LoginScreen {
       this.closeDevMenu();
     });
     google.addEventListener('click', () => void this.startGoogle());
-    guest.addEventListener('click', () => this.playAsGuest());
+    guest.addEventListener('click', () => void this.playAsGuest());
     logout.addEventListener('click', () => void this.switchAccount());
     continueButton.addEventListener('click', () => this.continueGame());
     switchButton.addEventListener('click', () => void this.switchAccount());
@@ -360,6 +361,25 @@ export class LoginScreen {
       clearAuthRedirectUrl();
       if (this.closed) return;
       if (profile) this.showSignedIn(profile);
+      // 설정 > [구글 계정으로 세이브 이전] 에서 로그인하고 돌아왔으면 바로 이어 간다 (2026-10-29, main.ts onSignedIn)
+      if (readGuestTransfer()) {
+        if (profile && !redirectError) {
+          // 이전하는 동안 [이어하기] 등을 잠근다 — 눌러서 평소 입장이 같이 돌면, 켜진 계정 게임이 옛 세이브로
+          // 자동 저장해 방금 옮긴 세이브를 덮어쓸 수 있다. 끝나면 게임으로 들어가거나 새로고침한다.
+          this.profile = profile;
+          this.setBusy(true, '게스트 세이브 이전을 이어 갑니다...');
+          this.options.onSignedIn?.(profile);
+          return;
+        }
+        clearGuestTransfer();
+        this.setStatus('구글 로그인을 하지 않아 세이브 이전을 멈췄어요. 게스트 세이브는 그대로예요.', true);
+        return;
+      }
+      const notice = takeLoginNotice();
+      if (notice) {
+        this.setStatus(notice);
+        return;
+      }
       if (redirectError) this.setStatus(redirectError, true);
       else if (!profile && !this.auth.configured) {
         this.setStatus('로그인 준비 중입니다. 지금은 게스트로 플레이할 수 있어요.');
@@ -421,8 +441,38 @@ export class LoginScreen {
     }
   }
 
-  private playAsGuest(): void {
+  private async playAsGuest(): Promise<void> {
     if (this.busy) return;
+    // 구글 계정으로 옮긴 게스트 세이브는 게스트로 이어 하지 않는다 — 두 갈래로 따로 진행되지 않게 (2026-10-29)
+    const guestStore = new LocalCareerStore(guestDbName());
+    const guest = await guestStore.load(DEFAULT_SLOT).catch(() => null);
+    if (guest && isMovedGuest(guest)) {
+      // 막기만 하면 빠져나갈 길이 없어(내보낸 파일에도 표시가 같이 간다) 두 번 확인받고 게스트로도 이어 하게 한다 (2026-10-29)
+      const asGuest = await confirmSky(
+        '이 세이브는 구글 계정으로 옮겨졌어요.\n[Google로 로그인]으로 이어 하는 걸 추천해요.\n\n게스트로 계속하면 구글 계정의 세이브와 따로 진행돼요.',
+        this.root,
+        { yes: '게스트로 이어하기', no: '닫기' },
+      );
+      if (!asGuest) {
+        this.googleButton.focus();
+        return;
+      }
+      const sure = await confirmSky(
+        '게스트로 이어 하면 구글 계정의 세이브와 서로 다른 세이브가 돼요.\n(구글 계정의 세이브는 그대로 남아요.)\n정말 게스트로 할까요?',
+        this.root,
+        { yes: '게스트로 이어하기', no: '취소' },
+      );
+      if (!sure) {
+        this.googleButton.focus();
+        return;
+      }
+      try {
+        await guestStore.save(withoutMoved(guest));
+      } catch (error) {
+        this.setStatus(error instanceof Error ? error.message : '게스트 세이브를 바꾸지 못했습니다.', true);
+        return;
+      }
+    }
     // 화면 전환은 main.ts 가 맡는다 (처음이면 파트너 고르기, 아니면 목장).
     this.options.onGuest?.();
   }
@@ -582,7 +632,7 @@ ${describe(incoming)}`,
  * Electron 은 Google OAuth 임베디드 웹뷰를 Google이 막는다. 웹이 본체이므로
  * 데스크톱 앱에서는 Google 로그인을 안내 문구로 막고 게스트만 허용한다.
  */
-function isElectronApp(): boolean {
+export function isElectronApp(): boolean {
   return window.location.protocol === 'app:' || navigator.userAgent.includes('Electron');
 }
 

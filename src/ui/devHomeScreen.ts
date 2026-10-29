@@ -268,6 +268,8 @@ export interface DevHomeOptions {
   onReset?: () => void | Promise<void>;
   /** player: 설정 > 복구 코드 (2026-10-26). 결과 문구를 돌려준다 */
   onRepairCode?: (code: string) => Promise<string>;
+  /** player: 설정 > [구글 계정으로 세이브 이전] — 게스트일 때만 넘긴다 (2026-10-29) */
+  onTransferToGoogle?: () => void | Promise<void>;
   /** 홈 스카이 메뉴의 하위 항목을 골랐을 때 ('외출' → '배틀' 등) */
   onMenuSelect?: (menuId: string, label: string) => void;
   /** player: 설정 톱니바퀴 아래 가방 아이콘을 눌렀을 때 */
@@ -823,7 +825,12 @@ export class DevHomeScreen {
       settings.append(gear);
       settings.addEventListener('click', () => {
         if (document.querySelector('.settings-overlay')) return;
-        const popup = new SettingsPopup({ onTitle: options.onTitle, onReset: options.onReset, onRepairCode: options.onRepairCode });
+        const popup = new SettingsPopup({
+          onTitle: options.onTitle,
+          onReset: options.onReset,
+          onRepairCode: options.onRepairCode,
+          onTransferToGoogle: options.onTransferToGoogle,
+        });
         popup.show();
       });
       this.root.append(settings);

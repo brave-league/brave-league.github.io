@@ -17,12 +17,19 @@ import {
 } from './save';
 import { supabase } from './supabase';
 
-/** 세이브 초기화 직후 표시. 클라우드의 옛 세이브를 sync 가 되살리지 않게 한다 (2026-10-26 버그 수정). */
+/**
+ * 세이브 초기화 직후 표시. 클라우드의 옛 세이브를 sync 가 되살리지 않게 한다 (2026-10-26 버그 수정).
+ * 2026-10-29: 값에 '지운 세이브의 saveId' 를 적는다 ({"ids":[...]}). 예전 값 '1' 은 어느 세이브인지 몰라
+ * 브라우저 전체에 걸려, 초기화 뒤 게스트로만 하다 다른 계정·새로 시작한 계정에 로그인하면 그 계정의 클라우드 세이브까지 지웠다.
+ * 이제 적힌 saveId 와 같은 세이브만 버린다. 예전 값 '1' 은 그대로 옛 규칙(로컬이 없으면 클라우드를 지움)을 따른다.
+ */
 const RESET_PENDING_KEY = 'pbl.save-reset-pending';
+/** 계정 로컬 캐시에서 '다른 세이브로 바뀐 서버 세이브'에 밀린 로컬 세이브를 남겨 두는 칸 (게임은 0만 쓴다) */
+export const LOCAL_BACKUP_SLOT = 9;
 
-export function markSaveReset(): void {
+export function markSaveReset(ids: readonly string[]): void {
   try {
-    localStorage.setItem(RESET_PENDING_KEY, '1');
+    localStorage.setItem(RESET_PENDING_KEY, JSON.stringify({ ids: [...new Set(ids)] }));
   } catch {
     // 저장소를 못 쓰면 표시는 생략한다 (로컬 삭제는 그대로 진행).
   }
@@ -36,11 +43,17 @@ export function clearSaveReset(): void {
   }
 }
 
-function saveResetPending(): boolean {
+/** 이 기기에서 초기화한 세이브 id 들. legacy = 예전 값 '1' (어느 세이브인지 모름) */
+function localResetMark(): { legacy: boolean; ids: string[] } {
   try {
-    return localStorage.getItem(RESET_PENDING_KEY) === '1';
+    const raw = localStorage.getItem(RESET_PENDING_KEY);
+    if (!raw) return { legacy: false, ids: [] };
+    if (raw === '1') return { legacy: true, ids: [] };
+    const value = JSON.parse(raw) as { ids?: unknown };
+    const ids = Array.isArray(value?.ids) ? value.ids.filter((id): id is string => typeof id === 'string') : [];
+    return { legacy: false, ids };
   } catch {
-    return false;
+    return { legacy: false, ids: [] };
   }
 }
 
@@ -201,6 +214,8 @@ export class SupabaseCareerStore implements RemoteCareerStore {
  */
 export class SyncedCareerStore implements CareerStore {
   private readonly pending = new Set<number>();
+  /** 서버 세이브가 다른 기기에서 다른 세이브로 바뀌어 이 기기의 저장을 올리지 않았을 때 (main.ts 가 알리고 새로고침) */
+  onReplaced: (() => void) | null = null;
 
   constructor(
     private readonly local: CareerStore,
@@ -224,15 +239,15 @@ export class SyncedCareerStore implements CareerStore {
   }
 
   async delete(slot = DEFAULT_SLOT): Promise<void> {
-    // 초기화 도중 클라우드 삭제가 실패해도, 다음 sync 가 옛 세이브를 되살리지 않게 표시한다.
-    markSaveReset();
-    // 위 표시는 이 기기에만 남는다. 지우는 세이브의 id 를 계정에도 적어, 같은 계정으로 플레이했던 다른 기기·브라우저의
-    // 옛 로컬 캐시를 sync 가 클라우드에 다시 올리지 않게 한다 (2026-10-29). 못 적어도 초기화는 계속한다.
     const ids = new Set<string>();
     const local = await this.local.load(slot).catch(() => null);
     if (local?.saveId) ids.add(local.saveId);
     const remote = await this.remote.load(slot).catch(() => null);
     if (remote?.career.saveId) ids.add(remote.career.saveId);
+    // 초기화 도중 클라우드 삭제가 실패해도, 다음 sync 가 옛 세이브를 되살리지 않게 지우는 세이브 id 를 표시한다.
+    markSaveReset([...ids]);
+    // 위 표시는 이 기기에만 남는다. 지우는 세이브의 id 를 계정에도 적어, 같은 계정으로 플레이했던 다른 기기·브라우저의
+    // 옛 로컬 캐시를 sync 가 클라우드에 다시 올리지 않게 한다 (2026-10-29). 못 적어도 초기화는 계속한다.
     if (ids.size > 0 && this.remote.addResetSaveIds) {
       await this.remote.addResetSaveIds([...ids]).catch((error) => console.warn('초기화 기록을 계정에 남기지 못했습니다', error));
     }
@@ -279,7 +294,7 @@ export class SyncedCareerStore implements CareerStore {
     }
     // 다른 기기에서 초기화한 세이브 (2026-10-29): 이 기기의 옛 로컬 캐시나, 이미 되살아난 클라우드 행이면 버린다.
     // 초기화 뒤 새로 시작한 세이브·가져온 게스트 세이브는 saveId 가 달라 건드리지 않는다.
-    const resetIds = new Set(await (this.remote.resetSaveIds?.() ?? Promise.resolve([])).catch(() => [] as string[]));
+    const resetIds = await this.resetIds();
     if (local && resetIds.has(local.saveId)) {
       await this.local.delete(slot);
       this.pending.delete(slot);
@@ -297,7 +312,8 @@ export class SyncedCareerStore implements CareerStore {
     if (!local && !remote) return null;
     if (!local && remote) {
       // 세이브 초기화 직후에는 클라우드의 옛 세이브(스토리 '한 번만' 완료 포함)를 복원하지 않는다.
-      if (saveResetPending()) {
+      // 새 표시(지운 saveId)는 위 resetIds 에서 이미 걸렀다. 여기는 어느 세이브인지 모르는 예전 표시 '1' 만.
+      if (localResetMark().legacy) {
         try {
           await this.remote.delete(slot);
         } catch (error) {
@@ -322,6 +338,17 @@ export class SyncedCareerStore implements CareerStore {
 
     if (!local || !remote) return local;
 
+    // 서로 다른 세이브(saveId)인데 어느 쪽도 초기화한 세이브가 아니면 서버 쪽을 따른다 (2026-10-29).
+    // 예: 다른 기기에서 게스트 세이브로 덮어쓴 계정을 옛 캐시가 남은 기기에서 열 때, 오프라인 로그인으로 새로 시작한 세이브.
+    // 예전에는 더 최근 것이 이겨 옛 캐시가 옮긴 세이브를 덮어쓸 수 있었다. 밀린 로컬 세이브는 로컬 백업 칸에 남긴다.
+    if (local.saveId !== remote.career.saveId) {
+      await this.local.save(local, LOCAL_BACKUP_SLOT).catch((error) => console.warn('밀린 로컬 세이브를 백업하지 못했습니다', error));
+      await this.local.save(remote.career, slot);
+      this.pending.delete(slot);
+      console.warn('서버 세이브가 다른 세이브로 바뀌어 서버 쪽을 따릅니다 (이 기기의 세이브는 로컬 백업 칸에).');
+      return remote.career;
+    }
+
     const localTime = parseTime(local.updatedAt);
     const remoteTime = parseTime(remote.updatedAt);
     if (localTime > remoteTime) {
@@ -343,13 +370,25 @@ export class SyncedCareerStore implements CareerStore {
   /**
    * 게스트 세이브를 계정으로 가져온다.
    * 클라우드에 이미 세이브가 있고 overwrite=false면 SaveConflictError를 던진다.
+   * 덮어쓸 때 expectedRevision 을 주면, 서버 세이브가 그 revision(사용자가 비교 창에서 본 그 세이브)일 때만 덮어쓴다 —
+   * 그 사이 다른 기기가 저장했으면 SaveConflictError (백업 없이 사라지지 않게, 2026-10-29).
+   * 클라우드에 먼저 올리고 성공해야 계정 로컬 캐시에 쓴다 — 올리다 실패한 사본이 다음 sync 에서
+   * 몰래 올라가 '취소한 이전'이 되살아나지 않게 (2026-10-29 게스트 세이브 이전).
    */
-  async promote(localCareer: CareerSaveV1, slot = DEFAULT_SLOT, overwrite = false): Promise<CareerSaveV1> {
+  async promote(
+    localCareer: CareerSaveV1,
+    slot = DEFAULT_SLOT,
+    overwrite = false,
+    expectedRevision?: number | null,
+  ): Promise<CareerSaveV1> {
     const remote = await this.remote.load(slot);
     if (remote && !overwrite) throw new SaveConflictError(remote);
+    if (overwrite && expectedRevision !== undefined && (remote?.revision ?? null) !== expectedRevision) {
+      throw new SaveConflictError(remote);
+    }
     const stamped = touchCareer(localCareer);
-    await this.local.save(stamped, slot);
     await this.remote.save(stamped, slot, remote?.revision ?? null);
+    await this.local.save(stamped, slot);
     this.pending.delete(slot);
     return stamped;
   }
@@ -357,6 +396,14 @@ export class SyncedCareerStore implements CareerStore {
   private async push(career: CareerSaveV1, slot: number): Promise<void> {
     try {
       const remote = await this.remote.load(slot);
+      // 서버 세이브가 다른 세이브로 바뀌었으면(다른 기기의 게스트 세이브 이전·초기화·새로 시작) 덮어쓰지 않는다 (2026-10-29).
+      // 예전에는 최신 revision 을 받아 그대로 덮어써, 켜 둔 다른 기기가 방금 옮긴 세이브를 옛 세이브로 되돌렸다.
+      if (await this.replacedElsewhere(career, remote)) {
+        this.pending.delete(slot);
+        console.warn('서버 세이브가 다른 세이브로 바뀌어 이 기기의 세이브를 올리지 않습니다.');
+        this.onReplaced?.();
+        return;
+      }
       await this.remote.save(career, slot, remote?.revision ?? null);
       this.pending.delete(slot);
     } catch (error) {
@@ -365,5 +412,23 @@ export class SyncedCareerStore implements CareerStore {
       this.pending.add(slot);
       console.warn('클라우드 세이브 저장 실패. 로컬에 보관합니다.', error);
     }
+  }
+
+  /** 계정 기록 + 이 기기 기록의 초기화한 세이브 id. 계정 기록을 못 읽으면 이 기기 기록만 */
+  private async resetIds(): Promise<Set<string>> {
+    const account = await (this.remote.resetSaveIds?.() ?? Promise.resolve([] as string[])).catch(() => [] as string[]);
+    return new Set([...account, ...localResetMark().ids]);
+  }
+
+  /**
+   * 올리려는 세이브가 서버에서 밀려났는가.
+   * - 서버가 다른 세이브(saveId)인데 그게 초기화한 세이브가 아니면 → 밀려남 (다른 기기가 이전·새로 시작)
+   * - 서버가 비었는데 올리려는 세이브가 초기화한 세이브면 → 밀려남 (다른 기기가 초기화)
+   */
+  private async replacedElsewhere(career: CareerSaveV1, remote: RemoteSave | null): Promise<boolean> {
+    if (remote && remote.career.saveId === career.saveId) return false;
+    const ids = await this.resetIds();
+    if (!remote) return ids.has(career.saveId);
+    return !ids.has(remote.career.saveId);
   }
 }

@@ -82,6 +82,23 @@
 .settings-reset:hover { background: #fff0ee; }
 .settings-reset:active { transform: translateY(1px); }
 
+/* 게스트 → 구글 계정 세이브 이전 (2026-10-29, 게스트에게만 보인다) */
+.settings-transfer {
+  align-self: center;
+  min-width: 260px;
+  height: 44px;
+  padding: 0 22px;
+  border: 2px solid #3f6fd8;
+  border-radius: 999px;
+  background: #fff;
+  color: #2a55b8;
+  font-family: var(--font-ui);
+  font-size: 18px;
+  cursor: pointer;
+}
+.settings-transfer:hover { background: #eef3ff; }
+.settings-transfer:active { transform: translateY(1px); }
+
 /* 복구 코드 (2026-10-26) */
 .settings-repair { display: flex; flex-direction: column; gap: 4px; padding: 10px 2px 2px; border-top: 1px dashed rgba(130, 109, 76, 0.3); }
 .settings-repair-row { display: flex; align-items: center; gap: 8px; }

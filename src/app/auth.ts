@@ -101,7 +101,8 @@ class SupabaseGoogleAuthService implements AuthService {
 
   async signOut(): Promise<void> {
     if (!supabase) return;
-    await supabase.auth.signOut();
+    // 이 기기만 로그아웃한다 (2026-10-29). 기본값 'global' 은 같은 계정의 다른 기기까지 모두 로그아웃시켰다.
+    await supabase.auth.signOut({ scope: 'local' });
   }
 
   onChange(listener: (profile: AuthProfile | null) => void): () => void {

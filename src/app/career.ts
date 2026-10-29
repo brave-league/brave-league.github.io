@@ -14,7 +14,7 @@ import type { CareerSaveV1, OwnedPokemon, StatSpread } from '../shared/types';
 import { nowIso } from './save';
 import { favoritesFirst } from './favorites';
 
-function newId(): string {
+export function newId(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID();
   // 아주 오래된 환경을 위한 대체 ID. 저장 안에서만 유일하면 된다.
   return `save-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;

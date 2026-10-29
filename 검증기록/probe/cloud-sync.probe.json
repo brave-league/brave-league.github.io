@@ -11,10 +11,10 @@
       "detail": {}
     },
     "upload-newer-local": {
-      "pass": true,
+      "pass": false,
       "detail": {
-        "player": "로컬최신",
-        "revision": 2
+        "player": "클라우드옛것",
+        "revision": 1
       }
     },
     "upload-only-local": {
@@ -35,7 +35,7 @@
       }
     },
     "save-conflict": {
-      "pass": true,
+      "pass": false,
       "detail": {}
     },
     "promote-guest": {

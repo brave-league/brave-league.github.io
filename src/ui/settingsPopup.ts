@@ -1,6 +1,7 @@
 // 홈 왼쪽 위 톱니바퀴 → 설정 팝업 (2026-10-23).
 // 배경음·효과음·울음소리 슬라이더는 sound.ts 의 전역 볼륨에 연결한다. 울음소리는 아직 재생원이 없다.
 // [타이틀로]는 세이브를 지우지 않고, [세이브 초기화]만 예/아니오 두 번 확인 후 지운다.
+// [구글 계정으로 세이브 이전]은 게스트일 때만 (onTransferToGoogle 를 넘길 때만) 초기화 위에 보인다 (2026-10-29).
 import { ASSET_BASE } from '../assets/roster';
 import { clampVolume, loadMasterAudio, saveMasterAudio, sound, type MasterAudio } from '../app/sound';
 import { el } from './dom';
@@ -14,6 +15,8 @@ export interface SettingsPopupOptions {
   onReset?: () => void | Promise<void>;
   /** 복구 코드를 넣었을 때 (2026-10-26). 결과 문구를 돌려준다. 없으면 입력칸을 만들지 않는다 */
   onRepairCode?: (code: string) => Promise<string>;
+  /** 게스트만: 구글 계정으로 세이브 이전 (src/app/guestTransfer.ts). 없으면 버튼을 만들지 않는다 */
+  onTransferToGoogle?: () => void | Promise<void>;
 }
 
 export class SettingsPopup {
@@ -94,7 +97,19 @@ export class SettingsPopup {
 
     panel.append(head, body);
     if (!soundOnly && this.options.onRepairCode) panel.append(this.repairRow());
-    if (!soundOnly) panel.append(actions, reset);
+    if (!soundOnly) panel.append(actions);
+    if (!soundOnly && this.options.onTransferToGoogle) {
+      const transfer = el('button', 'settings-transfer', '구글 계정으로 세이브 이전');
+      transfer.type = 'button';
+      transfer.dataset.action = 'settings-transfer';
+      transfer.addEventListener('click', () => {
+        if (this.busy) return;
+        this.close();
+        void this.options.onTransferToGoogle?.();
+      });
+      panel.append(transfer);
+    }
+    if (!soundOnly) panel.append(reset);
     this.root.replaceChildren(panel);
   }
 

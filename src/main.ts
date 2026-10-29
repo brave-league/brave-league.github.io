@@ -136,7 +136,7 @@ import type { PartTimeScreen } from './ui/partTimeScreen';
 import type { CasinoLobby } from './ui/casinoLobby';
 import type { ArenaScreen } from './ui/arenaScreen';
 import { loadingCurtainState, preloadLoadingCurtain, runTransition } from './ui/loadingCurtain';
-import { bootLoadingFailed, hideBootLoading, setBootStatus } from './ui/bootLoading';
+import { bootLoadingFailed, bootLoadingHidden, hideBootLoading, setBootStatus } from './ui/bootLoading';
 import { MovePanel } from './ui/movePanel';
 import type { DevHomeScreen } from './ui/devHomeScreen';
 import { HOLIDAY_BLOCKED_MENUS, MATCH_BLOCKED_ITEMS, MATCH_BLOCKED_MENUS, advanceToEvening, friendlyMatchInfo, isHoliday } from './app/matchDay';
@@ -184,7 +184,16 @@ import { RANK_TABLE, rankOf } from './app/ranks';
 import { runDayTransition } from './ui/dayTransition';
 import { NewsPopup } from './ui/newsPopup';
 import type { AwardTrainer } from './ui/leagueAwardScreen';
-import { LoginScreen, shouldShowLogin } from './ui/loginScreen';
+import { isElectronApp, LoginScreen, shouldShowLogin } from './ui/loginScreen';
+import {
+  clearGuestTransfer,
+  describeCareer,
+  GuestCareerStore,
+  isMovedGuest,
+  markGuestTransfer,
+  readGuestTransfer,
+  setLoginNotice,
+} from './app/guestTransfer';
 import { MAP_SCREEN_BACKGROUND } from './ui/mapBackground';
 import { disableTooltips } from './ui/noTooltips';
 import { installDragScroll } from './ui/dragScroll';
@@ -621,6 +630,8 @@ async function main(): Promise<void> {
         },
         // 설정 > 복구 코드 (2026-10-26): 안내받은 유저만 쓴다
         onRepairCode: (code) => applyRepairCode(code),
+        // 설정 > [구글 계정으로 세이브 이전] (2026-10-29): 게스트일 때만 보인다
+        onTransferToGoogle: !profile && auth.configured && !isElectronApp() ? () => startGuestTransfer(store) : undefined,
         // 홈 바로가기: 가방(설정 톱니바퀴 아래) · 일정(HUD 왼쪽)
         onOpenBag: () => void openBag(),
         onOpenSchedule: () => void openSchedule(),
@@ -5036,6 +5047,35 @@ async function main(): Promise<void> {
    * 파트너를 받으면 첫 세이브를 남기고 그 포켓몬과 함께 목장으로 간다.
    */
   let entering = false;
+  /**
+   * 설정 > [구글 계정으로 세이브 이전] (게스트만, 2026-10-29). 지금 세이브를 저장해 두고 '이전 중' 표시를 남긴 뒤
+   * 구글 로그인으로 떠난다. 돌아오면 로그인 화면이 바로 이어 가고 onSignedIn 이 옮긴다 (ui/guestTransferFlow.ts).
+   */
+  async function startGuestTransfer(store: CareerStore): Promise<void> {
+    const current = activeCareer;
+    if (!current || profile || isMovedGuest(current)) return;
+    const { alertSky, confirmSky } = await import('./ui/skyDialog');
+    const ok = await confirmSky(
+      `구글 로그인 뒤 이 세이브를 구글 계정으로 옮겨요.
+
+${describeCareer(current)}
+
+계정에 이미 세이브가 있으면 어느 쪽으로 할지 고를 수 있어요.`,
+      document.body,
+      { yes: '구글로 로그인', no: '취소' },
+    );
+    if (!ok) return;
+    try {
+      await store.save(current);
+      markGuestTransfer(current.saveId);
+      await auth.signInWithGoogle();
+      // 성공하면 구글 페이지로 떠나므로 보통 여기까지 오지 않는다
+    } catch (error) {
+      clearGuestTransfer();
+      await alertSky(error instanceof Error ? error.message : '구글 로그인을 시작하지 못했어요.');
+    }
+  }
+
   async function enterGame(): Promise<void> {
     const store = careerStore;
     if (!store || entering) return;
@@ -5246,21 +5286,68 @@ async function main(): Promise<void> {
     devScreen.home.show();
     clearDevHomePending();
   }
+  /**
+   * 이 기기의 세이브가 다른 곳에서 바뀌어 더는 저장하지 않을 때 (2026-10-29): 한 번만 알리고 새로고침한다.
+   * - 계정: 다른 기기가 게스트 세이브로 덮어쓰거나 초기화·새로 시작해 서버 세이브가 다른 세이브가 됨 (cloudSave push)
+   * - 게스트: 다른 탭에서 이 게스트 세이브를 구글 계정으로 옮김 (GuestCareerStore)
+   */
+  let replacedNotified = false;
+  function notifySaveReplaced(message: string): void {
+    if (replacedNotified) return;
+    replacedNotified = true;
+    void import('./ui/skyDialog')
+      .then(({ alertSky }) => alertSky(message, document.body, { label: '새로고침' }))
+      .catch(() => undefined)
+      .finally(() => window.location.reload());
+  }
+  /** 게스트 세이브 이전을 한 번만 돌린다 (로그인 화면이 잠그지만, 평소 입장이 같이 돌면 옮긴 세이브를 덮어쓸 수 있어 한 번 더 막는다) */
+  let transferStarted = false;
   const login = shouldShowLogin()
     ? new LoginScreen({
         auth,
         onGuest: () => {
           profile = null;
           syncedCareer = null;
-          careerStore = new LocalCareerStore(guestDbName());
+          const guestStore = new GuestCareerStore(guestDbName());
+          guestStore.onMovedElsewhere = () =>
+            notifySaveReplaced('다른 탭(창)에서 이 게스트 세이브를 구글 계정으로 옮겼어요.\n새로고침할게요.');
+          careerStore = guestStore;
           void enterGame();
         },
         onSignedIn: (next) => {
+          if (transferStarted) return;
           profile = next;
           const local = new LocalCareerStore(accountDbName(next.id));
-          const synced = new SyncedCareerStore(local, new SupabaseCareerStore());
+          const remote = new SupabaseCareerStore();
+          const synced = new SyncedCareerStore(local, remote);
+          synced.onReplaced = () =>
+            notifySaveReplaced('다른 기기에서 이 계정의 세이브가 바뀌었어요.\n새로고침해서 바뀐 세이브로 이어 할게요.');
           syncedCareer = synced;
           careerStore = synced;
+          // 설정 > [구글 계정으로 세이브 이전] 에서 로그인하고 돌아왔으면 먼저 옮긴다 (2026-10-29, ui/guestTransferFlow.ts).
+          // 취소·실패면 로그아웃하고 로그인 화면으로 돌아가 게스트로 이어 한다 (게스트 세이브는 그대로).
+          const pending = readGuestTransfer();
+          if (pending) {
+            transferStarted = true;
+            clearGuestTransfer();
+            // 부팅 로딩이 걷힌 뒤에 확인창을 띄운다 (가려진 채 Enter 로 눌리지 않게)
+            void Promise.all([import('./ui/guestTransferFlow'), bootLoadingHidden()])
+              .then(([{ runGuestTransfer }]) => runGuestTransfer({ pending, profile: next, synced, remote }))
+              .catch((error) => {
+                console.warn('세이브 이전 화면을 열지 못했습니다', error);
+                return 'cancel' as const;
+              })
+              .then(async (result) => {
+                if (result === 'account') {
+                  await enterGame();
+                  return;
+                }
+                setLoginNotice('세이브 이전을 취소했어요. 게스트 세이브는 그대로예요.');
+                await auth.signOut().catch(() => undefined);
+                window.location.reload();
+              });
+            return;
+          }
           // 로그인 직후 로컬/클라우드 세이브를 맞춘다. 실패해도 로컬로 플레이는 계속된다.
           // 동기화가 끝난 뒤에 세이브를 읽어 첫 시작인지 본다 (실패해도 로컬 세이브로 들어간다).
           void synced
