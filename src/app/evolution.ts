@@ -111,6 +111,8 @@ interface SpecialEvolution {
   periods?: DayPeriod[];
   /** 페어리 타입 기술을 하나 이상 알고 있어야 한다 (님피아) */
   fairyMove?: boolean;
+  /** 이 기술을 기술 칸에 알고 있어야 한다 (메꾸리 → 맘모꾸리: 원시의힘, 2026-10-29) */
+  knowsMove?: string;
 }
 /**
  * 배틀 한 판 안에서 급소를 crits 번 맞히면 진화 조건을 채우는 포켓몬 (2026-10-29 사용자, 원작 가라르파오리).
@@ -135,6 +137,8 @@ const SPECIAL_EVOLUTIONS: Record<string, SpecialEvolution[]> = {
     { to: 'espeon', friendship: F, periods: ['낮', '황혼'] },
     { to: 'umbreon', friendship: F, periods: ['밤'] },
   ],
+  // 원작처럼 원시의힘을 알고 있으면 진화 (레벨 조건 없음, 2026-10-29 사용자)
+  piloswine: [{ to: 'mamoswine', knowsMove: 'ancientpower' }],
   pichu: [{ to: 'pikachu', friendship: F }],
   cleffa: [{ to: 'clefairy', friendship: F }],
   igglybuff: [{ to: 'jigglypuff', friendship: F }],
@@ -172,6 +176,7 @@ function specialEvolutionTarget(
     if (rule.friendship !== undefined && friendship < rule.friendship) continue;
     if (rule.periods && !rule.periods.includes(evolutionPeriod)) continue;
     if (rule.fairyMove && !mon.moves.some((id) => DATA.moves[id]?.type === 'Fairy')) continue;
+    if (rule.knowsMove && !mon.moves.includes(rule.knowsMove)) continue;
     const target = [...byKey.values()].find((candidate) => candidate.dataId === rule.to && candidate.available);
     if (target) return target;
   }
