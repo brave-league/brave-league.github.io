@@ -4,6 +4,7 @@
 // [구글 계정으로 세이브 이전]은 게스트일 때만 (onTransferToGoogle 를 넘길 때만) 초기화 위에 보인다 (2026-10-29).
 import { ASSET_BASE } from '../assets/roster';
 import { clampVolume, loadMasterAudio, saveMasterAudio, sound, type MasterAudio } from '../app/sound';
+import { setShowOnlineCount, showOnlineCount } from '../app/displayPrefs';
 import { el } from './dom';
 import { confirmSky, skyButton, useSkyArt } from './skyDialog';
 import './settingsPopup.css';
@@ -66,7 +67,7 @@ export class SettingsPopup {
     gear.src = `${ASSET_BASE}ui/home/gear.png`;
     gear.alt = '';
     gear.draggable = false;
-    title.append(gear, el('h2', 'settings-title', soundOnly ? '사운드 설정' : '설정'));
+    title.append(gear, el('h2', 'settings-title', '설정'));
     const close = skyButton('닫기', 'settings-close-button');
     close.dataset.action = 'settings-close';
     close.addEventListener('click', () => this.close());
@@ -78,6 +79,7 @@ export class SettingsPopup {
       this.slider('sfx', '효과음'),
       this.slider('cry', '울음소리'),
       // '음원이 없으면 조용히 넘어갑니다…' 안내는 사용자 요청으로 뺐다 (2026-10-28)
+      this.onlineToggle(),
     );
 
     const actions = el('div', 'settings-actions');
@@ -159,6 +161,28 @@ export class SettingsPopup {
     row.append(label, input, apply);
     wrap.append(row, message);
     return wrap;
+  }
+
+  /** 접속자 수 표시 켜기/끄기 (2026-10-29 사용자): 끄면 이 기기의 로그인 화면에서 'N명 접속 중'을 숨긴다 */
+  private onlineToggle(): HTMLElement {
+    const row = el('div', 'settings-slider-row settings-toggle-row');
+    const toggle = el('button', 'settings-toggle');
+    toggle.type = 'button';
+    toggle.dataset.setting = 'show-online';
+    toggle.setAttribute('role', 'switch');
+    const paint = (on: boolean): void => {
+      toggle.classList.toggle('is-on', on);
+      toggle.setAttribute('aria-checked', String(on));
+      toggle.textContent = on ? 'ON' : 'OFF';
+    };
+    paint(showOnlineCount());
+    toggle.addEventListener('click', () => {
+      const next = !showOnlineCount();
+      setShowOnlineCount(next);
+      paint(next);
+    });
+    row.append(el('span', 'settings-slider-label', '접속자 수'), el('span', 'settings-toggle-note', '로그인 화면에 “N명 접속 중” 표시'), toggle);
+    return row;
   }
 
   private slider(key: keyof MasterAudio, label: string): HTMLElement {

@@ -17,6 +17,18 @@
 
 > 10-27 저녁~10-28 오전 작업(가구·로스터·사파리 전설·설치기 작전·파워 시리즈·연구소 개체값·병뚜껑·엔딩샷)은 이 파일이 아니라 `검증기록/README.md`의 같은 날짜 절에 적혀 있다.
 
+## 최근 작업 (2026-10-29): 즉시 귀환은 모두 함께 · 접속자 수 표시 on/off
+
+- 탐험 업그레이드 빠른 발걸음(즉시 귀환): `exploration.ts resolveExplorations` 가 아직 돌아올 날이 아닌 탐험마다 굴려 **한 마리라도 당첨되면 탐험 중인 포켓몬 전부 함께 귀환**(`resolveExploration` `forceEarly`). 업그레이드 설명에도 적음.
+- 설정 > 접속자 수 [ON/OFF] (홈 설정·로그인 화면 설정 둘 다, `settingsPopup onlineToggle`): 끄면 이 기기의 로그인 화면에서 "N명 접속 중"을 숨긴다. 기기마다 localStorage `pbl.show-online`(로그인 화면은 세이브를 읽기 전이라), `src/app/displayPrefs.ts`. 접속 채널에는 그대로 들어가 남의 숫자에는 센다. 로그인 화면 설정 제목 "사운드 설정" → "설정".
+
+## 최근 작업 (2026-10-29): 도감
+
+- 홈 가방 밑 [도감] 아이콘(`devHomeScreen` `onOpenDex`, 그림 `자료/ui/도감.webp` 1254px·520KB → `scripts/dex-icon.cjs` 가 192px webp 12KB 로 `public/assets/ui/home/dex.webp`. copy-assets 는 이 그림을 복사하지 않는다).
+- `src/ui/dexScreen.ts`·`.css` (박스 UI 배치를 화이트/레드로 — 사용자가 흑백 → 화이트/레드로 바꿈): 모든 포켓몬(available, 지역폼은 한 칸씩) 도감 번호순 · 잡은 것은 오른쪽 위 몬스터볼·선명, 못 잡은 것은 흐리게 · 위 "잡은 수 n / 1104" · 이름(한/영)·번호 검색 · [타입 · 전체 ▼] 18타입 칸 · [잡은 것만]. 누르면 오른쪽에 그림·번호·타입·종족값·**진화 전 / 진화(조건)**, 진화 줄을 누르면 그 포켓몬으로.
+- 진화 조건 글: `evolution.ts evolutionPaths` — evolutionTarget 과 같은 표(도구·특수 규칙·급소·레벨, 레벨·성별·시간대·친밀도·기술·돈·함께 있기·공격/방어, 개체마다 하나, 껍질몬)를 읽어 게임 판정과 어긋나지 않는다. 조사는 받침에 맞춰(`withObject`).
+- 잡은 기록: `CareerSaveV1.dex`(종 key). `src/app/dex.ts withDex` 를 LocalCareerStore.save·SyncedCareerStore.save 가 저장할 때마다 불러 지금 가진 포켓몬(합체 상대 포함)을 더한다. 기존 세이브는 지금 가진 포켓몬부터 쌓인다. 도감은 저장된 기록 + 지금 가진 것.
+
 ## 최근 작업 (2026-10-29): 피로도 게이지 · 입원은 부상만 · 탐험 체크해서 보내기 · 트로피 미리보기
 
 - **피로도 게이지** `src/ui/fatigueGauge.ts`·`.css` (`피로 [막대] N`, 색 단계 센터·튼튼밀크와 같음): 피로도를 쓰는 메뉴의 포켓몬 고르기 카드 밑 — 프리배틀(`battleLobby`) · 친선전/리그 공식전/결승 경기 카드·스쿼드 카드(`friendlyScreen` 둘 다) · 타이틀매치 · 아르바이트·훈련(`stageScene pickMonList` `showFatigue`) · 탐험(예전 "피로도 N" 글자 대신).

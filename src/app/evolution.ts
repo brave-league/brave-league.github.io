@@ -530,3 +530,84 @@ export function evolveOwned(
   }
   return { career: withUpdatedAt({ ...career, owned }), mon, from, to, newMoves };
 }
+
+/** 도감에 보일 진화 한 갈래: 진화할 종과 그 조건 글 (2026-10-29) */
+export interface EvolutionPath {
+  to: RosterEntry;
+  text: string;
+}
+
+/** 받침에 맞춰 목적격 조사 (원시의힘을 · 흉내내기를) */
+function withObject(word: string): string {
+  const code = word.charCodeAt(word.length - 1) - 0xac00;
+  if (code < 0 || code > 11171) return `${word}을(를)`;
+  return `${word}${code % 28 === 0 ? '를' : '을'}`;
+}
+
+function availableByDataId(byKey: Map<string, RosterEntry>, dataId: string): RosterEntry | null {
+  for (const entry of byKey.values()) if (entry.dataId === dataId && entry.available) return entry;
+  return null;
+}
+
+/**
+ * 이 종이 진화할 수 있는 갈래와 조건 (도감 상세, 2026-10-29). evolutionTarget 과 같은 표를 읽으므로 게임 판정과 어긋나지 않는다.
+ * 도구(지니면) → 특수 규칙(있으면 이것만) → 급소 → 레벨 순. 토중몬은 껍질몬도 함께 적는다.
+ */
+export function evolutionPaths(entry: RosterEntry, byKey: Map<string, RosterEntry>): EvolutionPath[] {
+  const from = entry.dataId ?? '';
+  const paths: EvolutionPath[] = [];
+  const push = (to: RosterEntry | null | undefined, text: string): void => {
+    if (to && !paths.some((path) => path.to.key === to.key && path.text === text)) paths.push({ to, text });
+  };
+  for (const [item, table] of Object.entries(ITEM_EVOLUTIONS)) {
+    const target = table[from];
+    if (!target) continue;
+    const key = `${item}:${from}`;
+    const parts = [`${DATA.items[item]?.ko ?? item} 지니기`];
+    const level = ITEM_EVOLUTION_LEVEL[key];
+    if (level !== undefined) parts.push(`Lv.${level} 이상`);
+    const gender = ITEM_EVOLUTION_GENDER[key];
+    if (gender) parts.push(gender === 'male' ? '수컷만' : '암컷만');
+    const periods = ITEM_EVOLUTION_PERIODS[key];
+    if (periods) parts.push(`${periods.join('·')}에`);
+    push(availableByDataId(byKey, target), parts.join(' · '));
+  }
+  const special = SPECIAL_EVOLUTIONS[from];
+  if (special) {
+    for (const rule of special) {
+      const parts: string[] = [];
+      if (rule.level !== undefined) parts.push(`Lv.${rule.level}`);
+      if (rule.friendship !== undefined) parts.push(`친밀도 ${rule.friendship} 이상`);
+      if (rule.fairyMove) parts.push('페어리 타입 기술을 알고 있기');
+      if (rule.knowsMove) parts.push(`${withObject(DATA.moves[rule.knowsMove]?.ko ?? rule.knowsMove)} 알고 있기`);
+      if (rule.money !== undefined) parts.push(`${rule.money.toLocaleString('ko-KR')}G 이상 가지고 있기`);
+      if (rule.withSpecies) parts.push(`${withObject(availableByDataId(byKey, rule.withSpecies)?.ko ?? rule.withSpecies)} 데리고 있기`);
+      if (rule.periods) parts.push(`${rule.periods.join('·')}에`);
+      push(availableByDataId(byKey, rule.to), parts.join(' · ') || '조건 없음');
+    }
+  } else {
+    const crit = CRIT_EVOLUTIONS[from];
+    if (crit) {
+      push(availableByDataId(byKey, crit.to), `한 판에서 급소 ${crit.crits}번 맞히기`);
+    } else {
+      const options = expProfileOf(entry).evo ?? [];
+      for (const option of options) {
+        const [to, level, gender, physical] = option;
+        const parts = [`Lv.${level}`];
+        if (gender === 1) parts.push('암컷만');
+        if (gender === 2) parts.push('수컷만');
+        if (physical === 1) parts.push('공격 > 방어');
+        if (physical === -1) parts.push('공격 < 방어');
+        if (physical === 0) parts.push('공격 = 방어');
+        // 같은 조건으로 둘 이상이면(개무소 → 실쿤/카스쿤) 개체마다 하나로 정해진다
+        const twins = options.filter((other) => other[1] === level && other[2] === gender && other[3] === physical);
+        if (twins.length > 1) parts.push('개체마다 둘 중 하나');
+        push(byKey.get(to), parts.join(' · '));
+      }
+    }
+  }
+  if (from === 'nincada') {
+    push(availableByDataId(byKey, 'shedinja'), '아이스크로 진화할 때 목장에 빈칸이 있으면 함께 생김');
+  }
+  return paths;
+}

@@ -274,6 +274,8 @@ export interface DevHomeOptions {
   onMenuSelect?: (menuId: string, label: string) => void;
   /** player: 설정 톱니바퀴 아래 가방 아이콘을 눌렀을 때 */
   onOpenBag?: () => void;
+  /** player: 가방 밑 도감 아이콘 (2026-10-29) */
+  onOpenDex?: () => void;
   /** player: HUD 왼쪽 일정 아이콘을 눌렀을 때 */
   onOpenSchedule?: () => void;
   /** player: HUD 왼쪽 순위표 아이콘 (2026-10-27, 운영 탭에서 옮김) */
@@ -449,6 +451,7 @@ export class DevHomeScreen {
   private paused = false;
   private readonly onMenuSelect?: (menuId: string, label: string) => void;
   private readonly onOpenBag?: () => void;
+  private readonly onOpenDex?: () => void;
   private readonly onOpenSchedule?: () => void;
   private readonly onOpenStandings?: () => void;
   private readonly onOpenNews?: () => void;
@@ -522,6 +525,7 @@ export class DevHomeScreen {
     this.pendingPartners = this.player ? this.visiblePartners(options.partners ?? []) : [];
     this.onMenuSelect = options.onMenuSelect;
     this.onOpenBag = options.onOpenBag;
+    this.onOpenDex = options.onOpenDex;
     this.onOpenSchedule = options.onOpenSchedule;
     this.onOpenStandings = options.onOpenStandings;
     this.onOpenNews = options.onOpenNews;
@@ -1136,6 +1140,29 @@ export class DevHomeScreen {
         this.onOpenBag?.();
       });
       this.root.append(bag);
+    }
+    // 도감 (2026-10-29 사용자): 가방 바로 밑, 같은 크기·같은 글자
+    if (this.onOpenDex) {
+      const dex = document.createElement('button');
+      dex.type = 'button';
+      dex.className = 'home-hud-bag home-hud-dex';
+      dex.dataset.homeHudDex = '';
+      dex.setAttribute('aria-label', '도감 열기');
+      const image = document.createElement('img');
+      image.src = `${ASSET_BASE}ui/home/dex.webp`;
+      image.alt = '';
+      image.draggable = false;
+      const label = document.createElement('span');
+      label.className = 'home-hud-shortcut-label';
+      label.textContent = '도감';
+      dex.append(image, label);
+      dex.addEventListener('pointerdown', (event) => event.stopPropagation());
+      dex.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        this.onOpenDex?.();
+      });
+      this.root.append(dex);
     }
     // HUD 왼쪽 바로가기 (2026-10-27): HUD 쪽부터 일정 · 순위표 · 뉴스. 글자는 그림 바로 밑에 두꺼운 도트 글씨(테두리)로.
     // 일정의 data-home-hud-calendar 는 스토리 가이드가 가리키므로 그대로 둔다.

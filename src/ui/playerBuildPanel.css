@@ -161,6 +161,10 @@
 }
 /* 망치 밑 '건축모드' 글자만큼 가방을 내린다 (2026-10-29) */
 .dev-home-screen.has-hammer .home-hud-bag { top: 140px; }
+/* 도감: 가방 밑 (2026-10-29). 가방(48px + 글자)과 같은 간격 */
+.dev-home-screen .home-hud-bag.home-hud-dex { top: 140px; }
+.dev-home-screen.has-hammer .home-hud-bag.home-hud-dex { top: 208px; }
+.dev-home-screen .home-hud-dex img { image-rendering: auto; } /* 도트가 아닌 그림이라 부드럽게 */
 .home-hammer img {
   display: block;
   width: 100%;

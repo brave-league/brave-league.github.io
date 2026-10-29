@@ -185,6 +185,7 @@ import { runDayTransition } from './ui/dayTransition';
 import { NewsPopup } from './ui/newsPopup';
 import type { AwardTrainer } from './ui/leagueAwardScreen';
 import { isElectronApp, LoginScreen, shouldShowLogin } from './ui/loginScreen';
+import { caughtSpecies } from './app/dex';
 import { claimPlay, setKickedHandler, stopSaving } from './app/playSession';
 import { showDisconnected } from './ui/disconnectScreen';
 import {
@@ -636,6 +637,8 @@ async function main(): Promise<void> {
         onTransferToGoogle: !profile && auth.configured && !isElectronApp() ? () => startGuestTransfer(store) : undefined,
         // 홈 바로가기: 가방(설정 톱니바퀴 아래) · 일정(HUD 왼쪽)
         onOpenBag: () => void openBag(),
+        // 도감 (2026-10-29, 가방 밑)
+        onOpenDex: () => void openDex(),
         onOpenSchedule: () => void openSchedule(),
         // HUD 왼쪽 순위표·뉴스 아이콘 (2026-10-27, 운영 탭에서 옮김)
         onOpenStandings: () => void openStandings(),
@@ -4285,6 +4288,35 @@ async function main(): Promise<void> {
     });
     boxScreen = screen;
     await screen.show();
+  }
+
+  /** 도감 (2026-10-29): 모든 포켓몬을 도감 번호순으로, 잡아 본 것 표시·검색·타입·진화 조건. 보기만 하는 화면 */
+  let dexOpen = false;
+  async function openDex(): Promise<void> {
+    const home = farm;
+    const store = activeStore;
+    const current = activeCareer;
+    if (!current || !home || dexOpen) return;
+    dexOpen = true;
+    try {
+      const { DexScreen } = await import('./ui/dexScreen');
+      // 저장된 기록(놓아주거나 진화해 지금은 없는 포켓몬 포함) + 지금 가진 것
+      const saved = await store?.load(0).catch(() => null);
+      const caught = new Set([...(saved?.dex ?? []), ...caughtSpecies(current)]);
+      home.setPaused(true);
+      const screen = new DexScreen({
+        byKey: rosterByKey,
+        caught,
+        onClose: () => {
+          dexOpen = false;
+          home.setPaused(false);
+        },
+      });
+      screen.show();
+    } catch (error) {
+      dexOpen = false;
+      console.error('도감을 열지 못했습니다', error);
+    }
   }
 
   /** 포켓몬 목록: 목장 포켓몬 능력치·즐겨찾기·도구 전달. */

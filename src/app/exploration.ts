@@ -172,6 +172,7 @@ function pickGrade(rates: { normal: number; rare: number; unique: number }, rng:
 
 /**
  * 날짜가 바뀐 뒤 호출. 진행 중인 탐험마다 귀환을 따진다 (동시에 여러 개, 2026-10-26). 돌아온 것이 없으면 null.
+ * 빠른 발걸음(즉시 귀환): 아직 돌아올 날이 아닌 탐험마다 굴려 한 마리라도 당첨되면, 탐험 중인 포켓몬이 전부 함께 돌아온다 (2026-10-29 사용자).
  */
 export function resolveExplorations(
   career: CareerSaveV1,
@@ -182,8 +183,19 @@ export function resolveExplorations(
 ): { career: CareerSaveV1; results: ExplorationReturn[] } | null {
   let next = career;
   const results: ExplorationReturn[] = [];
+  const { season, day } = career.player;
+  const notDue = explorationsOf(career).filter((state) => season === state.season && day < state.returnDay);
+  let allBack = false;
+  if (earlyChance > 0) {
+    for (const _ of notDue) {
+      if (rng() < earlyChance) {
+        allBack = true;
+        break;
+      }
+    }
+  }
   for (const state of explorationsOf(career)) {
-    const returned = resolveExploration(next, grades, byKey, rng, earlyChance, state);
+    const returned = resolveExploration(next, grades, byKey, rng, 0, state, allBack);
     if (!returned) continue;
     next = returned.career;
     results.push(returned.result);
@@ -204,6 +216,8 @@ export function resolveExploration(
   earlyChance = 0,
   /** 귀환을 따질 탐험 (없으면 첫 탐험) */
   target: ExplorationState | undefined = explorationsOf(career)[0],
+  /** 다른 탐험의 즉시 귀환이 당첨돼 함께 돌아온다 (판정 없이 즉시 귀환, 2026-10-29) */
+  forceEarly = false,
 ): { career: CareerSaveV1; result: ExplorationReturn } | null {
   const state = target;
   if (!state) return null;
@@ -211,7 +225,7 @@ export function resolveExploration(
   if (!sameSeason && career.player.season < state.season) return null;
   let early = false;
   if (sameSeason && career.player.day < state.returnDay) {
-    if (earlyChance <= 0 || rng() >= earlyChance) return null;
+    if (!forceEarly && (earlyChance <= 0 || rng() >= earlyChance)) return null;
     early = true;
   }
   const grade = pickGrade(explorationRates(career, state.kind), rng);

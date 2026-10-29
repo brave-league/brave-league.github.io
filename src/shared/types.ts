@@ -395,6 +395,8 @@ export interface CareerSaveV1 {
   party: string[];
   /** 박스별 OwnedPokemon.id */
   boxes: string[][];
+  /** 도감: 한 번이라도 가져 본 포켓몬의 종 key (저장할 때 지금 가진 것을 더한다, src/app/dex.ts, 2026-10-29) */
+  dex?: string[];
   /** 가방: 아이템 id -> 개수 (2026-10-24) */
   inventory?: Record<string, number>;
   /** 가방 최신순 (최근에 얻은 id가 앞) */

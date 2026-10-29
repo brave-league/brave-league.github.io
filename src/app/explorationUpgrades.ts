@@ -37,7 +37,7 @@ export const EXPLORATION_UPGRADE_CATEGORIES: ExplorationUpgradeCategory[] = [
   {
     id: 'quick',
     ko: '빠른 발걸음',
-    desc: '포켓몬이 즉시 귀환할 확률을 늘립니다.',
+    desc: '포켓몬이 즉시 귀환할 확률을 늘립니다. 한 마리라도 즉시 귀환하면 탐험 중인 포켓몬이 모두 함께 돌아옵니다.',
     levels: [
       { level: 0, effect: '기본값', price: 0 },
       { level: 1, effect: '즉시 귀환 확률 +10%', price: 5000 },

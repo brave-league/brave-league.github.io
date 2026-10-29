@@ -2457,6 +2457,7 @@ copy(
 // 홈 HUD 순위표·뉴스 아이콘 (일정 옆, 2026-10-27)
 copy(path.join(SRC, 'ui', '순위표.webp'), path.join(OUT, 'ui', 'home', 'standings.webp'));
 copy(path.join(SRC, 'ui', '뉴스.webp'), path.join(OUT, 'ui', 'home', 'news.webp'));
+// 도감 아이콘(ui/home/dex.webp)은 scripts/dex-icon.cjs 가 192px 로 줄여 만든다 (원본 520KB, 2026-10-29)
 // 스타팅 종류 카드 (브레이브 / 오리지널 / 운명, 2026-10-26). 자료의 오리지널 그림은 이름이 original.webp.webp 다.
 for (const [from, to] of [
   ['bravecard.webp', 'bravecard.webp'],

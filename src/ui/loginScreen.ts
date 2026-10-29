@@ -11,6 +11,7 @@ import { canFullscreen, isStandalone, toggleFullscreen } from './fullscreen';
 import { sound } from '../app/sound';
 import { SettingsPopup } from './settingsPopup';
 import { startPresence, watchOnlineCount } from '../app/presence';
+import { SHOW_ONLINE_EVENT, showOnlineCount } from '../app/displayPrefs';
 import { DEFAULT_SLOT, LocalCareerStore, SaveFormatError, downloadSaveFile, guestDbName, readSaveFile } from '../app/save';
 import { rankLabel } from '../app/ranks';
 import { confirmSky } from './skyDialog';
@@ -151,8 +152,15 @@ export class LoginScreen {
     online.append(dot, onlineText);
     topbar.append(online);
     startPresence();
+    // 설정 > 접속자 수 표시를 끄면 숨긴다 (2026-10-29, 접속 채널에는 그대로 들어가 남의 숫자에는 센다)
+    let lastCount: number | null = null;
+    const applyOnline = (): void => {
+      online.hidden = lastCount === null || !showOnlineCount();
+    };
+    window.addEventListener(SHOW_ONLINE_EVENT, applyOnline);
     this.stopOnline = watchOnlineCount((count) => {
-      online.hidden = count === null;
+      lastCount = count;
+      applyOnline();
       if (count !== null) {
         onlineText.textContent = `${count.toLocaleString('ko-KR')}명 접속 중`;
         online.title = `지금 게임을 열어 둔 사람 ${count.toLocaleString('ko-KR')}명`;

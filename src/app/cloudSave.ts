@@ -17,6 +17,7 @@ import {
 } from './save';
 import { supabase } from './supabase';
 import { isSavingStopped, stillOwner, stopSaving } from './playSession';
+import { withDex } from './dex';
 
 /**
  * 세이브 초기화 직후 표시. 클라우드의 옛 세이브를 sync 가 되살리지 않게 한다 (2026-10-26 버그 수정).
@@ -317,7 +318,8 @@ export class SyncedCareerStore implements CareerStore {
   }
 
   async save(career: CareerSaveV1, slot = DEFAULT_SLOT): Promise<void> {
-    const stamped = touchCareer(career);
+    // 도감 기록을 더한 세이브를 로컬·서버에 같이 올린다 (2026-10-29)
+    const stamped = touchCareer(withDex(career));
     // 끊긴 화면(다른 기기·창이 들어옴, 그 사이 다른 곳이 저장함)에서는 계정 캐시·서버에 쓰지 않고 백업 칸에만 둔다
     if (isSavingStopped() || !stillOwner()) {
       await this.local.save(stamped, LOCAL_BACKUP_SLOT).catch(() => undefined);

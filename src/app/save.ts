@@ -3,6 +3,7 @@
 // 계정 저장(서버)은 같은 CareerStore 인터페이스를 구현해 갈아 끼운다.
 
 import type { CareerSaveV1, SaveFile, SaveSummary } from '../shared/types';
+import { withDex } from './dex';
 
 export const DEFAULT_SLOT = 0;
 /** 세이브 하나의 JSON 상한. 서버 저장에서도 같은 값을 쓴다. */
@@ -153,7 +154,9 @@ export class LocalCareerStore implements CareerStore {
     return row.career;
   }
 
-  async save(career: CareerSaveV1, slot = DEFAULT_SLOT): Promise<void> {
+  async save(input: CareerSaveV1, slot = DEFAULT_SLOT): Promise<void> {
+    // 도감 기록: 저장할 때마다 지금 가진 포켓몬을 더한다 (2026-10-29)
+    const career = withDex(input);
     validateCareer(career);
     const db = await openDb(this.dbName);
     const tx = db.transaction(STORE, 'readwrite');
