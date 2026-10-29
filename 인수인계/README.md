@@ -26,7 +26,8 @@
   - 막기: 탐험중·입원중 · 첫 파트너를 상대로 · **리그 로스터·벤치 등록**(`leagueEntry.registeredIds` — 프리시즌에 미리 등록한 것 포함, 합체하는 쪽·상대 모두, 분리도) · 이미 합체한 것.
 - 가방 `src/ui/consumablePanel.ts`: 도구 [사용] → 버드렉스·큐레무(함께할 수 있는 수 표시) → 함께할 포켓몬(목장·박스, 막힌 까닭 표시) → (전용기 칸 없으면) 잊을 기술 → 결과 문구. 합체한 포켓몬을 고르면 [분리하기]. 상점 진화 탭에서 판다(5000G, 레어). `consumables.useConsumable` 이 합체 도구는 moveId 에 상대 id(분리는 `FUSION_SPLIT`), 막히면 까닭을 Error 로.
 - 그림: 사용자 그림 `자료/sprite/백마버드렉스|흑마버드렉스/Walk-Anim.png`(40×72 칸) → `scripts/rider-sprites.cjs` 가 방향 줄을 게임 순서로(사용자 그림은 좌우 반대) + 백마 1.31배 → `자료/sprite/0898/0001|0002/Walk-Anim.png` → copy-assets '걸음 그림 한 장' 방식. 목록에 4줄 추가(`자료/포켓몬 목록.txt`), `FORM_SUFFIXES` 에 -ice/-shadow/-black/-white. 큐레무 폼은 PMD 그림 그대로. 아이콘 `form-item-icons.cjs`.
-  - 남은 것: 백마·흑마 이로치 그림 없음(이로치여도 보통 색) · 흑마 초상화 없음(기본 버드렉스 얼굴) · 박스 아이콘 없음(초상화로 대신). copy-assets 뒤 items.json·durations.json·linkingcord.png 는 백업으로 되돌림(늘 하던 대로). copy-assets 가 같이 복사한 `public/assets/ui/furniture/items/133_small_dolls_mew.webp`(사용자 가구 원본에 새로 생긴 것)는 커밋하지 않음.
+  - 남은 것: 백마·흑마 이로치 그림 없음(이로치여도 보통 색) · 흑마 초상화 없음(기본 버드렉스 얼굴).
+  - 박스 아이콘 (같은 날): 사용자가 준 아이콘 2장이 `자료/ui/pokemon box ui/regular/calyrex-ice-rider·calyrex-shadow-rider.png` 와 픽셀까지 같아서(2배·여백만 다름) copy-assets `BOX_ICON_ALIAS` 로 이름만 이었다 → 이로치 아이콘까지 붙음. 박스 아이콘 1104/1104. copy-assets 뒤 items.json·durations.json·linkingcord.png 는 백업으로 되돌림(늘 하던 대로). copy-assets 가 같이 복사한 `public/assets/ui/furniture/items/133_small_dolls_mew.webp`(사용자 가구 원본에 새로 생긴 것)는 커밋하지 않음.
 
 ## 최근 작업 (2026-10-29): 스폰서 창 빈 화면 = 광고 차단기 (클래스 이름 바꿈)
 

@@ -1915,6 +1915,9 @@ fs.writeFileSync(path.join(OUT, 'roster.json'), JSON.stringify(roster));
     espurr: { m: 'espurr-m', f: 'espurr-f' },
     meowstic: { m: 'meowstic-m', f: 'meowstic-f' },
     urshifu: { m: 'urshifu-single-strike' },
+    // 합체한 버드렉스 (2026-10-29): 목록 이름은 Calyrex-ice/-shadow, 아이콘 파일은 calyrex-ice-rider/-shadow-rider (사용자가 준 아이콘과 같은 그림)
+    'calyrex-ice': { m: 'calyrex-ice-rider' },
+    'calyrex-shadow': { m: 'calyrex-shadow-rider' },
   };
   const boxSlug = (name) =>
     String(name ?? '')
