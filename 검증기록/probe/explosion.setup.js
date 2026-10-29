@@ -1,4 +1,6 @@
 // 자폭기(자폭·대폭발·미스트버스트·깜짝헤드)가 자신의 기절 때문에 기술을 못 내지 않는지 확인한다.
+// 2026-10-29: 파동형 자폭기는 터지는 순간 폭발 범위 안이면 바로 맞히고 그다음 기절한다 (퍼지는 사이 상대 공격에
+// 먼저 쓰러져 파동이 지워지던 문제). 범위 밖·무적이면 예전처럼 파동이 퍼지며 닿을 때 맞는다.
 // 실행:
 //   npx electron scripts/shot-main.cjs 검증기록/probe/explosion.png 1280 760 검증기록/probe/explosion.setup.js 500
 (async () => {
@@ -60,8 +62,8 @@
 
   const selfdestruct = waveCase('selfdestruct');
   record(
-    'selfdestruct.cast-alive',
-    selfdestruct.afterCast.userAlive && selfdestruct.afterCast.waves === 1,
+    'selfdestruct.cast-hits-then-faints',
+    !selfdestruct.afterCast.userAlive && selfdestruct.afterCast.targetHp < selfdestruct.targetBefore,
     selfdestruct.afterCast,
   );
   record(
@@ -91,6 +93,26 @@
     !missed.afterWave.userAlive && missed.afterWave.targetHp === missed.targetBefore,
     { ...missed.afterWave, dealt: missed.targetBefore - missed.afterWave.targetHp },
   );
+
+  // 터지는 순간 상대가 무적(회피 중)이면 바로 맞지 않고, 파동이 퍼지는 동안 무적이 풀리면 그때 맞고 기절한다.
+  {
+    const { user, target } = setup({ gap: 120 });
+    const targetBefore = target.hp;
+    target.invuln = 3;
+    game.resolveStrike(user, moves.explosion, 0, true);
+    const afterCast = { userAlive: user.alive, targetHp: target.hp, waves: game.waves.length };
+    for (let i = 0; i < 400 && game.waves.length > 0; i++) {
+      if (target.invuln > 0) target.invuln--;
+      game.stepWaves();
+    }
+    const afterWave = { userAlive: user.alive, targetHp: target.hp };
+    game.checkFaints();
+    record(
+      'explosion.invuln-waits-then-hits',
+      afterCast.userAlive && afterCast.targetHp === targetBefore && afterCast.waves === 1 && !afterWave.userAlive && afterWave.targetHp < targetBefore,
+      { afterCast, afterWave },
+    );
+  }
 
   // 투사체형(깜짝헤드): 명중할 때까지 살아 있다가, 명중 뒤 최대 HP 의 1/2 을 잃는다.
   {

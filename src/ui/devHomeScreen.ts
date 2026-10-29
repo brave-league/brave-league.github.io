@@ -1123,7 +1123,11 @@ export class DevHomeScreen {
       image.src = `${ASSET_BASE}ui/home/backpack2.webp`;
       image.alt = '';
       image.draggable = false;
-      bag.append(image);
+      // 그림 밑 글자: HUD 바로가기(일정·순위표·뉴스·스폰서)와 같은 도트 글씨 (2026-10-29 사용자)
+      const label = document.createElement('span');
+      label.className = 'home-hud-shortcut-label';
+      label.textContent = '가방';
+      bag.append(image, label);
       // 지도 드래그·포켓몬 클릭으로 번지지 않게 막는다.
       bag.addEventListener('pointerdown', (event) => event.stopPropagation());
       bag.addEventListener('click', (event) => {
@@ -2803,7 +2807,11 @@ export class DevHomeScreen {
     image.src = `${ASSET_BASE}ui/home/hammer.webp`;
     image.alt = '';
     image.draggable = false;
-    hammer.append(image);
+    // 그림 밑 글자: HUD 바로가기와 같은 도트 글씨 (2026-10-29 사용자)
+    const label = document.createElement('span');
+    label.className = 'home-hud-shortcut-label';
+    label.textContent = '건축모드';
+    hammer.append(image, label);
     // 지도 드래그·포켓몬 클릭으로 번지지 않게 막는다.
     hammer.addEventListener('pointerdown', (event) => event.stopPropagation());
     hammer.addEventListener('click', (event) => {

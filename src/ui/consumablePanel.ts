@@ -14,6 +14,7 @@ import { ranchCapacity } from '../app/safariCatch';
 import { IV_MAX, ivChoices, ivOf, STAT_KO } from '../app/lab';
 import { STAT_KEYS, type StatKey } from '../game/build';
 import { FRIENDSHIP_ITEM } from '../app/friendship';
+import { FATIGUE_MAX } from '../app/fatigue';
 import { inventoryOf } from '../app/inventory';
 import { DATA } from '../game/data';
 import type { CareerSaveV1, OwnedPokemon } from '../shared/types';
@@ -294,8 +295,14 @@ export class ConsumablePanel {
       nameLine.append(el('span', 'consumable-target-level', ` Lv.${mon.level}`));
       text.append(nameLine);
       if (this.options.itemId === 'milk') {
-        const fatigue = Math.max(0, Math.floor(mon.fatigue) || 0);
-        text.append(el('span', '', `피로도 ${fatigue}`));
+        const fatigue = Math.max(0, Math.min(FATIGUE_MAX, Math.floor(mon.fatigue) || 0));
+        text.append(el('span', '', `피로도 ${fatigue} / ${FATIGUE_MAX}`));
+        // 피로도 게이지 (2026-10-29 사용자, 포켓몬센터 회복 목록과 같은 색 단계)
+        const gauge = el('span', 'consumable-fatigue-gauge');
+        const fill = el('span', `consumable-fatigue-fill ${fatigue >= 80 ? 'is-danger' : fatigue >= 50 ? 'is-warn' : fatigue >= 20 ? 'is-mid' : 'is-ok'}`);
+        fill.style.width = `${(fatigue / FATIGUE_MAX) * 100}%`;
+        gauge.append(fill);
+        text.append(gauge);
         row.disabled = fatigue <= 0;
       } else if (this.options.itemId === 'pluffyfur') {
         const friendship = Math.max(0, Math.min(255, Math.floor(mon.friendship ?? 0)));

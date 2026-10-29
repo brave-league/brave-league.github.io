@@ -159,7 +159,8 @@
   background: none;
   cursor: pointer;
 }
-.dev-home-screen.has-hammer .home-hud-bag { top: 130px; }
+/* 망치 밑 '건축모드' 글자만큼 가방을 내린다 (2026-10-29) */
+.dev-home-screen.has-hammer .home-hud-bag { top: 140px; }
 .home-hammer img {
   display: block;
   width: 100%;
@@ -170,6 +171,23 @@
 .home-hammer:hover img { filter: brightness(1.08) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3)); }
 .home-hammer.is-active img { filter: drop-shadow(0 0 6px #ffd27a); }
 .home-hammer:focus-visible { outline: 2px solid #ffe680; outline-offset: 2px; border-radius: 8px; }
+/* 망치·가방 밑 글자 (2026-10-29 사용자): HUD 바로가기와 같은 .home-hud-shortcut-label. 그림은 48px 그대로, 글자는 그 밑에 */
+.dev-home-screen .home-hammer,
+.dev-home-screen .home-hud-bag {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: auto;
+}
+.dev-home-screen .home-hammer img,
+.dev-home-screen .home-hud-bag img {
+  flex: none;
+  height: 48px;
+}
+.dev-home-screen .home-hammer .home-hud-shortcut-label,
+.dev-home-screen .home-hud-bag .home-hud-shortcut-label {
+  margin-top: -2px;
+}
 
 /* 탭 · 바닥 · 가구 (2026-10-27, src/app/decor.ts) */
 .player-build-tabs { display: flex; gap: 6px; margin: 6px 0 4px; }

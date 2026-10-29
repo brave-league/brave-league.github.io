@@ -1,10 +1,10 @@
 {
   "checks": {
-    "selfdestruct.cast-alive": {
+    "selfdestruct.cast-hits-then-faints": {
       "pass": true,
       "detail": {
-        "userAlive": true,
-        "targetHp": 170,
+        "userAlive": false,
+        "targetHp": 122,
         "waves": 1
       }
     },
@@ -12,24 +12,24 @@
       "pass": true,
       "detail": {
         "userAlive": false,
-        "targetHp": 152,
-        "dealt": 18
+        "targetHp": 122,
+        "dealt": 48
       }
     },
     "explosion.hits-then-faints": {
       "pass": true,
       "detail": {
         "userAlive": false,
-        "targetHp": 145,
-        "dealt": 25
+        "targetHp": 107,
+        "dealt": 63
       }
     },
     "mistyexplosion.hits-then-faints": {
       "pass": true,
       "detail": {
         "userAlive": false,
-        "targetHp": 158,
-        "dealt": 12
+        "targetHp": 139,
+        "dealt": 31
       }
     },
     "selfdestruct.expires-faints": {
@@ -38,6 +38,20 @@
         "userAlive": false,
         "targetHp": 170,
         "dealt": 0
+      }
+    },
+    "explosion.invuln-waits-then-hits": {
+      "pass": true,
+      "detail": {
+        "afterCast": {
+          "userAlive": true,
+          "targetHp": 170,
+          "waves": 1
+        },
+        "afterWave": {
+          "userAlive": false,
+          "targetHp": 108
+        }
       }
     },
     "mindblown.cast-alive": {
@@ -53,17 +67,17 @@
       "detail": {
         "userAlive": true,
         "hp": 83,
-        "targetHp": 147,
+        "targetHp": 39,
         "hpBefore": 166,
-        "dealt": 23
+        "dealt": 131
       }
     },
     "mindblown.low-hp-still-hits": {
       "pass": true,
       "detail": {
         "userAlive": false,
-        "targetHp": 144,
-        "dealt": 26
+        "targetHp": 39,
+        "dealt": 131
       }
     },
     "control.no-self-damage": {
@@ -72,7 +86,7 @@
         "userAlive": true,
         "hp": 166,
         "hpBefore": 166,
-        "dealt": 10,
+        "dealt": 25,
         "target": "픽시"
       }
     },

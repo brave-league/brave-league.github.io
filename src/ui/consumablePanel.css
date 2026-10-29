@@ -76,6 +76,12 @@
 .consumable-target-text strong { color: #1b2447; font-size: 19px; }
 .consumable-target-text span { color: #7b6b52; font-family: var(--font-text); font-size: 13px; }
 .consumable-target-text strong .consumable-target-level { color: #3a4d7a; font-family: var(--font-ui); font-size: 15px; font-weight: 800; }
+/* 튼튼밀크 대상: 피로도 게이지 (2026-10-29, 포켓몬센터 .center-fatigue-gauge 와 같은 색) */
+.consumable-target-text .consumable-fatigue-gauge { display: block; width: min(220px, 100%); height: 7px; margin-top: 2px; overflow: hidden; border-radius: 999px; background: #e5e1d7; }
+.consumable-target-text .consumable-fatigue-fill { display: block; height: 100%; border-radius: inherit; background: #65b985; }
+.consumable-target-text .consumable-fatigue-fill.is-mid { background: #d6bd57; }
+.consumable-target-text .consumable-fatigue-fill.is-warn { background: #e6953e; }
+.consumable-target-text .consumable-fatigue-fill.is-danger { background: #d65345; }
 .consumable-move {
   display: flex;
   align-items: center;

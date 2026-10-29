@@ -2485,7 +2485,7 @@ export class Game implements Battle {
   ): void {
     // 근거리 기술의 '쓰는 순간' 이펙트는 동작을 시작할 때 이미 나왔다.
     if (index === 0 && !melee) this.spawn(moveLook(move, 'cast'), user);
-    this.waves.push({
+    const wave: Wave = {
       owner: user,
       move,
       look: moveLook(move, 'projectile'),
@@ -2501,7 +2501,29 @@ export class Game implements Battle {
       index,
       done: false,
       melee,
-    });
+    };
+    this.waves.push(wave);
+    // 자폭기(자폭·대폭발·미스트버스트): 터지는 순간 상대가 폭발 범위 안이면 바로 맞히고 그다음 기절한다 (2026-10-29 사용자).
+    // 파동이 상대까지 퍼지는 몇 틱 사이에 (HP 가 얼마 안 남아 자폭한) 자신이 상대 공격에 먼저 쓰러지면
+    // checkFaints 가 파동을 지워, 자폭하고도 상대 체력을 하나도 못 깎은 채 기절했다.
+    // 범위 밖이거나 무적 시간(회피 중)이면 예전처럼 파동이 퍼지며 닿을 때 맞는다.
+    if (move.selfDamage >= 1 && index === 0) this.detonate(wave);
+  }
+
+  /** 자폭기 파동을 터지는 순간 판정한다: 폭발 범위(파동 최대 반경) 안이고 무적이 아니면 바로 맞히고 대가(기절)를 낸다. */
+  private detonate(wave: Wave): void {
+    const target = this.foeOf(wave.owner);
+    if (wave.done || !target.alive || this.over) return;
+    const dist = Math.hypot(target.x - wave.x, target.y - wave.y);
+    if (dist > wave.maxRadius + STATS.projectileHitRadius) return;
+    if (this.invulnerable(target, wave.ignoreInvuln)) return;
+    wave.done = true;
+    if (wave.accurate) {
+      this.applyDamagingHit(wave.owner, target, wave.move, wave.x, wave.y, !wave.melee, wave.index);
+    } else {
+      this.missFx(target);
+    }
+    this.settleSelfDamage(wave);
   }
 
   /**
