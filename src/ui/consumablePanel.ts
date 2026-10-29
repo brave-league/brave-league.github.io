@@ -39,11 +39,17 @@ export interface ConsumablePanelOptions {
 
 type Step = 'target' | 'move' | 'replace' | 'stat' | 'form' | 'partner';
 
+/** 기술머신 분류에 보이는 18타입 순서 (types.json order) */
+const MOVE_TYPE_ORDER = ['Normal', 'Fire', 'Water', 'Grass', 'Electric', 'Ice', 'Fighting', 'Poison', 'Ground', 'Flying', 'Psychic', 'Bug', 'Rock', 'Ghost', 'Dragon', 'Dark', 'Steel', 'Fairy'];
+
 export class ConsumablePanel {
   readonly root: HTMLElement;
   private target: OwnedPokemon | null = null;
   private step: Step = 'target';
   private pendingMove: string | null = null;
+  /** 기술머신 목록의 타입 분류 (null = 전체) · 타입 고르는 칸이 열렸는지 (2026-10-29) */
+  private moveType: string | null = null;
+  private typePickerOpen = false;
   private busy = false;
   private notice = '';
   private noticeOk = false;
@@ -150,6 +156,8 @@ export class ConsumablePanel {
         } else {
           this.step = 'target';
           this.target = null;
+          this.moveType = null;
+          this.typePickerOpen = false;
         }
         this.notice = '';
         this.render();
@@ -497,11 +505,53 @@ export class ConsumablePanel {
     const list = el('div', 'consumable-moves');
     const entry = this.targetEntry();
     if (!this.target || !entry) return list;
-    const moves = tmMovesFor(entry, this.target);
-    if (moves.length === 0) {
+    const all = tmMovesFor(entry, this.target);
+    if (all.length === 0) {
       list.append(el('p', 'consumable-empty', '가르칠 수 있는 기술이 없습니다.'));
       return list;
     }
+    // 목록 위 [분류] (2026-10-29 사용자): 누르면 18타입 중 하나를 골라 그 타입 기술만. [전체]로 되돌린다.
+    // 이 포켓몬이 배울 수 있는 기술이 없는 타입은 흐리게(못 고름), 칸마다 배울 수 있는 수.
+    const countOf = (type: string): number => all.filter((id) => DATA.moves[id]?.type === type).length;
+    const bar = el('div', 'consumable-filter');
+    const current = this.moveType ? DATA.types[this.moveType]?.ko ?? this.moveType : '전체';
+    const toggle = el('button', `consumable-filter-button${this.typePickerOpen ? ' is-open' : ''}`, `분류 · ${current} ${this.typePickerOpen ? '▲' : '▼'}`);
+    toggle.type = 'button';
+    toggle.dataset.action = 'move-type';
+    toggle.addEventListener('click', () => {
+      this.typePickerOpen = !this.typePickerOpen;
+      this.render();
+    });
+    bar.append(toggle);
+    list.append(bar);
+    if (this.typePickerOpen) {
+      const grid = el('div', 'consumable-type-grid');
+      const choose = (type: string | null): void => {
+        this.moveType = type;
+        this.typePickerOpen = false;
+        this.render();
+      };
+      const allButton = el('button', `consumable-type-chip is-all${this.moveType === null ? ' is-on' : ''}`, `전체 ${all.length}`);
+      allButton.type = 'button';
+      allButton.dataset.type = '';
+      allButton.addEventListener('click', () => choose(null));
+      grid.append(allButton);
+      for (const type of MOVE_TYPE_ORDER) {
+        const info = DATA.types[type];
+        const n = countOf(type);
+        const chip = el('button', `consumable-type-chip${this.moveType === type ? ' is-on' : ''}`);
+        chip.type = 'button';
+        chip.dataset.type = type;
+        chip.disabled = n === 0;
+        chip.style.setProperty('--type-color', info?.color ?? '#888');
+        chip.append(el('span', '', info?.ko ?? type), el('span', 'consumable-type-count', String(n)));
+        chip.addEventListener('click', () => choose(type));
+        grid.append(chip);
+      }
+      list.append(grid);
+    }
+    const moves = this.moveType ? all.filter((id) => DATA.moves[id]?.type === this.moveType) : all;
+    if (moves.length === 0) list.append(el('p', 'consumable-empty', '이 타입으로 가르칠 수 있는 기술이 없습니다.'));
     for (const id of moves) {
       const move = DATA.moves[id];
       if (!move) continue;

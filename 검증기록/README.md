@@ -48,6 +48,10 @@
   - 다시 돌린 검사: `league-match` 20·`hud-shortcuts` 14·`league-heal` 7 통과.
   - 캡처 `sponsor-contract.png`.
 
+## 2026-10-29 기술머신 타입 분류
+
+- `probe/tm-type-filter.setup.js` (PBL_SHOW_LOGIN=1) 6/6 — Lv.50 리자몽 기술머신 목록 71개(13타입) · [분류 · 전체] · 칸 19개(물·얼음·독·벌레·페어리 0개라 흐림) · 불꽃 → 14개 모두 불꽃 · 버튼 '분류 · 불꽃' · 칸 닫힘 · [전체] → 71개. 캡처 `tm-type-filter.png`(칸 열림). `typecheck` 통과.
+
 ## 2026-10-29 튜토리얼 투기장 새로고침 막힘
 
 - `probe/tutorial-arena-resume.setup.js` (PBL_SHOW_LOGIN=1) — 제보 상태(튜토리얼2 체크포인트 '카지노' + 오늘 카지노 이미 씀)로 이어하기 → 카지노 안내 도달 · '카지노' 칸 안 잠김 · 지하 투기장 열림 · 예측·배틀 시작 · 끝나고 진행 표시가 `@auto:t2-110`(+@arena-done) · 센터 안내 대사까지 이어짐 — 6/6.

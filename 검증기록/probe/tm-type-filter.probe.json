@@ -1,0 +1,25 @@
+{
+  "checks": {
+    "filterButton": true,
+    "chips19": true,
+    "onlyFire": true,
+    "label": true,
+    "pickerClosed": true,
+    "backToAll": true
+  },
+  "info": {
+    "errors": [],
+    "allCount": 71,
+    "allTypes": 13,
+    "chips": 19,
+    "disabled": [
+      "Water",
+      "Ice",
+      "Poison",
+      "Bug",
+      "Fairy"
+    ],
+    "fireCount": 14
+  },
+  "failed": []
+}
