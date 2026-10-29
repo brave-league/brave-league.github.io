@@ -12,6 +12,9 @@ import { GRID, gridCellAt, gridCellRect, monZIndex, type Rect } from './homeFaci
 const fitsCells = (def: FurnitureDef): boolean => def.category === '트로피';
 
 function sizeImage(img: HTMLImageElement, def: FurnitureDef): void {
+  // 미리보기 그림(img 하나)을 여러 가구에 돌려 쓴다. 앞 가구가 걸어 둔 크기 맞춤(onload)이 남아 있으면
+  // 트로피 그림이 불러진 뒤 원본 px × 6 으로 커져 화면을 덮었다 (2026-10-29 제보) — 매번 지운다.
+  img.onload = null;
   if (fitsCells(def)) {
     img.style.width = `${def.w * GRID}px`;
     img.style.height = `${def.h * GRID}px`;

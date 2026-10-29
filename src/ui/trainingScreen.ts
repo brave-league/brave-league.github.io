@@ -315,6 +315,7 @@ export class TrainingScreen {
           showTypes: true,
           badges: (_mon, entry) => this.weatherBadges(entry),
           disabledReason: (mon) => (canParticipate(mon) ? null : (participationBlockReason(mon) ?? '행동불가')),
+          showFatigue: true,
           selectedIds: this.selectedIds,
           maxSelected: this.capacity,
           onPick: (id) => this.togglePick(id),

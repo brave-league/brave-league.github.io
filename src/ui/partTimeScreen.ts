@@ -229,6 +229,7 @@ export class PartTimeScreen {
             this.render();
           },
           disabledReason: (mon) => (canParticipate(mon) ? null : (participationBlockReason(mon) ?? '행동불가')),
+          showFatigue: true,
           detail: (_mon, entry) => entry.types.map(typeKo).join(' · '),
           badge: (_mon, entry) => (isPreferred(entry, job) ? '우대' : null),
         }),

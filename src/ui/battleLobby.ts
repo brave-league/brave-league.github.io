@@ -10,6 +10,7 @@ import { FREE_BATTLE_GROUPS, FREE_BATTLE_TIERS, type FreeBattleTier, type FreeBa
 import type { Tactics } from '../game/tactics';
 import type { OwnedPokemon } from '../shared/types';
 import { el } from './dom';
+import { fatigueGauge } from './fatigueGauge';
 import { hoverPopup } from './touchInput';
 import { skyButton, useSkyArt } from './skyDialog';
 import { tacticsButtonFor } from './tacticsDialog';
@@ -232,6 +233,8 @@ export class BattleLobby {
       info.append(el('strong', 'sky-mon-name', mon.nickname || entry.ko));
       info.append(el('span', 'sky-mon-level', `Lv.${mon.level}`));
       info.append(el('span', 'sky-mon-hp', `HP ${Math.max(0, Math.min(maxHp, mon.hp))} / ${maxHp}`));
+      // 배틀은 피로도를 쓴다 — 카드 밑에 피로도 게이지 (2026-10-29)
+      info.append(fatigueGauge(mon));
       if (blocked) info.append(el('span', 'sky-mon-block', blocked));
       // [작전]은 카드 안 오른쪽 끝에 둔다 — 글자 영역은 info 가 줄어들며 말줄임된다.
       card.append(face, info, tacticsButtonFor(mon, entry.ko, this.options.onChangeTactics));

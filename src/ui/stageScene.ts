@@ -10,6 +10,7 @@ import { loadSpriteSet, type Anim, type AnimName, type SpriteSet } from '../asse
 import type { OwnedPokemon } from '../shared/types';
 import { BattleFX } from './battleFx';
 import { el } from './dom';
+import { fatigueGauge } from './fatigueGauge';
 import './stageScene.css';
 
 /** 배경 그림 원본 크기와 판 안에서의 배율 (픽셀 그대로 키운다) */
@@ -43,6 +44,8 @@ export interface PickMonOptions {
   detail?: (mon: OwnedPokemon, entry: RosterEntry) => string;
   /** 카드 왼쪽 위 표시 (예: '우대'), 없으면 null */
   badge?: (mon: OwnedPokemon, entry: RosterEntry) => string | null;
+  /** 카드 밑에 피로도 게이지 (피로도를 쓰는 아르바이트·훈련, 2026-10-29) */
+  showFatigue?: boolean;
 }
 
 /** 목장 포켓몬 카드 목록 (한 마리 고르기). 같은 카드를 두 번 누르면 고른 채로 둔다. */
@@ -101,6 +104,7 @@ export function pickMonList(options: PickMonOptions): HTMLElement {
     const detail = options.detail?.(mon, entry);
     if (detail) info.append(el('span', 'sky-mon-hp', detail));
     if (blocked) info.append(el('span', 'sky-mon-block', blocked));
+    if (options.showFatigue) info.append(fatigueGauge(mon));
     card.append(face, info);
     card.addEventListener('click', () => { if (!blocked) options.onPick(mon.id); });
     grid.append(card);

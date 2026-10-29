@@ -127,6 +127,9 @@ const ITEM_EVOLUTION_LEVEL: Record<string, number> = {
   'hisuistone:goomy': 40,
   'hisuistone:bergmite': 37,
   'hisuistone:dartrix': 34,
+  // 데스마스는 원래 Lv.34 에 데스니칸으로 진화 → 가라르의돌로 데스판도 Lv.34 부터 (2026-10-29)
+  'galarstone:yamask': 34,
+  'galarstone:yamaskgalar': 34,
 };
 const ITEM_EVOLUTION_PERIODS: Record<string, DayPeriod[]> = {
   'razorclaw:sneasel': ['밤'],

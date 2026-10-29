@@ -14,6 +14,7 @@ import {
 } from '../app/explorationUpgrades';
 import type { CareerSaveV1, ExplorationKind } from '../shared/types';
 import { el } from './dom';
+import { fatigueGauge } from './fatigueGauge';
 import { skyButton, useSkyArt } from './skyDialog';
 import { UpgradePanel } from './upgradePanel';
 import './choiceCards.css';
@@ -35,6 +36,8 @@ export class ExplorationHub {
   private upgradeCategory: ExplorationUpgradeId = 'device';
   private busy = false;
   private notice = '';
+  /** 포켓몬 선택에서 체크한 포켓몬 (고른 순서, 2026-10-29) */
+  private picked: string[] = [];
 
   constructor(private readonly options: ExplorationHubOptions) {
     this.career = options.career;
@@ -169,6 +172,7 @@ export class ExplorationHub {
     card.addEventListener('click', () => {
       this.kind = entry.id;
       this.phase = 'team';
+      this.picked = [];
       this.notice = '';
       this.render();
     });
@@ -215,30 +219,70 @@ export class ExplorationHub {
     return card;
   }
 
+  /** 지금 더 보낼 수 있는 마리 수 (동시에 보낼 수 있는 수 - 탐험 중) */
+  private remaining(): number {
+    return Math.max(0, explorationCapacity(this.career) - explorationsOf(this.career).length);
+  }
+
+  /**
+   * 포켓몬 선택 (2026-10-29 사용자): 누르면 체크만 하고 [보내기] 로 한꺼번에 보낸다.
+   * 지금 보낼 수 있는 마리 수까지만 체크된다. [보내기] 는 스토리 안내(.explore-team)가 누를 수 있게 이 상자 안에 둔다.
+   */
   private team(): HTMLElement {
     const wrap = el('div', 'explore-team');
     const party = this.career.owned.filter((mon) => this.career.party.includes(mon.id));
+    const max = this.remaining();
+    this.picked = this.picked.filter((id) => party.some((mon) => mon.id === id && canParticipate(mon))).slice(0, max);
+    const capacity = explorationCapacity(this.career);
+    const head = el(
+      'p',
+      'explore-pick-head',
+      max > 0
+        ? `보낼 포켓몬을 체크하세요 · ${this.picked.length} / ${max}마리${capacity > 1 ? ` (동시에 ${capacity}마리까지, 지금 ${capacity - max}마리 탐험 중)` : ''}`
+        : `지금은 더 보낼 수 없습니다 (동시에 ${capacity}마리까지 · 모두 탐험 중)`,
+    );
+    wrap.append(head);
     if (party.length === 0) wrap.append(el('p', 'explore-empty', '목장에 포켓몬이 없습니다.'));
     for (const mon of party) {
       const entry = this.options.byKey.get(mon.speciesKey);
       if (!entry) continue;
       const reason = participationBlockReason(mon);
-      const disabled = !canParticipate(mon) || Boolean(reason) || this.busy;
-      const row = el('button', `explore-member${disabled ? ' is-disabled' : ''}`);
+      const checked = this.picked.includes(mon.id);
+      // 체크한 것은 언제든 풀 수 있고, 새로 체크는 남은 마리 수까지만
+      const disabled = !canParticipate(mon) || Boolean(reason) || this.busy || (!checked && this.picked.length >= max);
+      const row = el('button', `explore-member${disabled ? ' is-disabled' : ''}${checked ? ' is-checked' : ''}`);
       row.type = 'button';
       row.dataset.mon = mon.id;
       row.disabled = disabled;
+      row.setAttribute('aria-pressed', String(checked));
       const img = document.createElement('img');
       img.src = portraitUrl(entry, mon.shiny, mon.gender === 'female');
       img.alt = '';
       img.draggable = false;
       const text = el('span', 'explore-member-text');
-      text.append(el('strong', '', mon.nickname || entry.ko), el('span', '', `Lv.${mon.level} · 피로도 ${mon.fatigue}`));
+      text.append(el('strong', '', mon.nickname || entry.ko), el('span', '', `Lv.${mon.level}`));
       if (reason) text.append(el('em', '', reason));
-      row.append(img, text);
-      row.addEventListener('click', () => void this.send(mon.id));
+      // 탐험은 피로도를 쓴다 — 피로도 게이지 (2026-10-29, 예전 '피로도 N' 글자 대신)
+      text.append(fatigueGauge(mon));
+      const box = el('span', 'explore-check', checked ? '✓' : '');
+      box.setAttribute('aria-hidden', 'true');
+      row.append(box, img, text);
+      row.addEventListener('click', () => {
+        if (this.busy) return;
+        const at = this.picked.indexOf(mon.id);
+        if (at >= 0) this.picked.splice(at, 1);
+        else if (this.picked.length < this.remaining()) this.picked.push(mon.id);
+        this.render();
+      });
       wrap.append(row);
     }
+    const foot = el('div', 'explore-pick-foot');
+    const send = skyButton(this.picked.length > 0 ? `보내기 (${this.picked.length}마리)` : '보내기', 'is-primary explore-send');
+    send.dataset.action = 'explore-send';
+    send.disabled = this.busy || this.picked.length === 0;
+    send.addEventListener('click', () => void this.send([...this.picked]));
+    foot.append(send);
+    wrap.append(foot);
     return wrap;
   }
 
@@ -264,15 +308,22 @@ export class ExplorationHub {
     }
   }
 
-  private async send(monId: string): Promise<void> {
-    if (this.busy) return;
+  /** 체크한 포켓몬을 차례로 보낸다. 중간에 실패하면 거기서 멈추고 보낸 만큼은 그대로 둔다 */
+  private async send(monIds: string[]): Promise<void> {
+    if (this.busy || monIds.length === 0) return;
     this.busy = true;
+    let sent = 0;
     try {
-      this.career = await this.options.onSend(this.kind, monId);
+      for (const monId of monIds) {
+        this.career = await this.options.onSend(this.kind, monId);
+        sent++;
+      }
+      this.picked = [];
       this.notice = '탐험을 보냈습니다.';
       this.close();
     } catch (error) {
-      this.notice = `탐험을 보내지 못했습니다: ${(error as Error).message}`;
+      this.picked = this.picked.filter((id) => !monIds.slice(0, sent).includes(id));
+      this.notice = `${sent > 0 ? `${sent}마리는 보냈지만, ` : ''}탐험을 보내지 못했습니다: ${(error as Error).message}`;
     } finally {
       this.busy = false;
       if (this.root.isConnected) this.render();

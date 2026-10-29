@@ -1,0 +1,30 @@
+/* 피로도 게이지 (2026-10-29, src/ui/fatigueGauge.ts). 카드 글자 칸 맨 밑에 한 줄 */
+.fatigue-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  margin-top: 2px;
+  font-family: var(--font-text);
+  font-size: 11px;
+  font-style: normal;
+  line-height: 1;
+}
+.fatigue-label { flex: none; color: #6b7f9e; }
+.fatigue-bar {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 24px;
+  max-width: 120px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #d8d2c4;
+  box-shadow: inset 0 0 0 1px rgba(90, 80, 60, 0.12);
+}
+.fatigue-fill { display: block; height: 100%; border-radius: inherit; background: #65b985; }
+.fatigue-fill.is-mid { background: #d6bd57; }
+.fatigue-fill.is-warn { background: #e6953e; }
+.fatigue-fill.is-danger { background: #d65345; }
+.fatigue-num { flex: none; min-width: 2ch; color: #5a6a8c; text-align: right; }

@@ -236,7 +236,7 @@ export class CenterScreen {
       el(
         'p',
         'center-service-hint',
-        kind === 'heal' ? '피로도가 0인 포켓몬은 회복할 필요가 없습니다.' : '부상이 있거나 입원 중인 포켓몬을 치료할 수 있습니다.',
+        kind === 'heal' ? '피로도가 0인 포켓몬은 회복할 필요가 없습니다.' : '부상당한 포켓몬만 보입니다. 입원하면 부상을 치료합니다.',
       ),
     );
     const list = el('div', 'center-list');
@@ -244,9 +244,13 @@ export class CenterScreen {
     for (const mon of party) {
       const entry = this.options.byKey.get(mon.speciesKey);
       if (!entry) continue;
+      // 입원 목록에는 부상당한 포켓몬만 (2026-10-29 사용자). 입원 중이어도 부상은 퇴원할 때 나으므로 그대로 보인다
+      if (kind === 'hospital' && injuriesOf(mon).length === 0) continue;
       list.append(this.row(kind, mon, entry));
     }
-    if (!list.childElementCount) list.append(el('p', 'center-service-empty', '목장에 포켓몬이 없습니다.'));
+    if (!list.childElementCount) {
+      list.append(el('p', 'center-service-empty', kind === 'hospital' && party.length > 0 ? '부상당한 포켓몬이 없습니다.' : '목장에 포켓몬이 없습니다.'));
+    }
     wrap.append(list);
     if (kind === 'heal') {
       const partyIds = new Set(party.map((mon) => mon.id));

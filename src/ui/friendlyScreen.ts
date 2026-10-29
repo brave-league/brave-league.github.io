@@ -23,6 +23,7 @@ import type { Tactics } from '../game/tactics';
 import type { CareerSaveV1, OwnedPokemon } from '../shared/types';
 import { createBraveMotion, type BraveMotion } from './braveMotion';
 import { el } from './dom';
+import { fatigueGauge } from './fatigueGauge';
 import { confirmSky } from './skyDialog';
 import { tacticsButtonFor } from './tacticsDialog';
 import './friendlyScreen.css';
@@ -361,6 +362,8 @@ export class FriendlyScreen {
     const gender = mon.gender === 'male' ? '♂' : mon.gender === 'female' ? '♀' : '';
     if (gender) sub.append(el('i', `friendly-gender${mon.gender === 'male' ? ' is-male' : ''}`, gender));
     main.append(sub);
+    // 경기는 피로도를 쓴다 — 피로도 게이지 (2026-10-29)
+    main.append(fatigueGauge(mon));
 
     const face = el('span', 'friendly-face');
     if (entry) face.append(this.portrait(entry, mon.shiny, mon.gender === 'female'));
@@ -652,6 +655,7 @@ export class FriendlyScreen {
     }
     sub.append(this.typeIcons(entry?.types ?? []));
     main.append(sub);
+    main.append(fatigueGauge(mon));
     // 입원·탐험중이면 스쿼드에 새로 넣을 수 없다 (이미 들어 있으면 빼는 것만, 2026-10-26)
     const blocked = canParticipate(mon) ? null : (participationBlockReason(mon) ?? '행동불가');
     if (blocked) {

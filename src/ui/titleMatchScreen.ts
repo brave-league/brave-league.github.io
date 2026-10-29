@@ -21,6 +21,7 @@ import type { Tactics } from '../game/tactics';
 import type { CareerSaveV1, OwnedPokemon } from '../shared/types';
 import { turnCostIcon } from './battleLobby';
 import { el } from './dom';
+import { fatigueGauge } from './fatigueGauge';
 import { tacticsButtonFor } from './tacticsDialog';
 import './titleMatchScreen.css';
 
@@ -267,6 +268,7 @@ export class TitleMatchScreen {
         el('strong', '', mon.nickname || entry.ko),
         el('span', '', level !== mon.level ? `Lv.${mon.level} → ${level}` : `Lv.${mon.level}`),
         el('span', reason ? 'title-mon-reason' : 'title-mon-hp', reason ?? `HP ${ownedStats(entry, { ...mon, level }).hp}`),
+        fatigueGauge(mon),
       );
       // [작전]은 카드 안 오른쪽 끝에 둔다 — 이름/HP 는 text 가 줄어들며 말줄임된다.
       card.append(face, text, tacticsButtonFor(mon, mon.nickname || entry.ko, this.options.onChangeTactics));
