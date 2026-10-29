@@ -1,0 +1,42 @@
+{
+  "checks": {
+    "reachedCasinoGuide": true,
+    "casinoNotLocked": true,
+    "arenaOpen": true,
+    "arenaStarted": true,
+    "autoSaved": true,
+    "continued": true
+  },
+  "info": {
+    "case": "stuck",
+    "lines": [
+      "굉장했어! 야생 포켓몬은 엄청나게 난폭하구나.",
+      "벌써 밤이 됐네.",
+      "하나, 너 돈 필요하지?",
+      "아르바이트를 해서 돈을 벌 수도 있지만, 그건 좀 시시하잖아?",
+      "우리 카지노 가자!",
+      "야호! 나 여기 너무 좋아!",
+      "두 포켓몬 중 이길 것 같은 포켓몬에 돈을 걸고, 이기면 돈을 받는거야. 간단하지?",
+      "특별히 오늘 판돈은 내가 내줄게. 너의 운을 시험해보라고, 하나.",
+      "돈은",
+      "카지",
+      "밤도",
+      "포켓",
+      "포켓몬들이 잔뜩 지쳐있을테니 회복을 시켜주자."
+    ],
+    "errors": [],
+    "casinoRow": {
+      "cls": "home-menu-row",
+      "disabled": "false"
+    },
+    "active": {
+      "id": "tutorial-village",
+      "checkpoint": "@auto:t2-110",
+      "vars": {
+        "@arena-done": "lose"
+      },
+      "doneSteps": []
+    }
+  },
+  "failed": []
+}

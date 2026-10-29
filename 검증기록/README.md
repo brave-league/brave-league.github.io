@@ -48,6 +48,12 @@
   - 다시 돌린 검사: `league-match` 20·`hud-shortcuts` 14·`league-heal` 7 통과.
   - 캡처 `sponsor-contract.png`.
 
+## 2026-10-29 튜토리얼 투기장 새로고침 막힘
+
+- `probe/tutorial-arena-resume.setup.js` (PBL_SHOW_LOGIN=1) — 제보 상태(튜토리얼2 체크포인트 '카지노' + 오늘 카지노 이미 씀)로 이어하기 → 카지노 안내 도달 · '카지노' 칸 안 잠김 · 지하 투기장 열림 · 예측·배틀 시작 · 끝나고 진행 표시가 `@auto:t2-110`(+@arena-done) · 센터 안내 대사까지 이어짐 — 6/6.
+  - `window.__resumeCase = 'auto';` 를 앞에 붙이면 자동 저장(@auto:t2-110, @arena-done=win)에서 이어하기 → 카지노 안내 없이 바로 '완전 대박이었다!·게다가 돈까지 땄잖아!' → 센터 대사 — 2/2 (`tutorial-arena-resume-auto.probe.json`).
+- 회귀: `exam-resume`(VS 6장) · `story-resume-veil`(VS) 그대로. `typecheck`·`build` 통과.
+
 ## 2026-10-29 이름 바꾸기 (별명)
 
 - `probe/nickname.setup.js` (PBL_SHOW_LOGIN=1) 12/12 — 규칙(8글자 자름 · 공백 정리 · 빈 값 · 종 이름과 같으면 별명 없음) · 박스 [이름바꾸기] → '번개찌릿찌릿대장님' + Enter → '번개찌릿찌릿대장' 저장·정보창 표시 · 포켓몬 목록 '찌릿이' 저장 → [원래 이름] 으로 지움 · 목장(`farm.renameMon`) '꼬북' 저장 · 진화(종만 바꿈)해도 별명 그대로. 캡처 `nickname-dialog.png`(새 이름 창). `typecheck`·`build` 통과.

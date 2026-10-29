@@ -158,6 +158,11 @@ const STATEFUL = new Set<StoryStep['kind']>([
  */
 const NEEDS_SIGHT = new Set<StoryStep['kind']>(['say', 'system', 'choice', 'itemChoice', 'battle', 'promotion', 'guide']);
 
+/** 자동 저장 체크포인트 이름 앞머리 (뒤는 끝난 waitFor 스텝 id) — 사용자가 짓는 체크포인트 이름과 겹치지 않게 */
+const AUTO_CHECKPOINT = '@auto:';
+/** 배틀 안에서 나는 사건 — 이것을 기다린 뒤에는 자동 저장하지 않는다 */
+const BATTLE_EVENTS = new Set(['battle-switch-ready', 'battle-switched', 'battle-done']);
+
 /** 어떤 선택자와도 맞지 않는 값: '모두 막기' */
 const NOTHING = '.__story-nothing__';
 const BLOCK_ALL: GuardPolicy = { allow: [NOTHING], deny: [] };
@@ -249,7 +254,9 @@ export class StoryRunner {
       // 미리보기를 중간부터: 그 앞의 배경·배경음·규칙을 먼저 깐다
       if (index > 0 && !this.options.checkpoint) await this.restoreBefore(index);
       if (this.options.checkpoint) {
-        const at = stepIndexOf(steps, 'checkpoint', this.options.checkpoint);
+        // 자동 저장 자리(행동이 끝난 waitFor 스텝 id)면 그 스텝 바로 다음부터 (아래 autoCheckpoint)
+        const auto = this.options.checkpoint.startsWith(AUTO_CHECKPOINT) ? this.options.checkpoint.slice(AUTO_CHECKPOINT.length) : '';
+        const at = auto ? steps.findIndex((row) => row.id === auto) : stepIndexOf(steps, 'checkpoint', this.options.checkpoint);
         if (at >= 0) {
           index = at + 1;
           await this.restoreAt(at);
@@ -647,9 +654,11 @@ export class StoryRunner {
       case 'guide':
         await this.guide(step);
         return null;
-      case 'waitFor':
-        await this.waitFor(step);
+      case 'waitFor': {
+        const fired = await this.waitFor(step);
+        await this.autoCheckpoint(step, fired);
         return null;
+      }
       case 'rule':
         this.rules = mergeRules(this.rules, step.rules);
         this.host.setRules(this.rules);
@@ -976,7 +985,25 @@ export class StoryRunner {
     }
   }
 
-  private async waitFor(step: Extract<StoryStep, { kind: 'waitFor' }>): Promise<void> {
+  /**
+   * 행동 직후 자동 저장 (2026-10-29 사용자: 튜토리얼·스토리에서 새로고침해도 진행이 막히지 않게).
+   * 사건을 기다리는 waitFor 스텝이 그 사건으로 끝나면(투기장 결과·프리배틀·탐험 보냄·회복 등 플레이어가 한 행동) 그 자리를 체크포인트처럼 저장한다.
+   * 새로고침하면 그 다음 스텝부터 이어 가서, 이미 한 행동(하루 1회 카지노·이미 보낸 탐험 등)을 다시 시키다 막히는 일이 없다.
+   * 사건이 함께 알린 값(@arena-done 등, 분기에 씀)도 vars 로 같이 저장된다.
+   * 배틀 안의 사건(교체 가능·교체함·배틀 끝)과 기다리지 않는 배틀이 진행 중일 때는 저장하지 않는다 — 이어 하면 배틀이 사라지므로.
+   */
+  private async autoCheckpoint(step: Extract<StoryStep, { kind: 'waitFor' }>, fired: boolean): Promise<void> {
+    if (this.host.preview || this.stopped || !fired || step.until.kind !== 'event') return;
+    if (BATTLE_EVENTS.has(step.until.event) || this.pendingBattle) return;
+    const career = this.host.career();
+    if (!career) return;
+    await this.host
+      .commit(checkpointStoryProgress(career, this.story.id, `${AUTO_CHECKPOINT}${step.id}`, this.vars))
+      .catch((error) => this.host.log(`자동 저장을 하지 못했습니다: ${String(error)}`));
+  }
+
+  /** @returns 기다리던 사건·조건이 실제로 일어났는지 (시간 초과·건너뜀이면 false) */
+  private async waitFor(step: Extract<StoryStep, { kind: 'waitFor' }>): Promise<boolean> {
     this.stage.hideDialog();
     this.freeze(Boolean(step.freeze));
     this.guard.setPolicy({ allow: step.allow ?? [], deny: step.deny ?? [] });
@@ -988,6 +1015,7 @@ export class StoryRunner {
       this.guard.hideHint();
       this.guard.setPolicy(BLOCK_ALL);
     }
+    return flag.fired && !this.stopped;
   }
 }
 

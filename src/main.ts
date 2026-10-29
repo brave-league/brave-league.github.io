@@ -3271,6 +3271,8 @@ async function main(): Promise<void> {
     setRules(rules) {
       storyRules = { ...rules, safariSpecies: [...rules.safariSpecies] };
       if (inSafari) safariScreen?.setSafariExitLocked(rules.safariExitLocked);
+      // 스토리가 판돈을 내 주는 동안은 카지노 하루 1회 잠금을 풀어 둔다 (아래 casinoOpenToday)
+      refreshMenuLocks();
     },
     setFrozen(frozen) {
       storyFrozen = frozen;
@@ -4455,8 +4457,17 @@ async function main(): Promise<void> {
     // 2026-10-26: 카지노는 하루 한 번 — 이용한 날은 칸 자체를 흑백으로 잠근다 (다음 날 풀린다)
     farm?.setItemDisabled(
       '카지노',
-      activeCareer && !canPlayCasinoToday(activeCareer.player) ? '카지노는 하루에 한 번만 이용할 수 있습니다. 내일 다시 오세요.' : '',
+      activeCareer && !casinoOpenToday(activeCareer) ? '카지노는 하루에 한 번만 이용할 수 있습니다. 내일 다시 오세요.' : '',
     );
+  }
+
+  /**
+   * 오늘 카지노를 쓸 수 있는지. 스토리가 판돈을 내 주는 동안(튜토리얼 오로라, 스토리 예외 규칙 arenaSponsor)은 하루 1회 잠금을 따지지 않는다
+   * (2026-10-29 제보: 튜토리얼 투기장에서 [예측 시작] 뒤 새로고침하면 '오늘 이용함'만 남은 채 '카지노' 체크포인트부터 다시 시작해
+   * 잠긴 카지노에 들어가라는 안내에서 영영 막혔다 — 튜토리얼 날은 날짜도 안 넘어간다).
+   */
+  function casinoOpenToday(career: CareerSaveV1): boolean {
+    return storyRules.arenaSponsor > 0 || canPlayCasinoToday(career.player);
   }
 
   /** 가방: 보유 아이템 확인·판매(상점가 반값). */
@@ -4786,11 +4797,11 @@ async function main(): Promise<void> {
     if (!activeCareer || !home || !store || casinoLobby || arenaScreen || partTimeScreen || trainingScreen || boxScreen || battleLobby || resultScreen || moveLearn || evolvePanel || safariLobby || inSafari || careerBattle) {
       return;
     }
-    const [{ CasinoLobby: Lobby }, casino] = await Promise.all([import('./ui/casinoLobby'), import('./app/casino')]);
+    const { CasinoLobby: Lobby } = await import('./ui/casinoLobby');
     if (casinoLobby) return;
     home.setPaused(true);
     const lobby = new Lobby({
-      canPlay: casino.canPlayToday(activeCareer.player),
+      canPlay: casinoOpenToday(activeCareer),
       onArena: () => {
         casinoLobby = null;
         void openArena().catch((error) => {
@@ -4836,7 +4847,7 @@ async function main(): Promise<void> {
       onExit: () => void leave(),
       onStart: async (pick, bet) => {
         if (!activeCareer) throw new Error('세이브를 찾지 못했습니다.');
-        if (!casino.canPlayToday(activeCareer.player)) throw new Error('오늘은 이미 참여했습니다.');
+        if (!sponsor && !casino.canPlayToday(activeCareer.player)) throw new Error('오늘은 이미 참여했습니다.');
         // 판돈을 빼고 오늘 횟수를 쓴 세이브를 먼저 저장한다 (관전 중에 꺼도 횟수는 쓴 것)
         // 대신 내 주는 판이면 판돈만큼 먼저 받은 셈으로 쳐서 가진 돈은 그대로, 오늘 횟수만 쓴다
         const beforeBet = activeCareer;
