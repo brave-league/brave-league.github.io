@@ -16,6 +16,7 @@ import {
   type CareerStore,
 } from './save';
 import { supabase } from './supabase';
+import { isSavingStopped, stillOwner, stopSaving } from './playSession';
 
 /**
  * 세이브 초기화 직후 표시. 클라우드의 옛 세이브를 sync 가 되살리지 않게 한다 (2026-10-26 버그 수정).
@@ -81,6 +82,18 @@ export interface RemoteCareerStore {
 
 /** 계정(user_metadata)에 남겨 두는 초기화한 세이브 id 수 (오래된 것부터 버린다) */
 const RESET_IDS_MAX = 20;
+
+/**
+ * 이 기기가 마지막으로 맞춘 서버 세이브 (2026-10-29 동시 실행 방지).
+ * rev = 그 서버 revision, sent = 최근에 올리려던 세이브들의 updatedAt (응답만 끊긴 내 저장을 알아보게).
+ * 메모리에 두고 localStorage 에도 적어, 새로고침 뒤 동기화도 '그 사이 다른 곳에서 저장했는지' 안다.
+ */
+interface SyncMark {
+  rev: number | null;
+  sent: string[];
+}
+const SYNC_MARK_PREFIX = 'pbl.sync-mark.';
+const SENT_KEEP = 5;
 
 /** 다른 기기에서 먼저 저장했을 때 */
 export class SaveConflictError extends Error {
@@ -214,13 +227,86 @@ export class SupabaseCareerStore implements RemoteCareerStore {
  */
 export class SyncedCareerStore implements CareerStore {
   private readonly pending = new Set<number>();
-  /** 서버 세이브가 다른 기기에서 다른 세이브로 바뀌어 이 기기의 저장을 올리지 않았을 때 (main.ts 가 알리고 새로고침) */
+  /**
+   * 서버 세이브가 다른 곳에서 바뀌어 이 기기의 저장을 올리지 않았을 때 (main.ts 가 끊김 화면).
+   * 다른 세이브로 바뀜(이전·초기화·새로 시작) 또는 같은 세이브를 다른 기기(창)가 그 사이 저장함 (2026-10-29).
+   */
   onReplaced: (() => void) | null = null;
+  private readonly marks = new Map<number, SyncMark>();
+  /** 올리기를 한 줄로 세운다 — 겹쳐 올리면 revision 이 엇갈려 내 저장을 남의 저장으로 잘못 볼 수 있다 */
+  private readonly pushing = new Map<number, Promise<void>>();
 
+  /** syncKey: 이 계정 로컬 캐시의 이름(accountDbName). 주면 맞춘 표시를 localStorage 에도 둔다 */
   constructor(
     private readonly local: CareerStore,
     private readonly remote: RemoteCareerStore,
+    private readonly syncKey: string | null = null,
   ) {}
+
+  private mark(slot: number): SyncMark | null {
+    const cached = this.marks.get(slot);
+    if (cached) return cached;
+    if (!this.syncKey) return null;
+    try {
+      const raw = localStorage.getItem(`${SYNC_MARK_PREFIX}${this.syncKey}.${slot}`);
+      if (!raw) return null;
+      const value = JSON.parse(raw) as Partial<SyncMark>;
+      const mark: SyncMark = {
+        rev: typeof value.rev === 'number' ? value.rev : null,
+        sent: Array.isArray(value.sent) ? value.sent.filter((v): v is string => typeof v === 'string') : [],
+      };
+      this.marks.set(slot, mark);
+      return mark;
+    } catch {
+      return null;
+    }
+  }
+
+  private setMark(slot: number, mark: SyncMark | null): void {
+    if (mark) this.marks.set(slot, mark);
+    else this.marks.delete(slot);
+    if (!this.syncKey) return;
+    try {
+      const key = `${SYNC_MARK_PREFIX}${this.syncKey}.${slot}`;
+      if (mark) localStorage.setItem(key, JSON.stringify(mark));
+      else localStorage.removeItem(key);
+    } catch {
+      // 저장소를 못 쓰면 메모리에만 둔다
+    }
+  }
+
+  /** 서버 revision 을 맞췄다 (올리기 성공·내려받기) */
+  private matched(slot: number, rev: number): void {
+    this.setMark(slot, { rev, sent: [] });
+  }
+
+  /**
+   * 마지막으로 맞춘 뒤 서버 세이브를 다른 곳(기기·창)이 저장했는가.
+   * 기준이 없으면(이 기기에서 한 번도 못 맞춤) 모른다 → false (예전처럼 올린다).
+   */
+  private savedElsewhere(slot: number, remote: RemoteSave | null): boolean {
+    const mark = this.mark(slot);
+    if (!remote || !mark || mark.rev === null) return false;
+    if (remote.revision === mark.rev) return false;
+    // 올렸는데 응답만 끊긴 내 저장
+    if (mark.sent.includes(remote.career.updatedAt)) return false;
+    return true;
+  }
+
+  /**
+   * 이 기기의 저장이 밀렸다: 진행은 로컬 백업 칸에, 계정 캐시는 서버 세이브로 바꾸고 저장을 멈춘다.
+   * 계정 캐시를 그대로 두면 다음 로그인 동기화가 '더 최근'이라며 밀린 진행을 서버에 올려 버린다.
+   */
+  private async becameStale(slot: number, career: CareerSaveV1, remote: RemoteSave | null): Promise<void> {
+    stopSaving();
+    await this.local.save(career, LOCAL_BACKUP_SLOT).catch((error) => console.warn('밀린 세이브를 백업하지 못했습니다', error));
+    if (remote) {
+      await this.local.save(remote.career, slot).catch((error) => console.warn('서버 세이브를 내려받지 못했습니다', error));
+      this.matched(slot, remote.revision);
+    }
+    this.pending.delete(slot);
+    this.onReplaced?.();
+  }
 
   async list(): Promise<SaveSummary[]> {
     return this.local.list();
@@ -232,6 +318,11 @@ export class SyncedCareerStore implements CareerStore {
 
   async save(career: CareerSaveV1, slot = DEFAULT_SLOT): Promise<void> {
     const stamped = touchCareer(career);
+    // 끊긴 화면(다른 기기·창이 들어옴, 그 사이 다른 곳이 저장함)에서는 계정 캐시·서버에 쓰지 않고 백업 칸에만 둔다
+    if (isSavingStopped() || !stillOwner()) {
+      await this.local.save(stamped, LOCAL_BACKUP_SLOT).catch(() => undefined);
+      return;
+    }
     await this.local.save(stamped, slot);
     // 새 세이브를 만들었으니 '초기화 직후' 표시는 지운다.
     clearSaveReset();
@@ -253,6 +344,7 @@ export class SyncedCareerStore implements CareerStore {
     }
     await this.local.delete(slot);
     this.pending.delete(slot);
+    this.setMark(slot, null);
     try {
       await this.remote.delete(slot);
     } catch (error) {
@@ -273,7 +365,8 @@ export class SyncedCareerStore implements CareerStore {
   async import(file: SaveFile, slot = DEFAULT_SLOT): Promise<CareerSaveV1> {
     const career = await this.local.import(file, slot);
     const remote = await this.remote.load(slot);
-    await this.remote.save(career, slot, remote?.revision ?? null);
+    const saved = await this.remote.save(career, slot, remote?.revision ?? null);
+    this.matched(slot, saved.revision);
     this.pending.delete(slot);
     return career;
   }
@@ -298,6 +391,7 @@ export class SyncedCareerStore implements CareerStore {
     if (local && resetIds.has(local.saveId)) {
       await this.local.delete(slot);
       this.pending.delete(slot);
+      this.setMark(slot, null);
       local = null;
     }
     if (remote && resetIds.has(remote.career.saveId)) {
@@ -322,11 +416,13 @@ export class SyncedCareerStore implements CareerStore {
         return null;
       }
       await this.local.save(remote.career, slot);
+      this.matched(slot, remote.revision);
       return remote.career;
     }
     if (local && !remote) {
       try {
-        await this.remote.save(local, slot, null);
+        const saved = await this.remote.save(local, slot, null);
+        this.matched(slot, saved.revision);
         this.pending.delete(slot);
       } catch (error) {
         if (error instanceof SaveConflictError) throw error;
@@ -344,6 +440,7 @@ export class SyncedCareerStore implements CareerStore {
     if (local.saveId !== remote.career.saveId) {
       await this.local.save(local, LOCAL_BACKUP_SLOT).catch((error) => console.warn('밀린 로컬 세이브를 백업하지 못했습니다', error));
       await this.local.save(remote.career, slot);
+      this.matched(slot, remote.revision);
       this.pending.delete(slot);
       console.warn('서버 세이브가 다른 세이브로 바뀌어 서버 쪽을 따릅니다 (이 기기의 세이브는 로컬 백업 칸에).');
       return remote.career;
@@ -351,9 +448,20 @@ export class SyncedCareerStore implements CareerStore {
 
     const localTime = parseTime(local.updatedAt);
     const remoteTime = parseTime(remote.updatedAt);
+    // 이 기기에 못 올린 진행이 있는데, 그 사이 다른 기기(창)도 서버에 저장했다 (2026-10-29).
+    // 더 최근 것을 올리면 다른 기기의 진행이 백업 없이 사라지므로 서버 쪽을 따르고, 이 기기의 진행은 로컬 백업 칸에 둔다.
+    if (localTime > remoteTime && this.savedElsewhere(slot, remote)) {
+      await this.local.save(local, LOCAL_BACKUP_SLOT).catch((error) => console.warn('밀린 로컬 세이브를 백업하지 못했습니다', error));
+      await this.local.save(remote.career, slot);
+      this.matched(slot, remote.revision);
+      this.pending.delete(slot);
+      console.warn('이 기기의 못 올린 진행과 다른 곳의 저장이 겹쳐 서버 쪽을 따릅니다 (이 기기의 진행은 로컬 백업 칸에).');
+      return remote.career;
+    }
     if (localTime > remoteTime) {
       try {
-        await this.remote.save(local, slot, remote.revision);
+        const saved = await this.remote.save(local, slot, remote.revision);
+        this.matched(slot, saved.revision);
         this.pending.delete(slot);
       } catch (error) {
         if (error instanceof SaveConflictError) throw error;
@@ -363,7 +471,12 @@ export class SyncedCareerStore implements CareerStore {
       return local;
     }
 
+    // 서버 쪽이 더 최근이면 내려받는다. 이 기기 캐시가 서버와 다르면(못 올린 진행) 덮기 전에 로컬 백업 칸에 둔다
+    if (local.updatedAt !== remote.career.updatedAt) {
+      await this.local.save(local, LOCAL_BACKUP_SLOT).catch((error) => console.warn('로컬 세이브를 백업하지 못했습니다', error));
+    }
     await this.local.save(remote.career, slot);
+    this.matched(slot, remote.revision);
     return remote.career;
   }
 
@@ -387,27 +500,49 @@ export class SyncedCareerStore implements CareerStore {
       throw new SaveConflictError(remote);
     }
     const stamped = touchCareer(localCareer);
-    await this.remote.save(stamped, slot, remote?.revision ?? null);
+    const saved = await this.remote.save(stamped, slot, remote?.revision ?? null);
     await this.local.save(stamped, slot);
+    this.matched(slot, saved.revision);
     this.pending.delete(slot);
     return stamped;
   }
 
-  private async push(career: CareerSaveV1, slot: number): Promise<void> {
+  private push(career: CareerSaveV1, slot: number): Promise<void> {
+    const before = this.pushing.get(slot) ?? Promise.resolve();
+    const run = before.catch(() => undefined).then(() => this.pushNow(career, slot));
+    this.pushing.set(slot, run);
+    return run;
+  }
+
+  private async pushNow(career: CareerSaveV1, slot: number): Promise<void> {
+    if (isSavingStopped()) return;
     try {
       const remote = await this.remote.load(slot);
       // 서버 세이브가 다른 세이브로 바뀌었으면(다른 기기의 게스트 세이브 이전·초기화·새로 시작) 덮어쓰지 않는다 (2026-10-29).
       // 예전에는 최신 revision 을 받아 그대로 덮어써, 켜 둔 다른 기기가 방금 옮긴 세이브를 옛 세이브로 되돌렸다.
       if (await this.replacedElsewhere(career, remote)) {
-        this.pending.delete(slot);
         console.warn('서버 세이브가 다른 세이브로 바뀌어 이 기기의 세이브를 올리지 않습니다.');
-        this.onReplaced?.();
+        await this.becameStale(slot, career, remote);
         return;
       }
-      await this.remote.save(career, slot, remote?.revision ?? null);
+      // 같은 세이브라도 마지막으로 맞춘 뒤 다른 기기(창)가 저장했으면 덮어쓰지 않는다 (2026-10-29 동시 실행)
+      if (this.savedElsewhere(slot, remote)) {
+        console.warn('다른 기기(창)에서 이 세이브를 저장해 이 기기의 세이브를 올리지 않습니다.');
+        await this.becameStale(slot, career, remote);
+        return;
+      }
+      const mark = this.mark(slot);
+      this.setMark(slot, { rev: mark?.rev ?? null, sent: [...(mark?.sent ?? []), career.updatedAt].slice(-SENT_KEEP) });
+      const saved = await this.remote.save(career, slot, remote?.revision ?? null);
+      this.matched(slot, saved.revision);
       this.pending.delete(slot);
     } catch (error) {
-      if (error instanceof SaveConflictError) throw error;
+      if (error instanceof SaveConflictError) {
+        // 읽고 올리는 사이 다른 곳이 저장했다
+        console.warn('다른 기기(창)가 방금 저장해 이 기기의 세이브를 올리지 않습니다.');
+        await this.becameStale(slot, career, error.remote);
+        return;
+      }
       // 충돌이 아닌 네트워크 오류는 로컬 세이브를 지키고 다음 sync에서 재시도한다.
       this.pending.add(slot);
       console.warn('클라우드 세이브 저장 실패. 로컬에 보관합니다.', error);

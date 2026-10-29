@@ -441,6 +441,11 @@ export class LoginScreen {
     }
   }
 
+  /** 들어가기를 취소했을 때(다른 기기·창에서 실행 중 → [취소]) 버튼을 다시 쓸 수 있게 한다 (2026-10-29) */
+  release(): void {
+    this.setBusy(false);
+  }
+
   private async playAsGuest(): Promise<void> {
     if (this.busy) return;
     // 구글 계정으로 옮긴 게스트 세이브는 게스트로 이어 하지 않는다 — 두 갈래로 따로 진행되지 않게 (2026-10-29)

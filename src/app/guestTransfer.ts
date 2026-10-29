@@ -6,6 +6,8 @@
 import type { CareerSaveV1 } from '../shared/types';
 import { rankLabel } from './ranks';
 import { DEFAULT_SLOT, LocalCareerStore } from './save';
+import { LOCAL_BACKUP_SLOT } from './cloudSave';
+import { isSavingStopped, stillOwner, stopSaving } from './playSession';
 
 const PENDING_KEY = 'pbl.guest-transfer-pending';
 const NOTICE_KEY = 'pbl.login-notice';
@@ -90,15 +92,22 @@ export function withoutMoved(career: CareerSaveV1): CareerSaveV1 {
 /**
  * 게스트 저장소. 저장된 세이브가 '옮겨짐'인데 같은 세이브를 표시 없이 저장하려 하면(다른 탭에 게스트 게임이 켜져 있던 경우)
  * 쓰지 않고 onMovedElsewhere 로 알린다 — 그 탭의 자동 저장이 표시를 지워 같은 세이브가 두 갈래로 진행되지 않게 (2026-10-29).
+ * 다른 탭이 이 게스트 세이브로 들어와 끊긴 뒤(playSession)에도 세이브 칸에 쓰지 않고 백업 칸에만 둔다.
  */
 export class GuestCareerStore extends LocalCareerStore {
   onMovedElsewhere: (() => void) | null = null;
 
   override async save(career: CareerSaveV1, slot = DEFAULT_SLOT): Promise<void> {
+    if (isSavingStopped() || !stillOwner()) {
+      await super.save(career, LOCAL_BACKUP_SLOT).catch(() => undefined);
+      return;
+    }
     if (!isMovedGuest(career)) {
       const stored = await this.load(slot).catch(() => null);
       if (stored && isMovedGuest(stored) && stored.saveId === career.saveId) {
         console.warn('구글 계정으로 옮긴 게스트 세이브라 저장하지 않습니다.');
+        stopSaving();
+        await super.save(career, LOCAL_BACKUP_SLOT).catch(() => undefined);
         this.onMovedElsewhere?.();
         return;
       }

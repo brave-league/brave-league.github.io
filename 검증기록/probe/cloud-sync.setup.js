@@ -101,14 +101,13 @@
     remote: remoteE.rows.get(0)?.career.player.name,
   });
 
+  // 2026-10-29 동시 실행 방지: 올리는 사이 다른 곳이 저장(충돌)하면 예외 대신 저장을 멈추고 onReplaced (끊김 화면)
   remoteE.conflictNext = true;
-  let conflictSeen = false;
-  try {
-    await syncedE.save(createCareer({ playerName: '충돌', now: new Date(iso(2)) }), 0);
-  } catch (error) {
-    conflictSeen = error instanceof SaveConflictError;
-  }
-  record('save-conflict', conflictSeen, {});
+  let replacedSeen = 0;
+  syncedE.onReplaced = () => replacedSeen++;
+  const { isSavingStopped } = await import('/src/app/playSession.ts');
+  await syncedE.save(createCareer({ playerName: '충돌', now: new Date(iso(2)) }), 0);
+  record('save-conflict', replacedSeen === 1 && isSavingStopped() && remoteE.rows.get(0)?.career.player.name === '저장', {});
 
   const guest = new LocalCareerStore(localName('guest'));
   const guestCareer = createCareer({ playerName: '게스트', now: new Date(iso(1)) });

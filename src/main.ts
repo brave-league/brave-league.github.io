@@ -185,6 +185,8 @@ import { runDayTransition } from './ui/dayTransition';
 import { NewsPopup } from './ui/newsPopup';
 import type { AwardTrainer } from './ui/leagueAwardScreen';
 import { isElectronApp, LoginScreen, shouldShowLogin } from './ui/loginScreen';
+import { claimPlay, setKickedHandler, stopSaving } from './app/playSession';
+import { showDisconnected } from './ui/disconnectScreen';
 import {
   clearGuestTransfer,
   describeCareer,
@@ -5287,18 +5289,47 @@ ${describeCareer(current)}
     clearDevHomePending();
   }
   /**
-   * 이 기기의 세이브가 다른 곳에서 바뀌어 더는 저장하지 않을 때 (2026-10-29): 한 번만 알리고 새로고침한다.
-   * - 계정: 다른 기기가 게스트 세이브로 덮어쓰거나 초기화·새로 시작해 서버 세이브가 다른 세이브가 됨 (cloudSave push)
-   * - 게스트: 다른 탭에서 이 게스트 세이브를 구글 계정으로 옮김 (GuestCareerStore)
+   * 끊김 (2026-10-29 동시 실행 방지): 이 화면은 더 저장하지 않고 [새로고침] 만 보인다. 지금 상태는 백업 칸에 남긴다.
+   * - 다른 기기(창)가 이 세이브로 들어옴 (playSession)
+   * - 그 사이 다른 기기(창)가 저장했거나 다른 세이브로 바꿈 — 게스트 세이브 이전·초기화 (cloudSave push)
+   * - 다른 탭에서 이 게스트 세이브를 구글 계정으로 옮김 (GuestCareerStore)
    */
-  let replacedNotified = false;
-  function notifySaveReplaced(message: string): void {
-    if (replacedNotified) return;
-    replacedNotified = true;
-    void import('./ui/skyDialog')
-      .then(({ alertSky }) => alertSky(message, document.body, { label: '새로고침' }))
-      .catch(() => undefined)
-      .finally(() => window.location.reload());
+  function disconnect(message: string): void {
+    stopSaving();
+    const store = careerStore;
+    const current = activeCareer;
+    // 저장을 멈춘 뒤라 각 저장소가 백업 칸에만 쓴다
+    if (store && current) void store.save(current).catch(() => undefined);
+    sound.suspendAll();
+    showDisconnected(message);
+  }
+  setKickedHandler(() =>
+    disconnect('다른 기기(창)에서 접속해 이 화면의 연결이 끊겼습니다.\n[새로고침]을 누르면 다시 접속할 수 있어요.'),
+  );
+  /**
+   * 들어가기 전에 이 세이브를 다른 기기(창)에서 실행 중인지 보고, 그렇다면 '끊고 접속할까요?' 묻는다 (2026-10-29, playSession).
+   * 들어가면 true. 한 번 들어간 뒤(또는 묻는 중) 다시 부르면 false — [이어하기] 를 두 번 눌러도 한 번만 들어간다.
+   */
+  let claimState: 'idle' | 'asking' | 'done' = 'idle';
+  async function claimEntry(key: string, userId: string | null): Promise<boolean> {
+    if (claimState !== 'idle') return false;
+    claimState = 'asking';
+    let ok = true;
+    try {
+      ok = await claimPlay(key, userId, async () => {
+        const { confirmSky } = await import('./ui/skyDialog');
+        return confirmSky(
+          '다른 기기(창)에서 이미 실행 중입니다. 끊고 접속할까요?\n(그쪽에서 저장하지 않은 진행은 사라져요)',
+          document.body,
+          { yes: '끊고 접속', no: '취소' },
+        );
+      });
+    } catch (error) {
+      // 확인을 못 하면 그냥 들어간다 (그 사이 다른 곳의 저장은 저장 번호 확인이 막는다)
+      console.warn('다른 기기(창) 실행 확인을 하지 못했습니다', error);
+    }
+    claimState = ok ? 'done' : 'idle';
+    return ok;
   }
   /** 게스트 세이브 이전을 한 번만 돌린다 (로그인 화면이 잠그지만, 평소 입장이 같이 돌면 옮긴 세이브를 덮어쓸 수 있어 한 번 더 막는다) */
   let transferStarted = false;
@@ -5306,54 +5337,69 @@ ${describeCareer(current)}
     ? new LoginScreen({
         auth,
         onGuest: () => {
-          profile = null;
-          syncedCareer = null;
-          const guestStore = new GuestCareerStore(guestDbName());
-          guestStore.onMovedElsewhere = () =>
-            notifySaveReplaced('다른 탭(창)에서 이 게스트 세이브를 구글 계정으로 옮겼어요.\n새로고침할게요.');
-          careerStore = guestStore;
-          void enterGame();
+          void claimEntry('guest', null).then((ok) => {
+            if (!ok) return;
+            profile = null;
+            syncedCareer = null;
+            const guestStore = new GuestCareerStore(guestDbName());
+            guestStore.onMovedElsewhere = () =>
+              disconnect('다른 탭(창)에서 이 게스트 세이브를 구글 계정으로 옮겼어요.\n[새로고침]을 눌러 주세요.');
+            careerStore = guestStore;
+            void enterGame();
+          });
         },
         onSignedIn: (next) => {
           if (transferStarted) return;
-          profile = next;
-          const local = new LocalCareerStore(accountDbName(next.id));
-          const remote = new SupabaseCareerStore();
-          const synced = new SyncedCareerStore(local, remote);
-          synced.onReplaced = () =>
-            notifySaveReplaced('다른 기기에서 이 계정의 세이브가 바뀌었어요.\n새로고침해서 바뀐 세이브로 이어 할게요.');
-          syncedCareer = synced;
-          careerStore = synced;
           // 설정 > [구글 계정으로 세이브 이전] 에서 로그인하고 돌아왔으면 먼저 옮긴다 (2026-10-29, ui/guestTransferFlow.ts).
           // 취소·실패면 로그아웃하고 로그인 화면으로 돌아가 게스트로 이어 한다 (게스트 세이브는 그대로).
           const pending = readGuestTransfer();
           if (pending) {
             transferStarted = true;
             clearGuestTransfer();
-            // 부팅 로딩이 걷힌 뒤에 확인창을 띄운다 (가려진 채 Enter 로 눌리지 않게)
-            void Promise.all([import('./ui/guestTransferFlow'), bootLoadingHidden()])
-              .then(([{ runGuestTransfer }]) => runGuestTransfer({ pending, profile: next, synced, remote }))
-              .catch((error) => {
-                console.warn('세이브 이전 화면을 열지 못했습니다', error);
-                return 'cancel' as const;
-              })
-              .then(async (result) => {
-                if (result === 'account') {
-                  await enterGame();
-                  return;
-                }
+          }
+          void (async () => {
+            // 이전 확인창은 부팅 로딩이 걷힌 뒤에 띄운다 (가려진 채 Enter 로 눌리지 않게)
+            if (pending) await bootLoadingHidden();
+            // 다른 기기(창)에서 이 계정으로 실행 중이면 묻는다. 동기화보다 먼저 — 그쪽을 멈춘 뒤 최신 세이브를 받는다
+            if (!(await claimEntry(`acct:${next.id}`, next.id))) {
+              if (pending) {
                 setLoginNotice('세이브 이전을 취소했어요. 게스트 세이브는 그대로예요.');
                 await auth.signOut().catch(() => undefined);
                 window.location.reload();
-              });
-            return;
-          }
-          // 로그인 직후 로컬/클라우드 세이브를 맞춘다. 실패해도 로컬로 플레이는 계속된다.
-          // 동기화가 끝난 뒤에 세이브를 읽어 첫 시작인지 본다 (실패해도 로컬 세이브로 들어간다).
-          void synced
-            .sync()
-            .catch((error) => console.warn('세이브 동기화 실패', error))
-            .then(() => enterGame());
+              } else {
+                login?.release();
+              }
+              return;
+            }
+            profile = next;
+            const local = new LocalCareerStore(accountDbName(next.id));
+            const remote = new SupabaseCareerStore();
+            const synced = new SyncedCareerStore(local, remote, accountDbName(next.id));
+            synced.onReplaced = () =>
+              disconnect('다른 기기(창)에서 이 세이브를 저장해 이 화면의 연결이 끊겼습니다.\n[새로고침]을 누르면 최신 세이브로 이어 해요.');
+            syncedCareer = synced;
+            careerStore = synced;
+            if (pending) {
+              const result = await import('./ui/guestTransferFlow')
+                .then(({ runGuestTransfer }) => runGuestTransfer({ pending, profile: next, synced, remote }))
+                .catch((error) => {
+                  console.warn('세이브 이전 화면을 열지 못했습니다', error);
+                  return 'cancel' as const;
+                });
+              if (result === 'account') {
+                await enterGame();
+                return;
+              }
+              setLoginNotice('세이브 이전을 취소했어요. 게스트 세이브는 그대로예요.');
+              await auth.signOut().catch(() => undefined);
+              window.location.reload();
+              return;
+            }
+            // 로그인 직후 로컬/클라우드 세이브를 맞춘다. 실패해도 로컬로 플레이는 계속된다.
+            // 동기화가 끝난 뒤에 세이브를 읽어 첫 시작인지 본다 (실패해도 로컬 세이브로 들어간다).
+            await synced.sync().catch((error) => console.warn('세이브 동기화 실패', error));
+            await enterGame();
+          })();
         },
         // DEV 메뉴는 개발 서버에서만 만든다. 배틀은 기존 선택/배틀 화면을 그대로 쓰고,
         // 홈 UI는 로그인 지도와 별개의 편집 화면을 연다.

@@ -35,7 +35,7 @@
       }
     },
     "save-conflict": {
-      "pass": false,
+      "pass": true,
       "detail": {}
     },
     "promote-guest": {

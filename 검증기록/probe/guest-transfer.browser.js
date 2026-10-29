@@ -10,6 +10,8 @@
   const { SyncedCareerStore, SaveConflictError, markSaveReset, clearSaveReset } = await import('/src/app/cloudSave.ts');
   const { runGuestTransfer } = await import('/src/ui/guestTransferFlow.ts');
   const { GuestCareerStore, markMoved } = await import('/src/app/guestTransfer.ts');
+  // 끊김(저장 멈춤)은 페이지 전체에 걸리므로 검사마다 푼다 (개발 서버 전용)
+  const { resetPlaySessionForTests: resetPlay } = await import('/src/app/playSession.ts');
   const { createStarterCareer } = await import('/src/app/career.ts');
   const byKey = new Map(window.__pbl.roster.map((e) => [e.key, e]));
   const guestStore = new LocalCareerStore(guestDbName());
@@ -113,6 +115,7 @@
     const synced = new SyncedCareerStore(new LocalCareerStore(acctDb()), remote);
     let replaced = 0;
     synced.onReplaced = () => replaced++;
+    resetPlay();
     await synced.save(mine);
     checks.pushRefuse = replaced === 1 && remote.rows.get(0).career.player.name === '옮긴세이브';
     // 같은 세이브면 그대로 올린다
@@ -120,6 +123,7 @@
     const s2 = new SyncedCareerStore(new LocalCareerStore(acctDb()), same);
     let rep2 = 0;
     s2.onReplaced = () => rep2++;
+    resetPlay();
     await s2.save({ ...mine, player: { ...mine.player, money: 999 } });
     checks.pushSame = rep2 === 0 && same.rows.get(0).career.player.money === 999;
     // 서버가 비었는데 초기화한 세이브 → 다시 올리지 않는다
@@ -127,6 +131,7 @@
     const s3 = new SyncedCareerStore(new LocalCareerStore(acctDb()), empty);
     let rep3 = 0;
     s3.onReplaced = () => rep3++;
+    resetPlay();
     await s3.save(mine);
     checks.pushResetGone = rep3 === 1 && !empty.rows.get(0);
     // 서버 세이브가 초기화한 세이브면 새 세이브로 덮어써도 된다
@@ -134,6 +139,7 @@
     const s4 = new SyncedCareerStore(new LocalCareerStore(acctDb()), old);
     let rep4 = 0;
     s4.onReplaced = () => rep4++;
+    resetPlay();
     await s4.save(mine);
     checks.pushOverReset = rep4 === 0 && old.rows.get(0).career.saveId === mine.saveId;
   }
@@ -171,6 +177,7 @@
   // 게스트 저장소: '옮겨짐' 세이브를 표시 없이 덮어쓰지 않는다
   {
     const gs = new GuestCareerStore(`pbl-test-guest-${Date.now()}`);
+    resetPlay();
     await gs.save(markMoved(base));
     let moved = 0;
     gs.onMovedElsewhere = () => moved++;
@@ -178,6 +185,7 @@
     const after = await gs.load(0);
     checks.guestGuard = moved === 1 && Boolean(after.flags.movedToAccount) && after.player.money !== 12345;
     const fresh = createStarterCareer('새게스트', byKey.get('0004'), new Date(), 'female');
+    resetPlay();
     await gs.save(fresh);
     checks.guestOtherSave = (await gs.load(0)).saveId === fresh.saveId;
   }
