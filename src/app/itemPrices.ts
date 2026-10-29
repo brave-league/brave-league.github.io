@@ -26,6 +26,10 @@ export const EVOLUTION_ITEM_IDS = new Set([
   'galaricacuff', 'galaricawreath',
   // 치고마 → 우라오스 족자 (2026-10-28)
   'scrollofdarkness', 'scrollofwaters',
+  // 통신교환 진화 도구 (2026-10-29): 진주몽 · 슈쁘 · 나룸퍼프
+  'deepseatooth', 'deepseascale', 'sachet', 'whippeddream',
+  // 지역의 돌 · 피트블록 (2026-10-29)
+  'alolastone', 'galarstone', 'hisuistone', 'peatblock', 'leaderscrest',
 ]);
 
 export function isEvolutionItem(id: string): boolean {

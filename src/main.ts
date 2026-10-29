@@ -82,7 +82,7 @@ import { MegaButton } from './ui/megaButton';
 import { MoveDemo } from './ui/moveDemo';
 import { MoveLearnPanel } from './ui/moveLearnPanel';
 import { EvolvePanel } from './ui/evolvePanel';
-import { evolutionTarget, evolveOwned, recordCritEvolution, setEvolutionPeriod, snoozeNotice } from './app/evolution';
+import { evolutionTarget, evolveOwned, recordCritEvolution, setEvolutionCareer, snoozeNotice } from './app/evolution';
 import { applyActionFatigue, canParticipate, injuryHpScale, injuryStages, participationBlockReason } from './app/fatigue';
 import { battleExpMultiplier, battleFatigueCost, battleGroupUnlocked, officialMatchFatigueCost } from './app/battleUpgrades';
 import { addInventory, buyInventoryItem, dropRemovedItems, equipInventoryItem, sellInventoryItem, unequipItem } from './app/inventory';
@@ -970,8 +970,8 @@ async function main(): Promise<void> {
   /** 세이브 → 목장 위 HUD 값 (계절·년차·날·때·등급·돈). 계절 이름·년차는 계절 차례(player.season)에서 나온다. */
   function hudStateOf(career: CareerSaveV1) {
     const { player } = career;
-    // 시간대 진화(이브이·루가루암 등) 판정이 지금 시간대를 보게 한다 (2026-10-26)
-    setEvolutionPeriod(player.period);
+    // 시간대 진화(이브이·루가루암 등)·가진 돈(모으령)·데리고 있는 종(타만타) 진화 판정이 지금 세이브를 보게 한다 (2026-10-26, 10-29)
+    setEvolutionCareer(career, rosterByKey);
     return {
       season: seasonNameOf(player.season),
       year: yearOf(player.season),
@@ -5029,6 +5029,7 @@ async function main(): Promise<void> {
     const to = evolutionTarget(from, normalized, rosterByKey);
     if (!to) return;
     let evolved = false;
+    let extra: OwnedPokemon | undefined;
     const panel = new EvolvePanel({
       mon: normalized,
       from,
@@ -5040,6 +5041,7 @@ async function main(): Promise<void> {
         await store.save(result.career);
         activeCareer = result.career;
         evolved = true;
+        extra = result.extra;
         return result.mon;
       },
       onClose: (later) => {
@@ -5048,6 +5050,11 @@ async function main(): Promise<void> {
         // 진화했으면 종(그림)이 바뀌었으므로 그 포켓몬만 같은 자리에 다시 세운다.
         const after = evolved ? activeCareer?.owned.find((mon) => mon.id === owned.id) : undefined;
         if (after) home.replaceOwned(normalizeOwned(after, rosterByKey.get(after.speciesKey)));
+        // 토중몬 → 아이스크로 껍질몬도 생겼으면 목장에 세우고 알린다 (2026-10-29)
+        if (extra && activeCareer) {
+          home.refreshPartners(partyMons(activeCareer, rosterByKey));
+          void import('./ui/skyDialog').then(({ alertSky }) => alertSky('빈칸에 껍질몬이 나타났다!'));
+        }
         // '나중에': 별 말풍선을 내리고 오른쪽 별 목록에만 남긴다.
         if (later) void snoozeAndRefresh(owned.id, 'evolve');
       },

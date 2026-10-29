@@ -32,12 +32,24 @@ const ICONS = {
   // 합체 도구 (2026-10-29): 유대의고삐(버드렉스) · 유전자쐐기(큐레무)
   '유대의고삐.webp': 'reinsofunity',
   '유전자쐐기.webp': 'dnasplicers',
+  // 통신교환 진화 도구 (2026-10-29)
+  '심해의이빨.webp': 'deepseatooth',
+  '심해의비늘.webp': 'deepseascale',
+  '향기주머니.webp': 'sachet',
+  '휘핑팝.webp': 'whippeddream',
+  // 지역의 돌 · 피트블록 (2026-10-29)
+  '알로라의돌.png': 'alolastone',
+  '가라르의돌.png': 'galarstone',
+  '히스이의돌.webp': 'hisuistone',
+  '피트블록.webp': 'peatblock',
+  '대장의징표.webp': 'leaderscrest',
 };
 
 app.disableHardwareAcceleration();
 
 function shrink(win, file) {
-  const src = `data:image/webp;base64,${fs.readFileSync(file).toString('base64')}`;
+  const mime = file.toLowerCase().endsWith('.png') ? 'image/png' : 'image/webp';
+  const src = `data:${mime};base64,${fs.readFileSync(file).toString('base64')}`;
   return win.webContents.executeJavaScript(`
     new Promise((resolve, reject) => {
       const img = new Image();

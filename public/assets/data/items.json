@@ -128,6 +128,15 @@
     "megaEvolves": "alakazammega",
     "mega": "0065-0001"
   },
+  "alolastone": {
+    "ko": "알로라의돌",
+    "name": "Alola Stone",
+    "kind": "held",
+    "koDesc": "지니고 있으면 특정 포켓몬이 알로라의 모습으로 진화한다 (피카츄 · 아라리 · 탕구리). 배틀 효과는 없다.",
+    "desc": "Held: certain Pokémon evolve into their Alolan forms.",
+    "champions": false,
+    "sv": false
+  },
   "altarianite": {
     "ko": "파비코리나이트",
     "name": "Altarianite",
@@ -668,6 +677,24 @@
     "champions": false,
     "sv": true
   },
+  "deepseascale": {
+    "ko": "심해의비늘",
+    "name": "Deep Sea Scale",
+    "kind": "held",
+    "koDesc": "진주몽을 분홍장이로 진화시키는 도구. 지녀도 배틀 효과는 없다.",
+    "desc": "Evolves Clamperl into Gorebyss when held.",
+    "champions": false,
+    "sv": true
+  },
+  "deepseatooth": {
+    "ko": "심해의이빨",
+    "name": "Deep Sea Tooth",
+    "kind": "held",
+    "koDesc": "진주몽을 헌테일로 진화시키는 도구. 지녀도 배틀 효과는 없다.",
+    "desc": "Evolves Clamperl into Huntail when held.",
+    "champions": false,
+    "sv": true
+  },
   "delphoxite": {
     "ko": "마폭시나이트",
     "name": "Delphoxite",
@@ -1088,6 +1115,15 @@
     "champions": false,
     "sv": true
   },
+  "galarstone": {
+    "ko": "가라르의돌",
+    "name": "Galar Stone",
+    "kind": "held",
+    "koDesc": "지니고 있으면 특정 포켓몬이 가라르의 모습으로 진화한다 (또가스 · 흉내내). 배틀 효과는 없다.",
+    "desc": "Held: certain Pokémon evolve into their Galarian forms.",
+    "champions": false,
+    "sv": false
+  },
   "galladite": {
     "ko": "엘레이드나이트",
     "name": "Galladite",
@@ -1377,6 +1413,15 @@
     "megaEvolves": "heracrossmega",
     "mega": "0214-0001"
   },
+  "hisuistone": {
+    "ko": "히스이의돌",
+    "name": "Hisui Stone",
+    "kind": "held",
+    "koDesc": "지니고 있으면 특정 포켓몬이 히스이의 모습으로 진화한다 (마그케인 · 쌍검자비 · 치릴리 · 수리둥보 · 미끄메라 · 꽁어름 · 빼미스로우). 배틀 효과는 없다.",
+    "desc": "Held: certain Pokémon evolve into their Hisuian forms.",
+    "champions": false,
+    "sv": false
+  },
   "hondewberry": {
     "ko": "로매열매",
     "name": "Hondew Berry",
@@ -1564,6 +1609,15 @@
     "sv": false,
     "megaEvolves": "latiosmega",
     "mega": "0381-0001"
+  },
+  "leaderscrest": {
+    "ko": "대장의징표",
+    "name": "Leader's Crest",
+    "kind": "held",
+    "koDesc": "절각참을 대도각참으로 진화시키는 도구. 지녀도 배틀 효과는 없다.",
+    "desc": "Evolves Bisharp into Kingambit when held.",
+    "champions": false,
+    "sv": true
   },
   "leafstone": {
     "ko": "리프의돌",
@@ -2155,6 +2209,15 @@
     "champions": true,
     "sv": true
   },
+  "peatblock": {
+    "ko": "피트블록",
+    "name": "Peat Block",
+    "kind": "held",
+    "koDesc": "링곰을 다투곰으로 진화시키는 도구. 지녀도 배틀 효과는 없다.",
+    "desc": "Evolves Ursaring into Ursaluna when held.",
+    "champions": false,
+    "sv": true
+  },
   "pechaberry": {
     "ko": "복슝열매",
     "name": "Pecha Berry",
@@ -2580,6 +2643,15 @@
     "sv": false,
     "megaEvolves": "sableyemega",
     "mega": "0302-0001"
+  },
+  "sachet": {
+    "ko": "향기주머니",
+    "name": "Sachet",
+    "kind": "held",
+    "koDesc": "슈쁘를 프레프티르로 진화시키는 도구. 지녀도 배틀 효과는 없다.",
+    "desc": "Evolves Spritzee into Aromatisse when held.",
+    "champions": false,
+    "sv": true
   },
   "safariball": {
     "ko": "사파리볼",
@@ -3192,6 +3264,15 @@
     "kind": "held",
     "koDesc": "오거폰이 지니면 기술 위력이 1.2배가 된다. 우물의가면 모습이 된다.",
     "desc": "Ogerpon-Wellspring: 1.2× power attacks; Terastallize to gain Embody Aspect.",
+    "champions": false,
+    "sv": true
+  },
+  "whippeddream": {
+    "ko": "휘핑팝",
+    "name": "Whipped Dream",
+    "kind": "held",
+    "koDesc": "나룸퍼프를 나루림으로 진화시키는 도구. 지녀도 배틀 효과는 없다.",
+    "desc": "Evolves Swirlix into Slurpuff when held.",
     "champions": false,
     "sv": true
   },

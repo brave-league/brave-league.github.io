@@ -7,7 +7,8 @@ import type { RosterEntry } from '../assets/roster';
 import { DATA } from '../game/data';
 import { expProfileOf } from '../game/exp';
 import type { CareerSaveV1, OwnedPokemon, PokemonNoticeKind } from '../shared/types';
-import { normalizeOwned, ownedStats, withUpdatedAt } from './career';
+import { createWildOwned, normalizeOwned, ownedStats, withUpdatedAt } from './career';
+import { ranchCapacity } from './safariCatch';
 import { injuriesOf } from './fatigue';
 
 /** id 문자열을 0 이상의 정수로 (개체마다 같은 값: 개미숲 같은 '무작위' 갈래를 개체별로 고정한다) */
@@ -23,6 +24,13 @@ const LINKING_CORD_EVOLUTIONS: Record<string, string> = {
   machoke: 'machamp',
   graveler: 'golem',
   graveleralola: 'golemalola',
+  // 통신교환 진화 (2026-10-29): 이 게임에서는 연결의끈을 지니면 진화. 딱정곤·쪼마리는 원작의 서로 교환 대신 각자
+  boldore: 'gigalith',
+  gurdurr: 'conkeldurr',
+  phantump: 'trevenant',
+  pumpkaboo: 'gourgeist',
+  karrablast: 'escavalier',
+  shelmet: 'accelgor',
   haunter: 'gengar',
 };
 
@@ -78,12 +86,48 @@ const ITEM_EVOLUTIONS: Record<string, Record<string, string>> = {
   reapercloth: { dusclops: 'dusknoir' },
   kingsrock: { poliwhirl: 'politoed', slowpoke: 'slowking' },
   galaricacuff: { slowpokegalar: 'slowbrogalar' },
+  // 도구를 지니고 통신교환 → 지니면 진화 (2026-10-29)
+  deepseatooth: { clamperl: 'huntail' },
+  deepseascale: { clamperl: 'gorebyss' },
+  sachet: { spritzee: 'aromatisse' },
+  whippeddream: { swirlix: 'slurpuff' },
+  // 지역의 돌 (2026-10-29 사용자): 이 게임에는 지역이 없어, 지역에서만 나오는 진화형은 그 지역의 돌을 지니면 진화한다.
+  // 원래 레벨로 진화하던 종은 그 레벨도 닿아야 한다 (ITEM_EVOLUTION_LEVEL).
+  alolastone: { pikachu: 'raichualola', exeggcute: 'exeggutoralola', cubone: 'marowakalola' },
+  // 데스마스 → 데스판: 원작은 데미지를 받고 특정 장소 통과. 이 게임에서는 가라르의돌 (가라르 데스마스·데스마스 둘 다, 2026-10-29)
+  galarstone: { koffing: 'weezinggalar', mimejr: 'mrmimegalar', yamask: 'runerigus', yamaskgalar: 'runerigus' },
+  hisuistone: {
+    quilava: 'typhlosionhisui',
+    dewott: 'samurotthisui',
+    petilil: 'lilliganthisui',
+    rufflet: 'braviaryhisui',
+    goomy: 'sliggoohisui',
+    bergmite: 'avalugghisui',
+    dartrix: 'decidueyehisui',
+    // 스라크 → 사마자르: 원작은 검은돌 (2026-10-29 사용자)
+    scyther: 'kleavor',
+  },
+  // 절각참 → 대도각참: 원작은 대장의징표를 지닌 절각참을 3번 쓰러뜨림. 이 게임에서는 지니면 진화 (2026-10-29 사용자)
+  leaderscrest: { bisharp: 'kingambit' },
+  // 링곰 → 다투곰: 원작은 보름달 밤에 피트블록을 쓴다. 이 게임에서는 지니면 진화 (2026-10-29 사용자)
+  peatblock: { ursaring: 'ursaluna' },
   galaricawreath: { slowpokegalar: 'slowkinggalar' },
   // 원작은 지니고 밤에 레벨업 (포푸니 → 포푸니라, 글라이거 → 글라이온). 히스이 포푸니는 낮에 → 오로스 (ITEM_EVOLUTION_PERIODS)
   razorclaw: { sneasel: 'weavile', sneaselhisui: 'sneasler' },
   razorfang: { gligar: 'gliscor' },
 };
 /** 도구 진화의 시간대 조건 (도구:진화 전 → 그 시간대에만). 시간대는 게임의 낮·황혼·밤 */
+/** 지니면 진화하는 도구 중 레벨도 닿아야 하는 것 (도구:진화 전 dataId → 레벨). 지역의 돌은 원래 진화 레벨 (2026-10-29) */
+const ITEM_EVOLUTION_LEVEL: Record<string, number> = {
+  'alolastone:cubone': 28,
+  'galarstone:koffing': 35,
+  'hisuistone:quilava': 36,
+  'hisuistone:dewott': 36,
+  'hisuistone:rufflet': 54,
+  'hisuistone:goomy': 40,
+  'hisuistone:bergmite': 37,
+  'hisuistone:dartrix': 34,
+};
 const ITEM_EVOLUTION_PERIODS: Record<string, DayPeriod[]> = {
   'razorclaw:sneasel': ['밤'],
   'razorfang:gligar': ['밤'],
@@ -114,6 +158,10 @@ interface SpecialEvolution {
   fairyMove?: boolean;
   /** 이 기술을 기술 칸에 알고 있어야 한다 (메꾸리 → 맘모꾸리: 원시의힘, 2026-10-29) */
   knowsMove?: string;
+  /** 가진 돈이 이만큼 이상 (모으령 → 타부자고, 2026-10-29) */
+  money?: number;
+  /** 이 종(dataId)을 데리고 있어야 한다 — 목장·박스 어디든 (타만타 → 만타인: 총어, 2026-10-29) */
+  withSpecies?: string;
 }
 /**
  * 배틀 한 판 안에서 급소를 crits 번 맞히면 진화 조건을 채우는 포켓몬 (2026-10-29 사용자, 원작 가라르파오리).
@@ -170,8 +218,38 @@ const SPECIAL_EVOLUTIONS: Record<string, SpecialEvolution[]> = {
   growlithehisui: [],
   voltorbhisui: [],
   yamaskgalar: [],
-  // 원작처럼 원시의힘을 알고 있으면 진화 (레벨 조건 없음, 2026-10-29 사용자)
+  // 원작처럼 그 기술을 기술 칸에 알고 있으면 진화 (레벨 조건 없음, 2026-10-29 사용자)
   piloswine: [{ to: 'mamoswine', knowsMove: 'ancientpower' }],
+  tangela: [{ to: 'tangrowth', knowsMove: 'ancientpower' }],
+  yanma: [{ to: 'yanmega', knowsMove: 'ancientpower' }],
+  mimejr: [{ to: 'mrmime', knowsMove: 'mimic' }],
+  bonsly: [{ to: 'sudowoodo', knowsMove: 'mimic' }],
+  aipom: [{ to: 'ambipom', knowsMove: 'doublehit' }],
+  lickitung: [{ to: 'lickilicky', knowsMove: 'rollout' }],
+  steenee: [{ to: 'tsareena', knowsMove: 'stomp' }],
+  poipole: [{ to: 'naganadel', knowsMove: 'dragonpulse' }],
+  clobbopus: [{ to: 'grapploct', knowsMove: 'taunt' }],
+  girafarig: [{ to: 'farigiraf', knowsMove: 'twinbeam' }],
+  dunsparce: [{ to: 'dudunsparce', knowsMove: 'hyperdrill' }],
+  // ── 원작 특수 조건의 대체 (2026-10-29 사용자) ──
+  // 기술: 원작은 그 기술을 20번 쓰기(배리어러시·독침천발·분노의주먹) / 드래곤옐은 원작 그대로. 배리어러시·드래곤옐은 기술머신으로 배운다
+  stantler: [{ to: 'wyrdeer', knowsMove: 'psyshieldbash' }],
+  qwilfishhisui: [{ to: 'overqwil', knowsMove: 'barbbarrage' }],
+  primeape: [{ to: 'annihilape', knowsMove: 'ragefist' }],
+  dipplin: [{ to: 'hydrapple', knowsMove: 'dragoncheer' }],
+  // 친밀도: 타입:널(원작 그대로) · 마빌크(원작은 사탕공예를 지니고 빙글빙글)
+  typenull: [{ to: 'silvally', friendship: F }],
+  milcery: [{ to: 'alcremie', friendship: F }],
+  // 레벨: 멜탄(원작 사탕 400개) · 배쓰나이(반동 데미지 누적) · 빠모트·그푸리·구르데(1000걸음)
+  meltan: [{ to: 'melmetal', level: 50 }],
+  basculin: [{ to: 'basculegion', level: 40 }],
+  pawmo: [{ to: 'pawmot', level: 30 }],
+  bramblin: [{ to: 'brambleghast', level: 30 }],
+  rellor: [{ to: 'rabsca', level: 30 }],
+  // 모으령: 원작은 코인 999개. 이 게임에서는 100,000G 이상 가지고 있으면 (2026-10-29 사용자)
+  gimmighoul: [{ to: 'gholdengo', money: 100000 }],
+  // 타만타: 총어를 데리고 있으면 (원작은 파티에 총어)
+  mantyke: [{ to: 'mantine', withSpecies: 'remoraid' }],
   pichu: [{ to: 'pikachu', friendship: F }],
   cleffa: [{ to: 'clefairy', friendship: F }],
   igglybuff: [{ to: 'jigglypuff', friendship: F }],
@@ -191,6 +269,15 @@ const SPECIAL_EVOLUTIONS: Record<string, SpecialEvolution[]> = {
 
 /** 지금 게임 시간대 (진화 판정용). 화면이 HUD 를 갱신할 때·진화시킬 때 맞춘다 */
 let evolutionPeriod: DayPeriod = '낮';
+/** 세이브 전체를 보는 진화 조건(가진 돈·데리고 있는 종)의 기준. 목장 HUD 를 고칠 때·진화할 때 맞춘다 (2026-10-29) */
+let evolutionMoney = 0;
+let ownedDataIds = new Set<string>();
+export function setEvolutionCareer(career: CareerSaveV1, byKey: Map<string, RosterEntry>): void {
+  setEvolutionPeriod(career.player.period);
+  evolutionMoney = Math.max(0, Math.floor(career.player.money ?? 0));
+  ownedDataIds = new Set(career.owned.map((mon) => byKey.get(mon.speciesKey)?.dataId ?? '').filter(Boolean));
+}
+
 export function setEvolutionPeriod(period: string | null | undefined): void {
   if (period === '낮' || period === '황혼' || period === '밤') evolutionPeriod = period;
 }
@@ -210,6 +297,8 @@ function specialEvolutionTarget(
     if (rule.periods && !rule.periods.includes(evolutionPeriod)) continue;
     if (rule.fairyMove && !mon.moves.some((id) => DATA.moves[id]?.type === 'Fairy')) continue;
     if (rule.knowsMove && !mon.moves.includes(rule.knowsMove)) continue;
+    if (rule.money !== undefined && evolutionMoney < rule.money) continue;
+    if (rule.withSpecies && !ownedDataIds.has(rule.withSpecies)) continue;
     const target = [...byKey.values()].find((candidate) => candidate.dataId === rule.to && candidate.available);
     if (target) return target;
   }
@@ -228,6 +317,8 @@ function itemEvolutionTarget(
   if (!targetDataId) return null;
   const gender = ITEM_EVOLUTION_GENDER[`${mon.item}:${from}`];
   if (gender && mon.gender !== gender) return null;
+  const minLevel = ITEM_EVOLUTION_LEVEL[`${mon.item}:${from}`];
+  if (minLevel !== undefined && mon.level < minLevel) return null;
   const periods = ITEM_EVOLUTION_PERIODS[`${mon.item}:${from}`];
   if (periods && !periods.includes(evolutionPeriod)) return null;
   return [...byKey.values()].find((candidate) => candidate.dataId === targetDataId && candidate.available) ?? null;
@@ -358,6 +449,8 @@ export interface EvolveResult {
   to: RosterEntry;
   /** 진화하면서 새로 배울 수 있게 된 기술 (진화 기술 + 지금 레벨에 배우는 기술) */
   newMoves: string[];
+  /** 함께 생긴 포켓몬 (토중몬 → 아이스크일 때 목장에 빈칸이 있으면 껍질몬) */
+  extra?: OwnedPokemon;
 }
 
 /**
@@ -377,7 +470,7 @@ export function evolveOwned(
   const from = source ? byKey.get(source.speciesKey) : undefined;
   if (!source || !from) return null;
   const before = normalizeOwned(source, from);
-  setEvolutionPeriod(career.player.period);
+  setEvolutionCareer(career, byKey);
   const itemTarget = itemEvolutionTarget(from, before, byKey);
   const to = evolutionTarget(from, before, byKey);
   if (!to) return null;
@@ -417,5 +510,20 @@ export function evolveOwned(
   if (evolutionTarget(to, mon, byKey)) mon = withNotice(mon, 'evolve', now + 1);
 
   const owned = career.owned.map((item) => (item.id === monId ? mon : item));
+  // 토중몬 → 아이스크: 목장에 빈칸이 있으면 껍질몬도 생긴다 (원작은 파티 빈칸 + 몬스터볼, 2026-10-29)
+  const shedinja = from.dataId === 'nincada' && to.dataId === 'ninjask'
+    ? [...byKey.values()].find((entry) => entry.dataId === 'shedinja' && entry.available)
+    : undefined;
+  if (shedinja && career.party.length < ranchCapacity(career.player.rank)) {
+    const extra = createWildOwned(shedinja, mon.level);
+    return {
+      career: withUpdatedAt({ ...career, owned: [...owned, extra], party: [...career.party, extra.id] }),
+      mon,
+      from,
+      to,
+      newMoves,
+      extra,
+    };
+  }
   return { career: withUpdatedAt({ ...career, owned }), mon, from, to, newMoves };
 }
