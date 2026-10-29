@@ -24,11 +24,11 @@
     await until(() => document.querySelector('#dev-home-screen.is-player:not([hidden])'), 30000);
     const screen = await until(async () => {
       document.querySelector('.sky-dialog [data-answer="ok"]')?.click();
-      return document.querySelector('.sponsor-overlay');
+      return document.querySelector('.spn-overlay');
     }, 20000);
     checks.overlay = Boolean(screen);
-    info.notice = screen?.querySelector('.sponsor-notice')?.textContent ?? '';
-    const imgs = () => [...(screen?.querySelectorAll('.sponsor-card img') ?? [])];
+    info.notice = screen?.querySelector('.spn-notice')?.textContent ?? '';
+    const imgs = () => [...(screen?.querySelectorAll('.spn-card img') ?? [])];
     const measure = () => imgs().map((img) => ({ src: img.src.split('/').pop(), complete: img.complete, nw: img.naturalWidth, w: img.getBoundingClientRect().width }));
     info.atOpen = measure();
     checks.cards = imgs().length === 8;
@@ -41,7 +41,7 @@
     // 현황/업그레이드 탭도 그림이 있는지
     screen?.querySelector('[data-tab="upgrade"]')?.click();
     await wait(100);
-    checks.upgradeTab = Boolean(screen?.querySelector('.sponsor-overlay, .sponsor-panel'));
+    checks.upgradeTab = Boolean(screen?.querySelector('.spn-overlay, .spn-panel'));
     if (window.__shot) return { checks, info };
   } catch (error) {
     info.error = String(error?.stack ?? error);

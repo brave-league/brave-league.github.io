@@ -24,7 +24,7 @@
     document.querySelector('[data-action="guest"]').click();
     const farmEl = await until(() => document.querySelector('#dev-home-screen.is-player:not([hidden])'), 30000);
     await wait(1200);
-    for (let i = 0; i < 6; i++) { document.querySelector('.sky-dialog [data-answer="ok"], .sponsor-overlay [data-action="sponsor-close"]')?.click(); await wait(200); }
+    for (let i = 0; i < 6; i++) { document.querySelector('.sky-dialog [data-answer="ok"], .spn-overlay [data-action="spn-close"]')?.click(); await wait(200); }
     farmEl.querySelector('[data-home-hud-calendar]').click();
     const screen = await until(() => document.querySelector('.schedule-screen'), 5000);
     checks.opened = Boolean(screen);

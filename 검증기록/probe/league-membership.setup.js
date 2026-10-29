@@ -129,7 +129,7 @@
     let farmEl = null;
     for (let i = 0; i < 600 && !farmEl; i++) { farmEl = document.querySelector('#dev-home-screen.is-player:not([hidden])'); await wait(50); }
     await wait(3000);
-    for (let i = 0; i < 8; i++) { document.querySelector('.sky-dialog [data-answer="ok"], .sponsor-overlay [data-action="sponsor-close"]')?.click(); await wait(200); }
+    for (let i = 0; i < 8; i++) { document.querySelector('.sky-dialog [data-answer="ok"], .spn-overlay [data-action="spn-close"]')?.click(); await wait(200); }
     const match = farmEl.querySelector('.home-match');
     info.button = match && !match.hidden ? match.querySelector('.home-match-label')?.textContent : null;
     checks.liveButton = /슈퍼 리그 6차전/.test(info.button ?? '');

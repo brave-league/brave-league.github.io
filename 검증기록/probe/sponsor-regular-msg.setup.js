@@ -24,5 +24,5 @@
   for (let i = 0; i < 4; i++) { document.querySelector('.sky-dialog [data-answer="ok"]')?.click(); await wait(200); }
   farmEl.querySelector('[data-home-hud-sponsor]').click();
   const msg = await until(() => document.querySelector('.sky-dialog-message'), 4000);
-  return { message: msg?.textContent, screenOpened: Boolean(document.querySelector('.sponsor-overlay')), ok: msg?.textContent === '정규 시즌에는 계약을 할 수 없습니다.' && !document.querySelector('.sponsor-overlay') };
+  return { message: msg?.textContent, screenOpened: Boolean(document.querySelector('.spn-overlay')), ok: msg?.textContent === '정규 시즌에는 계약을 할 수 없습니다.' && !document.querySelector('.spn-overlay') };
 })();

@@ -102,41 +102,41 @@
     checks.iconLeftOfNews = Boolean(icon && news) && icon.getBoundingClientRect().right <= news.getBoundingClientRect().left + 1 && icon.querySelector('.home-hud-shortcut-label')?.textContent === '스폰서';
     checks.iconOnScreen = icon.getBoundingClientRect().left >= 0;
     icon.click();
-    const screen = await until(() => document.querySelector('.sponsor-overlay'), 6000);
+    const screen = await until(() => document.querySelector('.spn-overlay'), 6000);
     await wait(400);
-    const cards = [...screen.querySelectorAll('.sponsor-card')];
+    const cards = [...screen.querySelectorAll('.spn-card')];
     info.cards = cards.map((c) => c.textContent);
     checks.eightCards = cards.length === 8 && cards.every((c) => c.querySelector('img').complete && c.querySelector('img').naturalWidth > 0);
     // 업그레이드로 슬롯 늘리기
     screen.querySelector('[data-tab="upgrade"]').click();
     await wait(150);
-    for (let i = 0; i < 2; i++) { (await until(() => { const b = document.querySelector('.sponsor-overlay [data-action="upgrade-buy"]'); return b && !b.disabled ? b : null; }, 3000))?.click(); await wait(400); }
+    for (let i = 0; i < 2; i++) { (await until(() => { const b = document.querySelector('.spn-overlay [data-action="upgrade-buy"]'); return b && !b.disabled ? b : null; }, 3000))?.click(); await wait(400); }
     let saved = await store.load(0);
     checks.slotsBought = saved.sponsorUpgrades?.slots === 2 && saved.player.money === 50000 - 30000;
-    document.querySelector('.sponsor-overlay [data-tab="contract"]').click();
+    document.querySelector('.spn-overlay [data-tab="contract"]').click();
     await wait(150);
-    info.count = document.querySelector('.sponsor-count')?.textContent;
+    info.count = document.querySelector('.spn-count')?.textContent;
     checks.slotLabel = /0 \/ 3/.test(info.count ?? '');
-    const pick = async (id) => { document.querySelector(`.sponsor-overlay .sponsor-card[data-sponsor="${id}"]`).click(); await wait(120); };
+    const pick = async (id) => { document.querySelector(`.spn-overlay .spn-card[data-sponsor="${id}"]`).click(); await wait(120); };
     await pick('silph');
     await pick('mania');
     // 오른쪽: 매니아 조건에 이번 타입 이름, 금액·% 색
-    const cond = document.querySelector('.sponsor-who-cond')?.textContent ?? '';
+    const cond = document.querySelector('.spn-who-cond')?.textContent ?? '';
     info.maniaCond = cond;
-    const change = document.querySelector('.sponsor-change');
+    const change = document.querySelector('.spn-change');
     info.change = change && { text: change.textContent, cls: change.className };
     checks.maniaShowsTypes = /타입 포켓몬의 출전 횟수 합 10회/.test(cond) && (cond.match(/,/g) ?? []).length === 2;
-    checks.warnWhenSlotsLeft = Boolean(document.querySelector('.sponsor-warn'));
+    checks.warnWhenSlotsLeft = Boolean(document.querySelector('.spn-warn'));
     if (window.__stopAt === 'contract') return { checks, info };
-    document.querySelector('.sponsor-overlay [data-action="sponsor-contract"]').click();
+    document.querySelector('.spn-overlay [data-action="spn-contract"]').click();
     (await until(() => document.querySelector('.sky-dialog [data-answer="yes"]'), 3000)).click();
     await wait(500);
     saved = await store.load(0);
     checks.contracted = JSON.stringify(saved.sponsor.contracts) === JSON.stringify(['silph', 'mania']) && saved.sponsor.decided;
-    document.querySelector('.sponsor-overlay [data-tab="status"]').click();
+    document.querySelector('.spn-overlay [data-tab="status"]').click();
     await wait(150);
-    checks.statusRows = document.querySelectorAll('.sponsor-overlay .sponsor-row').length === 2;
-    document.querySelector('.sponsor-overlay [data-action="sponsor-close"]').click();
+    checks.statusRows = document.querySelectorAll('.spn-overlay .spn-row').length === 2;
+    document.querySelector('.spn-overlay [data-action="spn-close"]').click();
     await wait(300);
 
     // 프리시즌 14일 강제 팝업 → 거절

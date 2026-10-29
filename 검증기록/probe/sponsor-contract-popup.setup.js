@@ -23,21 +23,21 @@
     const farmEl = await until(() => document.querySelector('#dev-home-screen.is-player:not([hidden])'), 30000);
     const screen = await until(async () => {
       document.querySelector('.sky-dialog [data-answer="ok"]')?.click();
-      return document.querySelector('.sponsor-overlay');
+      return document.querySelector('.spn-overlay');
     }, 20000);
     checks.forcedOpen = Boolean(screen);
-    info.notice = screen?.querySelector('.sponsor-notice')?.textContent ?? '';
+    info.notice = screen?.querySelector('.spn-notice')?.textContent ?? '';
     checks.notice = /업데이트/.test(info.notice);
-    checks.cards = screen?.querySelectorAll('.sponsor-card').length ?? 0;
-    checks.activeTab = screen?.querySelector('.sponsor-tab.is-active')?.dataset.tab;
+    checks.cards = screen?.querySelectorAll('.spn-card').length ?? 0;
+    checks.activeTab = screen?.querySelector('.spn-tab.is-active')?.dataset.tab;
     info.saved = (await store.load(0))?.sponsor;
     if (screen) {
-      screen.querySelector('[data-action="sponsor-close"]')?.click();
+      screen.querySelector('[data-action="spn-close"]')?.click();
       await wait(300);
       farmEl.querySelector('[data-home-hud-sponsor]')?.click();
-      const again = await until(() => document.querySelector('.sponsor-overlay'), 5000);
-      checks.reopenCards = again?.querySelectorAll('.sponsor-card').length ?? 0;
-      checks.reopenTab = again?.querySelector('.sponsor-tab.is-active')?.dataset.tab;
+      const again = await until(() => document.querySelector('.spn-overlay'), 5000);
+      checks.reopenCards = again?.querySelectorAll('.spn-card').length ?? 0;
+      checks.reopenTab = again?.querySelector('.spn-tab.is-active')?.dataset.tab;
     }
   } catch (error) {
     info.error = String(error?.stack ?? error);

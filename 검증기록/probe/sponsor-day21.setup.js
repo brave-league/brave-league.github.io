@@ -31,36 +31,36 @@ window.__case = 'day21';
     // 경기일 안내 등 다른 팝업이 먼저 뜨면 닫는다
     const screen = await until(async () => {
       document.querySelector('.sky-dialog [data-answer="ok"]')?.click();
-      return document.querySelector('.sponsor-overlay');
+      return document.querySelector('.spn-overlay');
     }, 20000);
     checks.forcedOpen = Boolean(screen);
-    info.notice = screen?.querySelector('.sponsor-notice')?.textContent;
+    info.notice = screen?.querySelector('.spn-notice')?.textContent;
     checks.notice = late ? /업데이트/.test(info.notice ?? '') : /프리시즌 마지막 날/.test(info.notice ?? '');
-    checks.refuseButton = Boolean(screen?.querySelector('[data-action="sponsor-refuse"]'));
+    checks.refuseButton = Boolean(screen?.querySelector('[data-action="spn-refuse"]'));
     await wait(500);
     if (window.__shot) return { checks, info };
     if (late) {
-      screen.querySelector('.sponsor-card[data-sponsor="devon"]').click();
+      screen.querySelector('.spn-card[data-sponsor="devon"]').click();
       await wait(100);
-      screen.querySelector('[data-action="sponsor-contract"]').click();
+      screen.querySelector('[data-action="spn-contract"]').click();
       (await until(() => document.querySelector('.sky-dialog [data-answer="yes"]'), 3000)).click();
       await wait(500);
       const saved = await store.load(0);
       checks.lateContracted = JSON.stringify(saved.sponsor.contracts) === '["devon"]' && saved.sponsor.decided && !saved.sponsor.lateAllowed;
-      document.querySelector('.sponsor-overlay [data-action="sponsor-close"]').click();
+      document.querySelector('.spn-overlay [data-action="spn-close"]').click();
       await wait(300);
       // 이제 정규시즌: 아이콘은 현황만 (계약 탭 버튼 꺼짐)
       farmEl.querySelector('[data-home-hud-sponsor]').click();
-      const again = await until(() => document.querySelector('.sponsor-overlay'), 4000);
-      checks.regularShowsStatus = Boolean(again?.querySelector('.sponsor-tab.is-active[data-tab="status"]')) && again.querySelectorAll('.sponsor-row').length === 1;
+      const again = await until(() => document.querySelector('.spn-overlay'), 4000);
+      checks.regularShowsStatus = Boolean(again?.querySelector('.spn-tab.is-active[data-tab="status"]')) && again.querySelectorAll('.spn-row').length === 1;
     } else {
-      screen.querySelector('[data-action="sponsor-refuse"]').click();
+      screen.querySelector('[data-action="spn-refuse"]').click();
       (await until(() => document.querySelector('.sky-dialog [data-answer="yes"]'), 3000)).click();
-      await until(() => !document.querySelector('.sponsor-overlay'), 4000);
+      await until(() => !document.querySelector('.spn-overlay'), 4000);
       let saved = await store.load(0);
       checks.refused = saved.sponsor.decided && saved.sponsor.contracts.length === 0;
       await wait(1500);
-      checks.noReopen = !document.querySelector('.sponsor-overlay');
+      checks.noReopen = !document.querySelector('.spn-overlay');
       // 정규시즌으로 넘긴 세이브: 아이콘 → 안내만
       const summer = sp.ensureSponsorBundle({ ...saved, player: { ...saved.player, season: 2, day: 2 } }).career;
       window.__pbl.farm && (await (async () => {

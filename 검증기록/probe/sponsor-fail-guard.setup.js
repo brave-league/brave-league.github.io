@@ -24,20 +24,20 @@
     // ① 보통
     let screen = open({ ...base, sponsor: newSponsorState(bundleOf(1)) });
     await wait(300);
-    checks.normalCards = document.querySelectorAll('.sponsor-card').length === 8;
-    checks.normalNoFail = !document.querySelector('.sponsor-fail');
+    checks.normalCards = document.querySelectorAll('.spn-card').length === 8;
+    checks.normalNoFail = !document.querySelector('.spn-fail');
     screen.close();
     // ② 망가진 상태 (지원금 표가 없음 → 그리다 오류)
     screen = open({ ...base, sponsor: { ...newSponsorState(bundleOf(1)), offers: undefined } });
     await wait(300);
-    info.failText = document.querySelector('.sponsor-fail-text')?.textContent ?? null;
-    checks.failShown = Boolean(document.querySelector('.sponsor-fail')) && /불러오지 못했습니다/.test(info.failText ?? '');
-    checks.retryButton = Boolean(document.querySelector('.sponsor-retry'));
-    checks.headAndClose = Boolean(document.querySelector('.sponsor-title')) && Boolean(document.querySelector('[data-action="sponsor-close"]'));
+    info.failText = document.querySelector('.spn-fail-text')?.textContent ?? null;
+    checks.failShown = Boolean(document.querySelector('.spn-fail')) && /불러오지 못했습니다/.test(info.failText ?? '');
+    checks.retryButton = Boolean(document.querySelector('.spn-retry'));
+    checks.headAndClose = Boolean(document.querySelector('.spn-title')) && Boolean(document.querySelector('[data-action="spn-close"]'));
     checks.logged = info.errors.some((e) => e.includes('스폰서 창 내용을 그리지 못했습니다'));
-    document.querySelector('.sponsor-retry')?.click();
+    document.querySelector('.spn-retry')?.click();
     await wait(200);
-    checks.retryStillSafe = Boolean(document.querySelector('.sponsor-fail'));
+    checks.retryStillSafe = Boolean(document.querySelector('.spn-fail'));
   } catch (error) {
     info.error = String(error?.stack ?? error);
   }

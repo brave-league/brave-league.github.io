@@ -42,7 +42,7 @@
     const farmEl = await until(() => document.querySelector('#dev-home-screen.is-player:not([hidden])'), 30000);
     const farm = window.__pbl.farm;
     await wait(1500);
-    const closePopups = async () => { for (let i = 0; i < 8; i++) { document.querySelector('.sky-dialog [data-answer="ok"], .news-popup [data-action="close"], [data-action="news-close"], .sponsor-overlay [data-action="sponsor-close"]')?.click(); await wait(250); } };
+    const closePopups = async () => { for (let i = 0; i < 8; i++) { document.querySelector('.sky-dialog [data-answer="ok"], .news-popup [data-action="close"], [data-action="news-close"], .spn-overlay [data-action="spn-close"]')?.click(); await wait(250); } };
     const skipDay = async (to) => {
       await closePopups();
       farm.onMenuSelect('manage', '날짜 넘기기');

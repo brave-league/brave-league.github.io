@@ -28,25 +28,25 @@
   let screen = null;
   for (let i = 0; i < 40 && !screen; i++) {
     document.querySelector('.news-popup [data-action="close"], [data-action="news-close"]')?.click();
-    screen = document.querySelector('.sponsor-overlay');
+    screen = document.querySelector('.spn-overlay');
     await wait(500);
   }
   if (!screen) {
     document.querySelector('.home-hud-sponsor')?.click();
-    screen = await until(() => document.querySelector('.sponsor-overlay'), 8000);
+    screen = await until(() => document.querySelector('.spn-overlay'), 8000);
   }
   await wait(1500);
-  const body = document.querySelector('.sponsor-body');
+  const body = document.querySelector('.spn-body');
   const rect = (sel) => { const n = document.querySelector(sel); if (!n) return null; const r = n.getBoundingClientRect(); return [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)]; };
   return {
     opened: Boolean(screen),
-    forcedRefuse: Boolean(document.querySelector('[data-action="sponsor-refuse"]')),
+    forcedRefuse: Boolean(document.querySelector('[data-action="spn-refuse"]')),
     bodyClass: body?.className ?? null,
     bodyChildren: body?.children.length ?? null,
-    lead: document.querySelector('.sponsor-lead')?.textContent ?? null,
-    cards: document.querySelectorAll('.sponsor-card').length,
-    logosLoaded: [...document.querySelectorAll('.sponsor-card-logo')].filter((img) => img.complete && img.naturalWidth > 0).length,
-    rects: { body: rect('.sponsor-body'), left: rect('.sponsor-left'), grid: rect('.sponsor-grid'), right: rect('.sponsor-right') },
+    lead: document.querySelector('.spn-lead')?.textContent ?? null,
+    cards: document.querySelectorAll('.spn-card').length,
+    logosLoaded: [...document.querySelectorAll('.spn-card-logo')].filter((img) => img.complete && img.naturalWidth > 0).length,
+    rects: { body: rect('.spn-body'), left: rect('.spn-left'), grid: rect('.spn-grid'), right: rect('.spn-right') },
     sponsor: JSON.parse(JSON.stringify((await store.load(0))?.sponsor ?? null)),
     errors,
   };

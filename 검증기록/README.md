@@ -48,6 +48,13 @@
   - 다시 돌린 검사: `league-match` 20·`hud-shortcuts` 14·`league-heal` 7 통과.
   - 캡처 `sponsor-contract.png`.
 
+## 2026-10-29 스폰서 창 빈 화면 = 광고 차단기(EasyList)
+
+- 사용자 크롬 콘솔 덤프: `.sponsor-body` 1105×504 · 카드 8장 · 그런데 자식 `.sponsor-left`·`.sponsor-right` 가 `display:none`, 0×0.
+- EasyList(easylist.to, 2MB) 일반 숨김 규칙 `##…` 13,634개 중 `##.sponsor-left` · `##.sponsor-right` · `##.sponsor-box` 확인.
+- `probe/adblock-sponsor.setup.js` — 앞에 `window.__adblockSelectors = [EasyList 일반 선택자]` 를 붙여 실행(목록은 커밋 안 함: easylist.txt 에서 `##` 줄을 뽑아 JSON). 클래스 이름을 `spn-` 으로 바꾼 뒤: 계약 탭 왼쪽·오른쪽·카드 8장 보임 · 계약/현황/업그레이드 탭 안에 숨겨진 요소 0 · 옛 이름 `sponsor-left/right/box` 는 그대로 숨겨짐(원인 재확인) — 9/9.
+- 게임 전체: CSS 의 클래스 1,908개를 하나씩 div 로 만들어 같은 규칙을 넣어 봄 → 차단 규칙에 걸리는 것 0 (숨겨진 5개는 우리 CSS 의 기본 숨김). 단순 `##.클래스`·`###id` 대조도 0.
+
 ## 2026-10-29 세이브 초기화 점검 (게스트)
 
 - `probe/save-reset-a.setup.js` → `probe/save-reset-b.setup.js` 를 같은 일렉트론 저장소로 차례로 (a 는 초기화 뒤 새로고침돼 probe.json 이 안 남는 게 정상).

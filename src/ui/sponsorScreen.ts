@@ -53,7 +53,7 @@ export class SponsorScreen {
     this.selected = [...(state?.contracts ?? [])];
     this.focus = this.selected[0] ?? SPONSORS[0].id;
     this.tab = canPickSponsor(this.career) ? 'contract' : 'status';
-    this.root = el('div', 'sponsor-overlay');
+    this.root = el('div', 'spn-overlay');
     useSkyArt(this.root);
     this.root.setAttribute('role', 'dialog');
     this.root.setAttribute('aria-modal', 'true');
@@ -67,7 +67,7 @@ export class SponsorScreen {
     window.addEventListener('keydown', this.onKey, true);
     // 붙인 뒤에도 몸통이 비었거나 크기가 0이면 한 번 다시 그리고, 상태를 콘솔에 남긴다 (빈 화면 제보 원인 찾기용)
     requestAnimationFrame(() => {
-      const body = this.root.querySelector<HTMLElement>('.sponsor-body');
+      const body = this.root.querySelector<HTMLElement>('.spn-body');
       const empty = !body || body.childElementCount === 0 || body.getBoundingClientRect().height < 4;
       if (!empty || !this.root.isConnected) return;
       console.warn('스폰서 창 몸통이 비어 다시 그립니다', {
@@ -99,12 +99,12 @@ export class SponsorScreen {
   }
 
   private render(): void {
-    const panel = el('section', 'sponsor-panel');
-    const head = el('header', 'sponsor-head');
-    head.append(el('h2', 'sponsor-title', '스폰서 계약'));
-    const tabs = el('nav', 'sponsor-tabs');
+    const panel = el('section', 'spn-panel');
+    const head = el('header', 'spn-head');
+    head.append(el('h2', 'spn-title', '스폰서 계약'));
+    const tabs = el('nav', 'spn-tabs');
     for (const [id, label] of [['contract', '계약'], ['status', '현황'], ['upgrade', '업그레이드']] as [Tab, string][]) {
-      const button = el('button', `sponsor-tab${this.tab === id ? ' is-active' : ''}`, label);
+      const button = el('button', `spn-tab${this.tab === id ? ' is-active' : ''}`, label);
       button.type = 'button';
       button.dataset.tab = id;
       button.addEventListener('click', () => {
@@ -115,7 +115,7 @@ export class SponsorScreen {
       tabs.append(button);
     }
     head.append(tabs);
-    const body = el('div', `sponsor-body is-${this.tab}`);
+    const body = el('div', `spn-body is-${this.tab}`);
     // 빈 화면 방어 (2026-10-29 제보: 계약 탭 몸통이 통째로 비어 보임, 원인 미확인).
     // 내용을 그리다 오류가 나거나 아무것도 안 그려지면 빈 판 대신 안내 + [다시 시도]를 띄우고 원인을 콘솔에 남긴다.
     try {
@@ -127,32 +127,32 @@ export class SponsorScreen {
       body.replaceChildren();
     }
     if (body.childElementCount === 0) body.append(this.failBox());
-    const foot = el('footer', 'sponsor-foot');
-    if (this.message) foot.append(el('p', 'sponsor-message', this.message));
+    const foot = el('footer', 'spn-foot');
+    if (this.message) foot.append(el('p', 'spn-message', this.message));
     if (this.options.forced && canPickSponsor(this.career)) {
-      const refuse = skyButton('계약 거절', 'sponsor-refuse');
-      refuse.dataset.action = 'sponsor-refuse';
+      const refuse = skyButton('계약 거절', 'spn-refuse');
+      refuse.dataset.action = 'spn-refuse';
       refuse.disabled = this.busy;
       refuse.addEventListener('click', () => void this.refuse());
       foot.append(refuse);
     }
-    const close = skyButton('닫기', 'sponsor-close');
-    close.dataset.action = 'sponsor-close';
+    const close = skyButton('닫기', 'spn-close');
+    close.dataset.action = 'spn-close';
     close.disabled = this.busy;
     close.addEventListener('click', () => this.close());
     foot.append(close);
     panel.append(head);
-    if (this.options.notice) panel.append(el('p', 'sponsor-notice', this.options.notice));
+    if (this.options.notice) panel.append(el('p', 'spn-notice', this.options.notice));
     panel.append(body, foot);
     this.root.replaceChildren(panel);
   }
 
   /** 내용을 못 그렸을 때 빈 판 대신 (다시 시도 = 같은 탭을 다시 그림) */
   private failBox(): HTMLElement {
-    const box = el('div', 'sponsor-fail');
-    const retry = skyButton('다시 시도', 'sponsor-retry');
+    const box = el('div', 'spn-fail');
+    const retry = skyButton('다시 시도', 'spn-retry');
     retry.addEventListener('click', () => this.render());
-    box.append(el('p', 'sponsor-fail-text', '스폰서 목록을 불러오지 못했습니다.\n다시 시도해도 안 되면 새로고침해 주세요.'), retry);
+    box.append(el('p', 'spn-fail-text', '스폰서 목록을 불러오지 못했습니다.\n다시 시도해도 안 되면 새로고침해 주세요.'), retry);
     return box;
   }
 
@@ -168,23 +168,23 @@ export class SponsorScreen {
   private contractTab(): HTMLElement[] {
     const state = this.career.sponsor;
     const pickable = canPickSponsor(this.career);
-    const left = el('div', 'sponsor-left');
+    const left = el('div', 'spn-left');
     left.append(
       el(
         'p',
-        'sponsor-lead',
+        'spn-lead',
         pickable ? '이번 시즌의 스폰서 계약 후보 목록입니다. 어떤 스폰서와 계약할지 결정해 주세요.' : '정규 시즌에는 계약을 할 수 없습니다.',
       ),
     );
-    const grid = el('div', 'sponsor-grid');
+    const grid = el('div', 'spn-grid');
     for (const def of SPONSORS) {
       const picked = this.selected.includes(def.id);
-      const card = el('button', `sponsor-card${picked ? ' is-picked' : ''}${this.focus === def.id ? ' is-focus' : ''}`);
+      const card = el('button', `spn-card${picked ? ' is-picked' : ''}${this.focus === def.id ? ' is-focus' : ''}`);
       card.type = 'button';
       card.dataset.sponsor = def.id;
       card.disabled = !pickable && !picked;
-      card.append(this.logo(def, 'sponsor-card-logo'), el('span', 'sponsor-card-name', def.ko));
-      if (picked) card.append(el('span', 'sponsor-card-check', '✔'));
+      card.append(this.logo(def, 'spn-card-logo'), el('span', 'spn-card-name', def.ko));
+      if (picked) card.append(el('span', 'spn-card-check', '✔'));
       card.addEventListener('click', () => this.toggle(def.id));
       card.addEventListener('mouseenter', () => {
         if (this.focus === def.id) return;
@@ -193,25 +193,25 @@ export class SponsorScreen {
       });
       grid.append(card);
     }
-    const bar = el('div', 'sponsor-bar');
-    bar.append(el('span', 'sponsor-count', `선택한 스폰서: ${this.selected.length} / ${this.slots}`));
-    const contract = skyButton(state?.decided && state.contracts.length > 0 ? '계약 변경' : '계약하기', 'is-primary sponsor-contract');
-    contract.dataset.action = 'sponsor-contract';
+    const bar = el('div', 'spn-bar');
+    bar.append(el('span', 'spn-count', `선택한 스폰서: ${this.selected.length} / ${this.slots}`));
+    const contract = skyButton(state?.decided && state.contracts.length > 0 ? '계약 변경' : '계약하기', 'is-primary spn-contract');
+    contract.dataset.action = 'spn-contract';
     contract.disabled = !pickable || this.busy || this.selected.length === 0 || sameSet(this.selected, state?.contracts ?? []);
     contract.addEventListener('click', () => void this.contract());
     bar.append(contract);
-    if (pickable && this.selected.length < this.slots) bar.append(el('span', 'sponsor-warn', '계약할 수 있는 스폰서가 남아 있습니다.'));
+    if (pickable && this.selected.length < this.slots) bar.append(el('span', 'spn-warn', '계약할 수 있는 스폰서가 남아 있습니다.'));
     left.append(grid, bar);
-    const right = el('div', 'sponsor-right');
-    right.dataset.sponsorDetail = '';
+    const right = el('div', 'spn-right');
+    right.dataset.spnDetail = '';
     this.fillDetail(right);
     return [left, right];
   }
 
   private renderDetail(): void {
-    const right = this.root.querySelector<HTMLElement>('[data-sponsor-detail]');
+    const right = this.root.querySelector<HTMLElement>('[data-spn-detail]');
     if (right) this.fillDetail(right);
-    for (const card of this.root.querySelectorAll<HTMLElement>('.sponsor-card')) {
+    for (const card of this.root.querySelectorAll<HTMLElement>('.spn-card')) {
       card.classList.toggle('is-focus', card.dataset.sponsor === this.focus);
     }
   }
@@ -221,17 +221,17 @@ export class SponsorScreen {
     const state = this.career.sponsor;
     const gold = state?.offers[def.id] ?? 10000;
     const change = offerChange(gold);
-    const condition = el('section', 'sponsor-box');
-    const who = el('div', 'sponsor-who');
-    const text = el('div', 'sponsor-who-text');
-    text.append(el('strong', 'sponsor-who-name', def.ko), el('span', 'sponsor-who-season', '- 정규 시즌'), el('p', 'sponsor-who-cond', sponsorCondition(def.id, state?.maniaTypes ?? [], typeKo)));
-    who.append(this.logo(def, 'sponsor-who-logo'), text);
-    condition.append(el('h3', 'sponsor-box-title', '계약 조건'), who);
-    const reward = el('section', 'sponsor-box');
-    const line = el('p', 'sponsor-reward');
-    line.append(el('span', '', '지원 금액'), el('b', 'sponsor-gold', `${gold.toLocaleString('ko-KR')}G`));
-    if (change !== 0) line.append(el('span', `sponsor-change ${change > 0 ? 'is-up' : 'is-down'}`, `${change > 0 ? '▲' : '▼'} ${Math.abs(change)}%`));
-    reward.append(el('h3', 'sponsor-box-title', '목표 달성시 보상'), line);
+    const condition = el('section', 'spn-box');
+    const who = el('div', 'spn-who');
+    const text = el('div', 'spn-who-text');
+    text.append(el('strong', 'spn-who-name', def.ko), el('span', 'spn-who-season', '- 정규 시즌'), el('p', 'spn-who-cond', sponsorCondition(def.id, state?.maniaTypes ?? [], typeKo)));
+    who.append(this.logo(def, 'spn-who-logo'), text);
+    condition.append(el('h3', 'spn-box-title', '계약 조건'), who);
+    const reward = el('section', 'spn-box');
+    const line = el('p', 'spn-reward');
+    line.append(el('span', '', '지원 금액'), el('b', 'spn-gold', `${gold.toLocaleString('ko-KR')}G`));
+    if (change !== 0) line.append(el('span', `spn-change ${change > 0 ? 'is-up' : 'is-down'}`, `${change > 0 ? '▲' : '▼'} ${Math.abs(change)}%`));
+    reward.append(el('h3', 'spn-box-title', '목표 달성시 보상'), line);
     box.replaceChildren(condition, reward);
   }
 
@@ -280,25 +280,25 @@ export class SponsorScreen {
 
   private statusTab(): HTMLElement {
     const state = this.career.sponsor;
-    const wrap = el('div', 'sponsor-status');
+    const wrap = el('div', 'spn-status');
     const contracts = state?.contracts ?? [];
     if (contracts.length === 0) {
-      wrap.append(el('p', 'sponsor-empty', canPickSponsor(this.career) ? '아직 계약한 스폰서가 없습니다. [계약] 탭에서 골라 주세요.' : '이번 시즌에 계약한 스폰서가 없습니다.'));
+      wrap.append(el('p', 'spn-empty', canPickSponsor(this.career) ? '아직 계약한 스폰서가 없습니다. [계약] 탭에서 골라 주세요.' : '이번 시즌에 계약한 스폰서가 없습니다.'));
       return wrap;
     }
-    wrap.append(el('p', 'sponsor-lead', '정규 시즌의 리그 공식전(정규 경기·결승)에서 셉니다.'));
+    wrap.append(el('p', 'spn-lead', '정규 시즌의 리그 공식전(정규 경기·결승)에서 셉니다.'));
     for (const id of contracts) {
       const def = sponsorDef(id);
       if (!def) continue;
-      const row = el('div', 'sponsor-row');
+      const row = el('div', 'spn-row');
       row.dataset.sponsor = id;
       const value = state?.progress[id] ?? 0;
       const paid = state?.paid.includes(id);
       const center = id === 'center';
-      const info = el('div', 'sponsor-row-info');
-      info.append(el('strong', '', def.ko), el('span', 'sponsor-row-cond', sponsorCondition(id, state?.maniaTypes ?? [], typeKo)));
-      const gauge = el('div', 'sponsor-gauge');
-      const fill = el('div', `sponsor-gauge-fill${center ? ' is-center' : ''}`);
+      const info = el('div', 'spn-row-info');
+      info.append(el('strong', '', def.ko), el('span', 'spn-row-cond', sponsorCondition(id, state?.maniaTypes ?? [], typeKo)));
+      const gauge = el('div', 'spn-gauge');
+      const fill = el('div', `spn-gauge-fill${center ? ' is-center' : ''}`);
       fill.style.width = `${Math.min(100, Math.round((value / def.target) * 100))}%`;
       gauge.append(fill);
       const count = center ? `부상 ${value}회 / ${def.target}회 미만` : `${Math.min(value, def.target)} / ${def.target}`;
@@ -307,10 +307,10 @@ export class SponsorScreen {
         : center
           ? value < def.target ? '정규 시즌이 끝나면 판정' : '실패'
           : '진행 중';
-      const side = el('div', 'sponsor-row-side');
-      side.append(el('span', 'sponsor-row-count', count), el('span', `sponsor-row-status${paid ? ' is-paid' : ''}`, status), el('span', 'sponsor-row-gold', `${(state?.offers[id] ?? 0).toLocaleString('ko-KR')}G`));
+      const side = el('div', 'spn-row-side');
+      side.append(el('span', 'spn-row-count', count), el('span', `spn-row-status${paid ? ' is-paid' : ''}`, status), el('span', 'spn-row-gold', `${(state?.offers[id] ?? 0).toLocaleString('ko-KR')}G`));
       info.append(gauge);
-      row.append(this.logo(def, 'sponsor-row-logo'), info, side);
+      row.append(this.logo(def, 'spn-row-logo'), info, side);
       wrap.append(row);
     }
     return wrap;

@@ -1,5 +1,5 @@
 /* 스폰서 계약 화면 (2026-10-27, src/ui/sponsorScreen.ts). 배치는 사용자 참고 화면, 색은 이 게임의 밝은 판 */
-.sponsor-overlay {
+.spn-overlay {
   position: fixed;
   inset: 0;
   z-index: 1200;
@@ -10,7 +10,7 @@
   color: #2b2b38;
   user-select: none;
 }
-.sponsor-panel {
+.spn-panel {
   box-sizing: border-box;
   width: 1080px;
   height: 640px;
@@ -22,7 +22,7 @@
   background: linear-gradient(160deg, #fbf6ed, #f1e8da);
   box-shadow: 0 20px 54px rgba(10, 8, 20, 0.45);
 }
-.sponsor-head {
+.spn-head {
   position: relative;
   display: flex;
   align-items: center;
@@ -30,9 +30,9 @@
   padding: 6px 0 8px;
   border-bottom: 2px solid rgba(130, 109, 76, 0.18);
 }
-.sponsor-title { margin: 0; color: #1b2447; font-size: 30px; letter-spacing: 0.04em; }
-.sponsor-tabs { position: absolute; right: 0; top: 50%; translate: 0 -50%; display: flex; gap: 6px; }
-.sponsor-tab {
+.spn-title { margin: 0; color: #1b2447; font-size: 30px; letter-spacing: 0.04em; }
+.spn-tabs { position: absolute; right: 0; top: 50%; translate: 0 -50%; display: flex; gap: 6px; }
+.spn-tab {
   height: 32px;
   padding: 0 14px;
   border: 2px solid #d8ccb6;
@@ -43,8 +43,8 @@
   font-size: 14px;
   cursor: pointer;
 }
-.sponsor-tab.is-active { border-color: #2f7fd8; background: #2f7fd8; color: #fff; }
-.sponsor-notice {
+.spn-tab.is-active { border-color: #2f7fd8; background: #2f7fd8; color: #fff; }
+.spn-notice {
   margin: 0;
   padding: 8px 12px;
   border-radius: 10px;
@@ -54,11 +54,11 @@
   font-size: 14px;
   text-align: center;
 }
-.sponsor-body { flex: 1 1 auto; min-height: 0; display: flex; gap: 14px; }
-.sponsor-body.is-status, .sponsor-body.is-upgrade { flex-direction: column; }
+.spn-body { flex: 1 1 auto; min-height: 0; display: flex; gap: 14px; }
+.spn-body.is-status, .spn-body.is-upgrade { flex-direction: column; }
 
 /* 왼쪽: 후보 격자 */
-.sponsor-left {
+.spn-left {
   flex: 1 1 auto;
   min-width: 0;
   display: flex;
@@ -69,9 +69,9 @@
   border-radius: 16px;
   background: #fffdf8;
 }
-.sponsor-lead { margin: 0; color: #5b4c37; font-family: var(--font-text); font-size: 15px; }
-.sponsor-grid { flex: 1 1 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 8px; }
-.sponsor-card {
+.spn-lead { margin: 0; color: #5b4c37; font-family: var(--font-text); font-size: 15px; }
+.spn-grid { flex: 1 1 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 8px; }
+.spn-card {
   position: relative;
   display: flex;
   align-items: center;
@@ -85,32 +85,32 @@
   text-align: left;
   cursor: pointer;
 }
-.sponsor-card:hover:not(:disabled), .sponsor-card.is-focus { border-color: #8fb8e8; }
-.sponsor-card.is-picked { border-color: #2f7fd8; background: #eef6ff; box-shadow: inset 0 0 0 2px #2f7fd8; }
-.sponsor-card:disabled { opacity: 0.45; cursor: default; }
-.sponsor-card-logo { flex: none; width: 58px; height: 58px; object-fit: contain; border-radius: 10px; }
-.sponsor-card-name { font-size: 18px; line-height: 1.2; word-break: keep-all; }
-.sponsor-card-check {
+.spn-card:hover:not(:disabled), .spn-card.is-focus { border-color: #8fb8e8; }
+.spn-card.is-picked { border-color: #2f7fd8; background: #eef6ff; box-shadow: inset 0 0 0 2px #2f7fd8; }
+.spn-card:disabled { opacity: 0.45; cursor: default; }
+.spn-card-logo { flex: none; width: 58px; height: 58px; object-fit: contain; border-radius: 10px; }
+.spn-card-name { font-size: 18px; line-height: 1.2; word-break: keep-all; }
+.spn-card-check {
   position: absolute;
   right: 8px;
   top: 6px;
   color: #2f7fd8;
   font-size: 16px;
 }
-.sponsor-bar { display: flex; align-items: center; gap: 14px; }
-.sponsor-count { color: #1b2447; font-size: 16px; }
-.sponsor-warn { margin-left: auto; color: #c4483b; font-family: var(--font-text); font-size: 14px; }
+.spn-bar { display: flex; align-items: center; gap: 14px; }
+.spn-count { color: #1b2447; font-size: 16px; }
+.spn-warn { margin-left: auto; color: #c4483b; font-family: var(--font-text); font-size: 14px; }
 
 /* 오른쪽: 계약 조건 · 보상 */
-.sponsor-right { flex: 0 0 320px; display: flex; flex-direction: column; gap: 10px; }
-.sponsor-box {
+.spn-right { flex: 0 0 320px; display: flex; flex-direction: column; gap: 10px; }
+.spn-box {
   padding: 12px;
   border: 2px solid #e5dac5;
   border-radius: 16px;
   background: #fffdf8;
 }
-.sponsor-right .sponsor-box:first-child { flex: 1 1 auto; }
-.sponsor-box-title {
+.spn-right .spn-box:first-child { flex: 1 1 auto; }
+.spn-box-title {
   margin: 0 0 10px;
   padding: 6px;
   border-radius: 8px;
@@ -119,22 +119,22 @@
   font-size: 15px;
   text-align: center;
 }
-.sponsor-who { display: flex; align-items: flex-start; gap: 10px; }
-.sponsor-who-logo { flex: none; width: 64px; height: 64px; object-fit: contain; border-radius: 10px; }
-.sponsor-who-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.sponsor-who-name { color: #1b2447; font-size: 19px; }
-.sponsor-who-season { color: #8b7c64; font-family: var(--font-text); font-size: 13px; }
-.sponsor-who-cond { margin: 4px 0 0; color: #2b2b38; font-family: var(--font-text); font-size: 14px; line-height: 1.45; word-break: keep-all; }
-.sponsor-reward { display: flex; align-items: baseline; gap: 10px; margin: 0; font-size: 16px; }
-.sponsor-gold { margin-left: auto; color: #b07a00; font-size: 22px; }
-.sponsor-change { font-family: var(--font-text); font-size: 14px; font-weight: 700; }
-.sponsor-change.is-up { color: #d23c32; }
-.sponsor-change.is-down { color: #2f6fd8; }
+.spn-who { display: flex; align-items: flex-start; gap: 10px; }
+.spn-who-logo { flex: none; width: 64px; height: 64px; object-fit: contain; border-radius: 10px; }
+.spn-who-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.spn-who-name { color: #1b2447; font-size: 19px; }
+.spn-who-season { color: #8b7c64; font-family: var(--font-text); font-size: 13px; }
+.spn-who-cond { margin: 4px 0 0; color: #2b2b38; font-family: var(--font-text); font-size: 14px; line-height: 1.45; word-break: keep-all; }
+.spn-reward { display: flex; align-items: baseline; gap: 10px; margin: 0; font-size: 16px; }
+.spn-gold { margin-left: auto; color: #b07a00; font-size: 22px; }
+.spn-change { font-family: var(--font-text); font-size: 14px; font-weight: 700; }
+.spn-change.is-up { color: #d23c32; }
+.spn-change.is-down { color: #2f6fd8; }
 
 /* 현황 */
-.sponsor-status { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
-.sponsor-empty { margin: 40px 0; color: #8b7c64; font-family: var(--font-text); font-size: 16px; text-align: center; }
-.sponsor-row {
+.spn-status { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+.spn-empty { margin: 40px 0; color: #8b7c64; font-family: var(--font-text); font-size: 16px; text-align: center; }
+.spn-row {
   display: grid;
   grid-template-columns: 64px minmax(0, 1fr) 190px;
   align-items: center;
@@ -144,22 +144,22 @@
   border-radius: 16px;
   background: #fffdf8;
 }
-.sponsor-row-logo { width: 64px; height: 64px; object-fit: contain; border-radius: 10px; }
-.sponsor-row-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.sponsor-row-info strong { color: #1b2447; font-size: 18px; }
-.sponsor-row-cond { color: #5b4c37; font-family: var(--font-text); font-size: 13px; }
-.sponsor-gauge { height: 12px; overflow: hidden; border-radius: 999px; background: #e7e0d2; }
-.sponsor-gauge-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #4fb36b, #2f7b5c); }
-.sponsor-gauge-fill.is-center { background: linear-gradient(90deg, #f2b04a, #d23c32); }
-.sponsor-row-side { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
-.sponsor-row-count { color: #1b2447; font-size: 18px; }
-.sponsor-row-status { color: #8b7c64; font-family: var(--font-text); font-size: 13px; }
-.sponsor-row-status.is-paid { color: #2f7b5c; font-weight: 700; }
-.sponsor-row-gold { color: #b07a00; font-size: 15px; }
+.spn-row-logo { width: 64px; height: 64px; object-fit: contain; border-radius: 10px; }
+.spn-row-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.spn-row-info strong { color: #1b2447; font-size: 18px; }
+.spn-row-cond { color: #5b4c37; font-family: var(--font-text); font-size: 13px; }
+.spn-gauge { height: 12px; overflow: hidden; border-radius: 999px; background: #e7e0d2; }
+.spn-gauge-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #4fb36b, #2f7b5c); }
+.spn-gauge-fill.is-center { background: linear-gradient(90deg, #f2b04a, #d23c32); }
+.spn-row-side { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.spn-row-count { color: #1b2447; font-size: 18px; }
+.spn-row-status { color: #8b7c64; font-family: var(--font-text); font-size: 13px; }
+.spn-row-status.is-paid { color: #2f7b5c; font-weight: 700; }
+.spn-row-gold { color: #b07a00; font-size: 15px; }
 
-.sponsor-foot { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
-.sponsor-message { margin: 0 auto 0 0; color: #2f6d54; font-family: var(--font-text); font-size: 14px; }
+.spn-foot { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.spn-message { margin: 0 auto 0 0; color: #2f6d54; font-family: var(--font-text); font-size: 14px; }
 
 /* 내용을 못 그렸을 때 (2026-10-29, 빈 화면 방어) */
-.sponsor-fail { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
-.sponsor-fail-text { margin: 0; color: #5b4c37; font-family: var(--font-text); font-size: 16px; line-height: 1.6; text-align: center; white-space: pre-line; }
+.spn-fail { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+.spn-fail-text { margin: 0; color: #5b4c37; font-family: var(--font-text); font-size: 16px; line-height: 1.6; text-align: center; white-space: pre-line; }

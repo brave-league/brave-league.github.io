@@ -1,0 +1,25 @@
+{
+  "checks": {
+    "contractLeft": true,
+    "contractRight": true,
+    "contractCards": true,
+    "contractNothingHidden": true,
+    "statusNothingHidden": true,
+    "statusBodyShown": true,
+    "upgradeNothingHidden": true,
+    "upgradeBodyShown": true,
+    "oldNamesWereHidden": true
+  },
+  "info": {
+    "rules": 13634,
+    "contractHidden": [],
+    "statusHidden": [],
+    "upgradeHidden": [],
+    "oldNamesHidden": [
+      "sponsor-left:none",
+      "sponsor-right:none",
+      "sponsor-box:none"
+    ]
+  },
+  "failed": []
+}
