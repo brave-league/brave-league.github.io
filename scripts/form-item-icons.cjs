@@ -29,6 +29,9 @@ const ICONS = {
   '물의족자.webp': 'scrollofwaters',
   '주홍구슬.webp': 'redorb',
   '쪽빛구슬.webp': 'blueorb',
+  // 합체 도구 (2026-10-29): 유대의고삐(버드렉스) · 유전자쐐기(큐레무)
+  '유대의고삐.webp': 'reinsofunity',
+  '유전자쐐기.webp': 'dnasplicers',
 };
 
 app.disableHardwareAcceleration();

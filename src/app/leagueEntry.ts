@@ -55,6 +55,15 @@ export function rosterIds(career: CareerSaveV1): string[] {
   return [...entry.roster, ...entry.bench].filter((id) => owned.has(id));
 }
 
+/**
+ * 지금 정규시즌 또는 프리시즌에 미리 등록해 둔 다가올 정규시즌의 로스터+벤치 (나가지 않으면 빈 배열).
+ * rosterIds 와 달리 프리시즌의 등록도 센다 — 합체·분리를 막는 데 쓴다 (2026-10-29 사용자: 등록해 두면 합체·분리 못 하게).
+ */
+export function registeredIds(career: CareerSaveV1): string[] {
+  const entry = leagueEntryOf(career);
+  return entry?.joined ? [...entry.roster, ...entry.bench] : [];
+}
+
 /** 정규시즌 로스터 포켓몬은 박스에 넣을 수 없다 (boxStorage.boxBlockReason) */
 export function rosterBoxBlock(career: CareerSaveV1, id: string): string | null {
   return rosterIds(career).includes(id) ? '리그 로스터 포켓몬은 정규시즌 동안 박스에 넣을 수 없습니다' : null;

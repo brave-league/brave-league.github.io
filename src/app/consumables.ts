@@ -9,6 +9,7 @@
 //   원작처럼 바뀐 가전의 전용기를 배우고 다른 가전의 전용기는 잊는다 (기술 칸이 차 있고 잊을 전용기가 없으면 잊을 기술을 고른다).
 // - 폼 체인지 도구 (같은 날, 3단계): 그라시데아꽃(쉐이미) · 운석(테오키스) · 굴레의항아리(후파) · 비추는거울(랜드로스·러브로스) ·
 //   꿀(춤추새 3스타일). 카탈로그처럼 목장에서 모습을 고르고 세이브에 남는다. 써도 없어지지 않는다 (FORM_TOOLS).
+// - 합체 도구 (2026-10-29): 유대의고삐(버드렉스) · 유전자쐐기(큐레무). 규칙은 src/app/fusion.ts. 써도 없어지지 않는다.
 import type { RosterEntry } from '../assets/roster';
 import type { CareerSaveV1, OwnedPokemon } from '../shared/types';
 import { DATA } from '../game/data';
@@ -20,11 +21,12 @@ import { clampFriendship, FRIENDSHIP_ITEM } from './friendship';
 import { inventoryOf, removeInventory } from './inventory';
 import { IV_MAX, ivChoices, ivOf } from './lab';
 import { STAT_KEYS, type StatKey } from '../game/build';
+import { fuse, isFusionTool, unfuse, type FusionToolId } from './fusion';
 
 export type ExpCandyId = 'expcandyxs' | 'expcandys' | 'expcandym';
 export type BottleCapId = 'bottlecap' | 'goldbottlecap';
 export type FormToolId = 'rotomcatalog' | 'gracidea' | 'meteorite' | 'prisonbottle' | 'revealglass' | 'oricorionectar';
-export type ConsumableId = 'milk' | 'pluffyfur' | 'movemc' | ExpCandyId | BottleCapId | FormToolId;
+export type ConsumableId = 'milk' | 'pluffyfur' | 'movemc' | ExpCandyId | BottleCapId | FormToolId | FusionToolId;
 
 /** 바꿀 수 있는 모습 하나 (move = 그 모습의 전용기 — 지금은 로토무 가전만) */
 export interface FormChoice {
@@ -76,6 +78,9 @@ export const FORM_TOOLS: Record<FormToolId, ReadonlyArray<{ no: string; forms: R
     },
   ],
 };
+
+/** 합체 도구를 쓸 때 moveId 자리에 넣는 '분리' 표시 */
+export const FUSION_SPLIT = '__split__';
 
 export function isFormTool(id: string): id is FormToolId {
   return id in FORM_TOOLS;
@@ -156,7 +161,7 @@ export function isExpCandy(id: string): id is ExpCandyId {
 }
 
 export function isConsumable(id: string): id is ConsumableId {
-  return id === 'milk' || id === 'pluffyfur' || id === 'movemc' || isExpCandy(id) || isBottleCap(id) || isFormTool(id);
+  return id === 'milk' || id === 'pluffyfur' || id === 'movemc' || isExpCandy(id) || isBottleCap(id) || isFormTool(id) || isFusionTool(id);
 }
 
 /** 등급 성장 제한에 닿아 경험치를 더 받을 수 없는지 */
@@ -179,7 +184,10 @@ export function tmMovesFor(entry: RosterEntry, mon: OwnedPokemon): string[] {
     .sort((a, b) => (DATA.moves[a]?.ko ?? a).localeCompare(DATA.moves[b]?.ko ?? b, 'ko'));
 }
 
-/** moveId: 기술머신이면 가르칠 기술 id, 은색병뚜껑이면 올릴 능력치 키(hp·atk…), 로토무 카탈로그면 바꿀 모습 key */
+/**
+ * moveId: 기술머신이면 가르칠 기술 id, 은색병뚜껑이면 올릴 능력치 키(hp·atk…), 로토무 카탈로그면 바꿀 모습 key,
+ * 합체 도구면 합체할 상대 포켓몬 id (분리는 FUSION_SPLIT). 합체·분리가 막히면 까닭을 담은 Error 를 던진다.
+ */
 export function useConsumable(
   career: CareerSaveV1,
   itemId: ConsumableId,
@@ -193,6 +201,13 @@ export function useConsumable(
   if (!mon) return null;
   const entry = byKey.get(mon.speciesKey);
   if (!entry) return null;
+  if (isFusionTool(itemId)) {
+    const result = moveId === FUSION_SPLIT ? unfuse(career, itemId, byKey, monId) : moveId ? fuse(career, itemId, byKey, monId, moveId, replaceIndex) : null;
+    if (!result) return null;
+    if ('error' in result) throw new Error(result.error);
+    if ('needsReplace' in result) throw new Error('전용기를 배울 칸이 없습니다. 잊을 기술을 고르세요.');
+    return result.career;
+  }
   if (isFormTool(itemId)) {
     // 폼 체인지 도구 (로토무 카탈로그 등): 모습을 바꾸고 기술을 맞춘다. 도구는 그대로 남는다
     const group = formToolGroup(itemId, mon);

@@ -5206,6 +5206,21 @@ Battle FX font: Black Han Sans (SIL Open Font License 1.1) - see hud/fonts/Black
 2024-10-22 03:36:51.809001	<@!356635814668664832>	CUR	CC_BY-NC_4	Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,RearUp,Swing,Double,Rotate,Hop,Cringe,Special0
 2026-05-13 19:08:58.463628	<@!356635814668664832>	CUR	CC_BY-NC_4	Special0
 
+[sprite/0646/0001]
+2024-12-24 07:19:23.130678	<@!276369635304275968>	CUR	CC_BY-NC_4	Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Scratch,RearUp,Swing,Double,Rotate,Hop,Cringe
+2024-12-24 21:29:27.697055	<@!276369635304275968>	CUR	CC_BY-NC_4	Hurt,Swing,Double,Rotate,Cringe
+2025-01-07 04:54:37.906165	<@!276369635304275968>	CUR	CC_BY-NC_4	Scratch
+
+[sprite-shiny/0646/0001/0001]
+2024-12-25 22:02:11.602209	<@!276369635304275968>	CUR	CC_BY-NC_4	Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Scratch,RearUp,Swing,Double,Rotate,Hop,Cringe
+2025-01-07 05:45:06.549182	<@!276369635304275968>	CUR	CC_BY-NC_4	Scratch
+
+[sprite/0646/0002]
+2022-06-15 22:03:40.825201	<@!276369635304275968>	CUR	PMDCollab_1	Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Rumble,RearUp,Swing,Double,Rotate,Hop
+
+[sprite-shiny/0646/0002/0001]
+2022-07-05 15:43:03.780627	<@!276369635304275968>	CUR	PMDCollab_1	Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Rumble,RearUp,Swing,Double,Rotate,Hop
+
 [sprite/0647]
 2021-10-17 04:59:10.815898	<@!544245909639397378>	CUR	PMDCollab_1	Walk,Attack,Strike,Shoot,RearUp,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate
 
@@ -7241,6 +7256,12 @@ Male variant: head and mane edited from supplied female walking sheet; original 
 
 [sprite-shiny/0898/0000/0001]
 2025-04-18 15:26:12.273906	<@!356635814668664832>	CUR	CC_BY-NC_4	Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,Twirl,Swing,Double,Rotate,Hop
+
+[sprite/0898/0001]
+그림: 따로 넣어 둔 걸음 그림 한 장(자료/sprite/0898/0001/Walk-Anim.png)을 그대로 씀. 나머지 모션(Attack·Hurt·Idle·Faint)은 그 한 장을 가리키게 해서 그림을 늘리지 않음. 격자(4프레임, 그림을 분석해 4프레임으로 봄)·그림자는 그림에 맞춰 발밑 표시(그림자 시트)를 찍어 만듦.
+
+[sprite/0898/0002]
+그림: 따로 넣어 둔 걸음 그림 한 장(자료/sprite/0898/0002/Walk-Anim.png)을 그대로 씀. 나머지 모션(Attack·Hurt·Idle·Faint)은 그 한 장을 가리키게 해서 그림을 늘리지 않음. 격자(4프레임, 그림을 분석해 4프레임으로 봄)·그림자는 그림에 맞춰 발밑 표시(그림자 시트)를 찍어 만듦.
 
 [sprite/0899]
 2024-12-02 04:05:53.670232	<@!224988883182551040>	CUR	CC_BY-NC_4	Idle,Walk,Sleep,Hurt,Attack,Charge,Shoot,Strike,RearUp,Swing,Double,Rotate,Hop

@@ -2,11 +2,15 @@
 // 대상 선택 → (기술머신이면) 기술 선택 → 4칸이면 교체 기술 선택.
 // 폼 체인지 도구(2026-10-28, 로토무 카탈로그·그라시데아꽃·운석·굴레의항아리·비추는거울·꿀): 쓸 수 있는 포켓몬 선택 → 바꿀 모습
 // → (로토무) 전용기 칸이 없으면 잊을 기술 선택. 도구는 남는다.
+// 합체 도구(2026-10-29, 유대의고삐·유전자쐐기): 버드렉스·큐레무 선택 → 함께할 포켓몬(목장·박스) 선택 → (버드렉스) 전용기 칸이
+//   없으면 잊을 기술 선택. 합체한 포켓몬을 고르면 [분리하기]. 규칙은 src/app/fusion.ts.
 // 2026-10-27 사용자 지시: 튼튼밀크·푹신한털·경험사탕은 목록 줄마다 [−] 개수 [+] · [사용] · [최대치까지 사용].
 //   쓴 뒤에도 창이 닫히지 않고 목록 스크롤도 그대로다 (결과는 아래 안내 줄에).
 import { itemIconEl } from '../assets/itemIcon';
 import { portraitUrl, type RosterEntry } from '../assets/roster';
-import { atExpCap, EXP_CANDY, FORM_TOOLS, formMovesFor, formToolGroup, isBottleCap, isExpCandy, isFormTool, tmMovesFor, type ConsumableId } from '../app/consumables';
+import { atExpCap, EXP_CANDY, FORM_TOOLS, formMovesFor, formToolGroup, FUSION_SPLIT, isBottleCap, isExpCandy, isFormTool, tmMovesFor, type ConsumableId } from '../app/consumables';
+import { FUSIONS, fusedMoves, fusionOf, fusionPartners, fusionRole, fusionTargetBlock, isFusionTool } from '../app/fusion';
+import { ranchCapacity } from '../app/safariCatch';
 import { IV_MAX, ivChoices, ivOf, STAT_KO } from '../app/lab';
 import { STAT_KEYS, type StatKey } from '../game/build';
 import { FRIENDSHIP_ITEM } from '../app/friendship';
@@ -33,7 +37,7 @@ export interface ConsumablePanelOptions {
   onClose: () => void;
 }
 
-type Step = 'target' | 'move' | 'replace' | 'stat' | 'form';
+type Step = 'target' | 'move' | 'replace' | 'stat' | 'form' | 'partner';
 
 export class ConsumablePanel {
   readonly root: HTMLElement;
@@ -77,7 +81,11 @@ export class ConsumablePanel {
     icon.append(itemIconEl(this.options.itemId));
     const heading = el('div', 'consumable-heading');
     heading.append(
-      el('p', 'consumable-kicker', isFormTool(this.options.itemId) ? '폼 체인지 (써도 없어지지 않음)' : '소모품'),
+      el(
+        'p',
+        'consumable-kicker',
+        isFormTool(this.options.itemId) ? '폼 체인지 (써도 없어지지 않음)' : isFusionTool(this.options.itemId) ? '합체 (써도 없어지지 않음)' : '소모품',
+      ),
       el('h2', 'consumable-title', this.itemName),
     );
     if (this.step === 'target') {
@@ -92,6 +100,9 @@ export class ConsumablePanel {
       );
     } else if (this.step === 'form') {
       heading.append(el('p', 'consumable-lead', `${this.target?.nickname || this.targetEntry()?.ko || '포켓몬'}을(를) 어떤 모습으로 바꿀까요?`));
+    } else if (this.step === 'partner') {
+      const who = this.target?.nickname || this.targetEntry()?.ko || '포켓몬';
+      heading.append(el('p', 'consumable-lead', this.target?.fusedWith ? `${josa(who, '을를')} 분리할까요?` : `${josa(who, '과와')} 함께할 포켓몬을 고르세요.`));
     } else if (this.step === 'stat') {
       heading.append(
         el('p', 'consumable-lead', `${this.target?.nickname || this.targetEntry()?.ko || '포켓몬'}의 개체값을 최대로 올릴 능력치를 고르세요.`),
@@ -112,18 +123,29 @@ export class ConsumablePanel {
     else if (this.step === 'move') body.append(this.moveList());
     else if (this.step === 'stat') body.append(this.statList());
     else if (this.step === 'form') body.append(this.formList());
+    else if (this.step === 'partner') body.append(this.partnerList());
     else body.append(this.replaceList());
 
     const foot = el('footer', 'consumable-foot');
     // 안내 줄은 아래 고정칸에 (목록을 내려 둔 채로도 결과가 보이게 — 2026-10-27)
     if (this.notice) foot.append(el('p', `consumable-notice${this.noticeOk ? ' is-ok' : ''}`, this.notice));
     if (this.step !== 'target') {
-      const back = el('button', 'consumable-back', this.step === 'replace' ? (isFormTool(this.options.itemId) ? '모습 다시 고르기' : '기술 다시 고르기') : '대상 다시 고르기');
+      const back = el(
+        'button',
+        'consumable-back',
+        this.step === 'replace'
+          ? isFormTool(this.options.itemId)
+            ? '모습 다시 고르기'
+            : isFusionTool(this.options.itemId)
+              ? '상대 다시 고르기'
+              : '기술 다시 고르기'
+          : '대상 다시 고르기',
+      );
       back.type = 'button';
       back.disabled = this.busy;
       back.addEventListener('click', () => {
         if (this.step === 'replace') {
-          this.step = isFormTool(this.options.itemId) ? 'form' : 'move';
+          this.step = isFormTool(this.options.itemId) ? 'form' : isFusionTool(this.options.itemId) ? 'partner' : 'move';
           this.pendingMove = null;
         } else {
           this.step = 'target';
@@ -245,7 +267,8 @@ export class ConsumablePanel {
       return list;
     }
     // 기술머신·병뚜껑은 한 번에 하나씩 (줄을 눌러 고른다)
-    const multi = this.options.itemId !== 'movemc' && !isFormTool(this.options.itemId) && !isBottleCap(this.options.itemId);
+    const multi =
+      this.options.itemId !== 'movemc' && !isFormTool(this.options.itemId) && !isFusionTool(this.options.itemId) && !isBottleCap(this.options.itemId);
     if (multi) list.append(el('p', 'consumable-owned', `가진 개수 ${this.owned}개`));
     for (const mon of mons) {
       const entry = this.options.byKey.get(mon.speciesKey);
@@ -281,6 +304,26 @@ export class ConsumablePanel {
         const who = FORM_TOOLS[itemId].map((row) => this.options.byKey.get(row.no)?.ko ?? row.no).join('·');
         text.append(el('span', '', group ? `지금: ${group.forms.find((form) => form.key === mon.speciesKey)?.ko ?? entry.ko}` : `${who}만 쓸 수 있음`));
         row.disabled = !group;
+      } else if (isFusionTool(this.options.itemId)) {
+        // 합체 도구: 합체할 수 있는 버드렉스·큐레무(쓸 수 있는 상대 수) · 합체한 모습(분리) · 그 밖은 못 고른다
+        const itemId = this.options.itemId;
+        const role = fusionRole(itemId, mon);
+        const block = role ? fusionTargetBlock(this.career, mon) : null;
+        const bases = [...new Set(FUSIONS[itemId].map((def) => def.base))].map((key) => this.options.byKey.get(key)?.ko ?? key).join('·');
+        const partnerKo = [...new Set(FUSIONS[itemId].map((def) => this.options.byKey.get(def.partner)?.ko ?? def.partner))].join('·');
+        const usable = role === 'fuse' ? fusionPartners(this.career, itemId, mon).filter((row) => !row.block).length : 0;
+        const def = role === 'unfuse' ? fusionOf(mon) : null;
+        const status = !role
+          ? `${bases}만 쓸 수 있음`
+          : block
+            ? block
+            : role === 'unfuse'
+              ? `지금: ${def?.ko ?? '합체한 모습'} · 다시 쓰면 분리`
+              : usable > 0
+                ? `함께할 수 있는 포켓몬 ${usable}마리`
+                : `함께할 ${partnerKo}이(가) 없음`;
+        text.append(el('span', '', status));
+        row.disabled = !role || Boolean(block) || (role === 'fuse' && usable === 0);
       } else if (isExpCandy(this.options.itemId)) {
         const capped = atExpCap(this.career, entry, mon);
         text.append(el('span', '', capped ? '레벨 제한에 닿음' : '경험치를 받을 수 있음'));
@@ -305,7 +348,14 @@ export class ConsumablePanel {
           void this.use(null);
           return;
         }
-        this.step = this.options.itemId === 'bottlecap' ? 'stat' : isFormTool(this.options.itemId) ? 'form' : 'move';
+        this.step =
+          this.options.itemId === 'bottlecap'
+            ? 'stat'
+            : isFormTool(this.options.itemId)
+              ? 'form'
+              : isFusionTool(this.options.itemId)
+                ? 'partner'
+                : 'move';
         this.render();
       });
       list.append(row);
@@ -378,6 +428,71 @@ export class ConsumablePanel {
     }
     return list;
   }
+  /** 합체 도구: 함께할 포켓몬(목장·박스) 또는 [분리하기]. 버드렉스가 전용기를 배울 칸이 없으면 잊을 기술을 고르러 간다 */
+  private partnerList(): HTMLElement {
+    const list = el('div', 'consumable-moves consumable-partners');
+    const mon = this.target;
+    const itemId = this.options.itemId;
+    if (!mon || !isFusionTool(itemId)) return list;
+    const face = (key: string, shiny: boolean, female: boolean): HTMLImageElement => {
+      const img = document.createElement('img');
+      img.className = 'consumable-form-face';
+      const entry = this.options.byKey.get(key);
+      if (entry) img.src = portraitUrl(entry, shiny, female);
+      img.alt = '';
+      img.draggable = false;
+      return img;
+    };
+    if (mon.fusedWith) {
+      // 분리: 상대가 목장(자리가 있으면) 또는 박스로 돌아간다
+      const partner = mon.fusedWith;
+      const partnerName = partner.nickname || this.options.byKey.get(partner.speciesKey)?.ko || '포켓몬';
+      const place = this.career.party.length < ranchCapacity(this.career.player.rank) ? '목장' : '박스';
+      const button = el('button', 'consumable-move consumable-form consumable-split');
+      button.type = 'button';
+      button.dataset.split = '';
+      button.disabled = this.busy;
+      const info = el('span', 'consumable-move-info');
+      info.append(el('strong', '', '분리하기'), el('span', '', `${partnerName} Lv.${partner.level} → ${placeTo(place)} 돌아갑니다`));
+      button.append(face(partner.speciesKey, partner.shiny, partner.gender === 'female'), info);
+      button.addEventListener('click', () => void this.use(FUSION_SPLIT));
+      list.append(button);
+      return list;
+    }
+    const partners = fusionPartners(this.career, itemId, mon);
+    if (partners.length === 0) {
+      list.append(el('p', 'consumable-empty', '함께할 포켓몬이 없습니다.'));
+      return list;
+    }
+    for (const row of partners) {
+      const partnerName = row.mon.nickname || this.options.byKey.get(row.mon.speciesKey)?.ko || '포켓몬';
+      const button = el('button', `consumable-move consumable-form${row.block ? ' is-blocked' : ''}`);
+      button.type = 'button';
+      button.dataset.partner = row.mon.id;
+      button.disabled = Boolean(row.block) || this.busy;
+      const info = el('span', 'consumable-move-info');
+      const where = row.place === 'box' ? '박스' : '목장';
+      info.append(
+        el('strong', '', `${partnerName} Lv.${row.mon.level}`),
+        el('span', '', row.block ? `${where} · ${row.block}` : `${where} · 합체하면 ${row.def.ko}`),
+      );
+      button.append(face(row.mon.speciesKey, row.mon.shiny, row.mon.gender === 'female'), info);
+      button.addEventListener('click', () => {
+        if (fusedMoves(mon, row.def).needsReplace) {
+          this.pendingMove = row.mon.id;
+          this.step = 'replace';
+          this.notice = `${josa(DATA.moves[row.def.signature ?? '']?.ko ?? '전용기', '을를')} 배울 칸이 없습니다. 잊을 기술을 고르세요.`;
+          this.noticeOk = false;
+          this.render();
+          return;
+        }
+        void this.use(row.mon.id);
+      });
+      list.append(button);
+    }
+    return list;
+  }
+
   private moveList(): HTMLElement {
     const list = el('div', 'consumable-moves');
     const entry = this.targetEntry();
@@ -454,7 +569,9 @@ export class ConsumablePanel {
       const name = before.nickname || this.targetEntry()?.ko || '포켓몬';
       const text = isExpCandy(itemId)
         ? candyMessage(this.itemName, EXP_CANDY[itemId], before, after)
-        : isFormTool(itemId) && moveId
+        : isFusionTool(itemId) && moveId
+          ? fusionMessage(name, before, after, next, (key) => this.options.byKey.get(key)?.ko ?? key)
+          : isFormTool(itemId) && moveId
           ? formMessage(name, FORM_TOOLS[itemId].flatMap((row) => row.forms).find((form) => form.key === moveId)?.ko ?? '다른 모습', before, after)
           : itemId === 'bottlecap' && moveId
           ? `은색병뚜껑을 사용해 ${name}의 ${STAT_KO[moveId as StatKey] ?? moveId} 개체값이 최대(V)가 됐습니다.`
@@ -473,6 +590,45 @@ export class ConsumablePanel {
       if (this.root.isConnected) this.render();
     }
   }
+}
+
+/** 합체·분리 결과 문구: 합체한 모습 · 돌아간 자리 · 배운·잊은 기술 */
+function fusionMessage(
+  name: string,
+  before: OwnedPokemon,
+  after: OwnedPokemon | undefined,
+  next: CareerSaveV1,
+  koOf: (key: string) => string,
+): string {
+  const learned = (after?.moves ?? []).filter((id) => !before.moves.includes(id)).map((id) => DATA.moves[id]?.ko ?? id);
+  const forgot = before.moves.filter((id) => !(after?.moves ?? []).includes(id)).map((id) => DATA.moves[id]?.ko ?? id);
+  const parts = [learned.length ? `${josa(learned.join('·'), '을를')} 배웠다` : '', forgot.length ? `${josa(forgot.join('·'), '을를')} 잊었다` : ''].filter(Boolean);
+  const moves = parts.length ? ` (${parts.join(', ')})` : '';
+  if (before.fusedWith) {
+    const partner = before.fusedWith;
+    const partnerName = partner.nickname || koOf(partner.speciesKey);
+    const place = next.party.includes(partner.id) ? '목장' : '박스';
+    // 분리한 뒤의 이름 (별명이 없으면 원래 모습 이름 — 버드렉스(백마 탄 모습)가 아니라 버드렉스)
+    const who = after && !after.nickname ? koOf(after.speciesKey) : name;
+    return `${josa(who, '과와')} ${josa(partnerName, '이가')} 분리되었다! ${josa(partnerName, '은는')} ${placeTo(place)} 돌아갔다.${moves}`;
+  }
+  const partner = after?.fusedWith;
+  const partnerName = partner ? partner.nickname || koOf(partner.speciesKey) : '포켓몬';
+  const def = after ? fusionOf(after) : null;
+  return `${josa(name, '이가')} ${josa(partnerName, '과와')} 합체해 ${josa(def?.ko ?? '새 모습', '이가')} 되었다!${moves}`;
+}
+
+/** 받침에 맞는 조사 (합체 문구용 — battleFx.josa 와 같은 규칙, 배틀 연출 모듈을 끌어오지 않으려고 따로 둔다) */
+function josa(word: string, pair: '은는' | '이가' | '을를' | '과와'): string {
+  const ch = word.trim().slice(-1);
+  const code = ch.charCodeAt(0);
+  const batchim = code >= 0xac00 && code <= 0xd7a3 ? (code - 0xac00) % 28 !== 0 : /[0-9]/.test(ch) ? '013678'.includes(ch) : /[lmn]/i.test(ch);
+  return word + (batchim ? pair[0] : pair[1]);
+}
+
+/** '목장으로' · '박스로' */
+function placeTo(place: string): string {
+  return place === '목장' ? '목장으로' : '박스로';
 }
 
 /** 폼 체인지 도구 결과 문구: 바뀐 모습과 배운·잊은 기술 */

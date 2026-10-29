@@ -8,6 +8,7 @@ import { floorTilesUrl, furnitureUrl } from './homeDecor';
 import { itemIconEl } from '../assets/itemIcon';
 import { isEvolutionItem, isMonsterBallItem, type ItemGrades, type ItemPrices } from '../app/itemPrices';
 import { isFormTool } from '../app/consumables';
+import { isFusionTool } from '../app/fusion';
 import type { ShopSort } from '../app/inventory';
 import { DATA } from '../game/data';
 import { el } from './dom';
@@ -249,7 +250,7 @@ export class ShopScreen {
     if (this.tab === 'facility') return info.kind === 'facility';
     if (this.tab === 'battle') return info.kind === 'held' && !isEvolutionItem(id);
     // 폼 체인지 도구(로토무 카탈로그·그라시데아꽃·운석·굴레의항아리·비추는거울·꿀, 2026-10-28)도 진화 탭에서 판다
-    if (this.tab === 'evolution') return isEvolutionItem(id) || isFormTool(id);
+    if (this.tab === 'evolution') return isEvolutionItem(id) || isFormTool(id) || isFusionTool(id);
     if (this.tab === 'berry') return info.kind === 'berry';
     return info.kind === 'megaStone';
   }

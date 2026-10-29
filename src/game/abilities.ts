@@ -1257,6 +1257,9 @@ export const ABILITIES: Record<string, AbilityEffect> = {
   moxie: koStage('atk'),
   chillingneigh: koStage('atk'),
   grimneigh: koStage('spa'),
+  // 혼연일체 (2026-10-29, 합체한 버드렉스): 긴장감(상대 나무열매 막기) + 백의울음/흑의울음(쓰러뜨리면 공격/특공 +1)
+  asoneglastrier: { unnerve: true, onStart: (self, _foe, battle) => battle.announce(self), ...koStage('atk') },
+  asonespectrier: { unnerve: true, onStart: (self, _foe, battle) => battle.announce(self), ...koStage('spa') },
   beastboost: koHighestStat(),
   soulheart: {
     onFoeFaint: (self, battle) => {

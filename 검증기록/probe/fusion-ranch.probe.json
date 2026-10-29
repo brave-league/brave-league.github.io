@@ -1,0 +1,27 @@
+{
+  "checks": {
+    "onlyCalyrexOn": true,
+    "twoPartners": true,
+    "saved": true
+  },
+  "info": {
+    "errors": [],
+    "kicker": "합체 (써도 없어지지 않음)",
+    "targets": [
+      "리자몽 Lv.5| Lv.5|off",
+      "버드렉스 Lv.60| Lv.60|on",
+      "레이스포스 Lv.50| Lv.50|off"
+    ],
+    "partners": [
+      "블리자포스 Lv.55박스 · 합체하면 백마 탄 모습",
+      "레이스포스 Lv.50목장 · 합체하면 흑마 탄 모습"
+    ],
+    "replaceNotice": "블리자드랜스를 배울 칸이 없습니다. 잊을 기술을 고르세요.",
+    "fuseMsg": "버드렉스가 블리자포스와 합체해 백마 탄 모습이 되었다! (블리자드랜스를 배웠다, 염동력을 잊었다)",
+    "farmMons": [
+      "0006",
+      "0898-0001",
+      "0897"
+    ]
+  }
+}

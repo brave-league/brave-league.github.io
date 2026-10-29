@@ -86,6 +86,12 @@ const FORM_SUFFIXES = [
   ['-pom-pom', 'Pom_Pom'],
   ['-pau', 'Pa_U'],
   ['-rapid-strike', 'Rapid_Strike'],
+  // 합체 (2026-10-29 사용자): 유대의고삐 버드렉스 + 블리자포스(백마) / 레이스포스(흑마) · 유전자쐐기 큐레무 + 제크로무(블랙) / 레시라무(화이트).
+  // 백마·흑마 그림은 tracker 폴더가 비어 있어 사용자가 준 8방향 걸음 그림을 scripts/rider-sprites.cjs 로 0898/0001·0002 에 만들어 둔다.
+  ['-ice', 'Ice_Rider'],
+  ['-shadow', 'Shadow_Rider'],
+  ['-black', 'Black'],
+  ['-white', 'White'],
 ];
 // 폼 접미사가 가리키는 tracker 폼 이름. 폼마다 스프라이트 폴더가 따로 있어서 기본 모습 그림으로는 쓰지 않는다.
 const FORM_NAMES = FORM_SUFFIXES.map(([, name]) => name);

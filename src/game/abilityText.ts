@@ -386,6 +386,9 @@ export const ABILITY_TEXT: Record<string, () => string> = {
   moxie: koStage('공격이'),
   chillingneigh: koStage('공격이'),
   grimneigh: koStage('특공이'),
+  // 혼연일체 (2026-10-29): 긴장감 + 백의울음 / 흑의울음
+  asoneglastrier: () => `필드에 있는 동안 상대가 나무열매를 먹지 못한다. 또 ${koStage('공격이')()}`,
+  asonespectrier: () => `필드에 있는 동안 상대가 나무열매를 먹지 못한다. 또 ${koStage('특공이')()}`,
   beastboost: koStage('가장 높은 능력치가'),
   soulheart: () => `상대가 쓰러질 때마다 (어떻게 쓰러졌든) 특공이 1랭크 오른다 ${stageNote()}.`,
   illusion: () =>

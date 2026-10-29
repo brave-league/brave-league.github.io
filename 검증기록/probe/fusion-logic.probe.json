@@ -1,0 +1,66 @@
+{
+  "checks": {
+    "roleFuse": true,
+    "partnersBoth": true,
+    "needsReplace": true,
+    "fusedForm": true,
+    "fusedMoves": true,
+    "partnerGone": true,
+    "partnerKept": true,
+    "roleUnfuse": true,
+    "noSecondFuse": true,
+    "unfusePlaceBox": true,
+    "unfusedBase": true,
+    "partnerBackSame": true,
+    "unfusePlaceRanch": true,
+    "fallbackConfusion": true,
+    "blackKyurem": true,
+    "kyuremBack": true,
+    "blockTargetRoster": true,
+    "blockPartnerPreseason": true,
+    "blockUnfuseRoster": true,
+    "blockExploring": true,
+    "blockHospital": true,
+    "blockStarter": true,
+    "noItemNoUse": true,
+    "bagFuse": true,
+    "bagBlockMessage": true,
+    "saveRoundTrip": true,
+    "bagSplit": true
+  },
+  "info": {
+    "partners": [
+      "0896:box:ok",
+      "0897:ranch:ok"
+    ],
+    "fused": {
+      "key": "0898-0001",
+      "ability": "asoneglastrier",
+      "moves": [
+        "glaciallance",
+        "gigadrain",
+        "psychic",
+        "energyball"
+      ],
+      "pp": [
+        5,
+        5,
+        5,
+        5
+      ],
+      "level": 60
+    },
+    "partyBefore": 18,
+    "kyurem": {
+      "key": "0646-0001",
+      "ability": "teravolt",
+      "moves": [
+        "fusionbolt",
+        "freezeshock",
+        "dragonpulse",
+        "icebeam"
+      ]
+    }
+  },
+  "failed": []
+}

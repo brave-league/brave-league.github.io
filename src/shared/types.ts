@@ -87,6 +87,11 @@ export interface OwnedPokemon {
   hospitalTurns?: number;
   /** ISO 8601 */
   acquiredAt: string;
+  /**
+   * 합체 (2026-10-29, src/app/fusion.ts): 합체한 버드렉스·큐레무 안에 그대로 넣어 둔 상대 포켓몬(블리자포스·레이스포스·
+   * 제크로무·레시라무). 합체하는 동안 이 개체는 owned·목장·박스에 없고, 분리하면 레벨·기술·도구·id 그대로 돌아온다.
+   */
+  fusedWith?: OwnedPokemon;
 }
 
 export interface MatchRecord {

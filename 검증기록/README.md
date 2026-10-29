@@ -48,6 +48,13 @@
   - 다시 돌린 검사: `league-match` 20·`hud-shortcuts` 14·`league-heal` 7 통과.
   - 캡처 `sponsor-contract.png`.
 
+## 2026-10-29 합체 (유대의고삐 · 유전자쐐기)
+
+- `probe/fusion-logic.setup.js` 27/27 — 합체(박스의 블리자포스, 4기술이면 needsReplace → 고른 칸에 블리자드랜스, 혼연일체, 상대 owned·박스에서 빠지고 fusedWith 에 도구·별명·레벨 그대로) · 분리(목장 18칸 꽉 → 박스, 자리 있으면 목장, 기술·특성 되돌림, 기술 없으면 염동력) · 블랙큐레무(크로스썬더·프리즈볼트·테라볼티지 ↔ 되돌림) · 막기(정규시즌 로스터 · 프리시즌 미리 등록한 상대 · 분리도 · 탐험 · 입원 · 첫 파트너 · 도구 없음) · 가방 경로(useConsumable, 도구 남음, 막히면 Error 문구) · IndexedDB 저장·불러오기 뒤 fusedWith 그대로.
+- `probe/fusion-bag.setup.js` (PBL_SHOW_LOGIN=1) 실제 가방: 대상 목록에서 버드렉스만 켜짐 → 상대 2(박스·목장) → 잊을 기술 → 문구 '버드렉스가 블리자포스와 합체해 백마 탄 모습이 되었다! (블리자드랜스를 배웠다, 염동력을 잊었다)' → 목장에 0898-0001 → [분리하기] '블리자포스 Lv.55 → 목장으로 돌아갑니다' → '버드렉스와 블리자포스가 분리되었다! 블리자포스는 목장으로 돌아갔다.' 캡처 `fusion-partners.png`(상대 목록)·`fusion-ranch.png`(목장의 백마).
+- `probe/fusion-battle.setup.js` 백마·흑마 vs 블랙·화이트 AI 배틀: 그림·초상화 뜸, 특성 asoneglastrier·teravolt, 오류 없음. 캡처 `fusion-battle.png`.
+- 그림 크기: 블리자포스 키 41px · 레이스포스 32 · 사용자 백마 32 · 흑마 43 → 후보 A/B/C 비교판으로 사용자가 A(백마 1.31배, 가장 가까운 점·발밑 59px 고정) 고름 → 백마 42 · 흑마 43. `typecheck`·`build` 통과.
+
 ## 2026-10-29 스폰서 창 빈 화면 = 광고 차단기(EasyList)
 
 - 사용자 크롬 콘솔 덤프: `.sponsor-body` 1105×504 · 카드 8장 · 그런데 자식 `.sponsor-left`·`.sponsor-right` 가 `display:none`, 0×0.

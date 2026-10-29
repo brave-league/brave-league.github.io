@@ -3459,5 +3459,23 @@
     "desc": "If held by a Kyogre, this item triggers its Primal Reversion in battle.",
     "champions": false,
     "sv": true
+  },
+  "reinsofunity": {
+    "ko": "유대의고삐",
+    "name": "Reins of Unity",
+    "kind": "consumable",
+    "koDesc": "버드렉스와 블리자포스 또는 레이스포스를 합체시킨다. 합체한 버드렉스에게 다시 쓰면 분리된다. 써도 없어지지 않는다.",
+    "desc": "Fuses Calyrex with Glastrier or Spectrier, or separates them. Not consumed.",
+    "champions": false,
+    "sv": true
+  },
+  "dnasplicers": {
+    "ko": "유전자쐐기",
+    "name": "DNA Splicers",
+    "kind": "consumable",
+    "koDesc": "큐레무와 제크로무 또는 레시라무를 합체시킨다. 합체한 큐레무에게 다시 쓰면 분리된다. 써도 없어지지 않는다.",
+    "desc": "Fuses Kyurem with Zekrom or Reshiram, or separates them. Not consumed.",
+    "champions": false,
+    "sv": false
   }
 }

@@ -1,0 +1,19 @@
+{
+  "checks": {
+    "onlyCalyrexOn": true,
+    "twoPartners": true
+  },
+  "info": {
+    "errors": [],
+    "kicker": "합체 (써도 없어지지 않음)",
+    "targets": [
+      "리자몽 Lv.5| Lv.5|off",
+      "버드렉스 Lv.60| Lv.60|on",
+      "레이스포스 Lv.50| Lv.50|off"
+    ],
+    "partners": [
+      "블리자포스 Lv.55박스 · 합체하면 백마 탄 모습",
+      "레이스포스 Lv.50목장 · 합체하면 흑마 탄 모습"
+    ]
+  }
+}

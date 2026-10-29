@@ -1,0 +1,22 @@
+{
+  "fighters": [
+    {
+      "key": "0898-0001",
+      "ko": "버드렉스(백마 탄 모습)",
+      "ability": "asoneglastrier",
+      "hp": 180
+    },
+    {
+      "key": "0646-0001",
+      "ko": "큐레무(블랙큐레무)",
+      "ability": "teravolt",
+      "hp": 276
+    }
+  ],
+  "squads": null,
+  "abilities": [
+    "asoneglastrier",
+    "teravolt"
+  ],
+  "errors": []
+}
