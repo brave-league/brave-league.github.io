@@ -64,12 +64,12 @@
   result.power = payText('power');
   result.center = payText('center');
   result.delivery = payText('delivery');
-  // 2026-10-23: 우대 타입 시급 +20%가 경제 배율과 곱해진다 (2026-10-27 기본 시급 1.5배: 1,200 × 1.5 × 1.2 = 2,160)
-  checks.powerPay = payText('power').includes('2,160G') && badge('power').includes('×1.8');
-  checks.centerPay = payText('center').includes('800G') && badge('center').includes('÷1.5');
-  checks.deliveryPay = payText('delivery').includes('1,200G') && badge('delivery') === '';
+  // 2026-10-23: 우대 타입 시급 +20%가 경제 배율과 곱해진다. 2026-10-30 기본급: 하루 300(대실패) ~ 1,800(대성공 최대) × 배율
+  checks.powerPay = payText('power').includes('540 ~ 3,240G') && badge('power').includes('×1.8');
+  checks.centerPay = payText('center').includes('200 ~ 1,200G') && badge('center').includes('÷1.5');
+  checks.deliveryPay = payText('delivery').includes('300 ~ 1,800G') && badge('delivery') === '';
 
-  // 발전소(×2)에서 결과 금액도 2배가 되는지: 기준 성공 450G(300~600 가운데) → ×1.8 = 810G (2026-10-27 시급 1.5배)
+  // 발전소(×1.8)에서 결과 금액도 배율이 붙는지: 기준 성공 1,150G(1,000~1,300 가운데, 2026-10-30) → ×1.8 = 2,070G
   card('power').click();
   await wait(50);
   scene.querySelector('[data-action="choose"]')?.click();
@@ -80,16 +80,16 @@
   await until(() => screen.state().phase === 'result', 5000);
   const roll = screen.state().roll;
   result.roll = roll;
-  checks.resultScaled = roll?.grade === 'good' && roll.money === 810;
+  checks.resultScaled = roll?.grade === 'good' && roll.money === 2070;
   await wait(200);
   const pops = [...scene.querySelectorAll('.stage-fx .fx-text')].map((node) => node.textContent);
   result.pops = pops;
-  checks.resultPopup = pops.includes('+810G');
+  checks.resultPopup = pops.includes('+2,070G');
   scene.querySelector('[data-action="close"]')?.click();
   await wait(250);
   const saved = await store.load(0);
   result.savedMoney = saved?.player.money;
-  checks.savedReward = saved?.player.money === 1810;
+  checks.savedReward = saved?.player.money === 3070;
 
   return done();
 })();

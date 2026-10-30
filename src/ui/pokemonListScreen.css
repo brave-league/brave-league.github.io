@@ -119,3 +119,12 @@
 .pl-detail .mi-exp-track, .pl-detail .mi-fatigue-track { background: #efe8db; border-color: #d9ceb8; }
 .pl-detail .mi-injury { background: #fff8ee; border-color: #e5dac5; }
 .pl-detail .mi-item { background: #f6f2ea; color: #1b2447; }
+
+/* 노력치 재분배 창 (2026-10-30): 훈련 [투자] 줄(trainingScreen.css)을 그대로 쓰고 빼기 버튼만 붉게 */
+.pl-ev-editor { width: min(880px, 92vw); max-height: 86vh; display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; border-radius: 18px; background: #fffaf0; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); box-sizing: border-box; }
+.pl-ev-editor .training-alloc-row { grid-template-columns: 92px 1fr 130px auto; }
+.pl-ev-editor .training-step { min-width: 44px; }
+.pl-ev-editor .pl-ev-step-minus { border-color: #b23a3a; color: #b23a3a; box-shadow: 0 2px 0 #b23a3a; }
+.pl-ev-editor .pl-ev-step-minus:hover:not(:disabled) { background: #ffecec; }
+.pl-ev-minus { color: #b23a3a; }
+.pl-ev-change:disabled { opacity: 0.45; cursor: default; }

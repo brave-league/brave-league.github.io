@@ -62,6 +62,8 @@ export class BoxScreen {
   private boxes: string[][];
   private boxIndex = 0;
   private icons: IconInfo = {};
+  /** 아이콘 표가 오기 전에는 칸에 그림을 넣지 않는다 (초상화 → 박스 아이콘으로 두 번 불러오지 않게) */
+  private iconsReady = false;
   private selected: string | null = null;
   private busy = false;
   private readonly ranchGrid: HTMLElement;
@@ -178,6 +180,7 @@ export class BoxScreen {
     window.addEventListener('pointercancel', this.onCancel);
     this.render();
     this.icons = await loadBoxIcons();
+    this.iconsReady = true;
     this.render();
   }
 
@@ -250,19 +253,21 @@ export class BoxScreen {
     const found = id ? this.monOf(id) : null;
     if (found) {
       cell.dataset.id = id;
-      const img = document.createElement('img');
-      img.className = 'box-icon';
-      img.decoding = 'async';
-      img.src = boxIconUrl(this.icons, found.entry, found.mon);
-      img.alt = '';
-      img.draggable = false;
-      img.addEventListener('error', () => {
-        if (!img.dataset.fallback) {
-          img.dataset.fallback = '1';
-          img.src = portraitUrl(found.entry, found.mon.shiny, found.mon.gender === 'female');
-        }
-      });
-      cell.append(img);
+      if (this.iconsReady) {
+        const img = document.createElement('img');
+        img.className = 'box-icon';
+        img.decoding = 'async';
+        img.src = boxIconUrl(this.icons, found.entry, found.mon);
+        img.alt = '';
+        img.draggable = false;
+        img.addEventListener('error', () => {
+          if (!img.dataset.fallback) {
+            img.dataset.fallback = '1';
+            img.src = portraitUrl(found.entry, found.mon.shiny, found.mon.gender === 'female');
+          }
+        });
+        cell.append(img);
+      }
       if (found.mon.shiny) cell.append(el('span', 'box-shiny', '★'));
       const injuries = injuriesOf(found.mon);
       if (injuries.length > 0) {

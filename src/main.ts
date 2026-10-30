@@ -4380,6 +4380,19 @@ async function main(): Promise<void> {
         await store.save(next);
         return next;
       },
+      // [노력치 재분배] (2026-10-30): 턴·돈을 쓰지 않는다
+      onChangeEvs: async (monId, evs) => {
+        if (!activeCareer) throw new Error('세이브를 찾지 못했습니다.');
+        const mon = activeCareer.owned.find((row) => row.id === monId);
+        const entry = mon ? rosterByKey.get(mon.speciesKey) : undefined;
+        if (!entry) throw new Error('포켓몬을 찾지 못했습니다.');
+        const { redistributeEvs } = await import('./app/training');
+        const next = redistributeEvs(activeCareer, monId, evs, entry);
+        if (!next) throw new Error('노력치를 이렇게 나눌 수 없습니다.');
+        activeCareer = next;
+        await store.save(next);
+        return next;
+      },
       onClose: () => {
         pokemonListScreen = null;
         if (!careerBattle && !resultScreen) home.setPaused(false);

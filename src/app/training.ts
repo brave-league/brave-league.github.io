@@ -123,6 +123,28 @@ export function canFinish(evs: StatSpread, plan: EvPlan, points: number): boolea
   return pointsLeft(points, plan) === 0 || blockedByCap(evs, plan);
 }
 
+/**
+ * 노력치 재분배 (2026-10-30 사용자, 포켓몬 목록): 가진 노력치를 빼거나 초기화해 다른 능력치로 옮긴다.
+ * 합계는 지금보다 늘 수 없고(옮기기만), 능력치당 한도는 그대로. 턴·돈은 쓰지 않는다. 최대 HP 가 바뀌면 지금 HP 도 그만큼.
+ */
+export function redistributeEvs(career: CareerSaveV1, monId: string, evs: StatSpread, entry: RosterEntry): CareerSaveV1 | null {
+  const raw = career.owned.find((mon) => mon.id === monId);
+  if (!raw) return null;
+  const before = normalizeOwned(raw, entry);
+  const next = { ...evsOf(before) };
+  for (const key of STAT_KEYS) {
+    const value = Math.floor(evs[key] ?? 0);
+    if (!Number.isFinite(value) || value < 0 || value > EV_STAT_MAX) return null;
+    next[key] = value;
+  }
+  if (evTotal(next) > evTotal(evsOf(before))) return null;
+  const statsBefore = ownedStats(entry, before);
+  const after: OwnedPokemon = { ...before, evs: next };
+  const statsAfter = ownedStats(entry, after);
+  after.hp = Math.max(0, Math.min(statsAfter.hp, before.hp + (statsAfter.hp - statsBefore.hp)));
+  return withUpdatedAt({ ...career, owned: career.owned.map((mon) => (mon.id === monId ? after : mon)) });
+}
+
 export interface TrainingOutcome {
   career: CareerSaveV1;
   mon: OwnedPokemon;

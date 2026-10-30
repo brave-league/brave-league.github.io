@@ -260,7 +260,8 @@ export class PartTimeScreen {
       const economy = partTimeMultiplier(this.career, job.id);
       const wage = currentEntry ? partTimeWageMultiplier(this.career, currentEntry, job) : 1;
       const multiplier = economy * wage;
-      const pay = el('span', 'parttime-pay', `하루 0 ~ ${Math.round(PART_TIME_GRADES.great.max * multiplier).toLocaleString('ko-KR')}G`);
+      // 대실패에도 기본급이 있다 (2026-10-30): 최소 ~ 최대
+      const pay = el('span', 'parttime-pay', `하루 ${Math.round(PART_TIME_GRADES.disaster.min * multiplier).toLocaleString('ko-KR')} ~ ${Math.round(PART_TIME_GRADES.great.max * multiplier).toLocaleString('ko-KR')}G`);
       let payMult: HTMLElement | null = null;
       if (multiplier !== 1) {
         const specialDown = isEconomyDown(this.career, job.id);

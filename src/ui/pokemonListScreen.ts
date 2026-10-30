@@ -12,7 +12,12 @@ import { skyButton } from './skyDialog';
 import { MonInfoPanel } from './monInfoPanel';
 import { promptNickname } from './nicknameDialog';
 import { TacticsForm } from './tacticsForm';
+import { EV_STAT_MAX, evsOf, evTotal } from '../app/training';
+import { STAT_KEYS, type StatKey } from '../game/build';
+import type { StatSpread } from '../shared/types';
 import './pokemonListScreen.css';
+// 노력치 재분배 창은 훈련 [투자] 화면의 줄·막대·버튼 모양을 그대로 쓴다 (2026-10-30)
+import './trainingScreen.css';
 
 export interface PokemonListOptions {
   career: CareerSaveV1;
@@ -27,14 +32,20 @@ export interface PokemonListOptions {
   onChangeTactics: (monId: string, tactics: Tactics) => Promise<CareerSaveV1>;
   /** 정보창 [이름바꾸기] = 별명 (2026-10-29). null 이면 원래 이름으로 */
   onRename: (monId: string, nickname: string | null) => Promise<CareerSaveV1>;
+  /** [노력치 재분배] 저장 (2026-10-30, src/app/training.ts redistributeEvs) */
+  onChangeEvs: (monId: string, evs: StatSpread) => Promise<CareerSaveV1>;
   onClose: () => void;
 }
+
+const EV_LABELS: Record<StatKey, string> = { hp: 'HP', atk: '공격', def: '방어', spa: '특수공격', spd: '특수방어', spe: '스피드' };
 
 export class PokemonListScreen {
   readonly root: HTMLElement;
   private career: CareerSaveV1;
   private selectedId: string | null = null;
   private pickingItem = false;
+  /** [노력치 재분배] 창: 옮기는 중인 노력치 (2026-10-30) */
+  private evEditor: { monId: string; original: StatSpread; draft: StatSpread } | null = null;
   private moveEditor: { monId: string; slots: (string | null)[]; pp: number[]; active: number } | null = null;
   private tacticsEditor: { monId: string; form: TacticsForm } | null = null;
   private busy = false;
@@ -119,6 +130,7 @@ export class PokemonListScreen {
     if (this.pickingItem && selected) this.root.append(this.itemPicker(selected));
     if (this.moveEditor) this.root.append(this.moveEditorModal());
     if (this.tacticsEditor) this.root.append(this.tacticsEditorModal());
+    if (this.evEditor) this.root.append(this.evEditorModal());
   }
 
   private card(mon: OwnedPokemon): HTMLElement {
@@ -202,11 +214,23 @@ export class PokemonListScreen {
       this.render();
     });
     const current = tacticsLabel(normalizeTactics(mon.tactics));
+    const evButton = el('button', 'pl-ev-change', '노력치 재분배');
+    evButton.type = 'button';
+    evButton.dataset.evs = mon.id;
+    evButton.title = '가진 노력치를 빼거나 초기화해 원하는 능력치에 다시 넣습니다';
+    evButton.disabled = evTotal(evsOf(mon)) === 0;
+    evButton.addEventListener('click', () => {
+      const original = { ...evsOf(mon) };
+      this.evEditor = { monId: mon.id, original, draft: { ...original } };
+      this.notice = '';
+      this.render();
+    });
     actions.append(
       changeMoves,
       equip,
       unequip,
       tactics,
+      evButton,
       el('p', 'pl-tactics-summary', current ? `작전: ${current}` : '작전: 기본'),
     );
     new MonInfoPanel(info, {
@@ -359,6 +383,118 @@ export class PokemonListScreen {
       this.render();
     });
     return overlay;
+  }
+
+  /**
+   * 노력치 재분배 창 (2026-10-30 사용자). 훈련 [투자] 화면과 같은 줄: 능력치 · 막대 · 값 · 버튼.
+   * [-10][-5][-1] 로 빼면 '남은 노력치'로 모이고, [+1][+5][+10] 으로 다시 넣는다. [초기화] = 모두 빼기, [되돌리기] = 처음 값.
+   * 합계는 처음보다 늘지 않고, 남은 노력치를 다 넣어야 [완료] 가 눌린다.
+   */
+  private evEditorModal(): HTMLElement {
+    const editor = this.evEditor!;
+    const mon = this.career.owned.find((entry) => entry.id === editor.monId);
+    const entry = mon ? this.options.byKey.get(mon.speciesKey) : undefined;
+    const name = mon?.nickname || entry?.ko || '포켓몬';
+    const left = evTotal(editor.original) - evTotal(editor.draft);
+    const overlay = el('div', 'pl-picker-overlay');
+    const panel = el('section', 'pl-ev-editor');
+    const head = el('header', 'pl-picker-head');
+    const close = skyButton('취소');
+    close.addEventListener('click', () => {
+      this.evEditor = null;
+      this.render();
+    });
+    head.append(el('h3', '', `노력치 재분배 · ${name}`), close);
+
+    const wrap = el('div', 'training-allocate pl-ev-allocate');
+    const summary = el('div', 'training-alloc-summary');
+    const leftLabel = el('strong', 'training-alloc-left', `남은 노력치 ${left}`);
+    leftLabel.dataset.left = String(left);
+    summary.append(el('span', 'training-alloc-got', `노력치 합계 ${evTotal(editor.original)} / 510`), leftLabel);
+    wrap.append(summary);
+    const list = el('div', 'training-alloc-list');
+    const set = (key: StatKey, value: number): void => {
+      editor.draft = { ...editor.draft, [key]: value };
+      this.render();
+    };
+    for (const key of STAT_KEYS) {
+      const now = editor.draft[key] ?? 0;
+      const was = editor.original[key] ?? 0;
+      const row = el('div', 'training-alloc-row pl-ev-row');
+      row.dataset.stat = key;
+      const bar = el('div', 'training-alloc-bar');
+      const base = el('span', 'training-alloc-bar-base');
+      base.style.width = `${(Math.min(now, was) / EV_STAT_MAX) * 100}%`;
+      bar.append(base);
+      if (now > was) {
+        const plus = el('span', 'training-alloc-bar-plus');
+        plus.style.left = `${(was / EV_STAT_MAX) * 100}%`;
+        plus.style.width = `${((now - was) / EV_STAT_MAX) * 100}%`;
+        bar.append(plus);
+      }
+      const value = el('span', 'training-alloc-value');
+      value.append(el('span', '', String(now)));
+      if (now !== was) value.append(el('span', now > was ? 'training-alloc-add' : 'pl-ev-minus', ` (${now > was ? '+' : ''}${now - was})`));
+      value.append(el('span', 'training-alloc-max', ` / ${EV_STAT_MAX}`));
+      const buttons = el('div', 'training-alloc-steps');
+      for (const step of [-10, -5, -1, 1, 5, 10]) {
+        const button = el('button', `training-step${step < 0 ? ' pl-ev-step-minus' : ''}`, step > 0 ? `+${step}` : String(step));
+        button.type = 'button';
+        button.dataset.step = String(step);
+        button.disabled = step < 0 ? now + step < 0 : step > left || now + step > EV_STAT_MAX;
+        button.addEventListener('click', () => set(key, now + step));
+        buttons.append(button);
+      }
+      row.append(el('span', 'training-alloc-label', EV_LABELS[key]), bar, value, buttons);
+      list.append(row);
+    }
+    wrap.append(list);
+
+    const foot = el('div', 'pl-tactics-foot');
+    const clear = el('button', 'pl-tactics-reset', '초기화');
+    clear.type = 'button';
+    clear.dataset.action = 'ev-clear';
+    clear.title = '모든 능력치의 노력치를 빼서 남은 노력치로 모읍니다';
+    clear.addEventListener('click', () => {
+      editor.draft = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
+      this.render();
+    });
+    const undo = el('button', 'pl-tactics-reset', '되돌리기');
+    undo.type = 'button';
+    undo.dataset.action = 'ev-undo';
+    undo.addEventListener('click', () => {
+      editor.draft = { ...editor.original };
+      this.render();
+    });
+    const save = el('button', 'pl-tactics-save', left > 0 ? `남은 ${left}을(를) 넣어 주세요` : '완료');
+    save.type = 'button';
+    save.dataset.action = 'ev-save';
+    save.disabled = left > 0 || this.busy || STAT_KEYS.every((key) => editor.draft[key] === editor.original[key]);
+    save.addEventListener('click', () => void this.saveEvs(editor));
+    foot.append(clear, undo, save);
+    panel.append(head, wrap, foot);
+    overlay.append(panel);
+    overlay.addEventListener('click', (event) => {
+      if (event.target !== overlay) return;
+      this.evEditor = null;
+      this.render();
+    });
+    return overlay;
+  }
+
+  private async saveEvs(editor: { monId: string; draft: StatSpread }): Promise<void> {
+    if (this.busy) return;
+    this.busy = true;
+    try {
+      this.career = await this.options.onChangeEvs(editor.monId, editor.draft);
+      this.evEditor = null;
+      this.notice = '노력치를 다시 나눴습니다.';
+    } catch (error) {
+      this.notice = `노력치를 저장하지 못했습니다: ${(error as Error).message}`;
+    } finally {
+      this.busy = false;
+      this.render();
+    }
   }
 
   private async saveTactics(editor: { monId: string; form: TacticsForm }): Promise<void> {

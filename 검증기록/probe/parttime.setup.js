@@ -201,13 +201,13 @@
   const st = screen.state();
   result.stage = st.stage;
   checks.paces = st.stage.turns >= 2 && JSON.stringify(st.stage.rowsSeen) === '[2,6]' && Math.min(...xs) < 160 && Math.max(...xs) > 440;
-  checks.resultGood = st.phase === 'result' && st.roll.grade === 'good' && st.roll.money >= 300 && st.roll.money <= 600 && st.stage.frozen;
+  checks.resultGood = st.phase === 'result' && st.roll.grade === 'good' && st.roll.money >= 1000 && st.roll.money <= Math.round(1300 * 1.2) && st.stage.frozen /* 2026-10-30 성공 1,000~1,300 (우대 ×1.2 까지) */;
   const lines = [...scene.querySelectorAll('.parttime-line')];
   checks.resultLines = lines.length === 5 && [1, 2].includes(lines.filter((l) => l.classList.contains('is-bad')).length);
   await wait(300);
   const pops = [...scene.querySelectorAll('.stage-fx .fx-text')].map((t) => t.textContent);
   result.pops = pops;
-  checks.popupText = pops.includes('성공!') && pops.includes(`+${st.roll.money}G`);
+  checks.popupText = pops.includes('성공!') && pops.includes(`+${st.roll.money.toLocaleString('ko-KR')}G`);
   if (opts.stop === 'result') return done();
   const money = st.roll.money;
   scene.querySelector('[data-action="close"]').click();
@@ -248,11 +248,11 @@
   await until(() => screen.state().phase === 'result', 3000);
   await wait(200);
   const r2 = screen.state().roll;
-  checks.disaster = r2.grade === 'disaster' && r2.money === 0 && [4, 5].includes(scene.querySelectorAll('.parttime-line.is-bad').length) &&
+  checks.disaster = r2.grade === 'disaster' && r2.money >= 200 /* 2026-10-30 대실패도 기본급 300 (경제 ÷1.5 면 200) */ && [4, 5].includes(scene.querySelectorAll('.parttime-line.is-bad').length) &&
     [...scene.querySelectorAll('.stage-fx .fx-text')].some((t) => t.textContent === '대실패...');
   scene.querySelector('[data-action="close"]').click();
   await wait(150);
   const last = await store.load(0);
-  checks.disasterTurn = last.player.period === '밤' && last.player.money === 1000 + money;
+  checks.disasterTurn = last.player.period === '밤' && last.player.money === 1000 + money + r2.money;
   return done();
 })();

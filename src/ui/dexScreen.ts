@@ -39,6 +39,9 @@ export class DexScreen {
   private readonly from = new Map<string, Array<{ entry: RosterEntry; text: string }>>();
   private readonly pathsOf = new Map<string, EvolutionPath[]>();
   private icons: IconInfo = {};
+  /** 박스 아이콘 목록을 받았는지. 받기 전에는 칸을 그리지 않는다 — 초상화로 먼저 그렸다가 박스 아이콘으로 다시 그리면
+   *  1,100여 장을 두 번 불러와 버벅였다 (2026-10-30 제보) */
+  private iconsReady = false;
   private query = '';
   private type: string | null = null;
   private typeOpen = false;
@@ -91,7 +94,8 @@ export class DexScreen {
     this.renderDetail();
     void loadBoxIcons().then((icons) => {
       this.icons = icons;
-      if (this.root.isConnected) this.renderGrid();
+      this.iconsReady = true;
+      this.renderGrid();
     });
   }
 
@@ -202,6 +206,10 @@ export class DexScreen {
   private renderGrid(): void {
     const caughtCount = this.entries.filter((entry) => this.options.caught.has(entry.key)).length;
     this.count.textContent = `잡은 수 ${caughtCount} / ${this.entries.length}`;
+    if (!this.iconsReady) {
+      this.grid.replaceChildren(el('p', 'dex-empty', '도감을 불러오는 중…'));
+      return;
+    }
     const list = this.visible();
     const cells: HTMLElement[] = [];
     for (const entry of list) {
