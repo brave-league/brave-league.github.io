@@ -18,6 +18,7 @@ import {
   canFinish,
   emptyPlan,
   EV_STAT_MAX,
+  EV_TOTAL_MAX,
   evsOf,
   evsWithPower,
   evTotal,
@@ -314,7 +315,13 @@ export class TrainingScreen {
           selectedId: this.selectedIds[0] ?? null,
           showTypes: true,
           badges: (_mon, entry) => this.weatherBadges(entry),
-          disabledReason: (mon) => (canParticipate(mon) ? null : (participationBlockReason(mon) ?? '행동불가')),
+          // 노력치 510 을 다 채운 포켓몬은 훈련해도 받을 게 없다 → 흑백·못 고름 (2026-10-30 사용자)
+          disabledReason: (mon) =>
+            !canParticipate(mon)
+              ? (participationBlockReason(mon) ?? '행동불가')
+              : evTotal(evsOf(mon)) >= EV_TOTAL_MAX
+                ? '노력치 꽉참!'
+                : null,
           showFatigue: true,
           selectedIds: this.selectedIds,
           maxSelected: this.capacity,

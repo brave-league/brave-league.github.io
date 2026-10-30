@@ -5,6 +5,13 @@
 
 루트에 흩어져 있던 것을 2026-10-17 에 모았다 (루트에는 `index.html`·`package.json`·`package-lock.json`·`tsconfig.json`·`vite.config.ts`·`.gitignore` 만 남긴다).
 
+## 2026-10-30 트레이닝 노력치 꽉참
+
+- `probe/training-ev-full.setup.js` 5/5
+  - 노력치 510인 이상해씨: is-blocked·disabled·흑백이고 "노력치 꽉참!"이 보인다. 눌러도 안 골라지고 [다음]도 막힌다.
+  - 노력치 509인 꼬부기: 고를 수 있다.
+- 캡처로 확인했다. `typecheck` 통과.
+
 ## 2026-10-30 온라인 리그 [매칭]
 
 - **probe** `probe/online-league.setup.js` (full): 도전 탭이 [매칭] 버튼 하나(`matchButtonOnly`)인지, 매칭 순서 단위 검사(`playerFirst`·`ghostSecond`·`cpuNear`·`cpuWiden`·`skipRuleBreak`), 미리 넣은 CPU 30명(`cpu30`)과 그 규정 검사(`cpuRulesOk`)를 본다.
