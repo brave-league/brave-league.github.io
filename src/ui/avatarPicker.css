@@ -1,0 +1,34 @@
+/* 온라인 리그 프로필 그림 (2026-10-30). 표정 줄 그림에서 한 칸만 잘라 보인다 (도트라 pixelated) */
+.ol-avatar {
+  display: inline-block;
+  flex: none;
+  border-radius: 8px;
+  background-color: #eef4ff;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  box-shadow: inset 0 0 0 2px rgba(27, 36, 71, 0.18);
+  overflow: hidden;
+}
+.ol-avatar.is-trainer img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.ol-avatar.is-empty { display: inline-grid; place-items: center; color: #8a93ad; font-weight: 900; }
+
+.ol-avatar-picker { display: flex; flex-direction: column; gap: 8px; min-height: 0; height: 100%; }
+.ol-avatar-top { display: flex; gap: 12px; align-items: flex-start; }
+.ol-avatar-preview { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 120px; }
+.ol-avatar-name { color: #1b2447; font-size: 14px; }
+.ol-avatar-mood { color: #6c6884; font-size: 12px; font-family: var(--font-text); }
+.ol-avatar-faces { display: flex; flex-wrap: wrap; gap: 4px; align-content: flex-start; }
+.ol-avatar-face { padding: 2px; border: 2px solid transparent; border-radius: 10px; background: none; cursor: pointer; }
+.ol-avatar-face:hover { border-color: #9cc6ff; }
+.ol-avatar-face.is-selected { border-color: #2f7fd8; background: #eaf4ff; }
+.ol-avatar-controls { display: flex; gap: 6px; }
+.ol-avatar-search { flex: 1 1 auto; min-width: 0; padding: 6px 10px; border: 1px solid #c9d6ee; border-radius: 8px; font-family: var(--font-text); font-size: 14px; }
+.ol-avatar-type { padding: 6px; border: 1px solid #c9d6ee; border-radius: 8px; font-family: var(--font-text); }
+.ol-avatar-grid { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 4px; align-content: start; padding: 2px; }
+.ol-avatar-cell { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 3px 2px; border: 1px solid #e1e7f3; border-radius: 8px; background: #fff; cursor: pointer; }
+.ol-avatar-cell:hover { border-color: #2f7fd8; }
+.ol-avatar-cell.is-selected { border-color: #2f7fd8; background: #eaf4ff; box-shadow: inset 0 0 0 1px #2f7fd8; }
+/* 박스 아이콘 68×56 (둘레 여백이 커서 원래 크기로 그리고 여백을 겹친다) */
+.ol-avatar-cell img { width: 68px; height: 56px; margin: -10px -12px -8px; object-fit: contain; image-rendering: pixelated; }
+.ol-avatar-cell-name { max-width: 100%; overflow: hidden; color: #1b2447; font-size: 11px; white-space: nowrap; text-overflow: ellipsis; font-family: var(--font-text); }
+.ol-empty { margin: 12px; color: #6c6884; font-family: var(--font-text); }

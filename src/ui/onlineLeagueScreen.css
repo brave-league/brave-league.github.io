@@ -1,0 +1,131 @@
+/*
+ * 온라인 리그 (src/ui/onlineLeagueScreen.ts, 2026-10-30). 1280×720 한 장 기준 px.
+ * 도감·박스와 같은 판·알약·둥근 칸을 아이콘(지구본·왕관)에 맞춰 파랑/금색으로.
+ */
+.ol-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 75% 25%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 55%),
+    linear-gradient(160deg, #f5f9ff 0%, #e8f1ff 55%, #dbe8ff 100%);
+  color: #1b2447;
+  font-family: var(--font-ui);
+  user-select: none;
+}
+.ol-deco {
+  position: absolute;
+  left: -120px;
+  top: -60px;
+  width: 260px;
+  height: 180px;
+  background: #2f7fd8;
+  rotate: -32deg;
+  pointer-events: none;
+}
+.ol-screen .ol-close {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  z-index: 3;
+  height: 42px;
+  min-width: 0;
+  padding: 0 22px;
+}
+.ol-side {
+  position: absolute;
+  left: 20px;
+  top: 20px;
+  bottom: 20px;
+  width: 330px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  padding: 14px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 0 rgba(27, 36, 71, 0.12);
+}
+.ol-title { margin: 0; color: #2f7fd8; font-size: 26px; text-shadow: 0 2px 0 #ffd84a; }
+.ol-me { display: grid; grid-template-columns: 72px 1fr; column-gap: 12px; row-gap: 2px; align-items: center; padding: 10px; border-radius: 12px; background: #eef5ff; }
+.ol-me .ol-avatar { grid-row: span 5; }
+.ol-me-name { font-size: 18px; }
+.ol-me-rating { color: #2f7fd8; font-size: 22px; font-weight: 900; }
+.ol-me-rank, .ol-me-record, .ol-me-today { font-family: var(--font-text); font-size: 12px; color: #4b5578; }
+.ol-me-today { grid-column: 1 / -1; margin-top: 6px; padding: 4px 8px; border-radius: 999px; background: #fff; text-align: center; font-weight: 700; color: #1b2447; }
+.ol-me-today.is-done { color: #b23a3a; }
+.ol-season { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-left: 4px solid #ffb81c; background: #fffaf0; border-radius: 6px; }
+.ol-season-title { font-size: 16px; }
+.ol-season-range, .ol-season-left { font-family: var(--font-text); font-size: 12px; color: #6c6884; }
+.ol-season-note { margin: 4px 0 0; font-family: var(--font-text); font-size: 13px; color: #8a5a00; }
+.ol-rules, .ol-rewards { margin: 0; padding: 0 0 0 4px; list-style: none; font-family: var(--font-text); font-size: 12px; color: #1b2447; }
+.ol-rules li::before { content: '· '; color: #2f7fd8; }
+.ol-rewards li { padding: 2px 0; }
+.ol-rewards-head { font-weight: 700; color: #8a5a00; }
+
+.ol-main {
+  position: absolute;
+  left: 366px;
+  right: 20px;
+  top: 64px;
+  bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ol-tabs { position: absolute; top: -50px; left: 0; display: flex; gap: 6px; }
+.ol-tab { height: 40px; padding: 0 22px; border: 3px solid #2f7fd8; border-radius: 999px; background: #fff; color: #2f7fd8; font-family: var(--font-ui); font-size: 16px; cursor: pointer; }
+.ol-tab[aria-pressed='true'] { background: #2f7fd8; color: #fff; }
+.ol-tab:disabled { opacity: 0.6; cursor: default; }
+.ol-notice { margin: 0; padding: 6px 12px; border-radius: 10px; background: #fff7d6; color: #6b4a00; font-family: var(--font-text); font-size: 13px; white-space: pre-line; }
+.ol-notice.is-error { background: #ffe5e5; color: #b23a3a; }
+.ol-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 12px; border-radius: 16px; background: rgba(255, 255, 255, 0.92); box-shadow: 0 4px 0 rgba(27, 36, 71, 0.1); }
+.ol-hint { margin: 0; font-family: var(--font-text); font-size: 12px; color: #6c6884; }
+
+/* 도전 */
+.ol-challenge { display: flex; flex-direction: column; gap: 10px; }
+.ol-challenge-head, .ol-roster-head { display: flex; align-items: center; gap: 10px; }
+.ol-challenge-head strong, .ol-roster-head strong { flex: 1 1 auto; font-size: 15px; }
+.ol-open { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 2px solid #ffb81c; border-radius: 12px; background: #fffaf0; }
+.ol-open strong { flex: 1 1 auto; }
+.ol-open span { font-family: var(--font-text); font-size: 12px; color: #6c6884; }
+/* [매칭] 버튼 하나 (상대 목록·새로고침 없음) */
+.ol-match { align-self: center; min-width: 240px; margin-top: 40px; font-size: 22px; padding: 14px 28px; }
+
+/* 포켓몬 칸 (로스터) */
+.ol-mon, .ol-owned { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid #dfe6f3; border-radius: 10px; background: #fff; }
+.ol-mon img, .ol-owned img { width: 68px; height: 56px; margin: -8px -10px -8px -14px; object-fit: contain; image-rendering: pixelated; }
+.ol-mon-text { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.ol-mon-text strong { overflow: hidden; color: #1b2447; font-size: 15px; white-space: nowrap; text-overflow: ellipsis; }
+.ol-mon-text span { color: #6c6884; font-family: var(--font-text); font-size: 12px; }
+
+/* 로스터 */
+.ol-roster { display: flex; flex-direction: column; gap: 10px; }
+.ol-roster-lock { font-family: var(--font-text); font-size: 12px; color: #b23a3a; }
+.ol-roster-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ol-violations { margin: 0; padding: 6px 12px 6px 28px; border-radius: 10px; background: #ffe5e5; color: #b23a3a; font-family: var(--font-text); font-size: 13px; }
+.ol-owned-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.ol-owned { text-align: left; cursor: pointer; }
+.ol-owned:hover { border-color: #2f7fd8; }
+.ol-owned.is-picked { border-color: #2f7fd8; background: #eaf4ff; box-shadow: inset 0 0 0 1px #2f7fd8; }
+.ol-owned:disabled { opacity: 0.45; cursor: default; }
+
+/* 순위표 */
+.ol-ranking-head { margin: 0 0 8px; font-family: var(--font-text); font-size: 13px; color: #4b5578; }
+.ol-ranking-list { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.ol-rank-row { display: grid; grid-template-columns: 40px 36px 1fr 90px 90px; align-items: center; gap: 10px; padding: 4px 10px; border-radius: 10px; background: #fff; border: 1px solid #e3eaf6; }
+.ol-rank-row.is-me { border-color: #ffb81c; background: #fffaf0; }
+.ol-rank-no { font-size: 18px; text-align: center; color: #2f7fd8; }
+.ol-rank-rating { font-weight: 900; color: #2f7fd8; text-align: right; }
+.ol-rank-record { font-family: var(--font-text); font-size: 12px; color: #4b5578; text-align: right; }
+.ol-rank-gap { text-align: center; color: #8a93ad; }
+
+/* 프로필 */
+.ol-profile { display: flex; flex-direction: column; gap: 10px; height: 100%; }
+.ol-profile-row { display: flex; align-items: center; gap: 8px; }
+.ol-profile-label { font-size: 15px; }
+.ol-profile-face { display: flex; align-items: center; gap: 14px; }
+.ol-profile-face .ol-hint { flex: 1 1 auto; font-size: 13px; }
+.ol-profile-name { width: 200px; padding: 6px 10px; border: 1px solid #c9d6ee; border-radius: 8px; font-family: var(--font-text); font-size: 15px; }

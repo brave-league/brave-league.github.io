@@ -10,6 +10,7 @@ import { normalizeBoxes } from './boxStorage';
 import { withUpdatedAt } from './career';
 import { addInventory } from './inventory';
 import { registeredIds } from './leagueEntry';
+import { isOnlineRoster } from './onlineRoster';
 
 /**
  * 스타팅 포켓몬(첫 파트너)의 개체 id. 2026-10-25 부터는 새 게임이 flags.starterId 에 적는다.
@@ -31,6 +32,8 @@ export function releaseBlock(career: CareerSaveV1, id: string): string | null {
   if (starterIdOf(career) === id) return STARTER_RELEASE_MESSAGE;
   if (mon.fusedWith) return '합체한 포켓몬은 분리한 뒤 놓아줄 수 있습니다';
   if (registeredIds(career).includes(id)) return '리그 로스터·벤치에 등록한 포켓몬은 놓아줄 수 없습니다';
+  // 온라인 리그 로스터 (2026-10-30 사용자: 놓아주기·합체만 막는다)
+  if (isOnlineRoster(career, id)) return '온라인 리그 로스터에 등록한 포켓몬은 놓아줄 수 없습니다';
   if (mon.exploring || career.exploration?.monId === id || career.explorations?.some((state) => state.monId === id)) {
     return '탐험중인 포켓몬은 놓아줄 수 없습니다';
   }

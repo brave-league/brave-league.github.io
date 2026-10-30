@@ -180,7 +180,7 @@ import { ensureWeeklyWeather } from './app/weather';
 import type { NewsItem } from './shared/types';
 import { enemyOwned } from './app/titleMatch';
 import { rosterFor, type LeagueId, type LeagueMember } from './app/league';
-import { RANK_TABLE, rankOf } from './app/ranks';
+import { RANK_TABLE, RANKS, rankOf } from './app/ranks';
 import { runDayTransition } from './ui/dayTransition';
 import { NewsPopup } from './ui/newsPopup';
 import type { AwardTrainer } from './ui/leagueAwardScreen';
@@ -337,6 +337,11 @@ async function main(): Promise<void> {
   let waterRefundNotice = 0;
   /** 훈련 > 연구소 (src/ui/labScreen.ts) */
   let labScreen: import('./ui/labScreen').LabScreen | null = null;
+  /** 온라인 리그 (홈 HUD 도감 밑, 2026-10-30) */
+  let onlineScreen: import('./ui/onlineLeagueScreen').OnlineLeagueScreen | null = null;
+  let onlineOpening = false;
+  /** 온라인 리그 시리즈 VS 창 (친선전·리그와 같은 friendlyScreen) */
+  let onlineVsScreen: import('./ui/friendlyScreen').FriendlyScreen | null = null;
   /** 훈련 팝업 */
   let trainingScreen: TrainingScreen | null = null;
   /** 아르바이트 팝업 */
@@ -639,6 +644,8 @@ async function main(): Promise<void> {
         onOpenBag: () => void openBag(),
         // 도감 (2026-10-29, 가방 밑)
         onOpenDex: () => void openDex(),
+        // 온라인 리그 (2026-10-30, 도감 밑). 브레이브 트레이너 전에는 흑백 + 안내 (refreshMenuLocks)
+        onOpenOnlineLeague: () => void openOnlineLeague(),
         onOpenSchedule: () => void openSchedule(),
         // HUD 왼쪽 순위표·뉴스 아이콘 (2026-10-27, 운영 탭에서 옮김)
         onOpenStandings: () => void openStandings(),
@@ -3480,7 +3487,9 @@ async function main(): Promise<void> {
         titleScreen ||
         friendlyScreen ||
         scheduleScreen ||
-        standingsScreen,
+        standingsScreen ||
+        onlineScreen ||
+        onlineVsScreen,
     );
   }
 
@@ -4319,6 +4328,370 @@ async function main(): Promise<void> {
     }
   }
 
+  // ---- 온라인 리그 (2026-10-30, 홈 HUD 도감 밑 아이콘 · src/app/onlineLeague.ts · src/ui/onlineLeagueScreen.ts) ----
+  // 턴·피로도·부상·경험치를 쓰지 않는다. 로스터는 서버에 올린 사본(Lv.50)으로 싸우고, 세이브에는 시리즈 진행·보상 표시·로스터 id 만 남긴다.
+
+  /** 브레이브 트레이너(챔피언 포함)부터. 그 전에는 HUD 아이콘이 흑백 */
+  function onlineLeagueReached(career: CareerSaveV1 | null): boolean {
+    return Boolean(career) && RANKS.indexOf(rankOf(career!.player.rank)) >= RANKS.indexOf('브레이브');
+  }
+
+  /** 온라인 리그 화면을 연다. 브레이브 트레이너 전·게스트면 안내만 띄운다. */
+  async function openOnlineLeague(notice = ''): Promise<void> {
+    const current = activeCareer;
+    const home = farm;
+    const store = activeStore;
+    if (!current || !home || !store || onlineScreen || onlineOpening || anyScreenOpen()) return;
+    onlineOpening = true;
+    try {
+      const [ol, rules, screenModule, avatar] = await Promise.all([
+        import('./app/onlineLeague'),
+        import('./app/onlineLeagueRules'),
+        import('./ui/onlineLeagueScreen'),
+        import('./ui/avatarPicker'),
+      ]);
+      const fake = ol.fakeOnlineLeague();
+      const lock = ol.onlineLeagueLock(current, fake ? fake.signedIn : Boolean(profile));
+      const api = ol.onlineLeagueApi();
+      if (lock || !api) {
+        const { alertSky } = await import('./ui/skyDialog');
+        await alertSky(lock ?? '지금은 온라인 리그 서버에 연결할 수 없습니다.', document.body);
+        return;
+      }
+      // 매칭 3순위 CPU: 미리 넣은 가상 플레이어 30명 (data/online_cpu.json, scripts/online-cpu.cjs)
+      const [data, special, emotions, cpus] = await Promise.all([
+        rules.loadOnlineLeague(ASSET_BASE),
+        rules.loadSpecialSpecies(ASSET_BASE),
+        avatar.loadPortraitEmotions(),
+        ol.loadOnlineCpus(ASSET_BASE),
+      ]);
+      home.setPaused(true);
+      const screen = new screenModule.OnlineLeagueScreen({
+        api,
+        career: () => activeCareer ?? current,
+        byKey: rosterByKey,
+        config: (season) => rules.seasonConfigFor(data, season),
+        special,
+        emotions,
+        cpus,
+        playerName: current.player.name || profile?.displayName || '트레이너',
+        notice,
+        onRosterSaved: async (ids, season) => {
+          if (!activeCareer) throw new Error('세이브를 찾지 못했습니다.');
+          activeCareer = ol.withOnlineRoster(activeCareer, season, ids);
+          await store.save(activeCareer);
+        },
+        onOpenSeries: async (match, team) => {
+          screen.close();
+          await showOnlineVs(match, team);
+        },
+        onClaim: (claim, config) => claimOnlineReward(claim, config),
+        onClose: () => {
+          onlineScreen = null;
+          if (!careerBattle) home.setPaused(false);
+        },
+      });
+      onlineScreen = screen;
+      await screen.show();
+    } catch (error) {
+      console.error('온라인 리그를 열지 못했습니다', error);
+      if (!onlineScreen) home.setPaused(false);
+    } finally {
+      onlineOpening = false;
+    }
+  }
+
+  /** 로스터 사본 한 마리 → 경기용 개체 (Lv.50 고정, 별명·전술 그대로) */
+  function onlineOwned(
+    member: import('./app/onlineLeague').OnlineMember,
+    title: typeof import('./app/titleMatch'),
+  ): WildOpponent | null {
+    const entry = rosterByKey.get(member.species);
+    if (!entry) return null;
+    const owned = title.enemyOwned(member, entry, { fixedLevel: 50 });
+    if (member.tactics) owned.tactics = member.tactics;
+    if (member.nickname) owned.nickname = member.nickname;
+    return { entry, owned, level: owned.level };
+  }
+
+  /**
+   * 온라인 리그 시리즈 VS 창 (2026-10-30 사용자: 게임에서 쓰던 VS 창 그대로). 친선전·리그와 같은 friendlyScreen 에
+   * 내 로스터 사본 6마리(Lv.50)와 상대 로스터 6마리를 넣는다. 판마다 3마리 → startOnlineGame. [나가기]는 시리즈를 둔 채 온라인 리그 화면으로.
+   */
+  async function showOnlineVs(
+    match: import('./app/onlineLeague').OnlineMatch,
+    team: import('./app/onlineLeague').OnlineMember[],
+    notice = '',
+  ): Promise<void> {
+    const current = activeCareer;
+    const home = farm;
+    if (!current || !home) return;
+    const [ol, title, { FriendlyScreen }] = await Promise.all([import('./app/onlineLeague'), import('./app/titleMatch'), import('./ui/friendlyScreen')]);
+    // 로스터 사본 → 이 창에서만 쓰는 개체 (id → 사본). 작전은 이 시리즈에서만 바꾼다
+    const byId = new Map<string, import('./app/onlineLeague').OnlineMember>();
+    const mine: OwnedPokemon[] = [];
+    for (const member of team) {
+      const one = onlineOwned(member, title);
+      if (!one) continue;
+      byId.set(one.owned.id, member);
+      mine.push(one.owned);
+    }
+    const state = ol.readSeries(current, match.id);
+    // 상대는 실제 플레이어든 CPU든 플레이어처럼 보인다 (2026-10-30 사용자: 플레이어 CPU 는 무작위 이름·프로필)
+    const image = null;
+    home.setPaused(true);
+    const screen = new FriendlyScreen({
+      career: current,
+      playerTrainer: { name: current.player.name || profile?.displayName || '나', image: trainerImage(current) },
+      party: mine,
+      squad: mine,
+      plan: {
+        week: 1,
+        league: 'brave',
+        drop: 0,
+        trainer: {
+          id: 'online-opponent',
+          name: match.defenderName,
+          image,
+          color: '#2f7fd8',
+          startLeague: 'brave',
+          rosters: { junior: [], super: [], hyper: [], master: [], brave: [] },
+        },
+        members: match.defenderTeam,
+      },
+      status: { kind: 'today', week: 1, seasonName: '온라인 리그', weekday: '' },
+      series: state.games.map((g) => g.result),
+      seriesFormat: 'best-of-3',
+      title: '온라인 리그',
+      subtitle: `3판 2선승 · 양측 Lv.50 · ${match.defenderRating}점`,
+      dateLabel: `온라인 리그 시즌 ${match.season}`,
+      metaText: `${ol.ONLINE_PICK}마리 출전`,
+      notice,
+      pickMin: ol.ONLINE_PICK,
+      pickMax: ol.ONLINE_PICK,
+      byKey: rosterByKey,
+      onSquadChange: async () => undefined,
+      onChangeTactics: async (monId, tactics) => {
+        const member = byId.get(monId);
+        if (member) member.tactics = tactics;
+        const mon = mine.find((m) => m.id === monId);
+        if (mon) mon.tactics = tactics;
+      },
+      onStart: async (ids) => {
+        const picks = ids.map((id) => byId.get(id)).filter((m): m is import('./app/onlineLeague').OnlineMember => Boolean(m));
+        await startOnlineGame(match, picks, team);
+      },
+      onExit: () => {
+        void switchScreen(async () => {
+          screen.close();
+          onlineVsScreen = null;
+          home.show();
+          home.setPaused(false);
+          void sound.playBgm('home');
+          await openOnlineLeague('시리즈는 시작 뒤 60분 안에 끝내야 합니다. [이어하기]로 돌아올 수 있습니다.');
+        });
+      },
+      onForfeit: async () => {
+        await forfeitOnlineSeries(match);
+      },
+    });
+    onlineVsScreen = screen;
+    await switchScreen(() => {
+      screen.show();
+      home.hide();
+    });
+    void sound.playBgm('league-select');
+  }
+
+  /** 온라인 리그 시리즈 한 판: 내 3마리(로스터 사본) vs 상대 로스터에서 AI 가 고른 3마리 */
+  async function startOnlineGame(
+    match: import('./app/onlineLeague').OnlineMatch,
+    picks: import('./app/onlineLeague').OnlineMember[],
+    team: import('./app/onlineLeague').OnlineMember[],
+  ): Promise<void> {
+    const current = activeCareer;
+    const store = activeStore;
+    if (!current || !store) throw new Error('세이브를 찾지 못했습니다.');
+    await battleReady;
+    const [ol, title, squadModule] = await Promise.all([import('./app/onlineLeague'), import('./app/titleMatch'), import('./app/cpuSeriesSquad')]);
+    const mine = picks.map((member) => onlineOwned(member, title)).filter((m): m is WildOpponent => m !== null);
+    if (mine.length !== ol.ONLINE_PICK) throw new Error('출전할 포켓몬을 찾지 못했습니다.');
+    // 상대 AI 는 내 로스터 6마리(서로 공개)를 보고 첫 3마리를 고르고, 진 판 뒤에는 내가 낸 3마리를 보고 다시 고른다
+    const state = ol.readSeries(current, match.id);
+    const roster = match.defenderTeam;
+    const initial = squadModule.counterSquad(roster, team.map((m) => m.species), rosterByKey, ol.ONLINE_PICK) ?? roster.slice(0, ol.ONLINE_PICK);
+    const foeMembers = cpuSeriesSquad(roster, initial, state.games, rosterByKey);
+    const foes = foeMembers.map((member) => onlineOwned(member, title)).filter((m): m is WildOpponent => m !== null);
+    if (foes.length === 0) throw new Error('상대 팀이 비어 있습니다.');
+    void sound.playBgm('league-battle');
+    const playerTeam: TeamPick = { members: mine.map((m) => pickOf(m.owned)), control: 'manual', autoSend: false, mega: 'select' };
+    const foeTeam: TeamPick = { members: foes.map((f) => pickOf(f.owned)), control: 'ai', autoSend: true, mega: 'auto' };
+    careerBattle = true;
+    try {
+      await switchScreen(async () => {
+        await startBattle(playerTeam, foeTeam, () => {
+          void finishOnlineGame(match, picks, team, foes, store);
+        });
+        onlineVsScreen?.close();
+        onlineVsScreen = null;
+      });
+    } catch (error) {
+      careerBattle = false;
+      throw error;
+    }
+  }
+
+  /** 판이 끝났다: 2선승이 안 났으면 VS 창으로, 났으면 서버에 결과를 올리고 결과 창 → 온라인 리그 화면 */
+  async function finishOnlineGame(
+    match: import('./app/onlineLeague').OnlineMatch,
+    picks: import('./app/onlineLeague').OnlineMember[],
+    team: import('./app/onlineLeague').OnlineMember[],
+    foes: WildOpponent[],
+    store: CareerStore,
+  ): Promise<void> {
+    if (resultScreen || !activeCareer) return;
+    const ol = await import('./app/onlineLeague');
+    const winner = game?.winnerSide ?? null;
+    const gameResult: 'W' | 'L' | 'D' = winner === 0 ? 'W' : winner === 1 ? 'L' : 'D';
+    const state = ol.readSeries(activeCareer, match.id);
+    state.games.push({ result: gameResult, playerSpecies: picks.map((m) => m.species) });
+    const done = ol.seriesWinner(state);
+    const score = ol.seriesScore(state);
+    const cleanup = (): void => {
+      careerBattle = false;
+      game = null;
+      fx.reset();
+      resultScreen = null;
+    };
+    if (!done) {
+      activeCareer = ol.withSeries(activeCareer, state);
+      try {
+        await battleSpeedSave;
+        await store.save(activeCareer);
+      } catch (error) {
+        console.error('온라인 리그 시리즈 중간 결과를 저장하지 못했습니다', error);
+      }
+      cleanup();
+      const notice = seriesNotice(state.games.length, gameResult, score.wins, score.losses, 0);
+      await showOnlineVs(match, team, notice);
+      return;
+    }
+    let finish: import('./app/onlineLeague').OnlineFinish | null = null;
+    let saveError = '';
+    try {
+      const api = ol.onlineLeagueApi();
+      if (!api) throw new Error('온라인 리그 서버에 연결할 수 없습니다.');
+      finish = await api.finish(match.id, done, `${score.wins}-${score.losses}`);
+    } catch (error) {
+      console.error('온라인 리그 결과를 올리지 못했습니다', error);
+      saveError = error instanceof Error ? error.message : '온라인 리그 결과를 올리지 못했습니다.';
+    }
+    activeCareer = ol.withSeries(activeCareer, null);
+    try {
+      await battleSpeedSave;
+      await store.save(activeCareer);
+    } catch (error) {
+      console.error('온라인 리그 결과를 세이브에 적지 못했습니다', error);
+    }
+    const won = done === 'W';
+    void sound.playSfx(won ? 'success' : 'defeat');
+    if (won) void sound.playBgm('victory');
+    const scoreText = `${score.wins}-${score.losses}`;
+    const screen = new BattleResultScreen({
+      win: won,
+      draw: false,
+      wilds: foes,
+      rows: [],
+      totalGain: 0,
+      byKey: rosterByKey,
+      saveError,
+      online: { name: match.defenderName, score: scoreText, delta: finish?.delta ?? null, rating: finish?.rating ?? null },
+      onConfirm: async () => {
+        void sound.playBgm('home');
+        const notice = finish
+          ? `시리즈 ${won ? '승리' : '패배'} ${scoreText} · 점수 ${finish.delta >= 0 ? '+' : ''}${finish.delta} → ${finish.rating}점`
+          : saveError;
+        await switchScreen(async () => {
+          cleanup();
+          farm?.show();
+          await openOnlineLeague(notice);
+        });
+      },
+    });
+    resultScreen = screen;
+    screen.show();
+  }
+
+  /** 시리즈 기권: 남은 판을 모두 패배로 (서버에는 패배로 올린다) */
+  async function forfeitOnlineSeries(match: import('./app/onlineLeague').OnlineMatch): Promise<void> {
+    const store = activeStore;
+    if (!activeCareer || !store) throw new Error('세이브를 찾지 못했습니다.');
+    const ol = await import('./app/onlineLeague');
+    const score = ol.seriesScore(ol.readSeries(activeCareer, match.id));
+    let notice = '';
+    try {
+      const api = ol.onlineLeagueApi();
+      if (!api) throw new Error('온라인 리그 서버에 연결할 수 없습니다.');
+      const finish = await api.finish(match.id, 'L', `${Math.min(score.wins, 1)}-2`);
+      notice = `기권했습니다 · 점수 ${finish.delta >= 0 ? '+' : ''}${finish.delta} → ${finish.rating}점`;
+    } catch (error) {
+      notice = error instanceof Error ? error.message : '기권을 올리지 못했습니다.';
+    }
+    activeCareer = ol.withSeries(activeCareer, null);
+    await store.save(activeCareer);
+    const vs = onlineVsScreen;
+    await switchScreen(async () => {
+      vs?.close();
+      onlineVsScreen = null;
+      farm?.show();
+      farm?.setPaused(false);
+      void sound.playBgm('home');
+      await openOnlineLeague(notice);
+    });
+  }
+
+  /** 지난 시즌 보상을 세이브에 준다 (한 번만: flags onlineReward:<시즌>). 받은 내용 안내 글을 돌려준다 */
+  async function claimOnlineReward(
+    claim: import('./app/onlineLeague').OnlineClaim,
+    config: import('./app/onlineLeagueRules').OnlineSeasonConfig,
+  ): Promise<string> {
+    const store = activeStore;
+    if (!activeCareer || !store) throw new Error('세이브를 찾지 못했습니다.');
+    const [rules, { addDecorOwned }, { furnitureDef }] = await Promise.all([
+      import('./app/onlineLeagueRules'),
+      import('./app/decor'),
+      import('./app/furnitureCatalog'),
+    ]);
+    let career: CareerSaveV1 = { ...activeCareer, flags: { ...activeCareer.flags, [`onlineReward:${claim.season}`]: true } };
+    const head = `지난 온라인 리그 시즌 (${claim.season}) 결과\n${claim.rank ? `${claim.rank}위 / ${claim.players}명` : '순위 없음'} · ${claim.rating ?? 1000}점 · 도전 ${claim.games}번`;
+    const bracket = claim.eligible ? rules.rewardFor({ rank: claim.rank, rating: claim.rating }, config) : null;
+    const parts: string[] = [];
+    if (bracket) {
+      if (bracket.money > 0) {
+        career = { ...career, player: { ...career.player, money: career.player.money + bracket.money } };
+        parts.push(`${bracket.money.toLocaleString('ko-KR')}G`);
+      }
+      for (const item of bracket.items) {
+        if (!DATA.items[item.id]) continue;
+        career = addInventory(career, item.id, item.qty);
+        parts.push(`${DATA.items[item.id].ko} ×${item.qty}`);
+      }
+      // 가구·트로피는 여러 개 (2026-10-30)
+      for (const entry of bracket.furniture) {
+        const furniture = furnitureDef(entry.id);
+        if (!furniture) continue;
+        career = addDecorOwned(career, furniture.id, entry.qty);
+        parts.push(`${furniture.name}${entry.qty > 1 ? ` ×${entry.qty}` : ''} (건축 모드 보관함)`);
+      }
+    }
+    activeCareer = career;
+    farm?.setHudState(hudStateOf(career));
+    await store.save(career);
+    if (!claim.eligible) return `${head}\n시즌 보상은 도전을 정해진 횟수 이상 해야 받을 수 있습니다.`;
+    if (!bracket || parts.length === 0) return `${head}\n받을 보상 구간이 없습니다.`;
+    return `${head}\n[${rules.bracketLabel(bracket)}] 보상: ${parts.join(', ')}`;
+  }
+
   /** 포켓몬 목록: 목장 포켓몬 능력치·즐겨찾기·도구 전달. */
   async function openPokemonList(): Promise<void> {
     const current = activeCareer;
@@ -4521,6 +4894,7 @@ async function main(): Promise<void> {
 
   /** 하위 메뉴 잠금: 탐험중이면 '탐험'(흐리게, 누르면 안내), 오늘 카지노를 이용했으면 '카지노'(흑백, 못 누름) */
   function refreshMenuLocks(): void {
+    farm?.setOnlineLeagueLocked(!onlineLeagueReached(activeCareer));
     farm?.setItemBlocked(
       '탐험',
       activeCareer && !canSendMoreExploration(activeCareer) ? '탐험 중인 포켓몬이 돌아오면 다시 보낼 수 있습니다.' : '',
@@ -5871,6 +6245,10 @@ ${describeCareer(current)}
         },
         get farm() {
           return farm;
+        },
+        /** 온라인 리그 화면 (probe, 2026-10-30) */
+        get online() {
+          return onlineScreen;
         },
         get safari() {
           return safariScreen;

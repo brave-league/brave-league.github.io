@@ -5,6 +5,13 @@
 
 루트에 흩어져 있던 것을 2026-10-17 에 모았다 (루트에는 `index.html`·`package.json`·`package-lock.json`·`tsconfig.json`·`vite.config.ts`·`.gitignore` 만 남긴다).
 
+## 2026-10-30 온라인 리그 [매칭]
+
+- **probe** `probe/online-league.setup.js` (full): 도전 탭이 [매칭] 버튼 하나(`matchButtonOnly`)인지, 매칭 순서 단위 검사(`playerFirst`·`ghostSecond`·`cpuNear`·`cpuWiden`·`skipRuleBreak`), 미리 넣은 CPU 30명(`cpu30`)과 그 규정 검사(`cpuRulesOk`)를 본다.
+  - 실전 흐름: 라이벌(실제 플레이어) → 라이벌이 오늘 막히면 플레이어 CPU(`ghostMatched`: 원래 이름이 아니라 무작위 이름, 점수는 마지막 시즌 점수) → 둘 다 막히면 미리 넣은 CPU(`cpuMatched`).
+  - 60분 지난 시리즈 패배(`staleLoss`)는 VS 창을 나와 화면을 다시 열 때 확인한다(새로고침 버튼이 없어졌다). 하루 제한(`dailyLimit`)은 [매칭]을 눌러도 시리즈가 생기지 않는지 본다.
+- 화면: `스크린샷/online-league-match.png`
+
 ## 2026-10-25 스토리 시스템 · 튜토리얼2 · 스토리 생성기
 
 - **전체 흐름 probe** `probe/tutorial2-flow.setup.js` — 새 세이브 → 시험(배속 저장 누수 `speedDoesNotSaveRentals`) → 마을(`promotionBeforeVillage`·`villageBackdrop`·`firstLine`·`threeCards`·`cardSprites`) → 카일 1:1 배틀(`friendBattle1v1`·`friendMap`) → 목탄(`starterTypeItem`) → 봄 0일(`tutorialDay`·`hudLabel`·`noNewsOnTutorialDay`·`milkReady`) → 가이드 차단(`guardBlocksMenu`) → 지도 끌기(`dragAdvances`) → 튼튼밀크(`milkCollected`) → 사파리(`safariFixed`·`safariExitLocked`·`firstCatchForced`·`safariTurn`) → 프리배틀(`titleBlocked`·`freeBattleNight`·`noInjury`) → 카지노(`sponsorNoDeduct`·`casinoBranch`·`casinoMoney`) → 센터(`centerCloseBlocked`·`healNoTurn`·`centerClosedByStory`) → 봄 1일(`day1`·`storyDone`·`rulesReset`·`newsAfterStory`). 배틀은 `game.step()`을 직접 돌려 빨리 끝낸다.
@@ -47,6 +54,48 @@
   - `sponsor-late` 5·`sponsor-day21` 6·`sponsor-regular-msg` 통과.
   - 다시 돌린 검사: `league-match` 20·`hud-shortcuts` 14·`league-heal` 7 통과.
   - 캡처 `sponsor-contract.png`.
+
+## 2026-10-30 보상 구간 가구 여러 개
+
+- `probe/online-editor.setup.js` 14/14
+  - `multiFurniture`: 1위 구간에 1등 트로피가 있어도 견고라스 동상을 더 넣으면 칩이 2개 생긴다.
+  - `fileMultiFurniture`: 저장한 파일에도 동상이 들어간다.
+  - 규정 미리보기 검사는 넷을 다 막았을 때 묶인 글("전설·환상·울트라비스트·패러독스 금지")도 맞게 고쳤다.
+  - 끝나면 원래 파일로 되돌리고 백업과 같은지 확인했다.
+- `online-league` `full` 38/38: 1위 보상 알림에 트로피가 보관함으로 들어간다.
+- 캡처: 1위 구간에 [온라인 리그 1등 트로피 ×1] [견고라스 동상 ×1], 돈 500000이 다 보인다. `typecheck` 통과.
+
+## 2026-10-30 온라인 리그 시즌 보상 가구
+
+- 목장에 리그 트로피(브레이브)·온라인 1·2·3등 트로피·견고라스 동상을 놓고 캡처했다. 트로피는 69×138로 브레이브 트로피와 같은 크기, 동상은 138×276(2×4칸)이고 배경은 투명하다.
+- `online-league` `full` 38/38: 사용자가 바꾼 시즌 규정(전설 금지 등)에 맞게 probe가 뮤츠를 빼고 고르도록 고쳤다. `trophyGiven`: 1위 보상 알림에 "온라인 리그 1등 트로피 (건축 모드 보관함)"가 뜨고 보관함에 1개가 들어온다.
+- `decor` probe는 가구 수 기대값을 159 → 163으로 고쳤다. 21/30이고, 실패 9개(`bought`·`tilesLaid` 등 구매·타일 금액)는 고치기 전 코드로 돌려도 같다. 이번 변경과는 무관하다(상점 가격이 바뀐 뒤 오래된 기대값).
+
+## 2026-10-30 온라인 리그
+
+`probe/online-league.setup.js`는 가짜 서버(`createFakeOnlineLeague`, 실서버에 쓰지 않음)로 돈다. 맨 앞에 `window.__olCase`를 붙인 사본으로 `PBL_SHOW_LOGIN=1` 실행한다.
+
+- **`locked`** 5/5: 마스터 등급이면 도감 밑 아이콘이 흑백이고, "브레이브 트레이너부터 참가할 수 있습니다!"가 뜨며 화면은 안 열린다.
+- **`guest`** 5/5: 구글 로그인 안내가 뜬다.
+- **`full`** 37/37:
+  - 규정 모듈: 전설·패러독스·같은 포켓몬·같은 도구·금지 도구, 시즌 경계(일 23:59 W44 / 월 0:00 W45).
+  - 로스터: 6마리 등록(전부 Lv.50 사본), 세이브 표시, 놓아주기·합체 막힘. 바꾸기는 지금 로스터에서 시작하고, 1번 바꾸면 그날 잠긴다.
+  - 후보: 라이벌 + CPU 2명.
+  - 시리즈: **기존 VS 창(friendlyScreen)**, 시리즈 칸 3개, 1차전 승리 뒤 VS 창으로 돌아옴. 2-0이면 결과 창 "시리즈 2-0 · 점수 +20 → 1020점", 두 판 모두 양측 Lv.50.
+  - 상대: 라이벌은 방어 패 1, 점수 그대로.
+  - 세이브: **시간대·피로도 그대로**, 시리즈 기록 지움.
+  - 라이벌은 오늘 후보에서 빠진다.
+  - 60분 지난 시리즈는 패배. 하루 수를 넘으면 도전이 막힌다.
+  - 순위표에 내 줄이 있다. 프로필은 검색 → 피카츄 → 두 번째 표정을 저장하면 Happy가 된다.
+  - 새 시즌: 보상 알림(1위 100,000G·금색병뚜껑 ×3), 돈이 늘고, 로스터가 저절로 재등록된다. 다시 열면 보상 알림이 다시 안 뜬다.
+- **`probe/online-editor.setup.js`** 12/12: 개발자 모드 '온라인 리그' 탭. 규정 체크와 미리보기 글, 금지 도구 검색(구애스카프), 점수 구간 추가, 다음 설정 예약, [저장] → 게임 파일 반영을 확인했다. 끝나면 원래 파일로 되돌리고, 백업과 같은지 확인했다.
+- 캡처로 도전·VS 창·로스터·프로필 화면을 확인했다. 박스 아이콘은 68×56 원래 크기로 그리게 고쳤다. `typecheck`·`build` 통과.
+- **확인하지 못한 것**: 실서버 SQL(`supabase/migrations/0002_online_league.sql`)은 이 컴퓨터에 Postgres가 없어 돌려 보지 못했다. 사용자가 Supabase에서 실행한 뒤 구글 계정 두 개로 확인해야 한다.
+
+## 2026-10-30 카일 탐험 튜토리얼 (조건 풀기)
+
+- `probe/tutorial-train-explore.setup.js` 를 지금 게임에 맞춤: 탐험은 체크 → [보내기] · 카일 경우는 훈련 튜토리얼을 **안 끝낸** 세이브로 · 훈련 경우는 봄 3일(뉴스 없음)에서 유리 시작 · 훈련 화면은 카드 고른 뒤 [다음] · 스토리 보상 팝업 [확인] · 선택지 첫 칸.
+- 결과: `explore` 7/7 (안내 "포켓몬을 체크하고 [보내기]를 누르세요." · 보냄 · exploredOnce · 카일 마무리) · `explored` 6/6 · `noMon` 6/6 · `training` 9/9. 고치기 전에는 explore 가 보내기에서 멈췄고(옛 검사), 실제 게임에서는 2일에 `tutorial-training` 이 안 끝나 있어 카일이 아예 안 떴다.
 
 ## 2026-10-30 도감 그림 바로 도감 아이콘으로
 

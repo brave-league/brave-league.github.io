@@ -22,7 +22,7 @@
     c.news = { items: [], lastWeekKey: '1:1', lastSeenKey: '1:1', champion: '레드' };
     const withTrophy = decor.awardTrophy(c, 'junior');
     checks.trophyOwned = withTrophy.decor.owned.trophy_junior === 1;
-    checks.catalog = cat.FURNITURE.length === 159 && cat.furnitureDef('f049')?.name === '낡은책상' && cat.furnitureDef('f101')?.name === '피카츄인형';
+    checks.catalog = cat.FURNITURE.length === 163 /* 2026-10-30 온라인 리그 시즌 보상 4개 */ && cat.furnitureDef('f049')?.name === '낡은책상' && cat.furnitureDef('f101')?.name === '피카츄인형';
     const hyper = { ...withTrophy, player: { ...withTrophy.player, rank: '하이퍼' } };
     const back = decor.backfillTrophies(hyper, '하이퍼');
     checks.backfill = back.added.join() === 'super' && back.career.decor.owned.trophy_junior === 1;

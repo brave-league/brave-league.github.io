@@ -39,7 +39,7 @@ export function championFromBrave(career: CareerSaveV1, settings: LeagueSettings
   if (!records) return null;
   const entries = Object.entries(records).filter(([, record]) => record.played > 0);
   if (entries.length === 0) return null;
-  entries.sort(([, a], [, b]) => compareRecord(a, b));
+  entries.sort(([aId, a], [bId, b]) => compareRanked(aId, a, bId, b));
   const [id] = entries[0];
   if (id === STANDINGS_PLAYER_KEY) return career.player.name;
   const trainer = settings.trainers.find((entry) => entry.id === id);
@@ -195,7 +195,7 @@ function leagueItem(
   const records = career.league.standingsByLeague?.[league] ?? career.league.standings ?? {};
   const ranked = Object.entries(records)
     .filter(([, record]) => record.played > 0)
-    .sort(([, a], [, b]) => compareRecord(a, b));
+    .sort(([aId, a], [bId, b]) => compareRanked(aId, a, bId, b));
 
   if (ranked.length === 0) {
     return {
@@ -233,7 +233,7 @@ function leagueItem(
   const playerRecord = records[STANDINGS_PLAYER_KEY];
   const playerRank = Object.keys(records)
     .filter((id) => (records[id]?.played ?? 0) > 0)
-    .sort((a, b) => compareRecord(records[a], records[b]))
+    .sort((a, b) => compareRanked(a, records[a], b, records[b]))
     .indexOf(STANDINGS_PLAYER_KEY) + 1;
   const playerLine =
     playerRecord && playerRecord.played > 0 && leaderId !== STANDINGS_PLAYER_KEY
@@ -379,6 +379,13 @@ function compareRecord(a: TeamRecord, b: TeamRecord): number {
   if (b.draws !== a.draws) return b.draws - a.draws;
   if (a.losses !== b.losses) return a.losses - b.losses;
   return 0;
+}
+
+/** 순위표(standings.ts compareTeams)와 같게 완전 동률이면 플레이어가 위 */
+function compareRanked(aId: string, a: TeamRecord, bId: string, b: TeamRecord): number {
+  const byRecord = compareRecord(a, b);
+  if (byRecord !== 0) return byRecord;
+  return (bId === STANDINGS_PLAYER_KEY ? 1 : 0) - (aId === STANDINGS_PLAYER_KEY ? 1 : 0);
 }
 
 function newsId(career: CareerSaveV1, kind: string): string {

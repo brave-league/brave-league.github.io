@@ -12,6 +12,7 @@ import type { RosterEntry } from '../assets/roster';
 import type { CareerSaveV1, OwnedPokemon } from '../shared/types';
 import { DATA } from '../game/data';
 import { normalizeBoxes, putInBox } from './boxStorage';
+import { isOnlineRoster } from './onlineRoster';
 import { normalizeOwned, withUpdatedAt } from './career';
 import { registeredIds } from './leagueEntry';
 import { starterIdOf } from './release';
@@ -74,6 +75,7 @@ export function fusionTargetBlock(career: CareerSaveV1, mon: OwnedPokemon): stri
   if (exploring(career, mon)) return '탐험중에는 합체·분리할 수 없습니다';
   if ((mon.hospitalTurns ?? 0) > 0) return '입원중에는 합체·분리할 수 없습니다';
   if (registeredIds(career).includes(mon.id)) return '리그 로스터·벤치에 등록한 포켓몬은 합체·분리할 수 없습니다';
+  if (isOnlineRoster(career, mon.id)) return '온라인 리그 로스터에 등록한 포켓몬은 합체·분리할 수 없습니다';
   return null;
 }
 
@@ -83,6 +85,7 @@ export function fusionPartnerBlock(career: CareerSaveV1, partner: OwnedPokemon):
   if (exploring(career, partner)) return '탐험중';
   if ((partner.hospitalTurns ?? 0) > 0) return '입원중';
   if (registeredIds(career).includes(partner.id)) return '리그 로스터·벤치에 등록됨';
+  if (isOnlineRoster(career, partner.id)) return '온라인 리그 로스터에 등록됨';
   if (starterIdOf(career) === partner.id) return '첫 파트너는 합체 상대로 쓸 수 없음';
   return null;
 }

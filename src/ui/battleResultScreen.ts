@@ -23,6 +23,8 @@ export interface BattleResultOptions {
   friendly?: { name: string; gold: number };
   /** 스토리 배틀 결과면 (2026-10-25): 상대 이름. 골드 보상 줄 없이 경험치만 보인다 */
   story?: { name: string };
+  /** 온라인 리그 시리즈 결과면 (2026-10-30): 상대 이름·판 점수(2-1)·점수 변화. 경험치·골드 없음 (null 이면 서버에 못 올림) */
+  online?: { name: string; score: string; delta: number | null; rating: number | null };
   onConfirm: () => Promise<void> | void;
 }
 
@@ -75,7 +77,8 @@ export class BattleResultScreen {
     const titleMatch = this.options.title;
     const friendly = this.options.friendly;
     const story = this.options.story;
-    const kicker = el('p', 'sky-scene-kicker', story ? '배틀 결과' : friendly ? '친선전 결과' : titleMatch ? '타이틀 매치 결과' : '프리배틀 결과');
+    const online = this.options.online;
+    const kicker = el('p', 'sky-scene-kicker', online ? '온라인 리그 결과' : story ? '배틀 결과' : friendly ? '친선전 결과' : titleMatch ? '타이틀 매치 결과' : '프리배틀 결과');
     // 타이틀 매치에서 이기면 '<매치 이름> 클리어!' (2026-10-21)
     const titleText = this.options.draw
       ? '무승부'
@@ -93,7 +96,11 @@ export class BattleResultScreen {
       'p',
       'sky-scene-lead',
       // 친선전·리그: 보상 + 이긴 판들의 경험치 (2026-10-27). 타이틀 매치: 보상 정보만. 프리배틀·스토리: 경험치.
-      story
+      online
+        ? online.delta === null
+          ? `시리즈 ${online.score} · 점수를 올리지 못했습니다`
+          : `시리즈 ${online.score} · 점수 ${online.delta >= 0 ? '+' : ''}${online.delta} → ${online.rating ?? '?'}점`
+        : story
         ? this.options.win && this.options.totalGain > 0
           ? `경험치 ${this.options.totalGain.toLocaleString()} EXP 를 얻었습니다.`
           : ''
@@ -129,7 +136,10 @@ export class BattleResultScreen {
         ? String(titleMatch.gold)
         : '0';
     head.append(kicker, title, lead);
-    if (story) {
+    if (online) {
+      const names = this.options.wilds.map((wild) => `${wild.entry.ko} Lv.${wild.level}`).join(' · ');
+      head.append(el('p', 'sky-scene-sub', `${josa(online.name, '과', '와')}의 온라인 리그: ${names}`));
+    } else if (story) {
       const names = this.options.wilds.map((wild) => `${wild.entry.ko} Lv.${wild.level}`).join(' · ');
       head.append(el('p', 'sky-scene-sub', `${josa(story.name, '과', '와')}의 배틀: ${names}`));
     } else if (friendly) {

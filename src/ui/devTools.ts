@@ -44,6 +44,7 @@ import { MapPanel } from './mapPanel';
 import { FreeBattleMapPanel } from './freeBattleMapPanel';
 import { LeagueEditor } from './leagueEditor';
 import { TitleMatchEditor } from './titleMatchEditor';
+import { OnlineLeagueEditor } from './onlineLeagueEditor';
 import { NewsDevPanel } from './newsDevPanel';
 import { UiImageDevPanel } from './uiImageDevPanel';
 import { SoundDevPanel } from './soundDevPanel';
@@ -52,7 +53,7 @@ import type { RosterEntry } from '../assets/roster';
 import { typeBadge } from './selectScreen';
 
 /** 개발자 모드의 탭 */
-type DevTab = 'move' | 'map' | 'free-map' | 'duration' | 'ailment' | 'theme' | 'league' | 'title' | 'news' | 'center' | 'battle' | 'bgm' | 'sfx' | 'move-sfx' | 'items';
+type DevTab = 'move' | 'map' | 'free-map' | 'duration' | 'ailment' | 'theme' | 'league' | 'title' | 'online' | 'news' | 'center' | 'battle' | 'bgm' | 'sfx' | 'move-sfx' | 'items';
 
 const SAVE_URL = '/__dev/move-settings';
 const SAVE_DELAY_MS = 400;
@@ -270,6 +271,8 @@ export class DevTools {
   /** '리그 설정' 탭 (리그별 CPU 팀·트레이너·포켓몬, 2026-10-21) */
   readonly leagueEditor: LeagueEditor;
   readonly titleEditor: TitleMatchEditor;
+  /** '온라인 리그' 탭 (시즌 규정·보상표, 2026-10-30) */
+  readonly onlineEditor: OnlineLeagueEditor;
   /** '뉴스' 탭 (주간 뉴스 문구·그림·팝업 미리보기, 2026-10-22) */
   readonly newsPanel: NewsDevPanel;
   /** '포켓몬센터'·'배틀' 그림 탭 (2026-10-23) */
@@ -317,6 +320,7 @@ export class DevTools {
     this.themePanel = new UiThemePanel();
     this.leagueEditor = new LeagueEditor({ roster: options.roster });
     this.titleEditor = new TitleMatchEditor({ roster: options.roster });
+    this.onlineEditor = new OnlineLeagueEditor({ roster: options.roster });
     this.newsPanel = new NewsDevPanel();
     this.centerImages = new UiImageDevPanel({
       title: '포켓몬센터 그림',
@@ -358,6 +362,7 @@ export class DevTools {
       this.themePanel.root,
       this.leagueEditor.root,
       this.titleEditor.root,
+      this.onlineEditor.root,
       this.newsPanel.root,
       this.centerImages.root,
       this.battleImages.root,
@@ -394,6 +399,7 @@ export class DevTools {
       ['theme', 'UI 테마', '배틀 화면 양옆 교체 줄과 기술 칸의 색 테마를 따로 고릅니다'],
       ['league', '리그 설정', '리그마다 CPU 팀(트레이너·그림·포켓몬)을 입력합니다'],
       ['title', '타이틀 매치', '계절마다 타이틀 매치(난이도·형식·규정·상대 팀)를 고칩니다'],
+      ['online', '온라인 리그', '온라인 리그 시즌마다 규정(전설 금지 등)과 보상표를 정합니다'],
       ['news', '뉴스', '주간 뉴스 문구·그림·팝업 레이아웃을 미리 봅니다'],
       ['center', '포켓몬센터', '포켓몬센터 회복·입원 카드 그림을 올립니다'],
       ['battle', '배틀', '배틀 팝업의 프리배틀·타이틀매치 카드 그림을 올립니다'],
@@ -427,6 +433,7 @@ export class DevTools {
     this.themePanel.root.hidden = mode !== 'theme';
     this.leagueEditor.root.hidden = mode !== 'league';
     this.titleEditor.root.hidden = mode !== 'title';
+    this.onlineEditor.root.hidden = mode !== 'online';
     this.newsPanel.root.hidden = mode !== 'news';
     this.centerImages.root.hidden = mode !== 'center';
     this.battleImages.root.hidden = mode !== 'battle';
@@ -441,6 +448,7 @@ export class DevTools {
     if (mode === 'theme') this.themePanel.refresh();
     if (mode === 'league') void this.leagueEditor.refresh();
     if (mode === 'title') void this.titleEditor.refresh();
+    if (mode === 'online') void this.onlineEditor.refresh();
     if (mode === 'news') this.newsPanel.refresh();
     if (mode === 'center') this.centerImages.refresh();
     if (mode === 'battle') this.battleImages.refresh();
@@ -454,6 +462,8 @@ export class DevTools {
         ? '리그 설정은 [저장]을 눌러야 파일에 들어갑니다'
         : mode === 'title'
           ? '타이틀 매치는 [저장]을 눌러야 파일에 들어갑니다'
+          : mode === 'online'
+            ? '온라인 리그 설정은 [저장]을 눌러야 파일에 들어갑니다 (배포하면 반영)'
           : mode === 'news'
             ? '뉴스는 [미리보기]·[주간 4건 예시]로 팝업을 확인합니다'
             : mode === 'center' || mode === 'battle'

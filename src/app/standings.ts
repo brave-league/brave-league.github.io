@@ -174,5 +174,7 @@ function compareTeams(a: StandingsTeam, b: StandingsTeam): number {
   if (b.wins !== a.wins) return b.wins - a.wins;
   if (b.draws !== a.draws) return b.draws - a.draws;
   if (a.losses !== b.losses) return a.losses - b.losses;
+  // 완전 동률이면 플레이어가 그 안에서 맨 위 (2026-10-30 사용자 지시: 가나다순 예외). CPU끼리는 가나다순
+  if (a.player !== b.player) return a.player ? -1 : 1;
   return a.name.localeCompare(b.name, 'ko');
 }

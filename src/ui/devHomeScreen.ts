@@ -276,6 +276,8 @@ export interface DevHomeOptions {
   onOpenBag?: () => void;
   /** player: 가방 밑 도감 아이콘 (2026-10-29) */
   onOpenDex?: () => void;
+  /** player: 도감 밑 온라인 리그 아이콘 (2026-10-30). 잠금(흑백)은 setOnlineLeagueLocked */
+  onOpenOnlineLeague?: () => void;
   /** player: HUD 왼쪽 일정 아이콘을 눌렀을 때 */
   onOpenSchedule?: () => void;
   /** player: HUD 왼쪽 순위표 아이콘 (2026-10-27, 운영 탭에서 옮김) */
@@ -452,6 +454,8 @@ export class DevHomeScreen {
   private readonly onMenuSelect?: (menuId: string, label: string) => void;
   private readonly onOpenBag?: () => void;
   private readonly onOpenDex?: () => void;
+  private readonly onOpenOnlineLeague?: () => void;
+  private onlineLeagueButton: HTMLButtonElement | null = null;
   private readonly onOpenSchedule?: () => void;
   private readonly onOpenStandings?: () => void;
   private readonly onOpenNews?: () => void;
@@ -526,6 +530,7 @@ export class DevHomeScreen {
     this.onMenuSelect = options.onMenuSelect;
     this.onOpenBag = options.onOpenBag;
     this.onOpenDex = options.onOpenDex;
+    this.onOpenOnlineLeague = options.onOpenOnlineLeague;
     this.onOpenSchedule = options.onOpenSchedule;
     this.onOpenStandings = options.onOpenStandings;
     this.onOpenNews = options.onOpenNews;
@@ -1164,6 +1169,30 @@ export class DevHomeScreen {
       });
       this.root.append(dex);
     }
+    // 온라인 리그 (2026-10-30 사용자): 도감 바로 밑, 같은 크기·같은 글자. 브레이브 트레이너 전에는 흑백(눌러도 안내만, main 이 정한다)
+    if (this.onOpenOnlineLeague) {
+      const online = document.createElement('button');
+      online.type = 'button';
+      online.className = 'home-hud-bag home-hud-online';
+      online.dataset.homeHudOnline = '';
+      online.setAttribute('aria-label', '온라인 리그 열기');
+      const image = document.createElement('img');
+      image.src = `${ASSET_BASE}ui/home/online_league.webp`;
+      image.alt = '';
+      image.draggable = false;
+      const label = document.createElement('span');
+      label.className = 'home-hud-shortcut-label';
+      label.textContent = '온라인 리그';
+      online.append(image, label);
+      online.addEventListener('pointerdown', (event) => event.stopPropagation());
+      online.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        this.onOpenOnlineLeague?.();
+      });
+      this.onlineLeagueButton = online;
+      this.root.append(online);
+    }
     // HUD 왼쪽 바로가기 (2026-10-27): HUD 쪽부터 일정 · 순위표 · 뉴스. 글자는 그림 바로 밑에 두꺼운 도트 글씨(테두리)로.
     // 일정의 data-home-hud-calendar 는 스토리 가이드가 가리키므로 그대로 둔다.
     const shortcuts: Array<[string, string, string, string, (() => void) | undefined]> = [
@@ -1227,6 +1256,11 @@ export class DevHomeScreen {
 
   setItemBlocked(label: string, reason: string): void {
     this.menu?.setItemBlocked(label, reason);
+  }
+
+  /** 온라인 리그 아이콘 흑백 (브레이브 트레이너 전, 2026-10-30). 눌리기는 한다 (안내를 띄운다) */
+  setOnlineLeagueLocked(locked: boolean): void {
+    this.onlineLeagueButton?.classList.toggle('is-locked', locked);
   }
 
   /** 하위 항목을 흑백으로 잠근다 (오늘 이용한 카지노, 2026-10-26) */

@@ -9,7 +9,8 @@ import type { DecorState, PlacedDecor } from '../shared/types';
 import { GRID, gridCellAt, gridCellRect, monZIndex, type Rect } from './homeFacilities';
 
 /** 그림을 칸 크기에 맞춰 그리는 가구 (고해상도 트로피) — 나머지는 원본 px × 6 */
-const fitsCells = (def: FurnitureDef): boolean => def.category === '트로피';
+// 고해상도 그림(트로피·시즌 보상 동상, trophies/)은 칸 크기에 맞춰 그린다. 나머지는 도트 원본 ×6
+const fitsCells = (def: FurnitureDef): boolean => def.category === '트로피' || def.file.startsWith('trophies/');
 
 function sizeImage(img: HTMLImageElement, def: FurnitureDef): void {
   // 미리보기 그림(img 하나)을 여러 가구에 돌려 쓴다. 앞 가구가 걸어 둔 크기 맞춤(onload)이 남아 있으면

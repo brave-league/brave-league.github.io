@@ -208,6 +208,14 @@ const TROPHY_NAMES: Record<LeagueId, string> = {
   brave: '브레이브 리그 트로피',
 };
 
+/** 온라인 리그 시즌 보상 가구 [id, 파일, 이름, 분류, 가로, 세로] */
+export const ONLINE_REWARD_ROWS: Array<[string, string, string, FurnitureCategory, number, number]> = [
+  ['online_trophy_1', 'online_trophy_1.png', '온라인 리그 1등 트로피', '트로피', 1, 2],
+  ['online_trophy_2', 'online_trophy_2.png', '온라인 리그 2등 트로피', '트로피', 1, 2],
+  ['online_trophy_3', 'online_trophy_3.png', '온라인 리그 3등 트로피', '트로피', 1, 2],
+  ['online_statue', 'online_statue.png', '견고라스 동상', '장식품', 2, 4],
+];
+
 export const FURNITURE: FurnitureDef[] = [
   ...ROWS.map(([id, file, name, category, price, w, h, ox, oy]) => ({ id, file: `items/${file}`, name, category, price, w, h, ox, oy })),
   ...(Object.keys(TROPHY_ID) as LeagueId[]).map((league) => ({
@@ -221,6 +229,9 @@ export const FURNITURE: FurnitureDef[] = [
     ox: 0,
     oy: 0,
   })),
+  // 온라인 리그 시즌 보상 (2026-10-30, 비매품): 자료/item/시즌보상 → scripts/season-reward-furniture.cjs 로 줄인 trophies/online_*.png
+  // 트로피 1×2칸 · 견고라스 동상 2×4칸(큰 장식품이라 장애물). 개발자 모드 '온라인 리그' 보상표에서 구간마다 준다.
+  ...ONLINE_REWARD_ROWS.map(([id, file, name, category, w, h]) => ({ id, file: `trophies/${file}`, name, category, price: 0, w, h, ox: 0, oy: 0 })),
 ];
 
 const BY_ID = new Map(FURNITURE.map((def) => [def.id, def]));

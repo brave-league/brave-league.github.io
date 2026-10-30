@@ -15,6 +15,7 @@ import {
 } from './src/game/ailmentFx';
 import { normalizeLeagueSettings } from './src/app/league';
 import { normalizeTitleMatches } from './src/app/titleMatchData';
+import { normalizeOnlineLeague } from './src/app/onlineLeagueRules';
 
 const SETTINGS_FILE = path.resolve(__dirname, 'scripts/move-settings.json');
 const MANIFEST_FILE = path.resolve(__dirname, 'public/assets/data/vfx.json');
@@ -30,6 +31,8 @@ const LEAGUE_SETTINGS_FILE = path.resolve(__dirname, 'scripts/league-settings.js
 const LEAGUES_FILE = path.resolve(__dirname, 'public/assets/data/leagues.json');
 const TITLE_SETTINGS_FILE = path.resolve(__dirname, 'scripts/title-matches.json');
 const TITLE_MATCHES_FILE = path.resolve(__dirname, 'public/assets/data/title_matches.json');
+const ONLINE_LEAGUE_SETTINGS_FILE = path.resolve(__dirname, 'scripts/online-league.json');
+const ONLINE_LEAGUE_FILE = path.resolve(__dirname, 'public/assets/data/online_league.json');
 const LEAGUE_IMAGE_SRC = path.resolve(__dirname, '..', '자료', 'league', 'trainers');
 const LEAGUE_IMAGE_OUT = path.resolve(__dirname, 'public/assets/league/trainers');
 const NEWS_IMAGE_SRC = path.resolve(__dirname, '..', '자료', 'news');
@@ -926,6 +929,22 @@ function leagueSettingsPlugin(): Plugin {
             fs.writeFileSync(TITLE_SETTINGS_FILE, text);
             fs.mkdirSync(path.dirname(TITLE_MATCHES_FILE), { recursive: true });
             fs.writeFileSync(TITLE_MATCHES_FILE, text);
+            reply(res, 200, { ok: true, settings: settings as unknown as Json });
+          })
+          .catch((error) => reply(res, 400, { error: String(error) }));
+      });
+      // 개발자 모드 '온라인 리그' 탭 (2026-10-30): POST /__dev/online-league { seasons: [...] }
+      //   -> src/app/onlineLeagueRules.ts normalizeOnlineLeague 로 맞춘 뒤 scripts/online-league.json(원본)과
+      //      public/assets/data/online_league.json(게임이 읽음)에 같이 쓴다. 맞춘 결과를 돌려준다.
+      server.middlewares.use('/__dev/online-league', (req, res) => {
+        if (req.method !== 'POST') return reply(res, 405, { error: 'POST only' });
+        readBody(req, 1_000_000)
+          .then((raw) => {
+            const settings = normalizeOnlineLeague(JSON.parse(raw));
+            const text = `${JSON.stringify(settings, null, 2)}\n`;
+            fs.writeFileSync(ONLINE_LEAGUE_SETTINGS_FILE, text);
+            fs.mkdirSync(path.dirname(ONLINE_LEAGUE_FILE), { recursive: true });
+            fs.writeFileSync(ONLINE_LEAGUE_FILE, text);
             reply(res, 200, { ok: true, settings: settings as unknown as Json });
           })
           .catch((error) => reply(res, 400, { error: String(error) }));

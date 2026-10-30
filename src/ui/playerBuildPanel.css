@@ -165,6 +165,12 @@
 .dev-home-screen .home-hud-bag.home-hud-dex { top: 140px; }
 .dev-home-screen.has-hammer .home-hud-bag.home-hud-dex { top: 208px; }
 .dev-home-screen .home-hud-dex img { image-rendering: auto; } /* 도트가 아닌 그림이라 부드럽게 */
+/* 온라인 리그 (2026-10-30): 도감 바로 밑. 브레이브 트레이너 전에는 흑백 */
+.dev-home-screen .home-hud-bag.home-hud-online { top: 208px; }
+.dev-home-screen.has-hammer .home-hud-bag.home-hud-online { top: 276px; }
+.dev-home-screen .home-hud-online img { image-rendering: auto; }
+.dev-home-screen .home-hud-online.is-locked img { filter: grayscale(1) brightness(.85); }
+.dev-home-screen .home-hud-online.is-locked .home-hud-shortcut-label { color: #c9c9c9; }
 .home-hammer img {
   display: block;
   width: 100%;

@@ -1532,14 +1532,118 @@
           "text": "포켓몬을 최소 3마리는 준비해놓는 게 좋을거야."
         },
         {
+          "id": "smvub8l7i2",
+          "kind": "say",
+          "speaker": "유리",
+          "text": "그리고 이걸 받아."
+        },
+        {
+          "id": "smvuba0fz3",
+          "kind": "give",
+          "reward": {
+            "kind": "item",
+            "item": "movemc",
+            "amount": 3
+          },
+          "popup": true
+        },
+        {
           "id": "tt-022",
           "kind": "say",
           "speaker": "유리",
-          "text": "그럼 이만. 잘 해봐."
+          "text": "기술머신이야. 그걸 쓰면 포켓몬에게 다양한 기술을 가르칠 수 있게 돼."
+        },
+        {
+          "id": "smvubcj4h6",
+          "kind": "say",
+          "speaker": "유리",
+          "text": "...제대로 들었지?"
+        },
+        {
+          "id": "smvubcv0v7",
+          "kind": "say",
+          "speaker": "유리",
+          "text": "확인해 봐야겠어. 기술머신은 어떻게 얻을 수 있다고?"
+        },
+        {
+          "id": "smvubdsxm8",
+          "kind": "choice",
+          "title": "기술머신을 얻는 방법은?",
+          "style": "list",
+          "variable": "choice",
+          "options": [
+            {
+              "value": "오답",
+              "label": "상점에서 구매한다"
+            },
+            {
+              "value": "정답",
+              "label": "목장 탭에서 폴리곤을 구매해서 생산시킨다"
+            }
+          ]
+        },
+        {
+          "id": "smvubh5r6a",
+          "kind": "branch",
+          "variable": "choice",
+          "cases": [
+            {
+              "value": "정답",
+              "label": "정답"
+            },
+            {
+              "value": "오답",
+              "label": "오답"
+            }
+          ],
+          "otherwise": ""
+        },
+        {
+          "id": "smvubg7nl9",
+          "kind": "label",
+          "name": "정답"
+        },
+        {
+          "id": "smvubahu74",
+          "kind": "say",
+          "speaker": "유리",
+          "text": "그래. 잘 알아들었네."
+        },
+        {
+          "id": "smvublpmwf",
+          "kind": "say",
+          "speaker": "유리",
+          "text": "앞으로도 잘 해봐, {플레이어}."
         },
         {
           "id": "smvoobrgd4",
           "kind": "end"
+        },
+        {
+          "id": "smvubhon9b",
+          "kind": "label",
+          "name": "오답"
+        },
+        {
+          "id": "smvubj9dhc",
+          "kind": "say",
+          "speaker": "유리",
+          "text": "...다시 한번 말할게.",
+          "effect": "shake",
+          "sfx": "defeat"
+        },
+        {
+          "id": "smvubb5oi5",
+          "kind": "say",
+          "speaker": "유리",
+          "text": "기술머신은 [운영] - [목장] 탭에서 [폴리곤]을 구매해서 키우면 생산해 주니까 꼭 알아두도록 해.",
+          "effect": "flash"
+        },
+        {
+          "id": "smvubq9jug",
+          "kind": "say",
+          "speaker": "유리",
+          "text": "앞으로도 잘 해봐, {플레이어}."
         }
       ]
     },
@@ -1558,7 +1662,7 @@
         "yearMax": 1,
         "dayMin": 2,
         "requires": [
-          "tutorial-training"
+          "tutorial-village"
         ],
         "dayMax": 2
       },
@@ -1658,7 +1762,7 @@
         {
           "id": "te-013",
           "kind": "guide",
-          "text": "포켓몬 한 마리를 골라 탐험에 내보냅니다.",
+          "text": "포켓몬을 체크하고 [보내기]를 누르세요.",
           "target": ".explore-team",
           "allow": [
             ".explore-member"

@@ -1,0 +1,20 @@
+/* 개발자 모드 '온라인 리그' 탭 (2026-10-30). 틀은 leagueEditor.css(dev-league-*)를 그대로 쓴다. */
+.dev-online-now { font-size: 12px; color: #9fb6d8; }
+.dev-online-row.is-active { box-shadow: inset 3px 0 0 #3fa7ff; }
+.dev-online-banned { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+.dev-online-banned .dev-pick { min-width: 180px; }
+.dev-online-chip { padding: 2px 8px; border: 1px solid #c74b4b; border-radius: 999px; background: rgba(199,75,75,.15); color: #ffb3b3; font-size: 12px; cursor: pointer; }
+.dev-online-rules-preview { margin: 6px 0 0; font-size: 12px; color: #9fb6d8; }
+.dev-online-rewards { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.dev-online-bracket { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid rgba(255,255,255,.14); border-radius: 8px; background: rgba(255,255,255,.04); }
+.dev-online-bracket-head, .dev-online-bracket-prize { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.dev-online-bracket-title { min-width: 84px; color: #ffd27a; }
+.dev-online-bracket input.is-short { width: 64px; }
+.dev-online-bracket input.is-long { width: 110px; }
+.dev-online-bracket input[data-field='label'] { width: 140px; }
+.dev-online-prize-item { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 6px; background: rgba(255,255,255,.08); font-size: 12px; }
+.dev-online-bracket-prize .dev-pick { min-width: 150px; }
+.dev-online-prize-label { font-size: 12px; color: #9fb6d8; }
+/* 돈 칸은 큰 수가 보이게 (leagueEditor.css .dev-league-field.is-small input 보다 우선), 개수 칸은 짧게 */
+.dev-online-bracket .dev-league-field.is-small input.is-long { width: 120px; }
+.dev-online-prize-item input.is-short { width: 52px; }

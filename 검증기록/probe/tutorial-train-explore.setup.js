@@ -24,6 +24,21 @@
     for (let i = 0; i < max; i++) {
       const hit = await pred();
       if (hit) return hit;
+      // 스토리 보상 팝업 '아이템 ○○을 획득했다!' 는 [확인]으로 닫는다 (2026-10-30)
+      // 선택지(유리 기술머신 퀴즈 등)는 첫 칸을 고른다
+      const option = document.querySelector('.story-choice-overlay .story-choice-row, .story-choice-overlay .story-choice-card');
+      if (option) {
+        info.lines.push(`선택: ${option.textContent}`);
+        option.click();
+        await wait(220);
+        continue;
+      }
+      const reward = document.querySelector('.story-item-overlay button');
+      if (reward) {
+        reward.click();
+        await wait(220);
+        continue;
+      }
       const overlay = dialog();
       if (overlay) {
         overlay.click();
@@ -52,9 +67,11 @@
     const doneMap = { 'tutorial-exam': { at: 0, count: 1 }, 'tutorial-village': { at: 1, count: 1 } };
     c.flags = { ...c.flags, tutorialStarted: true, tutorialDone: true };
     if (CASE === 'training') {
-      c.player = { ...c.player, season: 1, day: 1, period: '낮' };
+      // 2026-10-26 생성기: 유리 훈련 튜토리얼은 봄 3일 목장 (뉴스 없음)
+      c.player = { ...c.player, season: 1, day: 3, period: '낮' };
+      c.news = { items: [], lastWeekKey: '1:1', lastSeenKey: '1:1', champion: '레드' };
     } else {
-      doneMap['tutorial-training'] = { at: 1, count: 1 };
+      // 2026-10-30: 카일 탐험 튜토리얼은 훈련 튜토리얼(3일)을 기다리지 않는다 (마을 튜토리얼 뒤 · 봄 2일)
       // 2일 · 이번 주 뉴스는 이미 봤다
       c.player = { ...c.player, season: 1, day: 2, period: '낮' };
       c.news = { items: [], lastWeekKey: '1:1', lastSeenKey: '1:1', champion: '레드' };
@@ -69,14 +86,9 @@
     await until(() => document.querySelector('#dev-home-screen.is-player:not([hidden])'), 30000);
 
     if (CASE === 'training') {
-      // 뉴스가 먼저, 스토리는 뉴스를 닫은 뒤
-      const news = await until(() => document.querySelector('.news-overlay'), 15000);
-      checks.newsFirst = Boolean(news) && !dialog();
-      await wait(800);
-      checks.noStoryBeforeNewsClosed = !dialog();
-      document.querySelector('.news-overlay [data-news="close"]')?.click();
+      // 봄 3일 목장에 들어오면 유리가 나온다
       const first = await until(() => dialog(), 15000);
-      checks.storyAfterNews = Boolean(first) && /유리/.test(first?.querySelector('.story-dialog-tag')?.textContent ?? '');
+      checks.yuriStarts = Boolean(first) && /유리/.test(first?.querySelector('.story-dialog-tag')?.textContent ?? '');
       // 훈련 탭 → 트레이닝
       await advanceUntil(() => /훈련 탭을 클릭/.test(hintText()));
       document.querySelector('.home-menu-item[data-menu="training"] > .home-menu-button')?.click();
@@ -89,6 +101,9 @@
       document.querySelector('.sky-scene.is-training [data-action="quit"]')?.click();
       await wait(300);
       checks.quitBlocked = Boolean(document.querySelector('.sky-scene.is-training'));
+      // 2026-10-30: 처음엔 아무도 안 골라져 있다 — 카드를 고른 뒤 [다음]
+      document.querySelector('.sky-scene.is-training .sky-mon-card[data-id]')?.click();
+      await wait(150);
       document.querySelector('.sky-scene.is-training [data-action="choose"]')?.click();
       const start = await until(() => { const b = document.querySelector('.sky-scene.is-training [data-action="start"]'); return b && !b.disabled ? b : null; }, 10000);
       start?.click();
@@ -136,11 +151,17 @@
       await wait(300);
       checks.otherCardBlocked = !document.querySelector('.explore-team');
       document.querySelector('.explore-card[data-explore="simple"]')?.click();
-      await until(() => /한 마리를 골라/.test(hintText()), 5000);
+      await until(() => /체크하고 \[보내기\]/.test(hintText()), 5000);
+      info.hintText = hintText();
       await wait(200);
+      // 2026-10-30: 체크한 뒤 [보내기] (탐험 선택 방식 바뀜)
       document.querySelector('.explore-member:not(.is-disabled)')?.click();
+      await wait(200);
+      info.hintAfterCheck = hintText();
+      info.sendEnabled = document.querySelector('[data-action="explore-send"]')?.disabled === false;
+      document.querySelector('[data-action="explore-send"]')?.click();
       await advanceUntil(() => storyDone('tutorial-explore') || null, 60);
-      checks.sent = career().exploration?.kind === 'simple';
+      checks.sent = (career().explorations?.[0] ?? career().exploration)?.kind === 'simple';
       checks.exploredFlag = career().flags.exploredOnce === true;
       checks.toldNoMon = !info.lines.some((line) => /갈 수 있는 포켓몬이 없나봐/.test(line));
     } else {

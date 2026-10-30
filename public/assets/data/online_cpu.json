@@ -1,0 +1,5842 @@
+{
+  "note": "scripts/online-cpu.cjs 가 만든다 (손으로 고치지 말 것)",
+  "season": "2026-W44",
+  "cpus": [
+    {
+      "id": "v01",
+      "name": "새벽의트레이너",
+      "avatarKey": "0685",
+      "avatarEmotion": "Worried",
+      "rating": 820,
+      "team": [
+        {
+          "species": "0277",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "guts",
+          "moves": [
+            "agility",
+            "facade",
+            "bravebird",
+            "roost"
+          ],
+          "item": "focussash",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0306",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "sturdy",
+          "moves": [
+            "ironhead",
+            "earthquake",
+            "rockslide",
+            "thunderwave"
+          ],
+          "item": "sitrusberry",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0815",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "blaze",
+          "moves": [
+            "pyroball",
+            "gunkshot",
+            "suckerpunch",
+            "swordsdance"
+          ],
+          "item": "assaultvest",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": true,
+          "gender": null
+        },
+        {
+          "species": "0658",
+          "level": 50,
+          "nature": "timid",
+          "ability": "torrent",
+          "moves": [
+            "swordsdance",
+            "surf",
+            "darkpulse",
+            "taunt"
+          ],
+          "item": "greninjite",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 0,
+            "def": 0,
+            "spa": 252,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0476",
+          "level": 50,
+          "nature": "modest",
+          "ability": "sturdy",
+          "moves": [
+            "thunderwave",
+            "meteorbeam",
+            "steelbeam",
+            "irondefense"
+          ],
+          "item": "hardstone",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0685",
+          "level": 50,
+          "nature": "modest",
+          "ability": "sweetveil",
+          "moves": [
+            "dazzlinggleam",
+            "thunderbolt",
+            "flamethrower",
+            "calmmind"
+          ],
+          "item": "expertbelt",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        }
+      ]
+    },
+    {
+      "id": "v02",
+      "name": "피카츄덕후",
+      "avatarKey": "0107",
+      "avatarEmotion": "Normal",
+      "rating": 1060,
+      "team": [
+        {
+          "species": "0101",
+          "level": 50,
+          "nature": "timid",
+          "ability": "soundproof",
+          "moves": [
+            "thunderwave",
+            "thunderbolt",
+            "discharge",
+            "agility"
+          ],
+          "item": "lifeorb",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 0,
+            "def": 0,
+            "spa": 252,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0091",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "shellarmor",
+          "moves": [
+            "leer",
+            "liquidation",
+            "icespinner",
+            "shellsmash"
+          ],
+          "item": "leftovers",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0107",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "keeneye",
+          "moves": [
+            "swordsdance",
+            "closecombat",
+            "doubleedge",
+            "bulkup"
+          ],
+          "item": "lumberry",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0078",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "runaway",
+          "moves": [
+            "growl",
+            "flareblitz",
+            "solarblade",
+            "swordsdance"
+          ],
+          "item": "focussash",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0468",
+          "level": 50,
+          "nature": "modest",
+          "ability": "hustle",
+          "moves": [
+            "airslash",
+            "aurasphere",
+            "dazzlinggleam",
+            "nastyplot"
+          ],
+          "item": "assaultvest",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0006",
+          "level": 50,
+          "nature": "timid",
+          "ability": "blaze",
+          "moves": [
+            "flamethrower",
+            "airslash",
+            "dragonclaw",
+            "solarbeam"
+          ],
+          "item": "charizarditey",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 0,
+            "def": 0,
+            "spa": 252,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        }
+      ]
+    },
+    {
+      "id": "v03",
+      "name": "꼬부기사랑",
+      "avatarKey": "0237",
+      "avatarEmotion": "Happy",
+      "rating": 1300,
+      "team": [
+        {
+          "species": "0715",
+          "level": 50,
+          "nature": "timid",
+          "ability": "frisk",
+          "moves": [
+            "agility",
+            "hurricane",
+            "dragonpulse",
+            "dragondance"
+          ],
+          "item": "sharpbeak",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 0,
+            "def": 0,
+            "spa": 252,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0237",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "intimidate",
+          "moves": [
+            "bulkup",
+            "closecombat",
+            "icespinner",
+            "highjumpkick"
+          ],
+          "item": "focussash",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0068",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "guts",
+          "moves": [
+            "closecombat",
+            "doubleedge",
+            "brickbreak",
+            "bulkup"
+          ],
+          "item": "lifeorb",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0130",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "intimidate",
+          "moves": [
+            "dragondance",
+            "aquatail",
+            "bounce",
+            "thunderwave"
+          ],
+          "item": "expertbelt",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0020",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "runaway",
+          "moves": [
+            "tailwhip",
+            "doubleedge",
+            "hyperfang",
+            "swordsdance"
+          ],
+          "item": "lumberry",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0706",
+          "level": 50,
+          "nature": "modest",
+          "ability": "sapsipper",
+          "moves": [
+            "dragonpulse",
+            "sludgebomb",
+            "thunderbolt",
+            "toxic"
+          ],
+          "item": "assaultvest",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        }
+      ]
+    },
+    {
+      "id": "v04",
+      "name": "라이츄는귀여워",
+      "avatarKey": "0468",
+      "avatarEmotion": "Normal",
+      "rating": 1340,
+      "team": [
+        {
+          "species": "0119",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "swiftswim",
+          "moves": [
+            "tailwhip",
+            "aquatail",
+            "dive",
+            "swordsdance"
+          ],
+          "item": "expertbelt",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0521",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "bigpecks",
+          "moves": [
+            "agility",
+            "facade",
+            "skyattack",
+            "roost"
+          ],
+          "item": "leftovers",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0468",
+          "level": 50,
+          "nature": "modest",
+          "ability": "serenegrace",
+          "moves": [
+            "nastyplot",
+            "dazzlinggleam",
+            "airslash",
+            "morningsun"
+          ],
+          "item": "brightpowder",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0715",
+          "level": 50,
+          "nature": "timid",
+          "ability": "frisk",
+          "moves": [
+            "agility",
+            "hurricane",
+            "dracometeor",
+            "dragondance"
+          ],
+          "item": "sharpbeak",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 0,
+            "def": 0,
+            "spa": 252,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0398",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "intimidate",
+          "moves": [
+            "bulkup",
+            "doubleedge",
+            "bravebird",
+            "agility"
+          ],
+          "item": "silkscarf",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0219",
+          "level": 50,
+          "nature": "modest",
+          "ability": "magmaarmor",
+          "moves": [
+            "harden",
+            "fireblast",
+            "powergem",
+            "shellsmash"
+          ],
+          "item": "sitrusberry",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        }
+      ]
+    },
+    {
+      "id": "v05",
+      "name": "한강트레이너",
+      "avatarKey": "0823",
+      "avatarEmotion": "Sad",
+      "rating": 1000,
+      "team": [
+        {
+          "species": "0149",
+          "level": 50,
+          "nature": "modest",
+          "ability": "innerfocus",
+          "moves": [
+            "dracometeor",
+            "extremespeed",
+            "fireblast",
+            "icebeam"
+          ],
+          "item": "dragoninite",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0636",
+          "level": 50,
+          "nature": "timid",
+          "ability": "flamebody",
+          "moves": [
+            "bugbuzz",
+            "fireblast",
+            "gigadrain",
+            "calmmind"
+          ],
+          "item": "focussash",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0823",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "pressure",
+          "moves": [
+            "nastyplot",
+            "bravebird",
+            "ironhead",
+            "bulkup"
+          ],
+          "item": "sharpbeak",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0740",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "hypercutter",
+          "moves": [
+            "bulkup",
+            "closecombat",
+            "icehammer",
+            "irondefense"
+          ],
+          "item": "blackbelt",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0982",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "serenegrace",
+          "moves": [
+            "hyperdrill",
+            "glare",
+            "headbutt",
+            "bodyslam"
+          ],
+          "item": "assaultvest",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0301",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "cutecharm",
+          "moves": [
+            "calmmind",
+            "doubleedge",
+            "facade",
+            "thunderwave"
+          ],
+          "item": "lifeorb",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        }
+      ]
+    },
+    {
+      "id": "v06",
+      "name": "도감완성러",
+      "avatarKey": "0634",
+      "avatarEmotion": "Normal",
+      "rating": 1240,
+      "team": [
+        {
+          "species": "0448",
+          "level": 50,
+          "nature": "timid",
+          "ability": "steadfast",
+          "moves": [
+            "focusblast",
+            "flashcannon",
+            "aurasphere",
+            "swordsdance"
+          ],
+          "item": "leftovers",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 0,
+            "def": 0,
+            "spa": 252,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0634",
+          "level": 50,
+          "nature": "timid",
+          "ability": "hustle",
+          "moves": [
+            "darkpulse",
+            "crunch",
+            "outrage",
+            "nastyplot"
+          ],
+          "item": "choicespecs",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0468",
+          "level": 50,
+          "nature": "modest",
+          "ability": "hustle",
+          "moves": [
+            "nastyplot",
+            "dazzlinggleam",
+            "airslash",
+            "morningsun"
+          ],
+          "item": "lumberry",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0012",
+          "level": 50,
+          "nature": "modest",
+          "ability": "compoundeyes",
+          "moves": [
+            "harden",
+            "bugbuzz",
+            "hurricane",
+            "quiverdance"
+          ],
+          "item": "lifeorb",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0282",
+          "level": 50,
+          "nature": "modest",
+          "ability": "synchronize",
+          "moves": [
+            "moonblast",
+            "psychic",
+            "shadowball",
+            "focusblast"
+          ],
+          "item": "gardevoirite",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "1019",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "supersweetsyrup",
+          "moves": [
+            "recover",
+            "solarbeam",
+            "dracometeor",
+            "nastyplot"
+          ],
+          "item": "miracleseed",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": true,
+          "gender": null
+        }
+      ]
+    },
+    {
+      "id": "v07",
+      "name": "전설은금지",
+      "avatarKey": "0500",
+      "avatarEmotion": "Worried",
+      "rating": 960,
+      "team": [
+        {
+          "species": "0745",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "keeneye",
+          "moves": [
+            "swordsdance",
+            "stoneedge",
+            "closecombat",
+            "bulkup"
+          ],
+          "item": "expertbelt",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0286",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "effectspore",
+          "moves": [
+            "seedbomb",
+            "closecombat",
+            "brickbreak",
+            "swordsdance"
+          ],
+          "item": "lumberry",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0424",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "technician",
+          "moves": [
+            "nastyplot",
+            "doubleedge",
+            "takedown",
+            "agility"
+          ],
+          "item": "sitrusberry",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0500",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "blaze",
+          "moves": [
+            "bulkup",
+            "flareblitz",
+            "closecombat",
+            "willowisp"
+          ],
+          "item": "charcoal",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0768",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "emergencyexit",
+          "moves": [
+            "firstimpression",
+            "liquidation",
+            "xscissor",
+            "swordsdance"
+          ],
+          "item": "focussash",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0763",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "leafguard",
+          "moves": [
+            "synthesis",
+            "solarblade",
+            "powerwhip",
+            "taunt"
+          ],
+          "item": "lifeorb",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        }
+      ]
+    },
+    {
+      "id": "v08",
+      "name": "이브이수집가",
+      "avatarKey": "0475",
+      "avatarEmotion": "Sigh",
+      "rating": 1080,
+      "team": [
+        {
+          "species": "0078",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "runaway",
+          "moves": [
+            "growl",
+            "flareblitz",
+            "doubleedge",
+            "swordsdance"
+          ],
+          "item": "focussash",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0475",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "steadfast",
+          "moves": [
+            "swordsdance",
+            "zenheadbutt",
+            "closecombat",
+            "calmmind"
+          ],
+          "item": "lifeorb",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0306",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "sturdy",
+          "moves": [
+            "ironhead",
+            "earthquake",
+            "rockslide",
+            "thunderwave"
+          ],
+          "item": "leftovers",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0009",
+          "level": 50,
+          "nature": "modest",
+          "ability": "torrent",
+          "moves": [
+            "hydropump",
+            "icebeam",
+            "aurasphere",
+            "flashcannon"
+          ],
+          "item": "choicespecs",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0162",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "keeneye",
+          "moves": [
+            "coil",
+            "doubleedge",
+            "bodyslam",
+            "agility"
+          ],
+          "item": "normalgem",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0214",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "swarm",
+          "moves": [
+            "swordsdance",
+            "megahorn",
+            "closecombat",
+            "bulkup"
+          ],
+          "item": "silverpowder",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        }
+      ]
+    },
+    {
+      "id": "v09",
+      "name": "불꽃의민수",
+      "avatarKey": "0628",
+      "avatarEmotion": "Crying",
+      "rating": 1360,
+      "team": [
+        {
+          "species": "0036",
+          "level": 50,
+          "nature": "modest",
+          "ability": "cutecharm",
+          "moves": [
+            "moonblast",
+            "futuresight",
+            "solarbeam",
+            "calmmind"
+          ],
+          "item": "leftovers",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0745",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "keeneye",
+          "moves": [
+            "stoneedge",
+            "doubleedge",
+            "closecombat",
+            "swordsdance"
+          ],
+          "item": "expertbelt",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0871",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "lightningrod",
+          "moves": [
+            "recover",
+            "supercellslam",
+            "wildcharge",
+            "thunderwave"
+          ],
+          "item": "magnet",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0628",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "keeneye",
+          "moves": [
+            "bravebird",
+            "superpower",
+            "rockslide",
+            "crushclaw"
+          ],
+          "item": "choiceband",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0637",
+          "level": 50,
+          "nature": "timid",
+          "ability": "flamebody",
+          "moves": [
+            "calmmind",
+            "bugbuzz",
+            "overheat",
+            "quiverdance"
+          ],
+          "item": "lumberry",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 0,
+            "def": 0,
+            "spa": 252,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0115",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "earlybird",
+          "moves": [
+            "doubleedge",
+            "outrage",
+            "facade",
+            "megakick"
+          ],
+          "item": "silkscarf",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        }
+      ]
+    },
+    {
+      "id": "v10",
+      "name": "물의지혜",
+      "avatarKey": "1019",
+      "avatarEmotion": "Normal",
+      "rating": 1160,
+      "team": [
+        {
+          "species": "0257",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "blaze",
+          "moves": [
+            "swordsdance",
+            "flareblitz",
+            "closecombat",
+            "bulkup"
+          ],
+          "item": "blazikenite",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0497",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "overgrow",
+          "moves": [
+            "leafblade",
+            "doubleedge",
+            "outrage",
+            "swordsdance"
+          ],
+          "item": "focussash",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": true,
+          "gender": null
+        },
+        {
+          "species": "1019",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "supersweetsyrup",
+          "moves": [
+            "recover",
+            "solarbeam",
+            "dragonpulse",
+            "nastyplot"
+          ],
+          "item": "miracleseed",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0110",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "levitate",
+          "moves": [
+            "smokescreen",
+            "gunkshot",
+            "bodyslam",
+            "willowisp"
+          ],
+          "item": "lifeorb",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0530",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "sandrush",
+          "moves": [
+            "earthquake",
+            "ironhead",
+            "highhorsepower",
+            "swordsdance"
+          ],
+          "item": "sitrusberry",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0454",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "anticipation",
+          "moves": [
+            "swordsdance",
+            "gunkshot",
+            "closecombat",
+            "nastyplot"
+          ],
+          "item": "poisonbarb",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        }
+      ]
+    },
+    {
+      "id": "v11",
+      "name": "풀숲산책",
+      "avatarKey": "0073",
+      "avatarEmotion": "Normal",
+      "rating": 1180,
+      "team": [
+        {
+          "species": "0254",
+          "level": 50,
+          "nature": "timid",
+          "ability": "overgrow",
+          "moves": [
+            "swordsdance",
+            "solarbeam",
+            "leafstorm",
+            "dragondance"
+          ],
+          "item": "sceptilite",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 0,
+            "def": 0,
+            "spa": 252,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0103",
+          "level": 50,
+          "nature": "modest",
+          "ability": "chlorophyll",
+          "moves": [
+            "psychic",
+            "gigadrain",
+            "sleeppowder",
+            "leafstorm"
+          ],
+          "item": "lifeorb",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0073",
+          "level": 50,
+          "nature": "timid",
+          "ability": "clearbody",
+          "moves": [
+            "supersonic",
+            "surf",
+            "sludgewave",
+            "swordsdance"
+          ],
+          "item": "sitrusberry",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 0,
+            "def": 0,
+            "spa": 252,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0395",
+          "level": 50,
+          "nature": "modest",
+          "ability": "torrent",
+          "moves": [
+            "swordsdance",
+            "surf",
+            "steelbeam",
+            "agility"
+          ],
+          "item": "focussash",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0208",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "rockhead",
+          "moves": [
+            "ironhead",
+            "earthquake",
+            "highhorsepower",
+            "dragondance"
+          ],
+          "item": "expertbelt",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0006",
+          "level": 50,
+          "nature": "timid",
+          "ability": "blaze",
+          "moves": [
+            "flamethrower",
+            "airslash",
+            "dragonpulse",
+            "solarbeam"
+          ],
+          "item": "choicescarf",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 0,
+            "def": 0,
+            "spa": 252,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        }
+      ]
+    },
+    {
+      "id": "v12",
+      "name": "번개돌이",
+      "avatarKey": "0405",
+      "avatarEmotion": "Determined",
+      "rating": 940,
+      "team": [
+        {
+          "species": "0080",
+          "level": 50,
+          "nature": "modest",
+          "ability": "oblivious",
+          "moves": [
+            "thunderwave",
+            "surf",
+            "futuresight",
+            "nastyplot"
+          ],
+          "item": "lumberry",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0062",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "waterabsorb",
+          "moves": [
+            "liquidation",
+            "closecombat",
+            "doubleedge",
+            "bulkup"
+          ],
+          "item": "sitrusberry",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0405",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "rivalry",
+          "moves": [
+            "supercellslam",
+            "doubleedge",
+            "superpower",
+            "agility"
+          ],
+          "item": "focussash",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0877",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "hungerswitch",
+          "moves": [
+            "nastyplot",
+            "aurawheel",
+            "foulplay",
+            "agility"
+          ],
+          "item": "magnet",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0154",
+          "level": 50,
+          "nature": "modest",
+          "ability": "overgrow",
+          "moves": [
+            "swordsdance",
+            "petaldance",
+            "solarbeam",
+            "synthesis"
+          ],
+          "item": "meganiumite",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0076",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "rockhead",
+          "moves": [
+            "irondefense",
+            "stoneedge",
+            "earthquake",
+            "rockpolish"
+          ],
+          "item": "leftovers",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        }
+      ]
+    },
+    {
+      "id": "v13",
+      "name": "고오스트헌터",
+      "avatarKey": "0521",
+      "avatarEmotion": "Normal",
+      "rating": 1400,
+      "team": [
+        {
+          "species": "0395",
+          "level": 50,
+          "nature": "modest",
+          "ability": "torrent",
+          "moves": [
+            "surf",
+            "flashcannon",
+            "hydropump",
+            "swordsdance"
+          ],
+          "item": "focussash",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0521",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "bigpecks",
+          "moves": [
+            "agility",
+            "facade",
+            "skyattack",
+            "roost"
+          ],
+          "item": "silkscarf",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0036",
+          "level": 50,
+          "nature": "modest",
+          "ability": "cutecharm",
+          "moves": [
+            "calmmind",
+            "moonblast",
+            "alluringvoice",
+            "moonlight"
+          ],
+          "item": "fairyfeather",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0678",
+          "level": 50,
+          "nature": "timid",
+          "ability": "keeneye",
+          "moves": [
+            "psychic",
+            "thunderbolt",
+            "energyball",
+            "nastyplot"
+          ],
+          "item": "leftovers",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 0,
+            "def": 0,
+            "spa": 252,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0508",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "intimidate",
+          "moves": [
+            "takedown",
+            "superpower",
+            "retaliate",
+            "thunderwave"
+          ],
+          "item": "lifeorb",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0038",
+          "level": 50,
+          "nature": "timid",
+          "ability": "flashfire",
+          "moves": [
+            "confuseray",
+            "overheat",
+            "fireblast",
+            "nastyplot"
+          ],
+          "item": "lumberry",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 0,
+            "def": 0,
+            "spa": 252,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        }
+      ]
+    },
+    {
+      "id": "v14",
+      "name": "드래곤조련사",
+      "avatarKey": "0476",
+      "avatarEmotion": "Normal",
+      "rating": 1220,
+      "team": [
+        {
+          "species": "0110",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "levitate",
+          "moves": [
+            "smokescreen",
+            "gunkshot",
+            "bodyslam",
+            "willowisp"
+          ],
+          "item": "sitrusberry",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0711",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "pickup",
+          "moves": [
+            "shadowsneak",
+            "seedbomb",
+            "phantomforce",
+            "willowisp"
+          ],
+          "item": "leftovers",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0612",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "rivalry",
+          "moves": [
+            "swordsdance",
+            "outrage",
+            "closecombat",
+            "dragondance"
+          ],
+          "item": "dragonfang",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0085",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "runaway",
+          "moves": [
+            "growl",
+            "doubleedge",
+            "bravebird",
+            "swordsdance"
+          ],
+          "item": "lumberry",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0476",
+          "level": 50,
+          "nature": "modest",
+          "ability": "sturdy",
+          "moves": [
+            "thunderwave",
+            "meteorbeam",
+            "flashcannon",
+            "irondefense"
+          ],
+          "item": "hardstone",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0003",
+          "level": 50,
+          "nature": "modest",
+          "ability": "overgrow",
+          "moves": [
+            "gigadrain",
+            "sludgebomb",
+            "sleeppowder",
+            "earthquake"
+          ],
+          "item": "venusaurite",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        }
+      ]
+    },
+    {
+      "id": "v15",
+      "name": "야간배틀러",
+      "avatarKey": "0442",
+      "avatarEmotion": "Surprised",
+      "rating": 900,
+      "team": [
+        {
+          "species": "0407",
+          "level": 50,
+          "nature": "timid",
+          "ability": "naturalcure",
+          "moves": [
+            "swordsdance",
+            "petaldance",
+            "sludgebomb",
+            "synthesis"
+          ],
+          "item": "leftovers",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 0,
+            "def": 0,
+            "spa": 252,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0224",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "suctioncups",
+          "moves": [
+            "supersonic",
+            "liquidation",
+            "dive",
+            "thunderwave"
+          ],
+          "item": "sitrusberry",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0157",
+          "level": 50,
+          "nature": "timid",
+          "ability": "blaze",
+          "moves": [
+            "fireblast",
+            "solarbeam",
+            "eruption",
+            "willowisp"
+          ],
+          "item": "focussash",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 0,
+            "def": 0,
+            "spa": 252,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0442",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "pressure",
+          "moves": [
+            "shadowball",
+            "darkpulse",
+            "psychic",
+            "nastyplot"
+          ],
+          "item": "lifeorb",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0512",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "gluttony",
+          "moves": [
+            "nastyplot",
+            "seedbomb",
+            "superpower",
+            "leechseed"
+          ],
+          "item": "miracleseed",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0983",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "defiant",
+          "moves": [
+            "kowtowcleave",
+            "suckerpunch",
+            "ironhead",
+            "swordsdance"
+          ],
+          "item": "lumberry",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        }
+      ]
+    },
+    {
+      "id": "v16",
+      "name": "강철멘탈",
+      "avatarKey": "0866",
+      "avatarEmotion": "Normal",
+      "rating": 860,
+      "team": [
+        {
+          "species": "0321",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "waterveil",
+          "moves": [
+            "amnesia",
+            "liquidation",
+            "steelroller",
+            "waterspout"
+          ],
+          "item": "sitrusberry",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0866",
+          "level": 50,
+          "nature": "timid",
+          "ability": "tangledfeet",
+          "moves": [
+            "thunderwave",
+            "icebeam",
+            "futuresight",
+            "nastyplot"
+          ],
+          "item": "assaultvest",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0468",
+          "level": 50,
+          "nature": "modest",
+          "ability": "hustle",
+          "moves": [
+            "dazzlinggleam",
+            "airslash",
+            "solarbeam",
+            "nastyplot"
+          ],
+          "item": "lumberry",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0510",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "limber",
+          "moves": [
+            "nastyplot",
+            "foulplay",
+            "crunch",
+            "thunderwave"
+          ],
+          "item": "blackglasses",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0301",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "cutecharm",
+          "moves": [
+            "calmmind",
+            "doubleedge",
+            "facade",
+            "thunderwave"
+          ],
+          "item": "silkscarf",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0022",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "keeneye",
+          "moves": [
+            "growl",
+            "facade",
+            "fly",
+            "agility"
+          ],
+          "item": "leftovers",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        }
+      ]
+    },
+    {
+      "id": "v17",
+      "name": "얼음공주",
+      "avatarKey": "0085",
+      "avatarEmotion": "Happy",
+      "rating": 1320,
+      "team": [
+        {
+          "species": "0706",
+          "level": 50,
+          "nature": "modest",
+          "ability": "sapsipper",
+          "moves": [
+            "dragonpulse",
+            "sludgebomb",
+            "thunderbolt",
+            "dracometeor"
+          ],
+          "item": "assaultvest",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0103",
+          "level": 50,
+          "nature": "modest",
+          "ability": "chlorophyll",
+          "moves": [
+            "psychic",
+            "gigadrain",
+            "sleeppowder",
+            "solarbeam"
+          ],
+          "item": "lifeorb",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0560",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "shedskin",
+          "moves": [
+            "swordsdance",
+            "foulplay",
+            "closecombat",
+            "dragondance"
+          ],
+          "item": "scraftinite",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0621",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "roughskin",
+          "moves": [
+            "dragonclaw",
+            "dragontail",
+            "scaleshot",
+            "outrage"
+          ],
+          "item": "leftovers",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0022",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "keeneye",
+          "moves": [
+            "growl",
+            "facade",
+            "skyattack",
+            "agility"
+          ],
+          "item": "focussash",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0085",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "runaway",
+          "moves": [
+            "growl",
+            "doubleedge",
+            "skyattack",
+            "swordsdance"
+          ],
+          "item": "sitrusberry",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        }
+      ]
+    },
+    {
+      "id": "v18",
+      "name": "모래바람",
+      "avatarKey": "0510",
+      "avatarEmotion": "Dizzy",
+      "rating": 920,
+      "team": [
+        {
+          "species": "0510",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "limber",
+          "moves": [
+            "nastyplot",
+            "foulplay",
+            "crunch",
+            "thunderwave"
+          ],
+          "item": "leftovers",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0062",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "waterabsorb",
+          "moves": [
+            "liquidation",
+            "closecombat",
+            "doubleedge",
+            "bulkup"
+          ],
+          "item": "lumberry",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0134",
+          "level": 50,
+          "nature": "modest",
+          "ability": "waterabsorb",
+          "moves": [
+            "calmmind",
+            "surf",
+            "hydropump",
+            "scald"
+          ],
+          "item": "mysticwater",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0169",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "innerfocus",
+          "moves": [
+            "supersonic",
+            "crosspoison",
+            "bravebird",
+            "nastyplot"
+          ],
+          "item": "lifeorb",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0085",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "runaway",
+          "moves": [
+            "growl",
+            "doubleedge",
+            "bravebird",
+            "swordsdance"
+          ],
+          "item": "expertbelt",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0219",
+          "level": 50,
+          "nature": "modest",
+          "ability": "magmaarmor",
+          "moves": [
+            "harden",
+            "overheat",
+            "powergem",
+            "shellsmash"
+          ],
+          "item": "assaultvest",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        }
+      ]
+    },
+    {
+      "id": "v19",
+      "name": "하늘을나는돌",
+      "avatarKey": "0673",
+      "avatarEmotion": "Happy",
+      "rating": 1200,
+      "team": [
+        {
+          "species": "0673",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "sapsipper",
+          "moves": [
+            "hornleech",
+            "bulkup",
+            "earthquake",
+            "rockslide"
+          ],
+          "item": "lifeorb",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0181",
+          "level": 50,
+          "nature": "modest",
+          "ability": "static",
+          "moves": [
+            "thunderbolt",
+            "meteorbeam",
+            "risingvoltage",
+            "agility"
+          ],
+          "item": "sitrusberry",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0143",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "immunity",
+          "moves": [
+            "bodyslam",
+            "earthquake",
+            "crunch",
+            "bellydrum"
+          ],
+          "item": "leftovers",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0473",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "oblivious",
+          "moves": [
+            "iciclecrash",
+            "earthquake",
+            "highhorsepower",
+            "amnesia"
+          ],
+          "item": "expertbelt",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0306",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "sturdy",
+          "moves": [
+            "ironhead",
+            "earthquake",
+            "rockslide",
+            "thunderwave"
+          ],
+          "item": "rockyhelmet",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0184",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "thickfat",
+          "moves": [
+            "surf",
+            "alluringvoice",
+            "hydropump",
+            "amnesia"
+          ],
+          "item": "assaultvest",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        }
+      ]
+    },
+    {
+      "id": "v20",
+      "name": "조용한승부사",
+      "avatarKey": "0523",
+      "avatarEmotion": "Normal",
+      "rating": 1100,
+      "team": [
+        {
+          "species": "0861",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "prankster",
+          "moves": [
+            "nastyplot",
+            "foulplay",
+            "playrough",
+            "bulkup"
+          ],
+          "item": "lumberry",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0196",
+          "level": 50,
+          "nature": "timid",
+          "ability": "synchronize",
+          "moves": [
+            "thunderwave",
+            "futuresight",
+            "psychic",
+            "calmmind"
+          ],
+          "item": "focussash",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 0,
+            "def": 0,
+            "spa": 252,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0031",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "poisonpoint",
+          "moves": [
+            "growl",
+            "poisonjab",
+            "earthquake",
+            "toxic"
+          ],
+          "item": "expertbelt",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0523",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "lightningrod",
+          "moves": [
+            "agility",
+            "supercellslam",
+            "wildcharge",
+            "thunderwave"
+          ],
+          "item": "lifeorb",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0006",
+          "level": 50,
+          "nature": "modest",
+          "ability": "blaze",
+          "moves": [
+            "overheat",
+            "hurricane",
+            "fireblast",
+            "swordsdance"
+          ],
+          "item": "sitrusberry",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 0,
+            "def": 0,
+            "spa": 252,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0475",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "steadfast",
+          "moves": [
+            "swordsdance",
+            "zenheadbutt",
+            "closecombat",
+            "calmmind"
+          ],
+          "item": "twistedspoon",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        }
+      ]
+    },
+    {
+      "id": "v21",
+      "name": "초보탈출중",
+      "avatarKey": "0257",
+      "avatarEmotion": "Stunned",
+      "rating": 1040,
+      "team": [
+        {
+          "species": "0022",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "keeneye",
+          "moves": [
+            "growl",
+            "facade",
+            "skyattack",
+            "agility"
+          ],
+          "item": "leftovers",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0257",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "blaze",
+          "moves": [
+            "flareblitz",
+            "superpower",
+            "closecombat",
+            "swordsdance"
+          ],
+          "item": "focussash",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0026",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "static",
+          "moves": [
+            "thunderbolt",
+            "volttackle",
+            "irontail",
+            "surf"
+          ],
+          "item": "choiceband",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0031",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "poisonpoint",
+          "moves": [
+            "growl",
+            "poisonjab",
+            "earthquake",
+            "toxic"
+          ],
+          "item": "lumberry",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0015",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "swarm",
+          "moves": [
+            "stringshot",
+            "lunge",
+            "poisonjab",
+            "swordsdance"
+          ],
+          "item": "expertbelt",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0038-0001",
+          "level": 50,
+          "nature": "timid",
+          "ability": "snowcloak",
+          "moves": [
+            "icebeam",
+            "moonblast",
+            "dazzlinggleam",
+            "nastyplot"
+          ],
+          "item": "sitrusberry",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 0,
+            "def": 0,
+            "spa": 252,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        }
+      ]
+    },
+    {
+      "id": "v22",
+      "name": "랭커지망생",
+      "avatarKey": "0402",
+      "avatarEmotion": "Determined",
+      "rating": 1140,
+      "team": [
+        {
+          "species": "0006",
+          "level": 50,
+          "nature": "timid",
+          "ability": "blaze",
+          "moves": [
+            "flamethrower",
+            "airslash",
+            "dragonclaw",
+            "solarbeam"
+          ],
+          "item": "sitrusberry",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 0,
+            "def": 0,
+            "spa": 252,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0589",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "swarm",
+          "moves": [
+            "megahorn",
+            "ironhead",
+            "drillrun",
+            "swordsdance"
+          ],
+          "item": "lumberry",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0286",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "effectspore",
+          "moves": [
+            "swordsdance",
+            "seedbomb",
+            "closecombat",
+            "bulkup"
+          ],
+          "item": "expertbelt",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0733",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "keeneye",
+          "moves": [
+            "facade",
+            "beakblast",
+            "bravebird",
+            "swordsdance"
+          ],
+          "item": "leftovers",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": true,
+          "gender": null
+        },
+        {
+          "species": "0402",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "technician",
+          "moves": [
+            "xscissor",
+            "furycutter",
+            "swordsdance",
+            "sing"
+          ],
+          "item": "metronome",
+          "ivs": null,
+          "evs": {
+            "hp": 0,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0627",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "keeneye",
+          "moves": [
+            "bravebird",
+            "rockslide",
+            "crushclaw",
+            "bulkup"
+          ],
+          "item": "choiceband",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        }
+      ]
+    },
+    {
+      "id": "v23",
+      "name": "배틀은즐겁게",
+      "avatarKey": "0968",
+      "avatarEmotion": "Angry",
+      "rating": 1380,
+      "team": [
+        {
+          "species": "0655",
+          "level": 50,
+          "nature": "timid",
+          "ability": "blaze",
+          "moves": [
+            "fireblast",
+            "futuresight",
+            "flamethrower",
+            "nastyplot"
+          ],
+          "item": "focussash",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 0,
+            "def": 0,
+            "spa": 252,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0026-0001",
+          "level": 50,
+          "nature": "timid",
+          "ability": "surgesurfer",
+          "moves": [
+            "thunderbolt",
+            "psychic",
+            "expandingforce",
+            "nastyplot"
+          ],
+          "item": "lumberry",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 0,
+            "def": 0,
+            "spa": 252,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0402",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "swarm",
+          "moves": [
+            "xscissor",
+            "furycutter",
+            "swordsdance",
+            "perishsong"
+          ],
+          "item": "metronome",
+          "ivs": null,
+          "evs": {
+            "hp": 0,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0968",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "eartheater",
+          "moves": [
+            "ironhead",
+            "earthquake",
+            "coil",
+            "heavyslam"
+          ],
+          "item": "leftovers",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0038",
+          "level": 50,
+          "nature": "timid",
+          "ability": "flashfire",
+          "moves": [
+            "nastyplot",
+            "fireblast",
+            "flamethrower",
+            "calmmind"
+          ],
+          "item": "charcoal",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 0,
+            "def": 0,
+            "spa": 252,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0045",
+          "level": 50,
+          "nature": "modest",
+          "ability": "chlorophyll",
+          "moves": [
+            "sleeppowder",
+            "petaldance",
+            "sludgewave",
+            "swordsdance"
+          ],
+          "item": "assaultvest",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        }
+      ]
+    },
+    {
+      "id": "v24",
+      "name": "퇴근후한판",
+      "avatarKey": "0866",
+      "avatarEmotion": "Normal",
+      "rating": 880,
+      "team": [
+        {
+          "species": "0344",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "levitate",
+          "moves": [
+            "ancientpower",
+            "earthpower",
+            "psychic",
+            "rapidspin"
+          ],
+          "item": "lifeorb",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0609",
+          "level": 50,
+          "nature": "modest",
+          "ability": "flashfire",
+          "moves": [
+            "calmmind",
+            "shadowball",
+            "overheat",
+            "willowisp"
+          ],
+          "item": "lumberry",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0976",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "moldbreaker",
+          "moves": [
+            "psychocut",
+            "aquacutter",
+            "nightslash",
+            "filletaway"
+          ],
+          "item": "leftovers",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0815",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "blaze",
+          "moves": [
+            "swordsdance",
+            "flareblitz",
+            "pyroball",
+            "bulkup"
+          ],
+          "item": "charcoal",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0003",
+          "level": 50,
+          "nature": "modest",
+          "ability": "overgrow",
+          "moves": [
+            "gigadrain",
+            "sludgebomb",
+            "sleeppowder",
+            "earthquake"
+          ],
+          "item": "assaultvest",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0866",
+          "level": 50,
+          "nature": "timid",
+          "ability": "tangledfeet",
+          "moves": [
+            "thunderwave",
+            "icebeam",
+            "futuresight",
+            "nastyplot"
+          ],
+          "item": "sitrusberry",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        }
+      ]
+    },
+    {
+      "id": "v25",
+      "name": "주말트레이너",
+      "avatarKey": "0885",
+      "avatarEmotion": "Worried",
+      "rating": 1020,
+      "team": [
+        {
+          "species": "0468",
+          "level": 50,
+          "nature": "modest",
+          "ability": "hustle",
+          "moves": [
+            "nastyplot",
+            "dazzlinggleam",
+            "airslash",
+            "morningsun"
+          ],
+          "item": "lifeorb",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": true,
+          "gender": null
+        },
+        {
+          "species": "0465",
+          "level": 50,
+          "nature": "modest",
+          "ability": "chlorophyll",
+          "moves": [
+            "sleeppowder",
+            "solarbeam",
+            "leafstorm",
+            "swordsdance"
+          ],
+          "item": "focussash",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0162",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "runaway",
+          "moves": [
+            "doubleedge",
+            "playrough",
+            "dig",
+            "agility"
+          ],
+          "item": "expertbelt",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0885",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "clearbody",
+          "moves": [
+            "astonish",
+            "facade",
+            "suckerpunch",
+            "thunderwave"
+          ],
+          "item": "choicescarf",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0681",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "stancechange",
+          "moves": [
+            "shadowsneak",
+            "sacredsword",
+            "ironhead",
+            "shadowball"
+          ],
+          "item": "choiceband",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0130",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "intimidate",
+          "moves": [
+            "dragondance",
+            "aquatail",
+            "bounce",
+            "thunderwave"
+          ],
+          "item": "gyaradosite",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": "male"
+        }
+      ]
+    },
+    {
+      "id": "v26",
+      "name": "몬스터볼장인",
+      "avatarKey": "0062",
+      "avatarEmotion": "Crying",
+      "rating": 1120,
+      "team": [
+        {
+          "species": "0181",
+          "level": 50,
+          "nature": "modest",
+          "ability": "static",
+          "moves": [
+            "agility",
+            "thunderbolt",
+            "discharge",
+            "thunderwave"
+          ],
+          "item": "sitrusberry",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0130",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "intimidate",
+          "moves": [
+            "waterfall",
+            "dragondance",
+            "earthquake",
+            "icefang"
+          ],
+          "item": "lifeorb",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0286",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "effectspore",
+          "moves": [
+            "seedbomb",
+            "closecombat",
+            "brickbreak",
+            "swordsdance"
+          ],
+          "item": "expertbelt",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0062",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "waterabsorb",
+          "moves": [
+            "bulkup",
+            "liquidation",
+            "closecombat",
+            "amnesia"
+          ],
+          "item": "mysticwater",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0009",
+          "level": 50,
+          "nature": "modest",
+          "ability": "torrent",
+          "moves": [
+            "surf",
+            "icebeam",
+            "earthquake",
+            "shellsmash"
+          ],
+          "item": "blastoisinite",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0059",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "intimidate",
+          "moves": [
+            "flareblitz",
+            "extremespeed",
+            "crunch",
+            "closecombat"
+          ],
+          "item": "leftovers",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        }
+      ]
+    },
+    {
+      "id": "v27",
+      "name": "진화의돌",
+      "avatarKey": "0009",
+      "avatarEmotion": "Surprised",
+      "rating": 1280,
+      "team": [
+        {
+          "species": "0059",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "intimidate",
+          "moves": [
+            "agility",
+            "flareblitz",
+            "ragingfury",
+            "morningsun"
+          ],
+          "item": "focussash",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0475",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "steadfast",
+          "moves": [
+            "zenheadbutt",
+            "closecombat",
+            "sacredsword",
+            "swordsdance"
+          ],
+          "item": "lifeorb",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0038",
+          "level": 50,
+          "nature": "timid",
+          "ability": "flashfire",
+          "moves": [
+            "confuseray",
+            "fireblast",
+            "flamethrower",
+            "nastyplot"
+          ],
+          "item": "expertbelt",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 0,
+            "def": 0,
+            "spa": 252,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0678",
+          "level": 50,
+          "nature": "timid",
+          "ability": "keeneye",
+          "moves": [
+            "nastyplot",
+            "psychic",
+            "expandingforce",
+            "calmmind"
+          ],
+          "item": "leftovers",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 0,
+            "def": 0,
+            "spa": 252,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0609",
+          "level": 50,
+          "nature": "modest",
+          "ability": "flashfire",
+          "moves": [
+            "energyball",
+            "flamethrower",
+            "shadowball",
+            "overheat"
+          ],
+          "item": "chandelurite",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 0,
+            "def": 0,
+            "spa": 252,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0009",
+          "level": 50,
+          "nature": "modest",
+          "ability": "torrent",
+          "moves": [
+            "surf",
+            "icebeam",
+            "earthquake",
+            "shellsmash"
+          ],
+          "item": "lumberry",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        }
+      ]
+    },
+    {
+      "id": "v28",
+      "name": "노력치계산중",
+      "avatarKey": "0323",
+      "avatarEmotion": "Determined",
+      "rating": 1260,
+      "team": [
+        {
+          "species": "0815",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "blaze",
+          "moves": [
+            "pyroball",
+            "highjumpkick",
+            "gunkshot",
+            "suckerpunch"
+          ],
+          "item": "assaultvest",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": true,
+          "gender": null
+        },
+        {
+          "species": "0323",
+          "level": 50,
+          "nature": "modest",
+          "ability": "magmaarmor",
+          "moves": [
+            "fireblast",
+            "earthpower",
+            "flamethrower",
+            "willowisp"
+          ],
+          "item": "leftovers",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0730",
+          "level": 50,
+          "nature": "modest",
+          "ability": "torrent",
+          "moves": [
+            "sparklingaria",
+            "moonblast",
+            "surf",
+            "calmmind"
+          ],
+          "item": "mysticwater",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": "female"
+        },
+        {
+          "species": "0424",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "technician",
+          "moves": [
+            "doubleedge",
+            "gunkshot",
+            "foulplay",
+            "nastyplot"
+          ],
+          "item": "sitrusberry",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0119",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "swiftswim",
+          "moves": [
+            "tailwhip",
+            "aquatail",
+            "skullbash",
+            "swordsdance"
+          ],
+          "item": "lifeorb",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0768",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "emergencyexit",
+          "moves": [
+            "swordsdance",
+            "firstimpression",
+            "liquidation",
+            "bulkup"
+          ],
+          "item": "golisopite",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        }
+      ]
+    },
+    {
+      "id": "v29",
+      "name": "개체값31",
+      "avatarKey": "0727",
+      "avatarEmotion": "Pain",
+      "rating": 980,
+      "team": [
+        {
+          "species": "0970",
+          "level": 50,
+          "nature": "timid",
+          "ability": "toxicdebris",
+          "moves": [
+            "powergem",
+            "earthpower",
+            "sludgewave",
+            "mortalspin"
+          ],
+          "item": "glimmoranite",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 0,
+            "def": 0,
+            "spa": 252,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0166",
+          "level": 50,
+          "nature": "timid",
+          "ability": "swarm",
+          "moves": [
+            "supersonic",
+            "bugbuzz",
+            "airslash",
+            "swordsdance"
+          ],
+          "item": "leftovers",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 0,
+            "def": 0,
+            "spa": 252,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0862",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "reckless",
+          "moves": [
+            "throatchop",
+            "doubleedge",
+            "megakick",
+            "bulkup"
+          ],
+          "item": "lumberry",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 252,
+            "def": 0,
+            "spa": 0,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0727",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "blaze",
+          "moves": [
+            "flareblitz",
+            "darkestlariat",
+            "crosschop",
+            "earthquake"
+          ],
+          "item": "sitrusberry",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0134",
+          "level": 50,
+          "nature": "modest",
+          "ability": "waterabsorb",
+          "moves": [
+            "calmmind",
+            "surf",
+            "hydropump",
+            "scald"
+          ],
+          "item": "lifeorb",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0407",
+          "level": 50,
+          "nature": "modest",
+          "ability": "naturalcure",
+          "moves": [
+            "swordsdance",
+            "petaldance",
+            "sludgebomb",
+            "synthesis"
+          ],
+          "item": "miracleseed",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 0,
+            "def": 0,
+            "spa": 252,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        }
+      ]
+    },
+    {
+      "id": "v30",
+      "name": "마지막한마리",
+      "avatarKey": "0080",
+      "avatarEmotion": "Happy",
+      "rating": 840,
+      "team": [
+        {
+          "species": "0740",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "hypercutter",
+          "moves": [
+            "bulkup",
+            "closecombat",
+            "icehammer",
+            "irondefense"
+          ],
+          "item": "crabominite",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0224",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "suctioncups",
+          "moves": [
+            "supersonic",
+            "liquidation",
+            "waterspout",
+            "thunderwave"
+          ],
+          "item": "assaultvest",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "def": 4,
+            "spa": 0,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0080",
+          "level": 50,
+          "nature": "modest",
+          "ability": "oblivious",
+          "moves": [
+            "thunderwave",
+            "surf",
+            "futuresight",
+            "nastyplot"
+          ],
+          "item": "sitrusberry",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0448",
+          "level": 50,
+          "nature": "timid",
+          "ability": "steadfast",
+          "moves": [
+            "swordsdance",
+            "focusblast",
+            "flashcannon",
+            "nastyplot"
+          ],
+          "item": "blackbelt",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 0,
+            "def": 0,
+            "spa": 252,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0157",
+          "level": 50,
+          "nature": "timid",
+          "ability": "blaze",
+          "moves": [
+            "willowisp",
+            "eruption",
+            "burnup",
+            "overheat"
+          ],
+          "item": "focussash",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 4,
+            "atk": 0,
+            "def": 0,
+            "spa": 252,
+            "spd": 0,
+            "spe": 252
+          },
+          "shiny": false,
+          "gender": null
+        },
+        {
+          "species": "0706",
+          "level": 50,
+          "nature": "modest",
+          "ability": "sapsipper",
+          "moves": [
+            "dragonpulse",
+            "sludgebomb",
+            "thunderbolt",
+            "toxic"
+          ],
+          "item": "choicespecs",
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 0,
+            "def": 4,
+            "spa": 252,
+            "spd": 0,
+            "spe": 0
+          },
+          "shiny": false,
+          "gender": null
+        }
+      ]
+    }
+  ]
+}
