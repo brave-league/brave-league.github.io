@@ -55,6 +55,7 @@ import {
 } from '../../app/story/storyTypes';
 import { inGameView, storyGuard, visibleElement, type GuardPolicy } from './storyGuard';
 import { StoryStage } from './storyStage';
+import { isChunkLoadError } from '../../app/chunkError';
 
 export type BattleOutcome = 'win' | 'lose' | 'draw';
 
@@ -238,15 +239,18 @@ export class StoryRunner {
     this.halt.abort();
   }
 
-  /** 끝까지 재생한다. 오류로 멈춰도 무대·막기·규칙은 반드시 걷는다. */
-  async run(): Promise<'done' | 'error'> {
+  /**
+   * 끝까지 재생한다. 오류로 멈춰도 무대·막기·규칙은 반드시 걷는다.
+   * 'stale' = 새 배포로 화면 파일을 못 받아 멈췄다 (2026-10-30) — 부르는 쪽은 끝낸 것으로 적지 않고 새로고침 뒤 이어하게 둔다.
+   */
+  async run(): Promise<'done' | 'error' | 'stale'> {
     const steps = this.story.steps;
     const labels = new Map<string, number>();
     steps.forEach((step, index) => {
       if (step.kind === 'label' && step.name) labels.set(step.name, index);
     });
     this.guard.setPolicy(BLOCK_ALL);
-    let outcome: 'done' | 'error' = 'done';
+    let outcome: 'done' | 'error' | 'stale' = 'done';
     try {
       if (this.options.startVeiled) await this.stage.fade('out', 0);
       this.options.onReady?.();
@@ -296,6 +300,12 @@ export class StoryRunner {
         try {
           jump = await this.exec(step, labels);
         } catch (error) {
+          // 새 배포로 이 스텝의 화면 파일(크레딧·VS 창 등)을 못 받았다: 건너뛰지 말고 멈춘다 (새로고침 뒤 체크포인트부터)
+          if (isChunkLoadError(error)) {
+            outcome = 'stale';
+            this.host.log(`스텝 ${index + 1} (${step.kind}): 새 버전이 올라와 화면을 불러오지 못해 멈춥니다.`);
+            break;
+          }
           this.host.log(`스텝 ${index + 1} (${step.kind}) 오류: ${error instanceof Error ? error.message : String(error)}`);
           console.error('스토리 스텝 오류', step, error);
         }
@@ -303,7 +313,7 @@ export class StoryRunner {
         index = typeof jump === 'number' ? jump : index + 1;
       }
     } catch (error) {
-      outcome = 'error';
+      outcome = isChunkLoadError(error) ? 'stale' : 'error';
       this.host.log(`스토리 '${this.story.title}' 를 끝까지 재생하지 못했습니다: ${String(error)}`);
       console.error('스토리 재생 오류', error);
     } finally {

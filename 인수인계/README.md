@@ -17,6 +17,39 @@
 
 > 10-27 저녁~10-28 오전 작업(가구·로스터·사파리 전설·설치기 작전·파워 시리즈·연구소 개체값·병뚜껑·엔딩샷)은 이 파일이 아니라 `검증기록/README.md`의 같은 날짜 절에 적혀 있다.
 
+## 최근 작업 (2026-10-30): 엔딩·스토리도 새 배포로 건너뛰어지지 않게
+
+- 원인: 스토리 스텝에서 화면 파일(크레딧·스토리 배틀 VS 창 등)을 못 받으면, `StoryRunner.run`이 그 스텝을 건너뛰고 끝까지 간다. 그러면 main `runStory`가 **끝낸 것으로 기록**해서 다시 볼 수 없었다.
+- `src/app/chunkError.ts isChunkLoadError`: 새 배포로 옛 파일이 사라진 import 오류를 가려낸다(크로미움 "Failed to fetch dynamically imported module" 등).
+- `StoryRunner.run`
+  - 스텝에서 이 오류가 나면 건너뛰지 않고 멈추고 `'stale'`을 돌려준다.
+  - 바깥 오류도 같은 오류면 `'stale'`이다.
+- main `runStory`
+  - `'stale'`이면 **끝낸 것으로 적지 않는다**. 진행·체크포인트가 남아 새로고침 뒤 이어지고, 엔딩은 기존 `endingMissed` 재시도로 다시 나온다.
+  - 목장으로 돌아가 `STALE_BUILD_TEXT`("새 버전이 올라와 화면을 불러오지 못했습니다. 새로고침하면 이어서 진행됩니다.")를 띄운다.
+  - 스토리 코드 자체를 못 받았을 때도 같은 안내를 띄운다.
+  - `staleBuild`가 켜지면 새로고침할 때까지 스토리·못 본 시상식을 다시 시도하지 않는다(안내가 되풀이되지 않게).
+- 미리 받기(`warmHomeAssets`): 시상식·승급 팝업에 더해 `storyRunner`·`storyCredits`·`storyData`·`friendlyScreen`·`skyDialog`도 받는다. 접속할 때 받아 두면 그 뒤 배포가 나가도 메모리에 있는 코드를 쓴다.
+- 시상식을 못 열었을 때 안내도 배포 오류와 다른 오류를 나눈다.
+
+## 최근 작업 (2026-10-30): 결승 뒤 시상식이 새 배포로 건너뛰어지던 것
+
+- 제보: 슈퍼리그 결승 뒤 배포 알림이 뜨고 시상식이 스킵됐다(보상은 들어옴).
+- 원인: 새 배포가 나가면 옛 빌드의 시상식 화면 파일(`leagueAwardScreen-<해시>.js`)이 404가 된다. `openLeagueAward`가 그 오류를 삼키고 목장으로 갔고, 시상식은 결승 직후 한 번뿐이라 다시 볼 길이 없었다. 알림 자체는 새로고침하지 않는다(`updateNotice.ts`).
+- 방지책은 세 가지다.
+  1. **미리 받기**: `warmHomeAssets`가 접속할 때 `leagueAwardScreen`·`promotionPopup` 코드를 미리 import해 둔다.
+  2. **못 본 시상식 표시**: `finishLeagueFinal`이 보상과 함께 `flags.pendingLeagueAward`(`{league, winnerId, runnerUpId, promotion, ending}`)를 저장한다. 시상식을 닫을 때 `clearPendingAward`로 지운다.
+  3. **다시 열기**: 시상식을 못 열면 "새로고침하면 시상식이 이어집니다" 안내를 띄운다. 표시가 남은 세이브로 목장이 조용해지면 `maybeStartStory` → `resumePendingAward`가 스토리보다 먼저 같은 시상식(`buildLeagueAward`)을 연다. 승급 팝업과 브레이브 엔딩도 그대로 이어진다. 접속마다 한 번만 시도한다.
+
+## 최근 작업 (2026-10-30): 포켓몬이 많을 때 출전·훈련 목록 깨짐
+
+- 제보 1 (프리배틀 출전 고르기): 목장이 9마리를 넘으면 판 전체가 스크롤되고, 카드가 아래 [뒤로]·[출전] 줄(sticky) 밑으로 깔렸다.
+  - `battleLobby.css` `.sky-scene-body:has(> .sky-party)`: 난이도 화면처럼 몸통만 스크롤하고 풋터는 판 바닥에 둔다.
+  - `.sky-party-grid`에 `grid-auto-rows: max-content`를 줬다.
+- 제보 2 (트레이닝 고르기): 12마리면 그리드가 판 높이에 맞춰 줄을 눌러(91px) 글씨가 칸 밖으로 나갔다.
+  - `stageScene.css` `.stage-pick-grid`에 `grid-auto-rows: max-content`·`flex: 1 1 auto`·`min-height: 0`을 줬다.
+  - 이제 줄은 내용 높이 그대로이고, 넘치면 그리드가 스크롤한다(아르바이트 등 같은 그리드도 함께).
+
 ## 최근 작업 (2026-10-30): 트레이닝 노력치 꽉 찬 포켓몬
 
 - 사용자: 훈련 목록에서 노력치 510을 다 채운 포켓몬은 흑백·못 고르게 하고 "노력치 꽉참!"을 표기한다.

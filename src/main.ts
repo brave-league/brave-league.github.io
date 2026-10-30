@@ -181,6 +181,7 @@ import type { NewsItem } from './shared/types';
 import { enemyOwned } from './app/titleMatch';
 import { rosterFor, type LeagueId, type LeagueMember } from './app/league';
 import { RANK_TABLE, RANKS, rankOf } from './app/ranks';
+import { isChunkLoadError, STALE_BUILD_TEXT } from './app/chunkError';
 import { runDayTransition } from './ui/dayTransition';
 import { NewsPopup } from './ui/newsPopup';
 import type { AwardTrainer } from './ui/leagueAwardScreen';
@@ -470,6 +471,16 @@ async function main(): Promise<void> {
       }
       void preloadImages(urls);
       sound.preloadCries();
+      // 시상식·승급 팝업은 결승 직후 한 번뿐이라, 게임을 켠 채 새 배포가 나가 파일이 404 가 되면 건너뛰어졌다
+      // (2026-10-30 제보: 슈퍼리그 결승 뒤 배포 알림 → 시상식 없음). 접속할 때 미리 받아 둔다.
+      void import('./ui/leagueAwardScreen').catch(() => undefined);
+      void import('./ui/promotionPopup').catch(() => undefined);
+      // 스토리·엔딩도 같은 까닭으로 (재생기·크레딧·스토리 배틀 VS 창·결과 창 코드)
+      void import('./ui/story/storyRunner').catch(() => undefined);
+      void import('./ui/story/storyCredits').catch(() => undefined);
+      void import('./app/story/storyData').catch(() => undefined);
+      void import('./ui/friendlyScreen').catch(() => undefined);
+      void import('./ui/skyDialog').catch(() => undefined);
       // 탭 화면 코드와 그 화면의 대표 그림을 백그라운드에서 받아 둔다.
       void import('./app/partTime').then(({ PART_TIME_JOBS }) =>
         preloadImages(PART_TIME_JOBS.map((job) => `${ASSET_BASE}ui/parttime/${job.id}.png`)),
@@ -2371,6 +2382,14 @@ async function main(): Promise<void> {
         };
       }
     }
+    // 시상식을 다 볼 때까지 세이브에 남겨 둔다 — 화면을 못 띄우면(새 배포로 파일 404 등) 다음 접속 때 다시 연다 (2026-10-30)
+    career = withPendingAward(career, {
+      league,
+      winnerId,
+      runnerUpId,
+      promotion,
+      ending: league === 'brave' && winnerId === 'player',
+    });
     activeCareer = career;
     let saved = false;
     let saveError = '';
@@ -2539,6 +2558,7 @@ async function main(): Promise<void> {
       const { LeagueAwardScreen } = await import('./ui/leagueAwardScreen');
       const screen = new LeagueAwardScreen(data, () => {
         leagueAward = null;
+        clearPendingAward();
         if (activeCareer) {
           home?.setHudState(hudStateOf(activeCareer));
           home?.refreshPartners(partyMons(activeCareer, rosterByKey));
@@ -2566,10 +2586,67 @@ async function main(): Promise<void> {
       screen.show();
     } catch (error) {
       console.error('시상식을 열지 못했습니다', error);
+      if (isChunkLoadError(error)) staleBuild = true;
       home?.show();
       home?.setPaused(false);
       void sound.playBgm('home');
+      // 보상은 이미 들어갔다. 시상식은 세이브에 남은 표시(pendingLeagueAward)로 새로고침 뒤 다시 연다
+      const { alertSky } = await import('./ui/skyDialog');
+      await alertSky(isChunkLoadError(error) ? '새 버전이 올라와 시상식 화면을 불러오지 못했습니다.\n보상은 이미 받았습니다. 새로고침하면 시상식이 이어집니다.' : '시상식을 열지 못했습니다. 다음에 목장으로 돌아오면 다시 열립니다.');
     }
+  }
+
+  // ---- 못 본 시상식 (2026-10-30) ----
+  const PENDING_AWARD = 'pendingLeagueAward';
+  interface PendingAward {
+    league: LeagueId;
+    winnerId: string;
+    runnerUpId: string;
+    promotion: import('./ui/promotionPopup').PromotionData | null;
+    ending: boolean;
+  }
+  let awardRetried = false;
+
+  function withPendingAward(career: CareerSaveV1, pending: PendingAward): CareerSaveV1 {
+    return { ...career, flags: { ...career.flags, [PENDING_AWARD]: JSON.stringify(pending) } };
+  }
+
+  function pendingAwardOf(career: CareerSaveV1): PendingAward | null {
+    const raw = career.flags[PENDING_AWARD];
+    if (typeof raw !== 'string') return null;
+    try {
+      const parsed = JSON.parse(raw) as PendingAward;
+      return parsed && typeof parsed.league === 'string' && typeof parsed.winnerId === 'string' ? parsed : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** 시상식을 다 봤다: 표시를 지우고 저장 */
+  function clearPendingAward(): void {
+    const career = activeCareer;
+    if (!career || !(PENDING_AWARD in career.flags)) return;
+    const flags = { ...career.flags };
+    delete flags[PENDING_AWARD];
+    activeCareer = { ...career, flags };
+    void activeStore?.save(activeCareer).catch((error) => console.warn('시상식 표시를 지우지 못했습니다', error));
+  }
+
+  /** 결승 뒤 시상식을 못 봤으면(새 배포·새로고침·창 닫기) 목장이 조용할 때 다시 연다. 접속마다 한 번만 시도. 열었으면 true */
+  async function resumePendingAward(): Promise<boolean> {
+    const career = activeCareer;
+    const pending = career ? pendingAwardOf(career) : null;
+    if (!career || !pending || awardRetried) return false;
+    for (let i = 0; i < 150 && !homeIdleForStory(); i++) {
+      await new Promise((resolve) => window.setTimeout(resolve, 200));
+    }
+    if (!homeIdleForStory() || !activeCareer || !pendingAwardOf(activeCareer)) return false;
+    awardRetried = true;
+    const settings = await leagueSettings();
+    const award = buildLeagueAward(activeCareer, settings, pending.league, pending.winnerId, pending.runnerUpId);
+    farm?.setPaused(true);
+    await openLeagueAward(award, pending.promotion, pending.ending);
+    return true;
   }
 
   /**
@@ -2669,11 +2746,16 @@ async function main(): Promise<void> {
   }
 
   /** 목장이 보일 때: 조건이 맞는 스토리가 있으면 목장이 조용해지길 기다렸다가 시작한다. 시작했으면 true */
+  /** 새 배포로 스토리 화면 파일을 못 받았다 — 새로고침할 때까지 스토리·못 본 시상식을 다시 시도하지 않는다 (같은 안내가 되풀이되지 않게) */
+  let staleBuild = false;
+
   async function maybeStartStory(): Promise<boolean> {
-    if (storyRunning || storyChecking || !activeCareer || !farm) return false;
+    if (staleBuild || storyRunning || storyChecking || !activeCareer || !farm) return false;
     storyChecking = true;
     let picked: StoryDef | null = null;
     try {
+      // 결승 뒤 못 본 시상식이 먼저 (2026-10-30). 엔딩(브레이브 1위)은 시상식을 닫을 때 이어진다
+      if (await resumePendingAward()) return true;
       if (!endingRetried && endingMissed(activeCareer) && (await findEventStory('brave-champion', activeCareer))) {
         for (let i = 0; i < 150 && !homeIdleForStory(); i++) {
           await new Promise((resolve) => window.setTimeout(resolve, 200));
@@ -2734,6 +2816,15 @@ async function main(): Promise<void> {
       const characters = (await data.loadStoryCharacters()).characters;
       const runner = new StoryRunner(story, storyHost, characters, options);
       const outcome = await runner.run();
+      // 새 배포로 화면 파일을 못 받아 멈췄으면 끝낸 것으로 적지 않는다 — 진행(체크포인트)이 남아 새로고침 뒤 이어진다 (2026-10-30)
+      if (outcome === 'stale') {
+        staleBuild = true;
+        runner.handoffVeil?.remove();
+        await showHomeForStory();
+        const { alertSky } = await import('./ui/skyDialog');
+        await alertSky(STALE_BUILD_TEXT);
+        return;
+      }
       // 오류로 멈췄어도 끝낸 것으로 적는다 (같은 스토리가 접속할 때마다 다시 막히지 않게)
       if (activeCareer && activeStore) {
         const done = data.finishStoryProgress(activeCareer, story.id);
@@ -2752,6 +2843,13 @@ async function main(): Promise<void> {
     } catch (error) {
       console.error('스토리를 재생하지 못했습니다.', error);
       await showHomeForStory().catch(() => undefined);
+      // 스토리 코드 자체를 못 받았다 (새 배포): 시작 전이라 진행은 그대로 — 새로고침하면 다시 뜬다
+      if (isChunkLoadError(error)) {
+        staleBuild = true;
+        const { alertSky } = await import('./ui/skyDialog').catch(() => ({ alertSky: null }));
+        if (alertSky) await alertSky(STALE_BUILD_TEXT);
+        else window.alert(STALE_BUILD_TEXT);
+      }
     } finally {
       window.clearInterval(safariPoll);
       storyRunning = false;

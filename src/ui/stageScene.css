@@ -80,6 +80,10 @@
    눌림(1px)·선택 테두리가 안 잘리게 둘레에 여백을 둔다. */
 .stage-pick-grid {
   align-self: stretch;
+  /* 줄 높이는 카드 내용대로 (2026-10-30 제보: 훈련에서 12마리면 판 높이에 맞춰 줄이 눌려 글씨가 칸 밖으로 나갔다). 넘치면 스크롤 */
+  grid-auto-rows: max-content;
+  flex: 1 1 auto;
+  min-height: 0;
   box-sizing: border-box;
   padding: 3px;
   scrollbar-width: none;

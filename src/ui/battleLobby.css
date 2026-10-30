@@ -636,6 +636,17 @@
   padding-right: 6px;
   padding-bottom: 56px;
 }
+/* 출전 고르기 화면 (2026-10-30 제보): 목장이 9마리를 넘으면 카드가 아래 [뒤로]·[출전] 줄 밑으로 깔렸다 → 몸통만 스크롤, 풋터는 판 바닥 */
+.sky-scene-body:has(> .sky-party) {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 3px 6px 8px 3px;
+}
+.sky-party-grid {
+  grid-auto-rows: max-content;
+}
 .sky-tier-group {
   display: flex;
   flex-direction: column;

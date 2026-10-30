@@ -5,6 +5,30 @@
 
 루트에 흩어져 있던 것을 2026-10-17 에 모았다 (루트에는 `index.html`·`package.json`·`package-lock.json`·`tsconfig.json`·`vite.config.ts`·`.gitignore` 만 남긴다).
 
+## 2026-10-30 엔딩·스토리 배포 대비
+
+- 크로미움에서 없는 파일을 import하면 "Failed to fetch dynamically imported module: …"이 난다. `isChunkLoadError`는 이것을 잡고, 일반 오류("Cannot read properties of null")는 잡지 않는다.
+- 회귀:
+  - `brave-ending-real`: 결승 → 시상식 → 엔딩 크레딧이 시작된다.
+  - `award-resume` 3/3
+  - `tutorial-train-explore`: explore 7/7, training 9/9
+  - `typecheck` 통과
+- 실제 배포 중 404로 스토리가 멈추고 새로고침 뒤 이어지는 장면은 재현하지 못했다(개발 서버에서는 파일이 안 사라진다).
+
+## 2026-10-30 못 본 시상식 다시 열기
+
+- `probe/award-resume.setup.js` 3/3: `pendingLeagueAward`(슈퍼 1위)가 남은 세이브로 들어오면 목장에서 "지금부터 슈퍼 리그 시상식을 시작하겠습니다!"가 열린다. 넘겨서 닫으면 표시가 지워진다(세이브·메모리 둘 다).
+- 회귀: `brave-ending-real`(실제 경로: 결승 3연승 → 결과 → 트로피 안내 → 시상식 → 닫기 → 엔딩 크레딧 시작)은 그대로 진행된다. `typecheck` 통과.
+- 실제 배포 중 404 상황은 재현하지 않았다. 대신 미리 받기와, 실패하면 다음 접속 때 다시 여는 경로로 막았다.
+
+## 2026-10-30 포켓몬 12마리 출전·훈련 목록
+
+- 12마리 목장으로 측정했다.
+  - **고치기 전**: 훈련 카드 12장이 모두 내용이 칸을 넘었다(91px로 눌림). 프리배틀은 판 전체가 스크롤(731/684)되고 카드가 풋터 밑에 깔렸다.
+  - **고친 뒤**: 훈련은 카드가 118~140px이고 눌린 카드가 0장, 그리드가 스크롤한다(398/576). 프리배틀은 판 스크롤이 없고(684/684) 몸통만 스크롤하며, 풋터 위에서 카드가 끝난다.
+- 두 화면 모두 캡처로 확인했다.
+- 회귀: `training-multi-result` 6/6, `training-ev-full` 5/5, `free-battle-tactics` 14/14.
+
 ## 2026-10-30 트레이닝 노력치 꽉참
 
 - `probe/training-ev-full.setup.js` 5/5
