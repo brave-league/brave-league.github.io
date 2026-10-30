@@ -287,7 +287,9 @@ export function selfBoostRanks(move: MoveDef): number {
  * 상대가 끊을 틈을 더 주려고 더 길게 잡는다 (effects.ts 의 chargeTicksOf).
  */
 export function defaultStatusCharge(move: MoveDef): number {
-  return move.heal > 0 || selfBoostRanks(move) >= STATS.bigBoostRanks
+  // 회복기는 따로 정한 값 (2026-10-30, 기본은 큰 변화기와 같다)
+  if (move.heal > 0) return STATS.healCharge;
+  return selfBoostRanks(move) >= STATS.bigBoostRanks
     ? STATS.statusChargeBig
     : STATS.statusCharge;
 }
@@ -507,6 +509,9 @@ export function fixedDamageOf(move: MoveDef, user: { level: number }): number {
 export function defaultCooldown(move: MoveDef): number {
   // 발버둥은 다른 기술이 없을 때만 쓰므로 가장 짧게 둔다.
   if (move.id === STRUGGLE_ID) return STATS.moveCooldownMin;
+  // 최대 HP 절반을 채우는 회복기(HP회복·날개쉬기 등)는 PP 와 상관없이 따로 정한 값 (2026-10-30).
+  // 1/4 만 채우는 생명의물방울은 PP 대로 둔다.
+  if (move.heal >= 0.5) return STATS.healMoveCooldown;
   const pp = Math.min(20, Math.max(5, move.pp));
   return STATS.moveCooldownMin + STATS.moveCooldownPerPp * (20 - pp);
 }

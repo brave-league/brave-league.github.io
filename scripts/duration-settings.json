@@ -16,7 +16,7 @@
     "hazardTicks": -1,
     "tailwindTicks": 1800,
     "trickRoomTicks": 1800,
-    "turnTicks": 600,
+    "turnTicks": 300,
     "stageTicks": 1800,
     "sureCritTicks": 600,
     "tauntTicks": 1800,
@@ -64,7 +64,7 @@
     }
   },
   "damage": {
-    "poisonDamage": 0.0625,
-    "leechDamage": 0.125
+    "poisonDamage": 0.125,
+    "leechDamage": 0.0625
   }
 }

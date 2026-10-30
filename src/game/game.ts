@@ -3191,6 +3191,7 @@ export class Game implements Battle {
       return false;
     }
     this.float(target, '방어!', COLOR.guard, 22);
+    target.lastGuardBlockAge = target.age;
     this.spawn(commonLook('guard', COLOR.guard), target);
     if (contact && user.alive) {
       if (guard.contactStage) {

@@ -7,6 +7,7 @@ import type { CareerSaveV1, NewsEconomy, NewsItem, NewsState, TeamRecord } from 
 import type { LeagueMember, LeagueSettings } from './league';
 import { LEAGUE_KO, LEAGUE_ROUNDS, rosterFor } from './league';
 import { STANDINGS_PLAYER_KEY, playerLeague } from './standings';
+import { joinsLeague } from './leagueEntry';
 import { seasonNameOf, weekOf, weekdayOf, yearOf } from './gameTime';
 import { withUpdatedAt } from './career';
 import { DATA } from '../game/data';
@@ -192,11 +193,31 @@ function leagueItem(
       species: null,
     };
   }
+  // 이번 정규시즌 리그에 나가지 않기로 했으면(출전 등록에서 '안 나감') 참가 소식·플레이어 응원 줄을 쓰지 않는다 (2026-10-30 제보)
+  const joined = joinsLeague(career, career.player.season);
   const records = career.league.standingsByLeague?.[league] ?? career.league.standings ?? {};
   const ranked = Object.entries(records)
     .filter(([, record]) => record.played > 0)
     .sort(([aId, a], [bId, b]) => compareRanked(aId, a, bId, b));
 
+  if (ranked.length === 0 && !joined) {
+    return {
+      id: newsId(career, 'league'),
+      kind: 'league',
+      season: career.player.season,
+      day: career.player.day,
+      week: weekOf(career.player.day),
+      title: `${leagueKo} 개막!`,
+      lines: [
+        `${leagueKo}의 ${LEAGUE_ROUNDS}라운드 일정이 시작됩니다. 경기일마다 CPU 경기가 자동으로 진행됩니다.`,
+        `${career.player.name} 선수는 이번 시즌 리그에 나가지 않습니다.`,
+      ],
+      image: 'ui/news/league.png',
+      fallbackImage: null,
+      portrait: false,
+      species: null,
+    };
+  }
   if (ranked.length === 0) {
     return {
       id: newsId(career, 'league'),
@@ -235,8 +256,9 @@ function leagueItem(
     .filter((id) => (records[id]?.played ?? 0) > 0)
     .sort((a, b) => compareRanked(a, records[a], b, records[b]))
     .indexOf(STANDINGS_PLAYER_KEY) + 1;
-  const playerLine =
-    playerRecord && playerRecord.played > 0 && leaderId !== STANDINGS_PLAYER_KEY
+  const playerLine = !joined
+    ? `${career.player.name} 선수는 이번 시즌 리그에 나가지 않고 있습니다.`
+    : playerRecord && playerRecord.played > 0 && leaderId !== STANDINGS_PLAYER_KEY
       ? `${career.player.name}는 ${playerRank}위(${recordText(playerRecord)})로 뒤를 쫓고 있습니다.`
       : playerMon
         ? `${career.player.name}의 ${playerMon.name}, 다음 경기에서 반격을 노립니다.`

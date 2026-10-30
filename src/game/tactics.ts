@@ -163,8 +163,32 @@ export const TACTIC_TUNING = {
    */
   setupFloor: 0.6,
   setupFavor: 1.5,
-  /** 회복기 우선: 잃은 HP 가 이 비율을 넘으면 회복기를 쓴다 (기본 0.5) */
-  healThreshold: 0.35,
+  /**
+   * 기본 작전: 잃은 HP 가 이 비율을 넘으면 회복기를 고려한다 (2026-10-30 사용자: 0.5 → 0.3 = HP 70% 아래).
+   * 예전 0.5(HP 50% 아래)면 판이 거의 끝나 갈 때라 한 판에 0.13번만 썼다. 같은 포켓몬끼리 4번째 칸 HP회복 vs 박치기
+   * 승률 0.5 → 32%, 0.4 → 36%, 0.3 → 36~43%, 0.2 → 35% (너무 일찍 쓰면 낭비) (검증기록/probe/residual-balance).
+   */
+  autoHealThreshold: 0.3,
+  /** 회복기 우선: 잃은 HP 가 이 비율을 넘으면 회복기를 쓴다 (2026-10-30: 0.35 → 0.2, 기본·신중하게보다 먼저 회복) */
+  healThreshold: 0.2,
+  /**
+   * 회복기 우선 = 회복형 운영 (2026-10-30 사용자): 지속 피해를 먼저 걸고(맹독·독·화상·씨뿌리기·소금절이),
+   * 지속 회복(아쿠아링·뿌리박기)을 먼저 깔고, 틈이 보이면 HP 가 조금만 줄어도 회복한다.
+   * stallDotFavor: 상대에게 아직 없는 지속 피해를 거는 기술의 점수 배율 · stallRegenFavor: 지속 회복기의 점수 배율
+   * healOpeningThreshold: 틈(상대가 기술을 쓴 직후 등)이면 잃은 HP 가 이만큼만 넘어도 회복기를 먼저 쓴다
+   */
+  stallDotFavor: 3,
+  stallRegenFavor: 3,
+  healOpeningThreshold: 0.15,
+  /**
+   * 회복형 운영이 회복할 틈을 만드는 법 (2026-10-30 사용자): 잃은 HP 가 healThreshold 를 넘고 회복기가 준비됐으면
+   *  - 방어로 막은 뒤 guardHealWindow 틱 안이거나, 끊기지 않을 틈이면 바로 회복한다
+   *  - 잃은 HP 가 stallRiskHeal 을 넘으면 끊길 위험이 있어도 회복을 시도한다
+   *  - 그 밖에는 stallBackOffDistance 까지 물러나 틈을 만든다
+   */
+  guardHealWindow: 45,
+  stallRiskHeal: 0.5,
+  stallBackOffDistance: 360,
   /** 회복기 우선: 회복기의 점수 배율과, HP 를 빨아들이는 공격기의 점수 배율 */
   healFavor: 1.25,
   drainFavor: 1.2,
@@ -182,7 +206,8 @@ export const TACTIC_TUNING = {
   /** 신중하게: HP 가 이 비율 아래면 거리를 두고 회복을 먼저 본다 */
   carefulLowHp: 1 / 3,
   carefulLowHpDistance: 340,
-  carefulHealThreshold: 0.4,
+  /** 신중하게: 잃은 HP 가 이 비율을 넘으면 회복기를 고려한다 (2026-10-30: 0.4 → 0.25, 기본 작전 0.3 보다 먼저) */
+  carefulHealThreshold: 0.25,
 };
 
 /** 세이브에서 읽은 작전을 안전하게 다듬는다. 없는 값·모르는 값은 기본값으로 돌린다. */

@@ -327,6 +327,8 @@ export class Pokemon {
   readonly usedOnce = new Set<string>();
   /** 필드에 나온 뒤 지난 틱 (배틀이 시작됐거나 교체해 들어온 뒤) */
   age = 0;
+  /** 방어류로 공격을 막은 때의 age (회복형 운영 AI 가 막은 직후 회복한다, 2026-10-30) */
+  lastGuardBlockAge = -Infinity;
   /** 기술 고정(무아지경·구애 시리즈): 이 기술만 쓸 수 있다. 이 기술의 PP 가 떨어지면 발버둥으로 바뀐다 */
   lockedMove: MoveDef | null = null;
   /**

@@ -469,6 +469,8 @@ function attackWeight(self: Pokemon, move: MoveDef): number {
       break;
     case 'heal':
       if (move.drain > 0) weight *= T.drainFavor;
+      // 회복형 운영: 소금절이처럼 지속 피해를 남기는 공격기도 먼저 (2026-10-30)
+      if (move.salt) weight *= T.stallDotFavor;
       break;
   }
   return weight;
@@ -701,19 +703,28 @@ function scoreMove(self: Pokemon, foe: Pokemon, move: MoveDef): number {
       debuff -= stageValue(foe, self, stat, real) * chance * accuracy;
     }
   }
+  // 지속 피해(맹독·독·화상·씨뿌리기)의 몫은 회복형 운영(회복기 우선)이 따로 키운다
+  let dot = 0;
   for (const { ailment, chance } of move.ailments) {
-    if (foe.canGetAilment(ailment, self)) debuff += AILMENT_VALUE[ailment] * chance * accuracy;
+    if (!foe.canGetAilment(ailment, self)) continue;
+    const value = AILMENT_VALUE[ailment] * chance * accuracy;
+    debuff += value;
+    if (ailment === 'tox' || ailment === 'psn' || ailment === 'brn') dot += value;
   }
   // 날씨·필드를 바꾸는 변화기
   if (move.env.setWeather || move.env.setTerrain) boost += Math.max(0, climateValue(self, foe, move));
   // 씨뿌리기: 빼앗는 만큼의 피해에, 내가 회복하는 몫까지.
   if (move.leech && !foe.seededBy && !foe.types.includes('Grass')) {
-    debuff += STATS.leechDamage * (1 + STATS.healScale) * LINGER_TURNS * accuracy;
+    const value = STATS.leechDamage * (1 + STATS.healScale) * LINGER_TURNS * accuracy;
+    debuff += value;
+    dot += value;
   }
   // 변화기로 거는 구속 (문어굳히기): 랭크 변화는 위에서 셌고, 묶어 두는 값만 더한다.
   if (move.trap && foe.trapTicks <= 0) debuff += ROOT_VALUE * accuracy;
-  // 지속 회복: 더 센 것이 걸려 있지 않을 때만.
-  if (move.regen > self.regen) heal += move.regen * STATS.regenScale * REGEN_TURNS;
+  // 지속 회복: 더 센 것이 걸려 있지 않을 때만. 회복형 운영(회복기 우선)은 판 초반에 먼저 깐다.
+  if (move.regen > self.regen) {
+    heal += move.regen * STATS.regenScale * REGEN_TURNS * (self.tactics.moves === 'heal' ? TACTIC_TUNING.stallRegenFavor : 1);
+  }
   // 도구를 다루는 변화기
   const what = move.item;
   const burden = Boolean(self.item && ITEMS[self.item]?.harmful);
@@ -812,11 +823,13 @@ function scoreMove(self: Pokemon, foe: Pokemon, move: MoveDef): number {
   const safe = playingSafe(self);
   if (move.heal > 0) {
     const missing = 1 - self.hp / self.maxHp;
-    const threshold = plan === 'heal' ? T.healThreshold : safe ? T.carefulHealThreshold : 0.5;
+    const threshold = plan === 'heal' ? T.healThreshold : safe ? T.carefulHealThreshold : T.autoHealThreshold;
     if (missing > threshold) heal = missing * 1.2 * (plan === 'heal' || safe ? T.healFavor : 1);
   }
   if (plan === 'boost' && boost > 0) boost *= T.boostFavor;
   if (plan === 'debuff' && debuff > 0) debuff *= T.debuffFavor;
+  // 회복형 운영: 상대에게 아직 없는 지속 피해부터 건다 (2026-10-30)
+  if (plan === 'heal' && dot > 0) debuff += dot * (T.stallDotFavor - 1);
   // 교체·팀과 얽힌 변화기 (설치기, 울부짖기, 순간이동, 치유소원 등)
   const team = teamValue(self, foe, move, accuracy);
   let score = boost + debuff + heal + team;
@@ -850,6 +863,24 @@ function useRange(self: Pokemon, move: MoveDef): number {
 function lockPenalty(move: MoveDef): number {
   // 쓸 때마다 자신의 랭크가 내려가는 기술(인파이트 등)은 연달아 쓰면 금방 무너진다.
   return move.stages.some((s) => s.target === 'self' && s.amount < 0) ? 0.5 : 1;
+}
+
+/**
+ * 회복형 운영(회복기 우선, 2026-10-30): 회복이 필요하고 회복기가 준비됐을 때 지금 쓸지(now) / 틈을 만들러 물러날지.
+ * 필요 없거나 준비가 안 됐으면 null (평소대로 고른다).
+ */
+function stallHeal(self: Pokemon, foe: Pokemon): { index: number; now: boolean } | null {
+  if (self.tactics.moves !== 'heal' || self.lockedMove || self.cooldown > 0) return null;
+  const T = TACTIC_TUNING;
+  const missing = 1 - self.hp / self.maxHp;
+  if (missing <= T.healThreshold) return null;
+  const index = self.moves.findIndex((move, i) => move.heal > 0 && self.pp[i] > 0 && self.moveCooldowns[i] <= 0 && self.usableNow(move));
+  if (index < 0) return null;
+  const move = self.moves[index];
+  // 방어로 막은 직후(상대가 기술을 쓴 뒤라 틈) · 끊기지 않을 틈 · HP 가 많이 줄어 위험을 감수
+  const justBlocked = self.age - self.lastGuardBlockAge <= T.guardHealWindow;
+  const now = justBlocked || missing > T.stallRiskHeal || (!self.underFire && canFinishCast(self, foe, move));
+  return { index, now };
 }
 
 /** 다음에 쓸 기술을 고른다. 쓸 만한 기술이 없으면 null. */
@@ -923,7 +954,12 @@ function castInOpening(self: Pokemon, foe: Pokemon, planned: number | null): num
     if (!self.usableNow(move)) return;
     // 공격기는 계획대로 쓰면 되므로, 시전이 길어 틈이 필요한 변화기만 본다.
     if (self.castTicks(move) <= STATS.attackWindup * 2) return;
-    const score = scoreMove(self, foe, move);
+    let score = scoreMove(self, foe, move);
+    // 회복형 운영(회복기 우선): 틈이면 HP 가 조금만 줄어도 회복기를 먼저 (끊기지 않을 때만, 2026-10-30)
+    if (self.tactics.moves === 'heal' && move.heal > 0 && score <= 0 && canFinishCast(self, foe, move)) {
+      const missing = 1 - self.hp / self.maxHp;
+      if (missing > TACTIC_TUNING.healOpeningThreshold) score = bestScore + missing;
+    }
     if (score > bestScore) {
       best = i;
       bestScore = score;
@@ -1211,6 +1247,14 @@ function think(self: Pokemon, foe: Pokemon): Intent {
   const dodge = dodgeDash(self, foe, dist, tx, ty) ?? meleeDodge(self, foe, dist, tx, ty);
   if (dodge) return { ...STOP, dash: dodge };
 
+  // 회복형 운영: 회복할 때면 바로 쓰고, 틈이 없으면 아래에서 물러나 틈을 만든다
+  const stall = stallHeal(self, foe);
+  if (stall?.now) {
+    self.planned = null;
+    return { ...STOP, useMove: stall.index };
+  }
+  const backOff = stall !== null;
+
   if (--self.strafeTimer <= 0) {
     self.strafeSign = Math.random() < 0.5 ? 1 : -1;
     self.strafeTimer = STRAFE_FLIP_MIN + Math.random() * (STRAFE_FLIP_MAX - STRAFE_FLIP_MIN);
@@ -1231,7 +1275,7 @@ function think(self: Pokemon, foe: Pokemon): Intent {
   const move = planned !== null ? self.moves[planned] : null;
   const readyIn = planned !== null ? Math.max(self.cooldown, self.moveCooldowns[planned]) : Infinity;
 
-  if (move && planned !== null) {
+  if (move && planned !== null && !backOff) {
     // 자신에게 쓰는 변화기는 거리와 상관없이 준비되는 대로 쓴다.
     if (move.category === 'Status' && move.selfTarget) {
       if (readyIn <= 0) return { ...STOP, useMove: planned };
@@ -1272,6 +1316,8 @@ function think(self: Pokemon, foe: Pokemon): Intent {
         ? T.farDistance
         : STATS.keepDistance;
   if (playingSafe(self)) keep = Math.max(keep, T.carefulLowHpDistance);
+  // 회복형 운영: 회복할 틈을 만들러 물러난다
+  if (backOff) keep = Math.max(keep, T.stallBackOffDistance);
   // 신중하게: 나는 아직 못 쓰는데 상대는 바로 때릴 수 있으면 더 물러나 있는다.
   if (tactics.stance === 'careful' && readyIn > 0 && canPunish(foe)) {
     keep = Math.max(keep, T.carefulThreatDistance);
