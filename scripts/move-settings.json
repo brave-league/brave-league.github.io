@@ -219,7 +219,8 @@
     "bounce": "vanish",
     "aeroblast": "laser",
     "aerialace": "uturn",
-    "rockthrow": "drop"
+    "rockthrow": "drop",
+    "suckerpunch": "teleport"
   },
   "ranges": {
     "spikecannon": "ranged",

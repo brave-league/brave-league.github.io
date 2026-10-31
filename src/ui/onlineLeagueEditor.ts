@@ -1,4 +1,4 @@
-// 개발자 모드 '온라인 리그' 탭 (2026-10-30, 데이터 src/app/onlineLeagueRules.ts).
+﻿// 개발자 모드 '온라인 리그' 탭 (2026-10-30, 데이터 src/app/onlineLeagueRules.ts).
 // 위: [저장] · [되돌리기] · 이번 시즌 표시
 // 왼쪽: 시즌 설정 목록 (시작 주 순서, 각 설정은 다음 설정 전까지 적용) + [+ 다음 주부터] [삭제]
 // 오른쪽: 시작 주 · 제목 · 설명 · 규정(전설·환상·울트라비스트·패러독스 금지, 같은 포켓몬·같은 도구 금지, 금지 도구) · 보상 구간 표
@@ -153,7 +153,12 @@ export class OnlineLeagueEditor {
     remove.dataset.action = 'online-remove';
     remove.disabled = this.settings.seasons.length <= 1;
     remove.addEventListener('click', () => this.removeSeason());
-    tools.append(add, remove);
+    const duplicate = el('button', 'btn-small', '복제');
+    duplicate.type = 'button';
+    duplicate.dataset.action = 'online-duplicate';
+    duplicate.title = '선택한 시즌 설정을 같은 값으로 복제합니다 (시작 주는 다음 빈 주)';
+    duplicate.addEventListener('click', () => this.duplicateSeason());
+    tools.append(add, duplicate, remove);
     const rows = this.settings.seasons.map((config) => {
       const row = el('button', 'dev-league-trainer dev-online-row');
       row.type = 'button';
@@ -457,6 +462,22 @@ export class OnlineLeagueEditor {
     this.render();
   }
 
+  /** 선택한 시즌 설정을 값 그대로 복제한다. 시작 주만 다음 빈 주로 옮긴다. */
+  private duplicateSeason(): void {
+    if (!this.settings) return;
+    const source = this.current();
+    if (!source) return;
+    const taken = new Set(this.settings.seasons.map((season) => season.from));
+    let from = shiftSeason(source.from, 1);
+    while (taken.has(from)) from = shiftSeason(from, 1);
+    const copy: OnlineSeasonConfig = JSON.parse(JSON.stringify(source)) as OnlineSeasonConfig;
+    copy.from = from;
+    this.settings.seasons.push(copy);
+    this.settings.seasons.sort((a, b) => a.from.localeCompare(b.from));
+    this.selected = from;
+    this.render();
+  }
+
   private removeSeason(): void {
     if (!this.settings || this.settings.seasons.length <= 1) return;
     const index = this.settings.seasons.findIndex((s) => s.from === this.selected);
@@ -506,3 +527,4 @@ export class OnlineLeagueEditor {
     }
   }
 }
+
