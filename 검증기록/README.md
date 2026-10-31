@@ -79,6 +79,11 @@
   - 노력치 509인 꼬부기: 고를 수 있다.
 - 캡처로 확인했다. `typecheck` 통과.
 
+## 2026-10-31 포켓몬 순서 · 연구소 성격 설명 · 타일 위 울타리
+
+- **probe** `probe/order-nature-fence.setup.js`: `ranchOrder`·`cantCrossFavorite`·`moveSwapsTwo`(모듈), `fenceOverTile`(타일 위 소형 울타리), `listOrder`·`arrowsOnSelected`·`reorderSaved`(포켓몬 목록 [▲][▼] → 세이브), `labOrder`·`natureLine`(빨강·파랑 계산 색)·`neutralLine`·`natureResult`(연구소). 11/11 통과.
+- 화면: `probe/order-nature-fence.png` (성격 변경 결과 창)
+
 ## 2026-10-30 온라인 리그 [매칭]
 
 - **probe** `probe/online-league.setup.js` (full): 도전 탭이 [매칭] 버튼 하나(`matchButtonOnly`)인지, 매칭 순서 단위 검사(`playerFirst`·`ghostSecond`·`cpuNear`·`cpuWiden`·`skipRuleBreak`), 미리 넣은 CPU 30명(`cpu30`)과 그 규정 검사(`cpuRulesOk`)를 본다.

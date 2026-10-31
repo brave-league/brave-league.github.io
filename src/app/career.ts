@@ -328,13 +328,34 @@ export function hasChosenStarter(career: CareerSaveV1 | null): boolean {
 
 /** 세이브의 파티에 있는 포켓몬들 (파티 순서, 빠진 값은 채운다) */
 export function partyMons(career: CareerSaveV1, byKey?: Map<string, RosterEntry>): OwnedPokemon[] {
+  return ranchOrder(career).map((mon) => normalizeOwned(mon, byKey?.get(mon.speciesKey)));
+}
+
+/**
+ * 목장 포켓몬을 박스 화면 목장 칸에 넣어 둔 순서(career.party)대로, 즐겨찾기를 앞으로 (세이브 속 개체 그대로).
+ * 2026-10-31 사용자: 어떤 메뉴든 고르는 포켓몬은 이 순서로. 잡은 순서(career.owned)로 늘어놓던 탐험·연구소·도구 사용도 이것을 쓴다.
+ */
+export function ranchOrder(career: CareerSaveV1): OwnedPokemon[] {
   const byId = new Map(career.owned.map((mon) => [mon.id, mon]));
-  return favoritesFirst(
-    career.party
-      .map((id) => byId.get(id))
-      .filter((mon): mon is OwnedPokemon => Boolean(mon))
-      .map((mon) => normalizeOwned(mon, byKey?.get(mon.speciesKey))),
-  );
+  return favoritesFirst(career.party.map((id) => byId.get(id)).filter((mon): mon is OwnedPokemon => Boolean(mon)));
+}
+
+/**
+ * 포켓몬 목록 [▲][▼] (2026-10-31 사용자): 보이는 순서(ranchOrder)에서 바로 앞/뒤 포켓몬과 자리를 바꾼다.
+ * 즐겨찾기 묶음과 아닌 묶음 사이는 넘지 않는다(넘어도 즐겨찾기가 앞으로 다시 모이므로). 못 옮기면 null.
+ * career.party 에서는 두 자리만 맞바꿔 박스 화면 목장 칸의 나머지 순서는 그대로 둔다.
+ */
+export function moveInRanch(career: CareerSaveV1, monId: string, step: -1 | 1): CareerSaveV1 | null {
+  const shown = ranchOrder(career);
+  const at = shown.findIndex((mon) => mon.id === monId);
+  const other = shown[at + step];
+  if (at < 0 || !other || Boolean(other.favorite) !== Boolean(shown[at].favorite)) return null;
+  const party = [...career.party];
+  const a = party.indexOf(monId);
+  const b = party.indexOf(other.id);
+  if (a < 0 || b < 0) return null;
+  [party[a], party[b]] = [party[b], party[a]];
+  return withUpdatedAt({ ...career, party });
 }
 
 /**

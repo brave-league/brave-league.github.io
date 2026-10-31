@@ -1,7 +1,7 @@
 // 포켓몬 목록 (2026-10-24): 목장 포켓몬을 고르고 능력치·도구를 확인하며 즐겨찾기/도구 전달을 한다.
 import { itemIconEl } from '../assets/itemIcon';
 import { portraitUrl, type RosterEntry } from '../assets/roster';
-import { partyMons } from '../app/career';
+import { moveInRanch, partyMons } from '../app/career';
 import { inventoryEntries } from '../app/inventory';
 import { DATA } from '../game/data';
 import { normalizeTactics, tacticsLabel, type Tactics } from '../game/tactics';
@@ -34,6 +34,8 @@ export interface PokemonListOptions {
   onRename: (monId: string, nickname: string | null) => Promise<CareerSaveV1>;
   /** [노력치 재분배] 저장 (2026-10-30, src/app/training.ts redistributeEvs) */
   onChangeEvs: (monId: string, evs: StatSpread) => Promise<CareerSaveV1>;
+  /** [▲][▼] 순서 바꾸기 저장 (2026-10-31, src/app/career.ts moveInRanch). step -1 = 앞으로 */
+  onReorder: (monId: string, step: -1 | 1) => Promise<CareerSaveV1>;
   onClose: () => void;
 }
 
@@ -151,6 +153,24 @@ export class PokemonListScreen {
       el('span', '', `Lv.${mon.level}${mon.item ? ` · ${DATA.items[mon.item]?.ko ?? mon.item}` : ''}`),
     );
     card.append(star, img, text);
+    // 고른 포켓몬만 [▲][▼]: 목록 순서 = 모든 메뉴에서 포켓몬을 고르는 순서 (2026-10-31 사용자)
+    if (mon.id === this.selectedId) {
+      const moves = el('div', 'pl-card-order');
+      for (const [label, step, action] of [['▲', -1, 'pl-move-up'], ['▼', 1, 'pl-move-down']] as const) {
+        const button = el('button', 'pl-order-button', label);
+        button.type = 'button';
+        button.dataset.action = action;
+        button.title = step < 0 ? '앞으로' : '뒤로';
+        button.setAttribute('aria-label', step < 0 ? '앞으로 옮기기' : '뒤로 옮기기');
+        button.disabled = this.busy || !moveInRanch(this.career, mon.id, step);
+        button.addEventListener('click', (event) => {
+          event.stopPropagation();
+          void this.reorder(mon.id, step);
+        });
+        moves.append(button);
+      }
+      card.append(moves);
+    }
     card.addEventListener('click', () => {
       this.selectedId = mon.id;
       this.pickingItem = false;
@@ -586,6 +606,21 @@ export class PokemonListScreen {
       }
     });
     return overlay;
+  }
+
+  private async reorder(monId: string, step: -1 | 1): Promise<void> {
+    if (this.busy) return;
+    if (!moveInRanch(this.career, monId, step)) return;
+    this.busy = true;
+    try {
+      this.career = await this.options.onReorder(monId, step);
+    } catch (error) {
+      this.notice = `순서를 바꾸지 못했습니다: ${(error as Error).message}`;
+    } finally {
+      this.busy = false;
+      this.render();
+      this.root.querySelector<HTMLElement>('.pl-card.is-selected')?.scrollIntoView({ block: 'nearest' });
+    }
   }
 
   private async toggleFavorite(monId: string): Promise<void> {

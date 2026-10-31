@@ -1,9 +1,10 @@
 // 훈련 > 연구소 (2026-10-26, 규칙 src/app/lab.ts). 탐험과 같은 세로 카드 화면.
 // 카드(특성 변경 3,000G / 성격 변경 500G / 개체값 상승 10,000G) → 목장 포켓몬 고르기 → (개체값이면 능력치 고르기) → 확인 → 결과 팝업. 턴은 쓰지 않는다.
+import { ranchOrder } from '../app/career';
 import type { RosterEntry } from '../assets/roster';
 import { ASSET_BASE, portraitUrl } from '../assets/roster';
 import { abilityName, IV_MAX, ivOf, LAB_PRICES, labBlockReason, natureName, STAT_KO, type LabService } from '../app/lab';
-import { STAT_KEYS, type StatKey } from '../game/build';
+import { NATURES, STAT_KEYS, type StatKey } from '../game/build';
 import type { CareerSaveV1 } from '../shared/types';
 import { el } from './dom';
 import { alertSky, confirmSky, skyButton, useSkyArt } from './skyDialog';
@@ -161,7 +162,8 @@ export class LabScreen {
   private team(card: LabCard): HTMLElement {
     const wrap = el('div', 'explore-team');
     const price = LAB_PRICES[card.id];
-    const party = this.career.owned.filter((mon) => this.career.party.includes(mon.id));
+    // 박스 화면 목장 칸 순서 (2026-10-31)
+    const party = ranchOrder(this.career);
     if (party.length === 0) wrap.append(el('p', 'explore-empty', '목장에 포켓몬이 없습니다.'));
     for (const mon of party) {
       const entry = this.options.byKey.get(mon.speciesKey);
@@ -183,7 +185,9 @@ export class LabScreen {
           : card.id === 'nature'
             ? `성격 ${natureName(mon.nature)}`
             : `개체값 ${STAT_KEYS.map((stat) => (ivOf(mon, stat) >= IV_MAX ? 'V' : ivOf(mon, stat))).join('/')}`;
-      text.append(el('strong', '', mon.nickname || entry.ko), el('span', '', `Lv.${mon.level} · ${now}`));
+      const line = el('span', '', `Lv.${mon.level} · ${now}`);
+      if (card.id === 'nature') line.append(' ', natureEffect(mon.nature));
+      text.append(el('strong', '', mon.nickname || entry.ko), line);
       if (reason) text.append(el('em', '', reason));
       row.append(img, text);
       row.addEventListener('click', () => {
@@ -253,7 +257,11 @@ export class LabScreen {
       this.ivMonId = null;
       this.render();
       await alertSky(
-        card.id === 'iv' ? `${name}의 개체값이 올랐다!\n${result.from} → ${result.to}` : `${name}의 ${what}이 바뀌었다!\n${result.from} → ${result.to}`,
+        card.id === 'iv'
+          ? `${name}의 개체값이 올랐다!\n${result.from} → ${result.to}`
+          : card.id === 'nature'
+            ? natureResult(name, result.from, result.to)
+            : `${name}의 ${what}이 바뀌었다!\n${result.from} → ${result.to}`,
         document.body,
       );
     } catch (error) {
@@ -262,4 +270,27 @@ export class LabScreen {
       this.render();
     }
   }
+}
+
+// ---- 성격 능력치 설명 (2026-10-31 사용자): '고집 (공격 업, 특공 다운)' — 올라가는 능력치는 빨강, 내려가는 능력치는 파랑 ----
+
+const STAT_SHORT: Record<StatKey, string> = { hp: 'HP', atk: '공격', def: '방어', spa: '특공', spd: '특방', spe: '스피드' };
+
+/** '(공격 업, 특공 다운)' / '(변화 없음)'. id 또는 한국어 이름을 받는다 */
+function natureEffect(nature: string | undefined): HTMLElement {
+  const def = NATURES.find((n) => n.id === nature || n.ko === nature);
+  const wrap = el('span', 'lab-nature-effect');
+  if (!def?.up || !def.down) {
+    wrap.textContent = '(변화 없음)';
+    return wrap;
+  }
+  wrap.append('(', el('span', 'lab-stat-up', `${STAT_SHORT[def.up]} 업`), ', ', el('span', 'lab-stat-down', `${STAT_SHORT[def.down]} 다운`), ')');
+  return wrap;
+}
+
+/** 성격 변경 결과 창: 바뀌기 전·뒤 성격마다 능력치 설명 */
+function natureResult(name: string, from: string, to: string): HTMLElement {
+  const box = el('span', 'lab-nature-result');
+  box.append(`${name}의 성격이 바뀌었다!`, document.createElement('br'), from, ' ', natureEffect(from), document.createElement('br'), '→ ', to, ' ', natureEffect(to));
+  return box;
 }

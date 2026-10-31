@@ -149,19 +149,17 @@ export class HomeDecor {
     return out;
   }
 
-  /** 울타리를 이 칸 사각형에 놓으면 가구(매트 포함)를 덮는지 — 안쪽에 쏙 들어가는 것은 괜찮다 */
+  /**
+   * 울타리를 이 칸 사각형에 놓으면 가구(매트 포함)를 덮는지 — 안쪽에 쏙 들어가는 것은 괜찮다.
+   * 바닥 타일은 막지 않는다 (2026-10-31 사용자: 타일 깔린 곳에도 울타리 설치). 띠 밑 타일은 그대로 남고 [걷기]로 걷을 수 있다.
+   */
   blocksFence(rect: CellRect): boolean {
     const inner = { col: rect.col + 1, row: rect.row + 1, w: rect.w - 2, h: rect.h - 2 };
     const hit = (box: CellRect): boolean =>
       box.col < rect.col + rect.w && rect.col < box.col + box.w && box.row < rect.row + rect.h && rect.row < box.row + box.h;
-    if (this.state.placed.some((entry) => {
+    return this.state.placed.some((entry) => {
       const box = footprint(entry);
       return Boolean(box && hit(box) && !inside(box, inner));
-    })) return true;
-    return Object.keys(this.state.floors).some((key) => {
-      const [col, row] = key.split(',').map(Number);
-      const box = { col, row, w: 1, h: 1 };
-      return hit(box) && !inside(box, inner);
     });
   }
 

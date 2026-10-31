@@ -2932,7 +2932,7 @@ export class DevHomeScreen {
     };
   }
 
-  /** 울타리를 놓을 수 있는가: 다른 울타리와 겹치지 않고, 바닥 타일·가구를 띠로 덮지 않는다 */
+  /** 울타리를 놓을 수 있는가: 다른 울타리와 겹치지 않고, 가구를 띠로 덮지 않는다 (바닥 타일 위는 괜찮다, 2026-10-31) */
   private fenceFits(candidate: Pick<Facility, 'size' | 'col' | 'row'>, others: readonly Facility[]): boolean {
     if (!canPlace(candidate, others)) return false;
     const cells = FACILITY_SIZES[candidate.size].cells;

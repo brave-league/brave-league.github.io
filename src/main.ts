@@ -18,6 +18,7 @@ import {
   createWildOwned,
   hasChosenStarter,
   healParty,
+  moveInRanch,
   normalizeOwned,
   partyMons,
   withUpdatedAt,
@@ -4861,6 +4862,16 @@ async function main(): Promise<void> {
         const next = redistributeEvs(activeCareer, monId, evs, entry);
         if (!next) throw new Error('노력치를 이렇게 나눌 수 없습니다.');
         activeCareer = next;
+        await store.save(next);
+        return next;
+      },
+      // [▲][▼] 순서 바꾸기 (2026-10-31): 목장 순서 = 모든 메뉴에서 포켓몬을 고르는 순서. 턴·돈을 쓰지 않는다
+      onReorder: async (monId, step) => {
+        if (!activeCareer) throw new Error('세이브를 찾지 못했습니다.');
+        const next = moveInRanch(activeCareer, monId, step);
+        if (!next) throw new Error('더 옮길 수 없습니다.');
+        activeCareer = next;
+        home.refreshPartners(partyMons(next, rosterByKey));
         await store.save(next);
         return next;
       },

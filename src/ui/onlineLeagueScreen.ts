@@ -30,6 +30,7 @@ import {
   type OnlineSeasonConfig,
   type SpecialSpecies,
 } from '../app/onlineLeagueRules';
+import { ranchOrder } from '../app/career';
 import { furnitureDef } from '../app/furnitureCatalog';
 import { DATA } from '../game/data';
 import type { CareerSaveV1, OwnedPokemon } from '../shared/types';
@@ -451,8 +452,11 @@ export class OnlineLeagueScreen {
   // ---- 로스터 ----
 
   private ownedChoices(): OwnedPokemon[] {
+    // 박스 화면 순서: 목장 칸(즐겨찾기 먼저) → 박스 1번부터 칸 순서 (2026-10-31 사용자: 어떤 메뉴든 박스에 넣어 둔 순서)
     const career = this.options.career();
-    return career.owned.filter((mon) => this.options.byKey.has(mon.speciesKey));
+    const byId = new Map(career.owned.map((mon) => [mon.id, mon]));
+    const boxed = career.boxes.flat().map((id) => byId.get(id)).filter((mon): mon is OwnedPokemon => Boolean(mon));
+    return [...ranchOrder(career), ...boxed].filter((mon) => this.options.byKey.has(mon.speciesKey));
   }
 
   private renderRoster(): HTMLElement {
@@ -518,7 +522,7 @@ export class OnlineLeagueScreen {
       wrap.append(list);
     }
     const grid = el('div', 'ol-owned-grid');
-    for (const mon of this.ownedChoices().sort((a, b) => b.level - a.level)) {
+    for (const mon of this.ownedChoices()) {
       const entry = this.options.byKey.get(mon.speciesKey)!;
       const picked = draft.includes(mon.id);
       const button = el('button', `ol-owned${picked ? ' is-picked' : ''}`);

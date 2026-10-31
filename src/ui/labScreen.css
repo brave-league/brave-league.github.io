@@ -15,3 +15,7 @@
 /* 개체값 상승: 능력치 고르기 (2026-10-28) */
 .lab-iv-badge { flex: 0 0 auto; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: #e9eef8; color: #1b2447; font-size: 20px; font-weight: 800; }
 .lab-iv-stat.is-v .lab-iv-badge { background: #f2c14e; color: #3d2a00; }
+
+/* 성격 능력치 설명: 올라가는 능력치 빨강 · 내려가는 능력치 파랑 (2026-10-31) */
+.lab-nature-effect .lab-stat-up { color: #e0473a; font-weight: 700; }
+.lab-nature-effect .lab-stat-down { color: #2f7fd8; font-weight: 700; }

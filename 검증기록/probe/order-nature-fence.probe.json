@@ -1,0 +1,38 @@
+{
+  "checks": {
+    "ranchOrder": true,
+    "cantCrossFavorite": true,
+    "moveSwapsTwo": true,
+    "fenceOverTile": true,
+    "listOrder": true,
+    "arrowsOnSelected": true,
+    "reorderSaved": true,
+    "labOrder": true,
+    "natureLine": true,
+    "neutralLine": true,
+    "natureResult": true
+  },
+  "info": {
+    "listOrder": [
+      "2cf11be5-9985-40a7-b7c6-cc409ca8b89b",
+      "3a1269bf-138d-437c-8a64-d952a4a4c7df",
+      "20e06ec7-7485-4229-87c4-a5a6730e48f7",
+      "6f78bbe1-35ef-459b-b318-99124fbdab08"
+    ],
+    "savedParty": [
+      "3a1269bf-138d-437c-8a64-d952a4a4c7df",
+      "6f78bbe1-35ef-459b-b318-99124fbdab08",
+      "20e06ec7-7485-4229-87c4-a5a6730e48f7",
+      "2cf11be5-9985-40a7-b7c6-cc409ca8b89b"
+    ],
+    "labOrder": [
+      "2cf11be5-9985-40a7-b7c6-cc409ca8b89b",
+      "3a1269bf-138d-437c-8a64-d952a4a4c7df",
+      "6f78bbe1-35ef-459b-b318-99124fbdab08",
+      "20e06ec7-7485-4229-87c4-a5a6730e48f7"
+    ],
+    "charmLine": "파이리Lv.5 · 성격 고집 (공격 업, 특공 다운)",
+    "natureResult": "파이리의 성격이 바뀌었다!고집 (공격 업, 특공 다운)→ 겁쟁이 (스피드 업, 공격 다운)"
+  },
+  "failed": []
+}

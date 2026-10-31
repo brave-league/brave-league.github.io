@@ -1,5 +1,6 @@
 // 탐험 선택 팝업 (2026-10-24, 자료/계획/탐험.txt).
 // 간단/보통/어려운 탐험 카드 → 포켓몬 선택 → 파견. 보상 확률은 ? 툴팁.
+import { ranchOrder } from '../app/career';
 import type { RosterEntry } from '../assets/roster';
 import { ASSET_BASE, portraitUrl } from '../assets/roster';
 import { canParticipate, participationBlockReason } from '../app/fatigue';
@@ -230,7 +231,8 @@ export class ExplorationHub {
    */
   private team(): HTMLElement {
     const wrap = el('div', 'explore-team');
-    const party = this.career.owned.filter((mon) => this.career.party.includes(mon.id));
+    // 박스 화면 목장 칸 순서 (2026-10-31)
+    const party = ranchOrder(this.career);
     const max = this.remaining();
     this.picked = this.picked.filter((id) => party.some((mon) => mon.id === id && canParticipate(mon))).slice(0, max);
     const capacity = explorationCapacity(this.career);

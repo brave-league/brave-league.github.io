@@ -6,6 +6,7 @@
 //   없으면 잊을 기술 선택. 합체한 포켓몬을 고르면 [분리하기]. 규칙은 src/app/fusion.ts.
 // 2026-10-27 사용자 지시: 튼튼밀크·푹신한털·경험사탕은 목록 줄마다 [−] 개수 [+] · [사용] · [최대치까지 사용].
 //   쓴 뒤에도 창이 닫히지 않고 목록 스크롤도 그대로다 (결과는 아래 안내 줄에).
+import { ranchOrder } from '../app/career';
 import { itemIconEl } from '../assets/itemIcon';
 import { portraitUrl, type RosterEntry } from '../assets/roster';
 import { atExpCap, EXP_CANDY, FORM_TOOLS, formMovesFor, formToolGroup, FUSION_SPLIT, isBottleCap, isExpCandy, isFormTool, tmMovesFor, type ConsumableId } from '../app/consumables';
@@ -268,9 +269,8 @@ export class ConsumablePanel {
 
   private targetList(): HTMLElement {
     const list = el('div', 'consumable-targets');
-    // 박스에 맡긴 포켓몬은 목록에 넣지 않는다 (2026-10-27 사용자 지시)
-    const boxed = new Set(this.career.boxes.flat());
-    const mons = this.career.owned.filter((mon) => !boxed.has(mon.id));
+    // 박스에 맡긴 포켓몬은 목록에 넣지 않는다 (2026-10-27 사용자 지시). 순서는 박스 화면 목장 칸 순서 (2026-10-31)
+    const mons = ranchOrder(this.career);
     if (mons.length === 0) {
       list.append(el('p', 'consumable-empty', '포켓몬이 없습니다.'));
       return list;

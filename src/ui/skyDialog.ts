@@ -78,7 +78,7 @@ export function confirmSky(
  * Esc·Enter·바깥 클릭·확인 모두 닫는다. icon 을 주면 글 위에 그린다.
  */
 export function alertSky(
-  message: string,
+  message: string | Node,
   parent: HTMLElement = document.body,
   options: { label?: string; icon?: HTMLElement } = {},
 ): Promise<void> {
@@ -97,7 +97,11 @@ export function alertSky(
     ok.dataset.answer = 'ok';
     const actions = el('div', 'sky-dialog-actions');
     actions.append(ok);
-    dialog.append(el('p', 'sky-dialog-message', message), actions);
+    const text = el('p', 'sky-dialog-message');
+    // 요소를 넘기면 그대로 넣는다 (2026-10-31: 연구소 성격 결과의 색 글씨)
+    if (typeof message === 'string') text.textContent = message;
+    else text.append(message);
+    dialog.append(text, actions);
     backdrop.append(dialog);
     let settled = false;
     const finish = (): void => {
