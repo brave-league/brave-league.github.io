@@ -299,3 +299,12 @@
 .player-build-furn.is-unowned .player-build-badge { color: #a39a88; }
 .player-build-action.is-buy { border-color: #b07a00; background: #f2c14e; color: #3d2a00; }
 .player-build-action.is-buy:disabled { background: #efe2bf; color: #a39270; }
+
+/* 배틀팩토리: 온라인 리그 아래, 같은 68px 간격 (2026-10-31) */
+.dev-home-screen .home-hud-bag.home-hud-factory { top: 276px; }
+.dev-home-screen.has-hammer .home-hud-bag.home-hud-factory { top: 344px; }
+.dev-home-screen .home-hud-factory img { image-rendering: auto; }
+.dev-home-screen .home-hud-factory .home-hud-shortcut-label { font-size: 12px; letter-spacing: -0.5px; }
+
+/* 온라인 리그 글자 크기를 배틀팩토리와 맞춘다 (2026-10-31) */
+.dev-home-screen .home-hud-online .home-hud-shortcut-label { font-size: 12px; letter-spacing: -0.5px; }

@@ -1,0 +1,11 @@
+{
+  "checks": {
+    "mode": "draft",
+    "screen": true
+  },
+  "info": {
+    "title": "",
+    "bodyClass": "factory-body factory-draft"
+  },
+  "failed": []
+}

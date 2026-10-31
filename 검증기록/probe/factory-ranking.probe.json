@@ -1,0 +1,12 @@
+{
+  "checks": {
+    "rows": true,
+    "teamIcons": true,
+    "denseRank": true
+  },
+  "info": {
+    "rowCount": 4,
+    "first": "1하나17연승"
+  },
+  "failed": []
+}

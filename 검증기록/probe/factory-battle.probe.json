@@ -1,0 +1,16 @@
+{
+  "checks": {
+    "homeHidden": true,
+    "stageShown": true,
+    "friendlyGone": true,
+    "factoryHidden": true
+  },
+  "info": {
+    "start": "출전 (3 / 3)",
+    "homeHidden": true,
+    "stageHidden": false,
+    "factoryHidden": true,
+    "friendlyGone": true
+  },
+  "failed": []
+}

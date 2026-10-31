@@ -1,4 +1,4 @@
-// 커리어(리그 경영) 저장 모델의 공용 타입.
+﻿// 커리어(리그 경영) 저장 모델의 공용 타입.
 // 배틀 엔진은 이 파일을 직접 읽지 않는다. 배틀과 커리어 사이는 BattleRequest/BattleResult로만 잇는다.
 // 세부 초안은 인수인계/리그게임.md 5장과 같다.
 
@@ -382,6 +382,45 @@ export interface EconomyState {
   down: NewsEconomyMove[];
 }
 
+/** 배틀팩토리 도전 종료 사유 (2026-10-31) */
+export type FactoryEndReason = 'loss' | 'retire' | 'timeout' | 'draw';
+
+export interface FactoryHistoryEntry {
+  startedAt: string;
+  endedAt: string;
+  streak: number;
+  reason: FactoryEndReason;
+}
+
+export interface FactoryRunState {
+  id: string;
+  startedAt: string;
+  streak: number;
+  phase: 'draft' | 'vs' | 'swap' | 'battle';
+  /** 드래프트 중이면 6마리, 확정 뒤에는 3마리 */
+  draft?: OwnedPokemon[];
+  team: OwnedPokemon[];
+  /** 상대 3마리 (배열 순서 = 출전 순서) */
+  opponent?: OwnedPokemon[];
+  /** 서버에서 발급한 런 id (구글 + 온라인일 때) */
+  serverRunId?: string;
+  /** 전투 시작 시각. 전투 중 앱이 닫혔는지 판별한다 */
+  battleStartedAt?: string;
+  /** 전투를 시작한 빌드(스크립트 주소). 배포로 바뀌면 같은 상대와 다시 시작한다 */
+  battleBuild?: string;
+}
+
+export interface FactoryState {
+  best: number;
+  bestAt: string | null;
+  /** 최고 연승을 달성한 전투에 쓴 3마리 (도감 아이콘용 종 key, 순서 포함) */
+  bestTeam?: string[];
+  history: FactoryHistoryEntry[];
+  run: FactoryRunState | null;
+  /** 서버에 아직 못 올린 최고 기록 (게스트/오프라인) */
+  pendingBest?: { best: number; bestAt: string; team?: string[] } | null;
+}
+
 export interface CareerSaveV1 {
   version: 1;
   saveId: string;
@@ -409,6 +448,8 @@ export interface CareerSaveV1 {
   weather?: WeatherState;
   /** 이번 주 아르바이트 시급 배율 (2026-10-22) */
   economy?: EconomyState;
+  /** 배틀팩토리 기록·진행 중 도전 (2026-10-31) */
+  factory?: FactoryState;
   /** 훈련장 업그레이드 레벨 (2026-10-23) */
   training?: TrainingUpgrades;
   center?: CenterUpgrades;
@@ -570,3 +611,5 @@ export interface SponsorState {
   /** 보상을 받은 스폰서 id */
   paid: string[];
 }
+
+

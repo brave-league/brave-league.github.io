@@ -1,0 +1,34 @@
+{
+  "checks": {
+    "hudIcon": true,
+    "opened": true,
+    "empty": true,
+    "startButton": true,
+    "draftSix": true,
+    "draftThree": true,
+    "enterEnabled": true,
+    "vs": true,
+    "vsFoes": 3,
+    "vsHidden": true,
+    "draftBigCards": false,
+    "teamThree": true,
+    "cardDetails": true,
+    "abilityScrollable": true
+  },
+  "info": {
+    "draftDom": {
+      "bodies": 1,
+      "drafts": 1,
+      "children": 2
+    },
+    "ability": {
+      "clientHeight": 108,
+      "scrollHeight": 108,
+      "overflowY": "auto"
+    },
+    "cards": 3
+  },
+  "failed": [
+    "draftBigCards"
+  ]
+}

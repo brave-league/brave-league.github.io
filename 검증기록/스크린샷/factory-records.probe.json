@@ -1,0 +1,11 @@
+{
+  "checks": {
+    "mode": "records",
+    "screen": true
+  },
+  "info": {
+    "title": "배틀팩토리",
+    "bodyClass": "factory-body factory-scroll"
+  },
+  "failed": []
+}

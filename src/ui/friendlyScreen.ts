@@ -78,6 +78,10 @@ export interface FriendlyScreenOptions {
   seriesGames?: number;
   /** 가운데 아래 굵은 글 (기본: 친선전 '승리 1,000 G' / 결승 '리그 결승') */
   metaText?: string;
+  /** 배틀팩토리 정보 제한 (2026-10-31): 공개 마리 수·선봉·첫 기술만 보여 준다 */
+  foeIntel?: { reveal: number; lead: boolean; firstMove: boolean; note?: string };
+  /** 배틀팩토리처럼 상태 문구를 숨긴다 */
+  hideStatus?: boolean;
   /**
    * 기권 (2026-10-26): 있으면 오른쪽 위에 [기권하기]. 한 번 더 묻고 '예'면 부른다.
    * 부르는 쪽이 패배(시리즈면 남은 판 모두 패배)로 처리하고 이 화면을 닫는다. 실패하면 던진다.
@@ -294,11 +298,12 @@ export class FriendlyScreen {
     // 안내문은 예전 상대 초상화가 있던 가운데 아래로, VS 는 위 트레이너 초상화 사이로 (2026-10-22).
     if (!this.options.tutorial && !this.options.singleMatch) center.append(this.buildSeries());
     center.append(this.buildSlots(), this.buildMeta(), instruction);
-    if (this.options.status.kind !== 'today') center.prepend(status);
+    if (!this.options.hideStatus && this.options.status.kind !== 'today') center.prepend(status);
     if (this.options.notice) center.append(el('p', 'friendly-series-notice', this.options.notice));
+    if (this.options.foeIntel?.note) center.append(el('p', 'friendly-series-notice', this.options.foeIntel.note));
 
     const right = el('div', 'friendly-right');
-    for (const member of this.options.plan.members) right.append(this.foeCard(member));
+    this.options.plan.members.forEach((member, index) => right.append(this.foeCard(member, index)));
 
     board.append(left, center, right);
     return board;
@@ -386,16 +391,28 @@ export class FriendlyScreen {
     return card;
   }
 
-  private foeCard(member: LeagueMember): HTMLElement {
+  private foeCard(member: LeagueMember, index = 0): HTMLElement {
+    const intel = this.options.foeIntel;
+    const known = !intel || index < intel.reveal;
+    const card = el('div', `friendly-foe${known ? '' : ' is-hidden'}`);
+    if (!known) {
+      card.append(el('span', 'friendly-foe-hidden', '?'));
+      return card;
+    }
     const entry = this.options.byKey.get(member.species);
-    const card = el('div', 'friendly-foe');
     const face = el('span', 'friendly-face');
     if (entry) face.append(this.portrait(entry, member.shiny, member.gender === 'female'));
     const main = el('span', 'friendly-main');
     const name = el('span', 'friendly-name');
     name.append(document.createTextNode(entry?.ko ?? member.species), el('i', 'friendly-lv', `Lv.${this.levelOf(member.level)}`));
+    if (intel?.lead && index === 0) name.append(el('span', 'friendly-foe-lead', '선봉'));
     main.append(name, this.typeIcons(entry?.types ?? []));
-    card.append(face, main, el('span', 'friendly-foe-lock', '?'));
+    if (intel?.firstMove && index === 0) {
+      const first = DATA.moves[member.moves[0]]?.ko;
+      if (first) main.append(el('span', 'friendly-first', `첫 기술 · ${first}`));
+    }
+    card.append(face, main);
+    if (!intel) card.append(el('span', 'friendly-foe-lock', '?'));
     return card;
   }
 

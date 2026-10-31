@@ -1,0 +1,11 @@
+{
+  "checks": {
+    "mode": "swap",
+    "screen": true
+  },
+  "info": {
+    "title": "",
+    "bodyClass": "factory-body"
+  },
+  "failed": []
+}

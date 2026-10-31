@@ -1,4 +1,4 @@
-import './ui/fontScale.css';
+﻿import './ui/fontScale.css';
 // 검은 막(.tutorial-fade)은 스토리 모듈보다 먼저 쓰인다 — 늦게 불러오면 막이 투명해 아래 화면이 비친다 (2026-10-26)
 import './ui/tutorialDialog.css';
 import { preloadItemIcons } from './assets/itemIcon';
@@ -344,6 +344,11 @@ async function main(): Promise<void> {
   let onlineOpening = false;
   /** 온라인 리그 시리즈 VS 창 (친선전·리그와 같은 friendlyScreen) */
   let onlineVsScreen: import('./ui/friendlyScreen').FriendlyScreen | null = null;
+  /** 배틀팩토리 (2026-10-31, 홈 HUD 스폰서 옆) */
+  let factoryScreen: import('./ui/factoryScreen').FactoryScreen | null = null;
+  let factoryOpening = false;
+  /** 배틀팩토리 전투에서 잠깐 바꾼 맵을 돌려놓을 원래 맵 */
+  let factoryMapRestore: MapDef | null = null;
   /** 훈련 팝업 */
   let trainingScreen: TrainingScreen | null = null;
   /** 아르바이트 팝업 */
@@ -664,6 +669,8 @@ async function main(): Promise<void> {
         onOpenNews: () => void openNewsArchive(),
         // 스폰서 (2026-10-27, 뉴스 왼쪽)
         onOpenSponsor: () => void openSponsor(),
+        // 배틀팩토리 (2026-10-31, 스폰서 옆)
+        onOpenFactory: () => void openFactory(),
         // 정보창 [이름바꾸기] = 별명 (2026-10-29, src/app/nickname.ts)
         onRenameMon: async (monId, nickname) => {
           if (!activeCareer || !activeStore) return null;
@@ -3588,7 +3595,8 @@ async function main(): Promise<void> {
         scheduleScreen ||
         standingsScreen ||
         onlineScreen ||
-        onlineVsScreen,
+        onlineVsScreen ||
+        factoryScreen,
     );
   }
 
@@ -4500,6 +4508,153 @@ async function main(): Promise<void> {
     }
   }
 
+  // ---- 배틀팩토리 (2026-10-31, 온라인 리그 아래 HUD 아이콘) ----
+  const FACTORY_BGM = 'final-select/96. Battle_ _Champion Cup _ Switching Pokémon_.mp3';
+  async function openFactory(): Promise<void> {
+    const current = activeCareer;
+    const home = farm;
+    const store = activeStore;
+    if (!current || !home || !store || factoryScreen || factoryOpening || anyScreenOpen()) return;
+    factoryOpening = true;
+    try {
+      const [screenModule, apiModule, domain] = await Promise.all([
+        import('./ui/factoryScreen'),
+        import('./app/factoryApi'),
+        import('./app/factory'),
+      ]);
+      const api = apiModule.factoryApi();
+      home.setPaused(true);
+      home.hide();
+      const screen = new screenModule.FactoryScreen({
+        career: () => activeCareer ?? current,
+        byKey: rosterByKey,
+        roster: [...rosterByKey.values()],
+        api,
+        signedIn: Boolean(profile) || Boolean(apiModule.fakeFactoryApi()),
+        playerName: current.player.name || profile?.displayName || '트레이너',
+        playerImage: trainerImage(current),
+        onSave: async (state) => {
+          if (!activeCareer) throw new Error('세이브를 찾지 못했습니다.');
+          const next = domain.withFactory(activeCareer, state);
+          activeCareer = next;
+          await store.save(next);
+        },
+        onBattle: (team, opponent, streak) => startFactoryBattle(team, opponent, streak),
+        onExit: () => {
+          factoryScreen?.close();
+          factoryScreen = null;
+          home.show();
+          if (!careerBattle) home.setPaused(false);
+          void sound.playBgm('home');
+        },
+      });
+      factoryScreen = screen;
+      screen.show();
+      void sound.playBgm(FACTORY_BGM);
+    } catch (error) {
+      console.error('배틀팩토리를 열지 못했습니다', error);
+      home.setPaused(false);
+    } finally {
+      factoryOpening = false;
+    }
+  }
+
+  /** 게스트 세이브를 구글 계정으로 옮긴 직후 최고 연승·최종 3마리를 랭킹에 올린다. */
+  async function syncFactoryBestToServer(): Promise<void> {
+    const current = activeCareer;
+    if (!current) return;
+    try {
+      const [domain, apiModule] = await Promise.all([import('./app/factory'), import('./app/factoryApi')]);
+      const state = domain.factoryOf(current);
+      if (state.best <= 0) return;
+      const api = apiModule.factoryApi();
+      if (!api) return;
+      const remote = await api.status();
+      if (!remote.record || state.best > remote.record.best) {
+        await api.importBest(
+          current.player.name || profile?.displayName || '트레이너',
+          state.best,
+          state.bestAt ?? new Date().toISOString(),
+          state.bestTeam ?? [],
+        );
+      }
+    } catch (error) {
+      console.warn('배틀팩토리 기록을 서버에 올리지 못했습니다', error);
+    }
+  }
+  /** 배틀팩토리 한 판. 결과만 돌려주고 세이브·연승·교체는 FactoryScreen 이 맡는다. */
+  async function startFactoryBattle(
+    team: OwnedPokemon[],
+    opponent: OwnedPokemon[],
+    streak: number,
+  ): Promise<'W' | 'L' | 'D'> {
+    await battleReady;
+    // 연승 구간별 배틀장: 이 게임의 '주니어 리그' 맵이 몬스터볼 리그 배경이다 (2026-10-31).
+    const mapKey =
+      streak >= 50
+        ? '브레이브 리그'
+        : streak >= 40
+          ? '마스터 리그'
+          : streak >= 30
+            ? '하이퍼 리그'
+            : streak >= 20
+              ? '슈퍼 리그'
+              : streak >= 10
+                ? '주니어 리그'
+                : '기본';
+    const targetMap = mapList().find((map) => map.key === mapKey);
+    const mapBefore = currentMap();
+    factoryMapRestore = targetMap && targetMap.key !== mapBefore.key ? mapBefore : null;
+    if (targetMap) chooseMap(targetMap);
+    const foes: WildOpponent[] = [];
+    for (const mon of opponent) {
+      const entry = rosterByKey.get(mon.speciesKey);
+      if (!entry) throw new Error('상대 포켓몬 정보를 찾지 못했습니다.');
+      foes.push({ entry, owned: normalizeOwned(mon, entry), level: mon.level });
+    }
+    if (team.length !== 3 || foes.length !== 3) throw new Error('배틀팩토리 출전 팀이 올바르지 않습니다.');
+    const playerTeam: TeamPick = {
+      members: team.map((mon) => pickOf(mon)),
+      control: 'manual',
+      autoSend: false,
+      mega: 'auto',
+    };
+    const foeTeam: TeamPick = {
+      members: foes.map((foe) => pickOf(foe.owned)),
+      control: 'ai',
+      autoSend: true,
+      mega: 'auto',
+    };
+    careerBattle = true;
+    return await new Promise<'W' | 'L' | 'D'>((resolve, reject) => {
+      void switchScreen(async () => {
+        try {
+          await startBattle(playerTeam, foeTeam, () => {
+            const winner = game?.winnerSide ?? null;
+            const result: 'W' | 'L' | 'D' = winner === 0 ? 'W' : winner === 1 ? 'L' : 'D';
+            careerBattle = false;
+            game = null;
+            fx.reset();
+            resultScreen = null;
+            if (factoryMapRestore) {
+              const restore = factoryMapRestore;
+              factoryMapRestore = null;
+              chooseMap(restore);
+            }
+            resolve(result);
+          });
+        } catch (error) {
+          careerBattle = false;
+          if (factoryMapRestore) {
+            const restore = factoryMapRestore;
+            factoryMapRestore = null;
+            chooseMap(restore);
+          }
+          reject(error);
+        }
+      });
+    });
+  }
   /** 로스터 사본 한 마리 → 경기용 개체 (Lv.50 고정, 별명·전술 그대로) */
   function onlineOwned(
     member: import('./app/onlineLeague').OnlineMember,
@@ -5651,6 +5806,24 @@ ${describeCareer(current)}
           await store.save(save).catch(() => undefined);
         }
       }
+      // 배틀팩토리 전투 중 앱이 꺼졌으면 앱을 다시 켠 즉시 타임아웃 기록을 남긴다.
+      // 단, 배포로 빌드가 바뀐 경우는 배포 안전장치를 위해 남겨 두고 배틀팩토리에서 같은 전투를 다시 연다.
+      if (save?.factory?.run?.phase === 'battle') {
+        // 이 정리는 실패해도 게임 진입을 막지 않는다. 특히 배포 직후 옛 청크를 못 받는 경우가 있다.
+        try {
+          const { endFactoryRun, factoryOf, withFactory } = await import('./app/factory');
+          const script = document.querySelector<HTMLScriptElement>('script[type="module"]');
+          const stamp = script?.src || location.href;
+          const run = save.factory.run;
+          if (!run.battleBuild || run.battleBuild === stamp) {
+            const ended = endFactoryRun(factoryOf(save), run, 'timeout');
+            save = withFactory(save, ended.state);
+            await store.save(save).catch((error) => console.warn('배틀팩토리 타임아웃 기록을 저장하지 못했습니다', error));
+          }
+        } catch (error) {
+          console.warn('배틀팩토리 타임아웃 정리를 건너뜁니다', error);
+        }
+      }
       // 전투 튜토리얼(시험) 도중에 껐으면 시험을 처음부터 다시 한다 (2026-10-25 사용자 결정).
       // tutorialStarted 는 새로 시작한 세이브에만 있어서, 튜토리얼이 생기기 전의 옛 세이브는 끌려가지 않는다.
       // 2026-10-29: 시험 스토리(tutorial-exam)가 진행 중으로 남아 있어도 체크포인트 이어하기 대신 처음부터 한다.
@@ -5758,6 +5931,16 @@ ${describeCareer(current)}
     } catch (error) {
       entering = false;
       console.error('게임에 들어가지 못했습니다', error);
+      // 무한 로딩으로 남지 않게 로딩 막과 로그인 버튼을 풀고 안내한다.
+      login?.release();
+      hideBootLoading();
+      void import('./ui/skyDialog')
+        .then(({ alertSky }) =>
+          alertSky(
+            '게임을 불러오지 못했습니다.\n세이브는 그대로 있으니 새로고침 후 다시 시도해 주세요.\n계속되면 게스트 세이브를 내보낸 뒤 관리자에게 알려 주세요.',
+          ),
+        )
+        .catch(() => undefined);
     }
   }
 
@@ -5936,6 +6119,7 @@ ${describeCareer(current)}
                 });
               if (result === 'account') {
                 await enterGame();
+                await syncFactoryBestToServer();
                 return;
               }
               setLoginNotice('세이브 이전을 취소했어요. 게스트 세이브는 그대로예요.');
@@ -6556,3 +6740,11 @@ main().catch((error) => {
     `<pre style="position:fixed;top:0;left:0;margin:16px;color:#fff">${String(error)}</pre>`,
   );
 });
+
+
+
+
+
+
+
+

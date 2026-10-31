@@ -1,0 +1,20 @@
+{
+  "checks": {
+    "guestButton": true,
+    "entered": true,
+    "movedCleared": true
+  },
+  "info": {
+    "firstDialog": "이 세이브는 구글 계정으로 옮겨졌어요.\n[Google로 로그인]으로 이어 하는 걸 추천해요.\n\n게스트로 계속하면 구글 계정의 세이브와 따로 진행돼요.게스트로 이어하기닫기",
+    "secondDialog": "게스트로 이어 하면 구글 계정의 세이브와 서로 다른 세이브가 돼요.\n(구글 계정의 세이브는 그대로 남아요.)\n정말 게스트로 할까요?게스트로 이어하기취소",
+    "flags": {
+      "season14:v1": true,
+      "starterChosen": true,
+      "tutorialDone": true,
+      "exploredOnce": true,
+      "trophyBackfill:v1": true,
+      "leagueAutoLossFix:v1": true
+    }
+  },
+  "failed": []
+}

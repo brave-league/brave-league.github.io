@@ -1,0 +1,24 @@
+{
+  "info": {
+    "chip": {
+      "w": 86,
+      "h": 86
+    },
+    "hover": {
+      "before": "일레도리자드",
+      "after": "왕큰부리",
+      "picked": 0
+    },
+    "hold": {
+      "name": "마라카치",
+      "picked": 0
+    },
+    "picker": {}
+  },
+  "checks": {
+    "hoverShowsInfo": true,
+    "holdShowsInfo": true,
+    "reopenHub": true
+  },
+  "failed": []
+}

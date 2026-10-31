@@ -1,0 +1,11 @@
+{
+  "checks": {
+    "mode": "ranking",
+    "screen": true
+  },
+  "info": {
+    "title": "연승 랭킹",
+    "bodyClass": "factory-body factory-scroll"
+  },
+  "failed": []
+}

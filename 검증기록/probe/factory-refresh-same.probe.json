@@ -1,0 +1,21 @@
+{
+  "checks": {
+    "runEnded": true,
+    "timeoutRecorded": true,
+    "noVs": true
+  },
+  "info": {
+    "stamp": "http://127.0.0.1:5174/@vite/client",
+    "run": null,
+    "history": [
+      {
+        "startedAt": "2026-10-31T03:45:42.761Z",
+        "endedAt": "2026-10-31T03:45:46.373Z",
+        "streak": 4,
+        "reason": "timeout"
+      }
+    ],
+    "notice": "전투 도중 연결이 끊겨 도전이 종료되었습니다."
+  },
+  "failed": []
+}

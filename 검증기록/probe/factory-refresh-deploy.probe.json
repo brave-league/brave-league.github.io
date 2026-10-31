@@ -1,0 +1,303 @@
+{
+  "checks": {
+    "vsReopened": true,
+    "runKept": true,
+    "noLoss": true,
+    "teamKept": true
+  },
+  "info": {
+    "run": {
+      "id": "test-run:92f3cfdc-439e-432b-8ded-5f81b1ba8aaa",
+      "startedAt": "2026-10-31T03:45:49.084Z",
+      "streak": 4,
+      "phase": "vs",
+      "team": [
+        {
+          "id": "2ebc3ef8-afc4-457f-ac6e-e2be2d22b32f",
+          "speciesKey": "0362",
+          "level": 50,
+          "exp": 125000,
+          "ivs": {
+            "hp": 3,
+            "atk": 8,
+            "def": 2,
+            "spa": 18,
+            "spd": 26,
+            "spe": 25
+          },
+          "evs": {
+            "hp": 102,
+            "atk": 0,
+            "def": 93,
+            "spa": 115,
+            "spd": 104,
+            "spe": 96
+          },
+          "nature": "impish",
+          "ability": "icebody",
+          "moves": [
+            "headbutt",
+            "sheercold",
+            "doubleteam",
+            "iceshard"
+          ],
+          "pp": [
+            15,
+            5,
+            15,
+            20
+          ],
+          "item": "powerbracer",
+          "friendship": 100,
+          "gender": "male",
+          "shiny": false,
+          "hp": 154,
+          "status": "none",
+          "fatigue": 0,
+          "acquiredAt": "2026-10-31T03:45:49.077Z",
+          "injuries": [],
+          "hospitalTurns": 0,
+          "exploring": false
+        },
+        {
+          "id": "a4050e5d-ecae-48d4-9634-00709d7f0d71",
+          "speciesKey": "0691",
+          "level": 50,
+          "exp": 125000,
+          "ivs": {
+            "hp": 27,
+            "atk": 10,
+            "def": 25,
+            "spa": 31,
+            "spd": 9,
+            "spe": 25
+          },
+          "evs": {
+            "hp": 53,
+            "atk": 30,
+            "def": 97,
+            "spa": 142,
+            "spd": 8,
+            "spe": 180
+          },
+          "nature": "calm",
+          "ability": "poisontouch",
+          "moves": [
+            "tackle",
+            "watergun",
+            "tailwhip",
+            "acid"
+          ],
+          "pp": [
+            35,
+            25,
+            30,
+            30
+          ],
+          "item": "lifeorb",
+          "friendship": 100,
+          "gender": "female",
+          "shiny": false,
+          "hp": 145,
+          "status": "none",
+          "fatigue": 0,
+          "acquiredAt": "2026-10-31T03:45:49.079Z",
+          "injuries": [],
+          "hospitalTurns": 0,
+          "exploring": false
+        },
+        {
+          "id": "6a389d3b-c503-4c66-ae36-87fa2f465656",
+          "speciesKey": "0750",
+          "level": 50,
+          "exp": 125000,
+          "ivs": {
+            "hp": 28,
+            "atk": 13,
+            "def": 8,
+            "spa": 5,
+            "spd": 12,
+            "spe": 9
+          },
+          "evs": {
+            "hp": 129,
+            "atk": 75,
+            "def": 112,
+            "spa": 63,
+            "spd": 50,
+            "spe": 81
+          },
+          "nature": "mild",
+          "ability": "innerfocus",
+          "moves": [
+            "counter",
+            "heavyslam",
+            "irondefense",
+            "doublekick"
+          ],
+          "pp": [
+            20,
+            10,
+            15,
+            30
+          ],
+          "item": "loadeddice",
+          "friendship": 100,
+          "gender": "female",
+          "shiny": false,
+          "hp": 190,
+          "status": "none",
+          "fatigue": 0,
+          "acquiredAt": "2026-10-31T03:45:49.080Z",
+          "injuries": [],
+          "hospitalTurns": 0,
+          "exploring": false
+        }
+      ],
+      "opponent": [
+        {
+          "id": "8e233f71-a403-4b82-947e-40ad98a0b9bd",
+          "speciesKey": "1019",
+          "level": 50,
+          "exp": 125000,
+          "ivs": {
+            "hp": 31,
+            "atk": 8,
+            "def": 26,
+            "spa": 18,
+            "spd": 4,
+            "spe": 8
+          },
+          "evs": {
+            "hp": 35,
+            "atk": 106,
+            "def": 109,
+            "spa": 110,
+            "spd": 0,
+            "spe": 150
+          },
+          "nature": "adamant",
+          "ability": "supersweetsyrup",
+          "moves": [
+            "astonish",
+            "dragonbreath",
+            "energyball",
+            "recover"
+          ],
+          "pp": [
+            15,
+            20,
+            10,
+            5
+          ],
+          "item": "wiseglasses",
+          "friendship": 100,
+          "gender": "male",
+          "shiny": false,
+          "hp": 185,
+          "status": "none",
+          "fatigue": 0,
+          "acquiredAt": "2026-10-31T03:45:49.082Z",
+          "injuries": [],
+          "hospitalTurns": 0,
+          "exploring": false
+        },
+        {
+          "id": "b55f9f5d-b4b6-4d79-a5ad-863aaafbbf0a",
+          "speciesKey": "0970",
+          "level": 50,
+          "exp": 117360,
+          "ivs": {
+            "hp": 0,
+            "atk": 21,
+            "def": 20,
+            "spa": 24,
+            "spd": 30,
+            "spe": 10
+          },
+          "evs": {
+            "hp": 63,
+            "atk": 37,
+            "def": 87,
+            "spa": 70,
+            "spd": 99,
+            "spe": 154
+          },
+          "nature": "lax",
+          "ability": "corrosion",
+          "moves": [
+            "rockslide",
+            "venoshock",
+            "smackdown",
+            "spikyshield"
+          ],
+          "pp": [
+            10,
+            10,
+            15,
+            5
+          ],
+          "item": "powerbelt",
+          "friendship": 100,
+          "gender": "male",
+          "shiny": false,
+          "hp": 150,
+          "status": "none",
+          "fatigue": 0,
+          "acquiredAt": "2026-10-31T03:45:49.083Z",
+          "injuries": [],
+          "hospitalTurns": 0,
+          "exploring": false
+        },
+        {
+          "id": "fcf209cc-885a-4745-b2fd-23f99173beca",
+          "speciesKey": "0225",
+          "level": 50,
+          "exp": 100000,
+          "ivs": {
+            "hp": 26,
+            "atk": 7,
+            "def": 11,
+            "spa": 4,
+            "spd": 1,
+            "spe": 30
+          },
+          "evs": {
+            "hp": 153,
+            "atk": 65,
+            "def": 50,
+            "spa": 113,
+            "spd": 25,
+            "spe": 104
+          },
+          "nature": "timid",
+          "ability": "vitalspirit",
+          "moves": [
+            "present",
+            "drillpeck",
+            "icebeam"
+          ],
+          "pp": [
+            15,
+            20,
+            10
+          ],
+          "item": "protectivepads",
+          "friendship": 100,
+          "gender": "female",
+          "shiny": false,
+          "hp": 137,
+          "status": "none",
+          "fatigue": 0,
+          "acquiredAt": "2026-10-31T03:45:49.083Z",
+          "injuries": [],
+          "hospitalTurns": 0,
+          "exploring": false
+        }
+      ]
+    },
+    "history": [],
+    "notice": "상대 3마리와 출전 순서를 모두 알려 드립니다."
+  },
+  "failed": []
+}

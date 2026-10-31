@@ -1,4 +1,4 @@
-import { ASSET_BASE } from '../assets/roster';
+﻿import { ASSET_BASE } from '../assets/roster';
 import type { AuthProfile } from '../shared/types';
 import {
   AuthError,
@@ -405,7 +405,8 @@ export class LoginScreen {
     this.profile = profile;
     this.setLead(`${profile.displayName}님, 다시 오셨네요.`, 'Google 계정으로 로그인되어 있습니다.');
     this.googleButton.hidden = true;
-    this.guestButton.hidden = true;
+    // 구글 로그인 상태에서도 게스트 세이브로 돌아갈 길을 남긴다 (2026-10-31 복구).
+    this.guestButton.hidden = false;
     this.logoutButton.hidden = false;
     this.continueButton.hidden = false;
     this.switchButton.hidden = true;
@@ -460,10 +461,11 @@ export class LoginScreen {
     const guestStore = new LocalCareerStore(guestDbName());
     const guest = await guestStore.load(DEFAULT_SLOT).catch(() => null);
     if (guest && isMovedGuest(guest)) {
-      // 막기만 하면 빠져나갈 길이 없어(내보낸 파일에도 표시가 같이 간다) 두 번 확인받고 게스트로도 이어 하게 한다 (2026-10-29)
+      // 막기만 하면 빠져나갈 길이 없어(내보낸 파일에도 표시가 같이 간다) 확인받고 게스트로도 이어 하게 한다 (2026-10-29)
+      // 확인창은 body 에 띄운다 — 로그인 판 안에 두면 다른 막에 가려질 수 있다.
       const asGuest = await confirmSky(
         '이 세이브는 구글 계정으로 옮겨졌어요.\n[Google로 로그인]으로 이어 하는 걸 추천해요.\n\n게스트로 계속하면 구글 계정의 세이브와 따로 진행돼요.',
-        this.root,
+        document.body,
         { yes: '게스트로 이어하기', no: '닫기' },
       );
       if (!asGuest) {
@@ -472,7 +474,7 @@ export class LoginScreen {
       }
       const sure = await confirmSky(
         '게스트로 이어 하면 구글 계정의 세이브와 서로 다른 세이브가 돼요.\n(구글 계정의 세이브는 그대로 남아요.)\n정말 게스트로 할까요?',
-        this.root,
+        document.body,
         { yes: '게스트로 이어하기', no: '취소' },
       );
       if (!sure) {
@@ -485,6 +487,12 @@ export class LoginScreen {
         this.setStatus(error instanceof Error ? error.message : '게스트 세이브를 바꾸지 못했습니다.', true);
         return;
       }
+    }
+    // 게스트로 가기로 했으면 남아 있던 '세이브 이전 대기'를 버린다 (다음 구글 로그인에 자동 이전되지 않게).
+    clearGuestTransfer();
+    if (this.profile) {
+      await this.auth.signOut().catch(() => undefined);
+      this.profile = null;
     }
     // 화면 전환은 main.ts 가 맡는다 (처음이면 파트너 고르기, 아니면 목장).
     this.options.onGuest?.();
@@ -657,3 +665,4 @@ export function shouldShowLogin(): boolean {
   if (!import.meta.env.DEV) return true;
   return new URLSearchParams(window.location.search).get('skipLogin') !== '1';
 }
+

@@ -1,4 +1,4 @@
-// 개발 서버 전용 '홈 UI' 편집 화면.
+﻿// 개발 서버 전용 '홈 UI' 편집 화면.
 // 로그인 후 보이는 지도 화면과 별개로, 지도 위에 포켓몬을 풀어 놓고 위치를 잡아 보는 화면이다.
 // 여기서 만든 배치는 로그인 세이브와 섞이지 않도록 별도 localStorage 키에만 저장한다.
 // (커리어 데이터가 아니라 개발용 배치 메모이므로 localStorage 를 쓴다.)
@@ -286,6 +286,8 @@ export interface DevHomeOptions {
   onOpenNews?: () => void;
   /** player: HUD 왼쪽 스폰서 아이콘 (뉴스 왼쪽, 2026-10-27) */
   onOpenSponsor?: () => void;
+  /** player: HUD 스폰서 옆 배틀팩토리 (2026-10-31) */
+  onOpenFactory?: () => void;
   /** player: 정보창 [이름바꾸기] → 저장하고 바뀐 개체를 돌려준다 (2026-10-29). 없으면 버튼을 그리지 않는다 */
   onRenameMon?: (monId: string, nickname: string | null) => Promise<OwnedPokemon | null>;
   /** 경기일 낮/황혼에 잠긴 탭을 눌렀을 때 (친선전 안내 팝업) */
@@ -460,6 +462,7 @@ export class DevHomeScreen {
   private readonly onOpenStandings?: () => void;
   private readonly onOpenNews?: () => void;
   private readonly onOpenSponsor?: () => void;
+  private readonly onOpenFactory?: () => void;
   private readonly onRenameMon?: (monId: string, nickname: string | null) => Promise<OwnedPokemon | null>;
   private readonly onMenuBlocked?: (menuId: string) => void;
   private readonly onShown?: () => void;
@@ -535,6 +538,7 @@ export class DevHomeScreen {
     this.onOpenStandings = options.onOpenStandings;
     this.onOpenNews = options.onOpenNews;
     this.onOpenSponsor = options.onOpenSponsor;
+    this.onOpenFactory = options.onOpenFactory;
     this.onRenameMon = options.onRenameMon;
     this.onMenuBlocked = options.onMenuBlocked;
     this.onShown = options.onShown;
@@ -677,7 +681,7 @@ export class DevHomeScreen {
     if (!this.player) new PobreHudSettings(hud, this.root);
     // 플레이어 목장: 설정 톱니바퀴 아래 가방, HUD 왼쪽 일정 바로가기.
     // 개발 홈은 커리어 세이브가 없어 열 대상이 없으므로 콜백이 있을 때만 만든다.
-    if (this.player && !this.safari && (this.onOpenBag || this.onOpenSchedule || this.onOpenStandings || this.onOpenNews || this.onOpenSponsor)) {
+    if (this.player && !this.safari && (this.onOpenBag || this.onOpenSchedule || this.onOpenStandings || this.onOpenNews || this.onOpenSponsor || this.onOpenFactory)) {
       this.createHudShortcuts();
     }
     // 플레이어 목장: HUD 는 세이브 값 (첫 시작은 봄 0일 · 낮 · 주니어 · 500G)
@@ -1192,6 +1196,29 @@ export class DevHomeScreen {
       });
       this.onlineLeagueButton = online;
       this.root.append(online);
+    }
+    // 배틀팩토리 (2026-10-31 사용자): 온라인 리그 바로 밑, 같은 크기·같은 간격.
+    if (this.onOpenFactory) {
+      const factory = document.createElement('button');
+      factory.type = 'button';
+      factory.className = 'home-hud-bag home-hud-factory';
+      factory.dataset.homeHudFactory = '';
+      factory.setAttribute('aria-label', '배틀팩토리 열기');
+      const image = document.createElement('img');
+      image.src = `${ASSET_BASE}ui/home/factory.webp`;
+      image.alt = '';
+      image.draggable = false;
+      const label = document.createElement('span');
+      label.className = 'home-hud-shortcut-label';
+      label.textContent = '배틀팩토리';
+      factory.append(image, label);
+      factory.addEventListener('pointerdown', (event) => event.stopPropagation());
+      factory.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        this.onOpenFactory?.();
+      });
+      this.root.append(factory);
     }
     // HUD 왼쪽 바로가기 (2026-10-27): HUD 쪽부터 일정 · 순위표 · 뉴스. 글자는 그림 바로 밑에 두꺼운 도트 글씨(테두리)로.
     // 일정의 data-home-hud-calendar 는 스토리 가이드가 가리키므로 그대로 둔다.
@@ -3477,3 +3504,5 @@ export class DevHomeScreen {
     this.badge.textContent = `DEV · 홈 UI 개발중 · ${this.mons.length}마리`;
   }
 }
+
+

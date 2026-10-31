@@ -1,10 +1,16 @@
-# 검증기록 — 화면 확인용 산출물 모음
+﻿# 검증기록 — 화면 확인용 산출물 모음
 
 작업하면서 눈으로 확인하려고 찍은 스크린샷·진단값·잘라낸 그림을 한 곳에 모아 둔 폴더다.
 **게임이 읽는 파일이 하나도 없다.** 이 폴더를 통째로 지워도 `npm run dev` / `npm run build` 는 그대로 돌아간다.
 
 루트에 흩어져 있던 것을 2026-10-17 에 모았다 (루트에는 `index.html`·`package.json`·`package-lock.json`·`tsconfig.json`·`vite.config.ts`·`.gitignore` 만 남긴다).
 
+## 2026-10-31 게스트 무한 로딩·게스트 복귀
+
+- **probe** `probe/guest-moved-login.setup.js`: `movedToAccount`가 붙은 게스트 세이브로 게스트 버튼 → 확인 2회 → 홈 복귀, `movedCleared` 통과.
+- 앱 수정: `enterGame` 실패 시 로딩/검은 막 해제, 배틀팩토리 부팅 정리 실패는 무시, 구글 로그인 중에도 게스트 버튼 표시·로그아웃 후 복귀, 게스트 선택 시 이전 pending 제거.
+- 기존 세이브에는 일괄 변경 없음. 게스트로 이어하기를 명시적으로 고른 세이브만 `movedToAccount` 표시를 지운다.
+- `typecheck`·`build` 통과.
 ## 2026-10-31 건축 모드 가구 '보유중' · 스크롤 유지
 
 - **probe** `probe/build-owned-scroll.setup.js` 9/9.
@@ -1690,6 +1696,7 @@ node scripts/resize-map-bg.mjs
 - `probe/sponsor-images.*`: 8장 모두 `complete=true`, 자연 크기 256×256, 표시 58×58, 재열기·업그레이드 탭 정상.
 - `probe/sponsor-contract-popup.*`: 기존(스폰서 이전, `season14:v1` 없음 · 겨울 5일) 세이브 → 강제 팝업 →
   계약 탭 8개 로고 표시. `typecheck`·`build` 통과.
+
 
 
 
