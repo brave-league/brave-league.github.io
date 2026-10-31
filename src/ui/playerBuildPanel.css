@@ -257,6 +257,15 @@
   max-height: 300px;
   overflow-y: auto;
 }
+/* 보유중에 가구가 없을 때 (2026-10-31) */
+.player-build-empty {
+  grid-column: 1 / -1;
+  margin: 18px 4px;
+  color: #7b6b52;
+  font-family: var(--font-text);
+  font-size: 12.5px;
+  text-align: center;
+}
 .player-build-furn {
   display: flex;
   flex-direction: column;

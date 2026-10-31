@@ -6,7 +6,14 @@
 // 2026-10-27: 탭 [울타리] [바닥] [가구] — 바닥 타일·가구는 가진 것만 놓는다. [구매]로 하나씩 사고(상점 > 시설·가구에서도),
 //   카드 오른쪽 위에 ×개수, 가진 게 없으면 흑백. [이동]·[철거](걷기)는 보관함으로 (src/app/decor.ts).
 import { FACILITY_SIZE_ORDER, FACILITY_SIZES, FENCE_MATERIALS, FLOOR_THEMES, fenceUrl, type FacilitySize, type FenceId } from './homeFacilities';
-import { FLOOR_TILE_PRICE, FURNITURE, FURNITURE_CATEGORIES, furnitureDef, type FurnitureCategory } from '../app/furnitureCatalog';
+import {
+  FLOOR_TILE_PRICE,
+  FURNITURE,
+  FURNITURE_CATEGORIES,
+  furnitureDef,
+  type FurnitureCategory,
+  type FurnitureDef,
+} from '../app/furnitureCatalog';
 import type { DecorState } from '../shared/types';
 import { floorTilesUrl, furnitureUrl, type DecorTool } from './homeDecor';
 import { el } from './dom';
@@ -21,6 +28,8 @@ export interface PlayerBuildSelection {
 
 const ITEM_NAME: Record<FacilitySize, string> = { s: '소형 울타리', m: '중형 울타리', l: '대형 울타리' };
 type BuildTab = 'fence' | 'floor' | 'decor';
+/** 가구 분류 + 보관함에 있는 것만 모아 보는 '보유중' (2026-10-31 사용자) */
+type DecorCategory = FurnitureCategory | 'owned';
 const STORAGE_KEY = 'pbl-player-build-v1';
 
 function loadSelection(): PlayerBuildSelection {
@@ -49,8 +58,9 @@ export class PlayerBuildPanel {
   private decor: DecorState = { owned: {}, placed: [], floors: {} };
   private money = 0;
   private floorTheme: string = FLOOR_THEMES[0].id;
-  private category: FurnitureCategory = '매트';
-  private item: string = FURNITURE.find((def) => def.category === '매트')?.id ?? FURNITURE[0].id;
+  /** 가구는 '보유중'부터 보여 준다 (2026-10-31 사용자) */
+  private category: DecorCategory = 'owned';
+  private item: string = FURNITURE[0].id;
 
   constructor(
     private readonly options: {
@@ -102,14 +112,14 @@ export class PlayerBuildPanel {
   setState(owned: Record<FacilitySize, number>, placedCount: number): void {
     this.owned = { ...owned };
     this.placedCount = placedCount;
-    if (this.open) this.render();
+    if (this.open) this.render(true);
   }
 
   /** 꾸미기 상태와 가진 돈 (판에 보관함·값을 보인다) */
   setDecor(decor: DecorState, money: number): void {
     this.decor = decor;
     this.money = money;
-    if (this.open) this.render();
+    if (this.open) this.render(true);
   }
 
   ownedOf(size: FacilitySize): number {
@@ -118,13 +128,15 @@ export class PlayerBuildPanel {
 
   setNotice(text: string): void {
     this.notice = text;
-    if (this.open) this.render();
+    if (this.open) this.render(true);
   }
 
   showPanel(): void {
     this.bar.hidden = true;
     this.el.hidden = false;
-    this.render();
+    // 건축 모드에 들어올 때마다 가구는 '보유중'부터 (2026-10-31 사용자)
+    this.category = 'owned';
+    this.render(false);
     this.el.querySelector<HTMLElement>('[data-build-action="build"], [data-action="build-close"]')?.focus({ preventScroll: true });
   }
 
@@ -152,7 +164,7 @@ export class PlayerBuildPanel {
       // 저장 실패는 무시
     }
     this.notice = '';
-    this.render();
+    this.render(true);
   }
 
   private tabs(): HTMLElement {
@@ -217,7 +229,8 @@ export class PlayerBuildPanel {
       button.addEventListener('click', () => {
         this.floorTheme = theme.id;
         this.notice = '';
-        this.render();
+        // 목록에서 고를 때는 보던 자리를 그대로 둔다 (2026-10-31 사용자)
+        this.render(true);
       });
       grid.append(button);
     }
@@ -241,29 +254,44 @@ export class PlayerBuildPanel {
     this.el.replaceChildren(...body);
   }
 
+  /** 지금 분류에서 보여 줄 가구. 'owned' 는 보관함에 있는 것만 모은다 (2026-10-31 사용자) */
+  private furnitureInCategory(category: DecorCategory): FurnitureDef[] {
+    const owned = this.decor.owned;
+    return FURNITURE.filter((def) => {
+      const have = owned[def.id] ?? 0;
+      return category === 'owned' ? have > 0 : def.category === category && (def.price > 0 || have > 0);
+    });
+  }
+
   private renderDecor(): void {
     const owned = this.decor.owned;
+    const visible = this.furnitureInCategory(this.category);
+    // 고른 가구가 지금 분류에 없으면(보유중에서 보관함이 비었거나 분류를 바꿨으면) 첫 카드로 맞춘다.
+    if (!visible.some((def) => def.id === this.item)) this.item = visible[0]?.id ?? '';
+
     const chips = el('div', 'player-build-cats');
-    for (const category of FURNITURE_CATEGORIES) {
-      const count = FURNITURE.filter((def) => def.category === category && (def.price > 0 || (owned[def.id] ?? 0) > 0)).length;
-      if (category === '트로피' && count === 0) continue;
-      const chip = el('button', `player-build-cat${this.category === category ? ' is-active' : ''}`, category);
+    // 맨 첫 탭은 '보유중' — 건축 모드에 들어오면 이것부터 보여 준다 (2026-10-31 사용자)
+    for (const category of ['owned', ...FURNITURE_CATEGORIES] as DecorCategory[]) {
+      const items = this.furnitureInCategory(category);
+      if (category === '트로피' && items.length === 0) continue;
+      const label = category === 'owned' ? '보유중' : category;
+      const chip = el('button', `player-build-cat${this.category === category ? ' is-active' : ''}`, label);
       chip.type = 'button';
       chip.dataset.category = category;
       chip.addEventListener('click', () => {
         this.category = category;
-        const first = FURNITURE.find((def) => def.category === category && (def.price > 0 || (owned[def.id] ?? 0) > 0));
+        const first = this.furnitureInCategory(category)[0];
         if (first) this.item = first.id;
         this.notice = '';
-        this.render();
+        // 분류가 바뀌면 새 목록의 처음부터 본다.
+        this.render(false);
       });
       chips.append(chip);
     }
+
     const grid = el('div', 'player-build-furniture');
-    for (const def of FURNITURE) {
-      if (def.category !== this.category) continue;
+    for (const def of visible) {
       const have = owned[def.id] ?? 0;
-      if (def.price <= 0 && have <= 0) continue;
       const card = el('button', `player-build-furn${this.item === def.id ? ' is-selected' : ''}${have <= 0 ? ' is-unowned' : ''}`);
       card.type = 'button';
       card.dataset.item = def.id;
@@ -282,10 +310,15 @@ export class PlayerBuildPanel {
       card.addEventListener('click', () => {
         this.item = def.id;
         this.notice = '';
-        this.render();
+        // 목록에서 고를 때는 보던 스크롤 자리를 그대로 둔다 (2026-10-31 사용자)
+        this.render(true);
       });
       grid.append(card);
     }
+    if (visible.length === 0) {
+      grid.append(el('p', 'player-build-empty', '보유한 가구가 없습니다. 다른 분류에서 [구매]하거나 상점 > 가구에서 사세요.'));
+    }
+
     const def = furnitureDef(this.item);
     const have = def ? owned[def.id] ?? 0 : 0;
     const actions = el('div', 'player-build-actions');
@@ -308,10 +341,21 @@ export class PlayerBuildPanel {
     this.el.replaceChildren(...body);
   }
 
-  private render(): void {
-    if (this.tab === 'floor') return this.renderFloor();
-    if (this.tab === 'decor') return this.renderDecor();
-    const head = this.head(`설치한 시설 ${this.placedCount}개 · 시설은 상점 > 시설에서 삽니다`);
+  /**
+   * 판을 다시 그린다. keepScroll 이면 보던 스크롤 자리(판 전체 + 가구 목록)를 그대로 둔다 (2026-10-31 사용자).
+   * 목록에서 카드를 고르는 것만 true, 탭·분류를 바꿀 때는 false.
+   */
+  private render(keepScroll = false): void {
+    const panelTop = keepScroll ? this.el.scrollTop : 0;
+    const previousGrid = this.el.querySelector<HTMLElement>('.player-build-furniture');
+    const gridTop = keepScroll ? (previousGrid?.scrollTop ?? 0) : 0;
+
+    if (this.tab === 'floor') {
+      this.renderFloor();
+    } else if (this.tab === 'decor') {
+      this.renderDecor();
+    } else {
+      const head = this.head(`설치한 시설 ${this.placedCount}개 · 시설은 상점 > 시설에서 삽니다`);
 
     // 가진 울타리 (크기)
     const items = el('div', 'player-build-items');
@@ -374,7 +418,12 @@ export class PlayerBuildPanel {
       materials,
       actions,
     ];
-    if (this.notice) body.push(el('p', 'player-build-notice', this.notice));
-    this.el.replaceChildren(...body);
+      if (this.notice) body.push(el('p', 'player-build-notice', this.notice));
+      this.el.replaceChildren(...body);
+    }
+
+    this.el.scrollTop = panelTop;
+    const grid = this.el.querySelector<HTMLElement>('.player-build-furniture');
+    if (grid) grid.scrollTop = gridTop;
   }
 }

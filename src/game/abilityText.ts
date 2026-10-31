@@ -310,6 +310,10 @@ export const ABILITY_TEXT: Record<string, () => string> = {
   desolateland: () => `${ENTRY} 아주 강한 햇살을 내리쬔다. 이 포켓몬이 필드에 있는 동안 끝나지 않고 다른 날씨로 바뀌지 않으며, 물 공격기가 통하지 않는다.`,
   sandstream: startWeather('sand'),
   snowwarning: startWeather('snow'),
+  megasol: () =>
+    '자신이 쓰는 기술은 실제 날씨와 상관없이 쾌청일 때처럼 쓴다. ' +
+    '웨더볼은 불꽃타입이 되고 위력이 2배, 솔라빔·솔라블레이드는 모으지 않고 바로 나가며, ' +
+    '불꽃·물 기술의 위력 보정도 쾌청 기준이다 (필드 날씨 자체는 바뀌지 않는다).',
   orichalcumpulse: () => `${startWeather('sun')()} 쾌청일 때 공격이 1.33배가 된다.`,
   sandspit: () => `공격기에 맞으면 날씨를 모래바람으로 바꾼다 (${duringText(STATS.weatherTicks)} 이어진다).`,
   airlock: () => '필드에 있는 동안 날씨의 효과가 전부 사라진다.',

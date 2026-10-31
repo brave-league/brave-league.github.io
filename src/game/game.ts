@@ -2021,7 +2021,7 @@ export class Game implements Battle {
     if (move.ohko) return Math.random() * 100 < ohkoAccuracy(user, target, move);
     if (move.accuracy === null) return true;
     // 번개·폭풍은 비, 눈보라는 눈에서 반드시 맞는다.
-    if (move.env.sureHitIn !== undefined && move.env.sureHitIn === weatherNow()) return true;
+    if (move.env.sureHitIn !== undefined && move.env.sureHitIn === (mine.sunMoves ? 'sun' : weatherNow())) return true;
     const ignoreEvasion = mine.ignoreEvasion || target.identifiedTicks > 0;
     const stage = user.stages.accuracy - (ignoreEvasion ? 0 : target.stages.evasion);
     // 미클열매: 다음 기술 하나의 명중률이 오른다. 중력은 모든 기술의 명중률을 1.67배로 만든다.
@@ -3831,7 +3831,8 @@ export class Game implements Battle {
     const theirs = effectOf(target, user);
     const sheer = damaging && Boolean(mine.sheerForce);
     const shielded = damaging && Boolean(theirs.noSecondaryTaken);
-    const weather = weatherNow();
+    // 메가솔라: 이 포켓몬이 쓰는 기술의 날씨 판정(성장 2랭크·광합성 회복량 등)은 쾌청으로 친다.
+    const weather = mine.sunMoves ? 'sun' : weatherNow();
     const chanceScale = damaging ? (mine.secondaryChance ?? 1) : 1;
     // 대타출동: 대타가 서 있으면 상대에게 거는 효과(랭크·상태이상·도발 등)는 대타가 막는다.
     // 소리 계열 기술은 대타를 뚫는다 (원작과 같다).

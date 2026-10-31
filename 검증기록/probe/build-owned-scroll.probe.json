@@ -1,0 +1,36 @@
+{
+  "checks": {
+    "topTabsUnchanged": true,
+    "ownedFirst": true,
+    "ownedOnly": true,
+    "listScrollKept": true,
+    "panelScrollKept": true,
+    "selectedAfterScroll": true,
+    "categoryResetsList": true,
+    "floorUnchanged": true,
+    "defaultAfterReopen": true
+  },
+  "info": {
+    "chips": [
+      "보유중",
+      "매트",
+      "의자",
+      "책상",
+      "쿠션",
+      "포스터",
+      "화분",
+      "인형",
+      "큰 인형",
+      "장식품"
+    ],
+    "ownedIds": 40,
+    "ownedCards": 40,
+    "scroll": {
+      "listBefore": 120,
+      "listAfter": 120,
+      "panelBefore": 4,
+      "panelAfter": 4
+    }
+  },
+  "failed": []
+}

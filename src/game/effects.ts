@@ -1,7 +1,7 @@
 // 화면에 잠깐 나타나는 것들: 기술 이펙트, 투사체, 떠오르는 글자.
 import { weatherNow } from './climate';
 import { DATA, VFX_NONE, defaultStatusCharge, isMelee, type VfxRef, type VfxRole, type VfxSheet } from './data';
-import type { MoveDef } from './moveParser';
+import type { MoveDef, Weather } from './moveParser';
 import type { Pokemon } from './pokemon';
 
 /** 이펙트 하나를 어떻게 그릴지 */
@@ -265,13 +265,13 @@ export function vfxLife(look: VfxLook): number {
  * - 변화기는 기본으로 data.ts 의 defaultStatusCharge (이펙트를 없음으로 해도 시간은 그대로다).
  * - 공격기는 시전 대기 이펙트를 지정했을 때만 있고, 길이는 그 이펙트가 한 번 재생되는 길이다.
  */
-export function chargeTicksOf(move: MoveDef): number {
+export function chargeTicksOf(move: MoveDef, weather: Weather | null = weatherNow()): number {
   const own = DATA.tuning[move.id]?.charge;
   // 방어류는 보고 바로 써야 하므로 시전 대기가 없다.
   if (move.guard) return own ?? 0;
   if (move.category === 'Status') return own ?? defaultStatusCharge(move);
   // 솔라빔처럼 특정 날씨에서는 모으지 않는 기술: 그 날씨에서는 시전 대기도 건너뛴다.
-  if (move.env.noChargeIn !== undefined && move.env.noChargeIn === weatherNow()) return 0;
+  if (move.env.noChargeIn !== undefined && move.env.noChargeIn === weather) return 0;
   const look = moveLook(move, 'charge');
   if (look.hidden) return 0;
   return own ?? vfxLife(look);

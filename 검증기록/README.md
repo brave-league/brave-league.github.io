@@ -5,6 +5,32 @@
 
 루트에 흩어져 있던 것을 2026-10-17 에 모았다 (루트에는 `index.html`·`package.json`·`package-lock.json`·`tsconfig.json`·`vite.config.ts`·`.gitignore` 만 남긴다).
 
+## 2026-10-31 건축 모드 가구 '보유중' · 스크롤 유지
+
+- **probe** `probe/build-owned-scroll.setup.js` 9/9.
+  - 가구 분류 첫 탭이 `보유중`이고 활성. 보관함 40종만 보이고 흑백(미보유) 카드는 없다.
+  - 목록을 120px 내린 뒤 마지막 카드를 골라도 목록 스크롤 120·판 스크롤 4가 그대로다.
+  - 분류를 바꾸면 목록은 맨 위로 간다. 바닥 탭은 예전 그대로(분류 칩 없음·바닥 28종).
+  - 건축 모드를 닫았다 다시 열어도 가구는 `보유중`부터.
+- 화면: `probe/build-owned-scroll.png`
+- `decor` 회귀는 예전과 같은 21/30(가격이 바뀐 뒤의 오래된 기대값). typecheck 통과.
+
+## 2026-10-31 잠꼬대 발동 · 메가솔라
+
+- **probe** `probe/sleep-talk.setup.js` 8/8.
+  - 잠든 채 AI가 잠꼬대를 고르고 `state`가 `attack`으로 시작된다.
+  - 1000틱(약 100초) 동안 사용 3회, 시작한 기술은 전부 잠꼬대.
+  - 고른 기술(tackle) PP는 5 그대로, 잠꼬대 PP만 99→96.
+  - 잠든 채 `startMove(sleeptalk)`를 직접 걸어도 tackle을 골라 피해를 낸다.
+- 화면: `probe/sleep-talk.png`
+- **probe** `probe/mega-sol.setup.js` 7/7.
+  - 날씨 없음: 웨더볼 Normal 50 → Fire 150, 솔라빔 모으기 60틱 → 0, 불꽃 40 → 60.
+  - 비: 메가솔라 없이는 웨더볼 Water 150·불꽃 20·솔라빔 60틱. 메가솔라는 웨더볼 Fire 150·불꽃 60·솔라빔 0틱.
+  - 모래바람: 웨더볼 Rock → Fire. 눈: Ice → Fire.
+  - 성장: 비가 와도 공격·특공 +2. 광합성: 비가 와도 900 중 600(2/3) 회복.
+- 화면: `probe/mega-sol.png`
+- 회귀: `new-moves`·`simple-moves` 통과, `typecheck`·`build` 통과.
+
 ## 2026-10-30 리그 불참 뉴스
 
 - 여름 1일 월요일 세이브에서 `ensureWeeklyNews`의 리그 뉴스를 확인했다.

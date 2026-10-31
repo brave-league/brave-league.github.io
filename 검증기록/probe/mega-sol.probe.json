@@ -1,0 +1,64 @@
+{
+  "checks": {
+    "weatherBallFireWithoutWeather": true,
+    "solarBeamNoCharge": true,
+    "emberSunBoost": true,
+    "rainTreatedAsSun": true,
+    "otherWeatherBall": true,
+    "growthTwoStages": true,
+    "synthesisSunHeal": true
+  },
+  "info": {
+    "none": {
+      "plainBall": {
+        "type": "Normal",
+        "power": 50
+      },
+      "solBall": {
+        "type": "Fire",
+        "power": 150
+      },
+      "plainEmber": 40,
+      "solEmber": 60,
+      "plainSolarCharge": 60,
+      "solSolarCharge": 0
+    },
+    "rain": {
+      "baseBall": {
+        "type": "Water",
+        "power": 150
+      },
+      "solBall": {
+        "type": "Fire",
+        "power": 150
+      },
+      "baseEmber": 20,
+      "solEmber": 60,
+      "baseSolarCharge": 60,
+      "solSolarCharge": 0
+    },
+    "sand": {
+      "base": "Rock",
+      "sol": "Fire"
+    },
+    "snow": {
+      "base": "Ice",
+      "sol": "Fire"
+    },
+    "growth": {
+      "atk": 2,
+      "def": 0,
+      "spa": 2,
+      "spd": 0,
+      "spe": 0,
+      "accuracy": 0,
+      "evasion": 0
+    },
+    "synthesis": {
+      "hpAfter": 601,
+      "maxHp": 900,
+      "healed": 600
+    }
+  },
+  "failed": []
+}

@@ -1,0 +1,50 @@
+{
+  "checks": {
+    "parsed": true,
+    "usableAwake": true,
+    "usableAsleep": true,
+    "aiPicksSleepTalk": true,
+    "startsWhileAsleep": true,
+    "sleepTalkUsed": true,
+    "onlySleepTalkPpUsed": true,
+    "forcedEngineWorks": true
+  },
+  "info": {
+    "moveIds": [
+      "sleeptalk",
+      "tackle",
+      "growl",
+      "ember"
+    ],
+    "sleepTalkFlag": true,
+    "ailmentBefore": null,
+    "usableAwakeResult": false,
+    "stIndex": 0,
+    "ailment": "slp",
+    "firstIntent": 0,
+    "stateAfterOneTick": "attack",
+    "usesWhileAsleep": 3,
+    "sleepTalkUses": 3,
+    "otherUsesWhileAsleep": 0,
+    "usedMoves": [
+      "sleeptalk",
+      "sleeptalk",
+      "sleeptalk"
+    ],
+    "sleepTalkPpBefore": 99,
+    "sleepTalkPpAfter": 96,
+    "tacklePpBefore": 5,
+    "tacklePpAfter": 5,
+    "stateAtEnd": "attack",
+    "ailmentAtEnd": "slp",
+    "forced": {
+      "startedState": "attack",
+      "lastMoveUsed": "tackle",
+      "foeDamage": 9,
+      "tacklePpBefore": 5,
+      "tacklePpAfter": 5,
+      "sleepTalkPp": 4
+    }
+  },
+  "failed": []
+}

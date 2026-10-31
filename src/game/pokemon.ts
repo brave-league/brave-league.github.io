@@ -34,7 +34,7 @@ import {
   resolveMoves,
 } from './data';
 import { effectOf, markUse, type AbilityEffect } from './abilities';
-import { terrainNow, weatherNow } from './climate';
+import { terrainNow, weatherNow, type Weather } from './climate';
 import { chargeTicksOf } from './effects';
 import { safeguardNow, tailwindNow, trickRoomNow } from './field';
 import type { Gender } from './gender';
@@ -1415,6 +1415,14 @@ export class Pokemon {
     }
   }
 
+  /**
+   * 이 포켓몬이 기술을 쓸 때의 날씨. 메가솔라는 실제 날씨와 상관없이 쾌청으로 친다 (2026-10-31).
+   * 필드 날씨 자체(다른 포켓몬·기술)는 바뀌지 않는다.
+   */
+  moveWeather(): Weather | null {
+    return effectOf(this).sunMoves ? 'sun' : weatherNow();
+  }
+
   /** 현재 기술의 선딜 (틱) */
   windupTicks(move: MoveDef): number {
     // 트릭룸: 느린 쪽이 기술을 먼저 낸다 (상대와의 빠르기를 뒤집어 발동 시간을 정한다).
@@ -1426,7 +1434,7 @@ export class Pokemon {
     );
     // 원작에서 우선도를 바꾸는 특성은 발동 시간을 바꾼다.
     const scale = effectOf(this).windup?.(this, move) ?? 1;
-    return Math.max(1, Math.round(((windup * moveWindup(move)) / STATS.attackWindup) * scale));
+    return Math.max(1, Math.round(((windup * moveWindup(move, this.moveWeather())) / STATS.attackWindup) * scale));
   }
 
   /**
@@ -1435,7 +1443,7 @@ export class Pokemon {
    */
   chargeTicks(move: MoveDef): number {
     const scale = effectOf(this).windup?.(this, move) ?? 1;
-    return Math.round(chargeTicksOf(move) * scale);
+    return Math.round(chargeTicksOf(move, this.moveWeather()) * scale);
   }
 
   /** 기술을 시작해서 발동할 때까지 걸리는 시간 (틱): 시전 대기 + 발동 시간 */
@@ -2051,6 +2059,24 @@ export class Pokemon {
     this.moveCooldowns[swap.index] = 0;
   }
 
+  /**
+   * 잠든 채로 쓸 수 있는 기술(잠꼬대)이 지시됐으면 시작한다. 시작했으면 true.
+   * 원래는 잠들면 state 가 stun 이라 기술을 하나도 시작하지 못했다 (2026-10-31).
+   */
+  private startSleepTalk(intent: Intent): boolean {
+    const index = intent.useMove;
+    if (index === null) return false;
+    const move = this.moves[index];
+    if (!move?.sleepTalk) return false;
+    // 교체해 나오는 중이거나 들어온 직후 딜레이 중에는 다른 기술과 마찬가지로 시작하지 않는다.
+    if (this.swapping || this.entryTicks > 0) return false;
+    if (this.pp[index] <= 0 || this.cooldown > 0 || this.moveCooldowns[index] > 0) return false;
+    if (this.lockedMove && move !== this.lockedMove) return false;
+    if (!this.usableNow(move)) return false;
+    this.startMove(index);
+    return true;
+  }
+
   private startMove(index: number): void {
     const move = this.moves[index];
     // 같은 기술을 연달아 쓴 횟수 (에코보이스·구르기)
@@ -2164,7 +2190,7 @@ export class Pokemon {
       this.quickNext = false;
     }
     // 파워풀허브: 모았다 쓰는 기술을 한 번, 모으지 않고 쓴다.
-    const charged = move.chargeTurn && moveWindup(move) > STATS.attackWindup;
+    const charged = move.chargeTurn && moveWindup(move, this.moveWeather()) > STATS.attackWindup;
     if (effect.powerHerb && charged && DATA.tuning[move.id]?.windup === undefined) {
       this.attackWindup = Math.max(1, Math.round(this.attackWindup / STATS.chargeWindupScale));
       this.events.push({ kind: 'item', consume: true });
@@ -2359,6 +2385,8 @@ export class Pokemon {
       case 'stun':
         if (!stunned) {
           this.state = 'idle';
+        } else if (this.ailment === 'slp' && this.startSleepTalk(intent)) {
+          // 잠꼬대는 잠든 채로 시작할 수 있다 (2026-10-31). 상태는 startMove 가 attack 으로 바꾼다.
         } else if (this.ailment === 'slp' && this.sprites.faintStyle === 'loop') {
           // 기절 모션을 Sleep 으로 대신하는 포켓몬은 잠든 모습으로 그 모션을 쓴다.
           this.play('Faint');

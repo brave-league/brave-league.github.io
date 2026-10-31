@@ -42,6 +42,9 @@
     checks.tabs = [...farmEl.querySelectorAll('[data-build-tab]')].map((t) => t.textContent).join() === '울타리,바닥,가구';
     farmEl.querySelector('[data-build-tab="decor"]').click();
     await wait(200);
+    // 2026-10-31: 가구는 '보유중'이 기본이라, 이 검사는 매트 분류로 돌아간 뒤에 본다.
+    farmEl.querySelector('.player-build-cat[data-category="매트"]')?.click();
+    await wait(150);
     const matCard = farmEl.querySelector('.player-build-furn[data-item="f035"]');
     checks.unownedGray = Boolean(matCard?.classList.contains('is-unowned')) && /×0/.test(matCard?.textContent ?? '');
     checks.placeDisabled = farmEl.querySelector('[data-decor-action="place"]')?.disabled === true;

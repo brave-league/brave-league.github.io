@@ -68,7 +68,8 @@ export function hitInfo(user: Pokemon, target: Pokemon, move: MoveDef, crit = fa
   const theirs = move.ignoreAbility ? itemEffectOf(target) : effectOf(target, user);
   const typeless = move.id === STRUGGLE_ID;
 
-  const weather = weatherNow();
+  // 메가솔라: 이 포켓몬이 쓰는 기술은 실제 날씨와 상관없이 쾌청으로 친다 (2026-10-31)
+  const weather = mine.sunMoves ? 'sun' : weatherNow();
   const terrain = terrainNow();
   // 지닌 도구로 타입이 바뀌는 기술: 심판의뭉치·멀티어택(플레이트) · 테크노버스터(카세트) · 덩굴방망이(가면) (src/game/forms.ts)
   let type = (!typeless && (itemMoveType(user.item, move) ?? mine.moveType?.(move))) || move.type;
@@ -302,7 +303,8 @@ const QUAKE_MOVES = new Set(['earthquake', 'bulldoze', 'magnitude']);
 
 /** 날씨와 필드가 이 기술의 위력에 곱하는 값 (type 은 특성·웨더볼로 바뀐 뒤의 타입) */
 function climateMultiplier(user: Pokemon, target: Pokemon, move: MoveDef, type: string): number {
-  const weather = weatherNow();
+  // 메가솔라: 이 포켓몬의 기술은 쾌청으로 계산한다 (웨더볼 타입도 hitInfo 에서 이미 정해졌다).
+  const weather = effectOf(user).sunMoves ? 'sun' : weatherNow();
   const terrain = terrainNow();
   let mult = 1;
   // 만능우산을 든 상대에게는 쾌청·비가 불꽃·물 기술의 위력을 바꾸지 못한다.

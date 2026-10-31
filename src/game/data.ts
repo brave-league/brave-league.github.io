@@ -1,6 +1,6 @@
 // 기술·타입·이펙트 데이터. scripts/copy-assets.mjs 가 자료/data 에서 내보낸 JSON 을 읽는다.
 import { ASSET_BASE, type RosterEntry } from '../assets/roster';
-import { parseMove, type MoveData, type MoveDef } from './moveParser';
+import { parseMove, type MoveData, type MoveDef, type Weather } from './moveParser';
 import { weatherNow } from './climate';
 import { applyDurations } from './durations';
 import { applyDamage } from './damage';
@@ -260,17 +260,17 @@ export async function loadGameData(): Promise<void> {
  * 변화기는 시전 대기(effects.ts 의 chargeTicksOf)가 길고 발동은 거의 바로다.
  * 공격기 중 원작에서 한 턴 모으는 기술은 길다.
  */
-export function defaultWindup(move: MoveDef): number {
+export function defaultWindup(move: MoveDef, weather: Weather | null = weatherNow()): number {
   if (move.guard) return STATS.guardWindup;
   if (move.category === 'Status') return STATS.statusWindup;
   // 솔라빔처럼 특정 날씨에서는 모으지 않고 바로 나가는 기술이 있다.
-  const skip = move.env.noChargeIn !== undefined && move.env.noChargeIn === weatherNow();
+  const skip = move.env.noChargeIn !== undefined && move.env.noChargeIn === weather;
   return Math.round(STATS.attackWindup * (move.chargeTurn && !skip ? STATS.chargeWindupScale : 1));
 }
 
 /** 기준 스피드일 때 기술 시작부터 발동까지의 틱. 실제 값은 쓰는 포켓몬의 스피드에 따라 달라진다. */
-export function moveWindup(move: MoveDef): number {
-  return DATA.tuning[move.id]?.windup ?? defaultWindup(move);
+export function moveWindup(move: MoveDef, weather: Weather | null = weatherNow()): number {
+  return DATA.tuning[move.id]?.windup ?? defaultWindup(move, weather);
 }
 
 /** 이 기술이 한 번에 올리는 자신의 랭크 합계 (내려가는 랭크는 세지 않는다) */

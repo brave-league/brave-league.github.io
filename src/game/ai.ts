@@ -1218,12 +1218,34 @@ export function decide(self: Pokemon, foe: Pokemon): Intent {
   }
 }
 
+/**
+ * 잠든 동안의 지시: 잠꼬대만 고른다 (2026-10-31).
+ * 잠꼬대가 없거나 PP·쿨타임이 떨어졌으면 아무것도 지시하지 않는다.
+ */
+function sleepTalkIntent(self: Pokemon): Intent {
+  const index = self.moves.findIndex(
+    (move, i) =>
+      move.sleepTalk &&
+      self.pp[i] > 0 &&
+      !self.swapping &&
+      self.entryTicks <= 0 &&
+      self.cooldown <= 0 &&
+      self.moveCooldowns[i] <= 0 &&
+      (!self.lockedMove || move === self.lockedMove) &&
+      self.usableNow(move),
+  );
+  return index >= 0 ? { ...STOP, useMove: index } : STOP;
+}
+
 function think(self: Pokemon, foe: Pokemon): Intent {
   if (!foe.alive) {
     self.face(foe.x, foe.y);
     return STOP;
   }
-  if (self.state !== 'idle' && self.state !== 'move') return STOP;
+  // 잠든 동안에도 잠꼬대는 쓸 수 있다 (2026-10-31). 다른 기술은 Pokemon 이 막는다.
+  const asleep = self.ailment === 'slp';
+  if (self.state !== 'idle' && self.state !== 'move' && !(asleep && self.state === 'stun')) return STOP;
+  if (asleep) return sleepTalkIntent(self);
   const T = TACTIC_TUNING;
   const tactics = self.tactics;
 

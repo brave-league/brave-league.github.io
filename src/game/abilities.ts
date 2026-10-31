@@ -254,6 +254,8 @@ export interface AbilityEffect {
   grounded?: boolean;
   /** 쾌청·비로 달라진 불꽃·물 기술을 보통 위력으로 받는다 (만능우산) */
   ignoreSunRain?: boolean;
+  /** 자신이 쓰는 기술은 실제 날씨와 상관없이 쾌청일 때처럼 쓴다 (메가솔라) */
+  sunMoves?: boolean;
 
   // ---- 도구 (도구의 효과와, 도구와 얽힌 특성) ----
   /** 매 틱 (나무열매를 먹을 조건이 됐는지 등을 본다) */
@@ -991,6 +993,8 @@ export const ABILITIES: Record<string, AbilityEffect> = {
   desolateland: startWeather('sun'),
   sandstream: startWeather('sand'),
   snowwarning: startWeather('snow'),
+  // 메가메가니움: 자신이 쓰는 기술만 쾌청으로 친다 (필드 날씨는 그대로, 2026-10-31)
+  megasol: { sunMoves: true },
   orichalcumpulse: {
     ...startWeather('sun'),
     stat: (_self, key) => (key === 'atk' && weatherNow() === 'sun' ? 1.33 : 1),
