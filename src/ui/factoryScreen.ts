@@ -300,42 +300,59 @@ export class FactoryScreen {
     return ordered.length === 3 ? ordered : null;
   }
 
+  private showLoading(): HTMLElement {
+    const cover = el('div', 'factory-loading');
+    cover.append(el('span', 'factory-loading-spinner'), el('p', '', '전투 결과 정리 중…'));
+    document.body.append(cover);
+    return cover;
+  }
+
   private async finishBattle(outcome: 'W' | 'L' | 'D', run: FactoryRunState): Promise<void> {
     this.busy = false;
     this.vs?.close();
     this.vs = null;
-    this.root.hidden = false;
-    let state = this.state;
-    if (outcome === 'W') {
-      const streak = run.streak + 1;
-      const teamKeys = run.team.map((mon) => mon.speciesKey);
-      state = applyFactoryBest(state, streak, new Date(), teamKeys);
-      const newBest = state.best === streak;
-      state = { ...state, run: { ...run, streak, phase: 'swap', battleStartedAt: undefined, battleBuild: undefined } };
-      if (run.serverRunId && this.options.api) {
-        try {
-          const rec = await this.options.api.win(run.serverRunId, this.options.playerName, teamKeys);
-          state = { ...state, best: Math.max(state.best, rec.best), bestAt: rec.bestAt ?? state.bestAt };
-        } catch {
+    // 결과를 저장하는 동안 허브가 잠깐 비치지 않게 전체를 덮는다 (2026-10-31).
+    this.root.hidden = true;
+    const cover = this.showLoading();
+    try {
+      let state = this.state;
+      if (outcome === 'W') {
+        const streak = run.streak + 1;
+        const teamKeys = run.team.map((mon) => mon.speciesKey);
+        state = applyFactoryBest(state, streak, new Date(), teamKeys);
+        const newBest = state.best === streak;
+        state = { ...state, run: { ...run, streak, phase: 'swap', battleStartedAt: undefined, battleBuild: undefined } };
+        if (run.serverRunId && this.options.api) {
+          try {
+            const rec = await this.options.api.win(run.serverRunId, this.options.playerName, teamKeys);
+            state = { ...state, best: Math.max(state.best, rec.best), bestAt: rec.bestAt ?? state.bestAt };
+          } catch {
+            state = queueFactoryPending(state, state.best, state.bestAt, teamKeys);
+          }
+        } else if (this.options.signedIn && this.options.api) {
           state = queueFactoryPending(state, state.best, state.bestAt, teamKeys);
         }
-      } else if (this.options.signedIn && this.options.api) {
-        state = queueFactoryPending(state, state.best, state.bestAt, teamKeys);
+        await this.save(state);
+        this.openSwap(this.state.run ?? { ...run, streak, phase: 'swap', team: run.team });
+        this.result = { streak, best: this.state.best, reason: 'win', newBest };
+        return;
       }
-      await this.save(state);
-      this.openSwap(this.state.run ?? { ...run, streak, phase: 'swap', team: run.team });
-      this.result = { streak, best: this.state.best, reason: 'win', newBest };
-      return;
+      const reason = outcome === 'D' ? 'draw' : 'loss';
+      if (run.serverRunId) void this.options.api?.end(run.serverRunId, reason).catch(() => undefined);
+      const ended = endFactoryRun(state, run, reason);
+      this.result = { streak: ended.entry.streak, best: this.state.best, reason: outcome === 'D' ? 'draw' : 'loss', newBest: false };
+      this.view = 'result';
+      await this.save(ended.state);
+      this.render();
+    } catch (error) {
+      this.notice = error instanceof Error ? error.message : '전투 결과를 정리하지 못했습니다.';
+      this.view = 'hub';
+      this.render();
+    } finally {
+      this.root.hidden = false;
+      cover.remove();
     }
-    const reason = outcome === 'D' ? 'draw' : 'loss';
-    if (run.serverRunId) void this.options.api?.end(run.serverRunId, reason).catch(() => undefined);
-    const ended = endFactoryRun(state, run, reason);
-    await this.save(ended.state);
-    this.result = { streak: ended.entry.streak, best: this.state.best, reason: outcome === 'D' ? 'draw' : 'loss', newBest: false };
-    this.view = 'result';
-    this.render();
   }
-
   private async nextOpponent(run: FactoryRunState): Promise<void> {
     try {
       const opponent = rollFactoryOpponent(this.options.roster, run.team);
@@ -976,6 +993,7 @@ export class FactoryScreen {
     return card;
   }
 }
+
 
 
 
