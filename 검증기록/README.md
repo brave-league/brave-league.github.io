@@ -5,6 +5,13 @@
 
 루트에 흩어져 있던 것을 2026-10-17 에 모았다 (루트에는 `index.html`·`package.json`·`package-lock.json`·`tsconfig.json`·`vite.config.ts`·`.gitignore` 만 남긴다).
 
+## 2026-10-31 온라인 리그 친선전
+
+- **probe** `probe/friendly-tab.setup.js`: [친선전] 탭, 온라인 점수·순위 비노출, 친선 로스터 등록 유도 확인.
+- **probe** `probe/friendly-match.setup.js`: 6마리 등록 → 즉시 규정 저장 → 랜덤 매칭 → 기존 VS 창(친선전·랭킹 없음) 진입, 로컬 `friendlySeries` 저장 확인.
+- 서버는 `0004_friendly.sql`의 `friendly_rosters`/`friendly_recent_opponents`/`friendly_cpu_pool`와 `fl_*`를 사용한다. 정식 도전 로스터는 마이그레이션 때 풀에 복사만 하고, 매칭 중에는 `online_league_*`를 읽거나 쓰지 않는다.
+- SQL 수동: A·B·C·D 등록 후 A 연속 매칭 시 최근 3명 회피, 풀 부족 시 완화, 자기 자신 제외.
+- `typecheck`·`build` 통과.
 ## 2026-10-31 게스트 무한 로딩·게스트 복귀
 
 - **probe** `probe/guest-moved-login.setup.js`: `movedToAccount`가 붙은 게스트 세이브로 게스트 버튼 → 확인 2회 → 홈 복귀, `movedCleared` 통과.
@@ -1696,6 +1703,7 @@ node scripts/resize-map-bg.mjs
 - `probe/sponsor-images.*`: 8장 모두 `complete=true`, 자연 크기 256×256, 표시 58×58, 재열기·업그레이드 탭 정상.
 - `probe/sponsor-contract-popup.*`: 기존(스폰서 이전, `season14:v1` 없음 · 겨울 5일) 세이브 → 강제 팝업 →
   계약 탭 8개 로고 표시. `typecheck`·`build` 통과.
+
 
 
 

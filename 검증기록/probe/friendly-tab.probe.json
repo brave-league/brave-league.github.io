@@ -1,0 +1,21 @@
+{
+  "checks": {
+    "opened": true,
+    "hasFriendlyTab": true,
+    "friendlyBody": true,
+    "noRatingInFriendlySide": true,
+    "noOnlineRankingInFriendly": true
+  },
+  "info": {
+    "tabs": [
+      "도전",
+      "친선전",
+      "순위표",
+      "로스터",
+      "프로필"
+    ],
+    "side": "친선전순위·점수 없음 · 등록한 파티끼리 무작위 매칭친선 로스터를 등록하면 이곳에 표시됩니다.온라인 리그 점수·순위·전적과 완전히 별개입니다.",
+    "body": "친선전 · 랭킹/점수 없음상대는 온라인에 등록된 친선 로스터 중 무작위 · 최근 상대 3명은 피해서 매칭아직 친선 로스터가 없습니다. 6마리를 등록해 주세요.친선 로스터 등록"
+  },
+  "failed": []
+}

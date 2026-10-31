@@ -1,0 +1,14 @@
+{
+  "checks": {
+    "saveEnabled": true,
+    "matchButton": true,
+    "vsOpened": true,
+    "title": true,
+    "noOnlineScore": true,
+    "localSeries": true
+  },
+  "info": {
+    "vsText": "하하나친선전3판 2선승 · 랭킹 없음 · 양측 Lv.50VS친선전 · 친선 로스터상상대기권하기1이상해씨Lv.50♂피로0작전2이상해풀Lv.50♂피로0작전3이상해꽃Lv.50♂피로0작전4파이리Lv.50♂피로0작전5리자드Lv.50♂피로0작전6리자몽Lv.50♂피로0작전3판 2선0승 0패–––???3판 2선승 · 랭킹 없음 · 양측"
+  },
+  "failed": []
+}

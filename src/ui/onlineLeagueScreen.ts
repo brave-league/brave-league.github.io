@@ -1,4 +1,4 @@
-// 온라인 리그 화면 (2026-10-30, 홈 HUD 도감 밑 아이콘). 데이터·서버: src/app/onlineLeague.ts, 시즌 규정·보상: src/app/onlineLeagueRules.ts.
+﻿// 온라인 리그 화면 (2026-10-30, 홈 HUD 도감 밑 아이콘). 데이터·서버: src/app/onlineLeague.ts, 시즌 규정·보상: src/app/onlineLeagueRules.ts.
 // 왼쪽: 내 프로필(표정 초상화·이름·점수·순위·전적·오늘 남은 도전) + 이번 시즌 제목·규정·보상표.
 // 오른쪽 탭: [도전] [매칭] 버튼 하나(목록·새로고침 없음, 잡히면 바로 VS 창) · [순위표] 상위 50명 · [로스터] 6마리 등록(하루 1번 바꾸기, 규정 검사) · [프로필] 그림·이름.
 // 도전하면 시리즈(3판 2선승)는 게임의 VS 창(friendlyScreen, main showOnlineVs)으로 넘긴다: 내 로스터 6마리 중 3마리 → 배틀. 시리즈가 끝나면 main 이 이 화면을 다시 연다.
@@ -35,11 +35,21 @@ import { furnitureDef } from '../app/furnitureCatalog';
 import { DATA } from '../game/data';
 import type { CareerSaveV1, OwnedPokemon } from '../shared/types';
 import { AvatarPicker, avatarFace, loadBoxIconInfo, memberIconUrl, type EmotionIndex } from './avatarPicker';
+import {
+  FRIENDLY_ROSTER_SIZE,
+  FriendlyLeagueError,
+  friendlySeriesScore,
+  readFriendlySeries,
+  type FriendlyLeagueApi,
+  type FriendlyProfile,
+  type FriendlySeriesState,
+  type FriendlyStatus,
+} from '../app/friendlyLeague';
 import { el } from './dom';
 import { alertSky, confirmSky, skyButton, useSkyArt } from './skyDialog';
 import './onlineLeagueScreen.css';
 
-type Tab = 'challenge' | 'ranking' | 'roster' | 'profile';
+type Tab = 'challenge' | 'friendly' | 'ranking' | 'roster' | 'profile';
 type IconInfo = Record<string, { shiny: boolean; female: boolean }>;
 
 export interface OnlineLeagueScreenOptions {
@@ -58,6 +68,14 @@ export interface OnlineLeagueScreenOptions {
   notice?: string;
   /** 로스터를 등록했다 — 세이브에 놓아주기·합체 안전장치 표시 */
   onRosterSaved: (ids: string[], season: string) => Promise<void>;
+  /** 친선전 API (온라인 리그와 별도 테이블) */
+  friendlyApi: FriendlyLeagueApi;
+  /** 친선 시리즈를 VS 창으로 연다 */
+  onOpenFriendlySeries: (series: FriendlySeriesState, team: OnlineMember[]) => Promise<void>;
+  /** 친선 시리즈 로컬 저장/삭제 */
+  onFriendlySeriesChange: (series: FriendlySeriesState | null) => Promise<void>;
+  /** 처음 열 탭 (친선 시리즈에서 돌아올 때) */
+  initialTab?: Tab;
   /** 시리즈를 VS 창으로 연다 (이 화면은 main 이 닫는다). team = 내 로스터 6마리 */
   onOpenSeries: (match: OnlineMatch, team: OnlineMember[]) => Promise<void>;
   /** 지난 시즌 보상을 세이브에 준다. 받은 내용 안내 글을 돌려준다 */
@@ -78,6 +96,9 @@ export class OnlineLeagueScreen {
   private error = '';
   private busy = false;
   private icons: IconInfo = {};
+  private friendly: FriendlyStatus | null = null;
+  private friendlyError = '';
+  private friendlyDraft: string[] | null = null;
   /** 로스터 고치기: 고른 포켓몬 id (null = 보기) */
   private draft: string[] | null = null;
   /** 프로필 고치기 (등록 전에도 고를 수 있다). 처음 들어오면 무작위 초상화로 채운다 */
@@ -92,6 +113,7 @@ export class OnlineLeagueScreen {
 
   constructor(private readonly options: OnlineLeagueScreenOptions) {
     this.notice = options.notice ?? '';
+    this.tab = options.initialTab ?? 'challenge';
     this.root = el('div', 'ol-screen');
     useSkyArt(this.root);
     this.root.setAttribute('role', 'dialog');
@@ -104,6 +126,7 @@ export class OnlineLeagueScreen {
     close.addEventListener('click', () => this.close());
     for (const [tab, label] of [
       ['challenge', '도전'],
+      ['friendly', '친선전'],
       ['ranking', '순위표'],
       ['roster', '로스터'],
       ['profile', '프로필'],
@@ -131,6 +154,7 @@ export class OnlineLeagueScreen {
       this.render();
     }
     await this.afterLoad();
+    if (this.options.initialTab === 'friendly') await this.showTab('friendly');
   }
 
   close(): void {
@@ -259,6 +283,7 @@ export class OnlineLeagueScreen {
     this.error = '';
     this.render();
     if (tab === 'ranking') await this.loadBoard();
+    if (tab === 'friendly') await this.loadFriendly();
     this.render();
   }
 
@@ -278,12 +303,17 @@ export class OnlineLeagueScreen {
       return;
     }
     if (this.tab === 'challenge') this.body.replaceChildren(this.renderChallenge());
+    else if (this.tab === 'friendly') this.body.replaceChildren(this.renderFriendly());
     else if (this.tab === 'ranking') this.body.replaceChildren(this.renderRanking());
     else if (this.tab === 'roster') this.body.replaceChildren(this.renderRoster());
     else this.body.replaceChildren(this.renderProfile());
   }
 
   private renderSide(): void {
+    if (this.tab === 'friendly') {
+      this.renderFriendlySide();
+      return;
+    }
     const status = this.status;
     const config = this.config();
     const nodes: HTMLElement[] = [el('h2', 'ol-title', '온라인 리그')];
@@ -417,6 +447,238 @@ export class OnlineLeagueScreen {
     });
   }
 
+  // ---- 친선전 ----
+
+  private friendlyProfile(): FriendlyProfile {
+    if (this.friendly?.profile) return this.friendly.profile;
+    const status = this.status;
+    const fallback = this.randomFace();
+    return {
+      name: (status?.name || this.options.playerName || '트레이너').slice(0, 12),
+      avatarKey: status?.registered ? status.avatarKey : fallback.key,
+      avatarEmotion: status?.registered ? status.avatarEmotion : fallback.emotion,
+    };
+  }
+
+  private async loadFriendly(): Promise<void> {
+    try {
+      this.friendly = await this.options.friendlyApi.status();
+      this.friendlyError = '';
+      if (this.friendly.registered && this.friendly.rulesSeason !== this.friendly.season && this.friendly.team.length === FRIENDLY_ROSTER_SIZE) {
+        const config = this.options.config(this.friendly.season);
+        const problems = rosterViolations(this.friendly.team, config.rules, this.lookup());
+        if (problems.length === 0) {
+          try {
+            await this.options.friendlyApi.register(this.friendlyProfile(), this.friendly.team);
+            this.friendly = await this.options.friendlyApi.status();
+            this.notice = '새 시즌 규정에 맞춰 친선 로스터를 자동으로 다시 등록했습니다.';
+          } catch (error) {
+            this.friendlyError = error instanceof Error ? error.message : '친선 로스터를 다시 등록하지 못했습니다.';
+          }
+        } else {
+          this.friendlyError = `현재 시즌 규정에 맞지 않습니다. 다시 등록해 주세요: ${problems.join(' · ')}`;
+        }
+      }
+    } catch (error) {
+      this.friendly = null;
+      this.friendlyError = error instanceof Error ? error.message : '친선전 서버와 연결하지 못했습니다.';
+    }
+  }
+
+  private renderFriendlySide(): void {
+    const f = this.friendly;
+    const nodes: HTMLElement[] = [el('h2', 'ol-title', '친선전'), el('p', 'ol-hint', '순위·점수 없음 · 등록한 파티끼리 무작위 매칭')];
+    if (f?.registered) {
+      const profile = f.profile ?? this.friendlyProfile();
+      const card = el('div', 'ol-me');
+      card.append(
+        avatarFace(profile.avatarKey, profile.avatarEmotion, this.options.emotions, 72),
+        el('strong', 'ol-me-name', profile.name),
+        el('span', 'ol-me-record', `친선 로스터 ${f.team.length}마리`),
+        el('span', 'ol-hint', '로스터는 언제든 바꿀 수 있습니다.'),
+      );
+      nodes.push(card);
+    } else {
+      nodes.push(el('p', 'ol-empty', '친선 로스터를 등록하면 이곳에 표시됩니다.'));
+    }
+    const active = readFriendlySeries(this.options.career());
+    if (active) {
+      const score = friendlySeriesScore(active);
+      nodes.push(el('p', 'ol-hint', `진행 중인 친선 시리즈 · ${score.wins}승 ${score.losses}패`));
+    }
+    nodes.push(el('p', 'ol-hint', '온라인 리그 점수·순위·전적과 완전히 별개입니다.'));
+    this.side.replaceChildren(...nodes);
+  }
+
+  private async loadFriendlyForEdit(): Promise<void> {
+    await this.loadFriendly();
+    const owned = this.ownedChoices();
+    const bySpecies = new Map<string, OwnedPokemon>();
+    for (const mon of owned) if (!bySpecies.has(mon.speciesKey)) bySpecies.set(mon.speciesKey, mon);
+    this.friendlyDraft = (this.friendly?.team ?? [])
+      .map((member) => bySpecies.get(member.species)?.id)
+      .filter((id): id is string => Boolean(id))
+      .slice(0, FRIENDLY_ROSTER_SIZE);
+    this.render();
+  }
+
+  private renderFriendly(): HTMLElement {
+    if (this.friendlyDraft !== null) return this.renderFriendlyEdit();
+    const wrap = el('div', 'ol-friendly');
+    wrap.append(el('p', 'ol-ranking-head', '친선전 · 랭킹/점수 없음'));
+    wrap.append(el('p', 'ol-hint', '상대는 친선 CPU 풀(친선 로스터 + 정식 도전 로스터 복사본) 중 무작위 · 최근 상대 3명은 피해서 매칭'));
+    if (this.friendlyError) wrap.append(el('p', 'ol-empty is-error', this.friendlyError));
+    const f = this.friendly;
+    if (!f || !f.registered) {
+      wrap.append(el('p', 'ol-empty', '아직 친선 로스터가 없습니다. 6마리를 등록해 주세요.'));
+      const register = skyButton('친선 로스터 등록', 'is-primary');
+      register.dataset.action = 'fl-register';
+      register.disabled = this.busy;
+      register.addEventListener('click', () => void this.loadFriendlyForEdit());
+      wrap.append(register);
+      return wrap;
+    }
+    const active = readFriendlySeries(this.options.career());
+    if (active) {
+      const score = friendlySeriesScore(active);
+      const box = el('div', 'ol-open');
+      box.append(
+        el('strong', '', `진행 중인 친선 시리즈: ${active.opponent.name}`),
+        el('span', '', `${score.wins}승 ${score.losses}패 · 시간 제한 없음`),
+      );
+      const resume = skyButton('이어하기', 'is-primary');
+      resume.dataset.action = 'fl-resume';
+      resume.disabled = this.busy;
+      resume.addEventListener('click', () => void this.run(() => this.options.onOpenFriendlySeries(active, active.myTeam)));
+      const discard = skyButton('폐기', 'ol-close');
+      discard.dataset.action = 'fl-discard';
+      discard.disabled = this.busy;
+      discard.addEventListener('click', () => void this.discardFriendly());
+      box.append(resume, discard);
+      wrap.append(box);
+    }
+    const head = el('div', 'ol-challenge-head');
+    head.append(el('strong', '', `${f.profile?.name ?? this.friendlyProfile().name} · 친선 로스터 6마리`));
+    const edit = skyButton('바꾸기');
+    edit.dataset.action = 'fl-edit';
+    edit.disabled = this.busy;
+    edit.addEventListener('click', () => void this.loadFriendlyForEdit());
+    head.append(edit);
+    wrap.append(head);
+    const grid = el('div', 'ol-roster-grid');
+    for (const member of f.team) grid.append(this.memberCard(member));
+    wrap.append(grid);
+    const match = skyButton(this.busy ? '상대를 찾는 중…' : '랜덤 매칭', 'is-primary ol-match');
+    match.dataset.action = 'fl-match';
+    match.disabled = this.busy || Boolean(active) || Boolean(this.friendlyError);
+    match.addEventListener('click', () => void this.matchFriendly());
+    wrap.append(match);
+    if (active) wrap.append(el('p', 'ol-hint', '진행 중인 시리즈를 끝내거나 폐기한 뒤 새로 매칭할 수 있습니다.'));
+    return wrap;
+  }
+
+  private renderFriendlyEdit(): HTMLElement {
+    const wrap = el('div', 'ol-roster');
+    const draft = this.friendlyDraft ?? [];
+    const chosen = draft.map((id) => this.ownedChoices().find((mon) => mon.id === id)).filter((mon): mon is OwnedPokemon => Boolean(mon));
+    const snapshot = rosterSnapshot(chosen);
+    const config = this.options.config(this.friendly?.season ?? this.status!.season);
+    const problems = rosterViolations(snapshot, config.rules, this.lookup());
+    const head = el('div', 'ol-roster-head');
+    head.append(el('strong', '', `친선 로스터 고르기 ${draft.length} / ${FRIENDLY_ROSTER_SIZE}`));
+    const cancel = skyButton('취소');
+    cancel.dataset.action = 'fl-edit-cancel';
+    cancel.addEventListener('click', () => {
+      this.friendlyDraft = null;
+      this.render();
+    });
+    const save = skyButton('등록', 'is-primary');
+    save.dataset.action = 'fl-edit-save';
+    save.disabled = this.busy || draft.length !== FRIENDLY_ROSTER_SIZE || problems.length > 0;
+    save.addEventListener('click', () => void this.saveFriendly(chosen));
+    head.append(cancel, save);
+    wrap.append(head, el('p', 'ol-hint', '친선 로스터는 하루 제한 없이 언제든 바꿀 수 있습니다. 등록한 포켓몬은 놓아주기·합체가 막히지 않습니다.'));
+    if (problems.length) {
+      const list = el('ul', 'ol-violations');
+      for (const problem of problems) list.append(el('li', '', problem));
+      wrap.append(list);
+    }
+    const grid = el('div', 'ol-owned-grid');
+    for (const mon of this.ownedChoices()) {
+      const entry = this.options.byKey.get(mon.speciesKey);
+      if (!entry) continue;
+      const picked = draft.includes(mon.id);
+      const button = el('button', `ol-owned${picked ? ' is-picked' : ''}`);
+      button.type = 'button';
+      button.dataset.mon = mon.id;
+      button.setAttribute('aria-pressed', String(picked));
+      button.disabled = !picked && draft.length >= FRIENDLY_ROSTER_SIZE;
+      const img = document.createElement('img');
+      img.src = memberIconUrl(this.icons, entry, mon.shiny, mon.gender === 'female');
+      img.alt = '';
+      img.draggable = false;
+      const text = el('span', 'ol-mon-text');
+      text.append(el('strong', '', `${mon.nickname || entry.ko}${mon.shiny ? ' ★' : ''}`), el('span', '', `Lv.${mon.level} · ${mon.item ? itemKo(mon.item) : '도구 없음'}`));
+      button.append(img, text);
+      button.addEventListener('click', () => {
+        const at = draft.indexOf(mon.id);
+        if (at >= 0) draft.splice(at, 1);
+        else if (draft.length < FRIENDLY_ROSTER_SIZE) draft.push(mon.id);
+        this.render();
+      });
+      grid.append(button);
+    }
+    wrap.append(grid);
+    return wrap;
+  }
+
+  private async saveFriendly(chosen: OwnedPokemon[]): Promise<void> {
+    if (chosen.length !== FRIENDLY_ROSTER_SIZE) return;
+    const team = rosterSnapshot(chosen);
+    const config = this.options.config(this.friendly?.season ?? this.status!.season);
+    const problems = rosterViolations(team, config.rules, this.lookup());
+    if (problems.length) {
+      this.error = problems.join(' · ');
+      this.render();
+      return;
+    }
+    await this.run(async () => {
+      await this.options.friendlyApi.register(this.friendlyProfile(), team);
+      this.friendly = await this.options.friendlyApi.status();
+      this.friendlyError = '';
+      this.friendlyDraft = null;
+      this.notice = '친선 로스터를 등록했습니다.';
+    });
+  }
+
+  private async matchFriendly(): Promise<void> {
+    await this.run(async () => {
+      if (!this.friendly?.registered) throw new Error('먼저 친선 로스터를 등록해 주세요.');
+      const active = readFriendlySeries(this.options.career());
+      if (active) {
+        await this.options.onOpenFriendlySeries(active, active.myTeam);
+        return;
+      }
+      const opponent = await this.options.friendlyApi.randomOpponent();
+      if (!opponent) throw new FriendlyLeagueError('no_opponent');
+      const series: FriendlySeriesState = {
+        matchId: `friendly-${crypto.randomUUID()}`,
+        opponent,
+        myTeam: this.friendly.team,
+        games: [],
+        startedAt: new Date().toISOString(),
+      };
+      await this.options.onFriendlySeriesChange(series);
+      await this.options.onOpenFriendlySeries(series, this.friendly.team);
+    });
+  }
+
+  private async discardFriendly(): Promise<void> {
+    if (!(await confirmSky('진행 중인 친선 시리즈를 폐기할까요?\n로컬 기록만 지우며 온라인 리그에는 영향이 없습니다.', this.root, { yes: '폐기', no: '취소' }))) return;
+    await this.options.onFriendlySeriesChange(null);
+    this.notice = '친선 시리즈를 폐기했습니다.';
+    this.render();
+  }
   // ---- 순위표 ----
 
   private renderRanking(): HTMLElement {
@@ -651,3 +913,10 @@ function minutesLeft(startedAt: string): string {
   const left = 60 - Math.floor((Date.now() - new Date(startedAt).getTime()) / 60000);
   return left > 0 ? `남은 시간 ${left}분` : '시간이 지났습니다';
 }
+
+
+
+
+
+
+

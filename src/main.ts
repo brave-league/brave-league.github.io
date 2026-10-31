@@ -344,6 +344,8 @@ async function main(): Promise<void> {
   let onlineOpening = false;
   /** 온라인 리그 시리즈 VS 창 (친선전·리그와 같은 friendlyScreen) */
   let onlineVsScreen: import('./ui/friendlyScreen').FriendlyScreen | null = null;
+  /** 친선전 VS 창 (온라인 리그와 별도 시리즈) */
+  let friendlyVsScreen: import('./ui/friendlyScreen').FriendlyScreen | null = null;
   /** 배틀팩토리 (2026-10-31, 홈 HUD 스폰서 옆) */
   let factoryScreen: import('./ui/factoryScreen').FactoryScreen | null = null;
   let factoryOpening = false;
@@ -4444,23 +4446,25 @@ async function main(): Promise<void> {
   }
 
   /** 온라인 리그 화면을 연다. 브레이브 트레이너 전·게스트면 안내만 띄운다. */
-  async function openOnlineLeague(notice = ''): Promise<void> {
+  async function openOnlineLeague(notice = '', initialTab: 'challenge' | 'friendly' = 'challenge'): Promise<void> {
     const current = activeCareer;
     const home = farm;
     const store = activeStore;
     if (!current || !home || !store || onlineScreen || onlineOpening || anyScreenOpen()) return;
     onlineOpening = true;
     try {
-      const [ol, rules, screenModule, avatar] = await Promise.all([
+      const [ol, rules, screenModule, avatar, friendlyModule] = await Promise.all([
         import('./app/onlineLeague'),
         import('./app/onlineLeagueRules'),
         import('./ui/onlineLeagueScreen'),
         import('./ui/avatarPicker'),
+        import('./app/friendlyLeague'),
       ]);
       const fake = ol.fakeOnlineLeague();
       const lock = ol.onlineLeagueLock(current, fake ? fake.signedIn : Boolean(profile));
       const api = ol.onlineLeagueApi();
-      if (lock || !api) {
+      const friendlyApi = friendlyModule.friendlyLeagueApi();
+      if (lock || !api || !friendlyApi) {
         const { alertSky } = await import('./ui/skyDialog');
         await alertSky(lock ?? '지금은 온라인 리그 서버에 연결할 수 없습니다.', document.body);
         return;
@@ -4483,6 +4487,8 @@ async function main(): Promise<void> {
         cpus,
         playerName: current.player.name || profile?.displayName || '트레이너',
         notice,
+        initialTab,
+        friendlyApi,
         onRosterSaved: async (ids, season) => {
           if (!activeCareer) throw new Error('세이브를 찾지 못했습니다.');
           activeCareer = ol.withOnlineRoster(activeCareer, season, ids);
@@ -4491,6 +4497,15 @@ async function main(): Promise<void> {
         onOpenSeries: async (match, team) => {
           screen.close();
           await showOnlineVs(match, team);
+        },
+        onOpenFriendlySeries: async (series, team) => {
+          screen.close();
+          await showFriendlyVs(series, team);
+        },
+        onFriendlySeriesChange: async (series) => {
+          if (!activeCareer) throw new Error('세이브를 찾지 못했습니다.');
+          activeCareer = friendlyModule.withFriendlySeries(activeCareer, series);
+          await store.save(activeCareer);
         },
         onClaim: (claim, config) => claimOnlineReward(claim, config),
         onClose: () => {
@@ -4757,6 +4772,196 @@ async function main(): Promise<void> {
     void sound.playBgm('league-select');
   }
 
+  // ---- 친선전 (온라인 리그와 별도 로컬 시리즈) ----
+
+  async function showFriendlyVs(
+    series: import('./app/friendlyLeague').FriendlySeriesState,
+    team: import('./app/onlineLeague').OnlineMember[],
+    notice = '',
+  ): Promise<void> {
+    const current = activeCareer;
+    const home = farm;
+    if (!current || !home) return;
+    const [friendly, title, { FriendlyScreen }] = await Promise.all([
+      import('./app/friendlyLeague'),
+      import('./app/titleMatch'),
+      import('./ui/friendlyScreen'),
+    ]);
+    const byId = new Map<string, import('./app/onlineLeague').OnlineMember>();
+    const mine: OwnedPokemon[] = [];
+    for (const member of team) {
+      const one = onlineOwned(member, title);
+      if (!one) continue;
+      byId.set(one.owned.id, member);
+      mine.push(one.owned);
+    }
+    home.setPaused(true);
+    const screen = new FriendlyScreen({
+      career: current,
+      playerTrainer: { name: current.player.name || profile?.displayName || '나', image: trainerImage(current) },
+      party: mine,
+      squad: mine,
+      plan: {
+        week: 1,
+        league: 'brave',
+        drop: 0,
+        trainer: {
+          id: 'friendly-opponent',
+          name: series.opponent.name,
+          image: null,
+          color: '#f4c64e',
+          startLeague: 'brave',
+          rosters: { junior: [], super: [], hyper: [], master: [], brave: [] },
+        },
+        members: series.opponent.team,
+      },
+      status: { kind: 'today', week: 1, seasonName: '친선전', weekday: '' },
+      series: series.games.map((game) => game.result),
+      seriesFormat: 'best-of-3',
+      title: '친선전',
+      subtitle: '3판 2선승 · 랭킹 없음 · 양측 Lv.50',
+      dateLabel: '친선전 · 친선 로스터',
+      metaText: `${friendly.FRIENDLY_PICK}마리 출전`,
+      notice,
+      pickMin: friendly.FRIENDLY_PICK,
+      pickMax: friendly.FRIENDLY_PICK,
+      byKey: rosterByKey,
+      onSquadChange: async () => undefined,
+      onChangeTactics: async (monId, tactics) => {
+        const member = byId.get(monId);
+        if (member) member.tactics = tactics;
+        const mon = mine.find((one) => one.id === monId);
+        if (mon) mon.tactics = tactics;
+      },
+      onStart: async (ids) => {
+        const picks = ids
+          .map((id) => byId.get(id))
+          .filter((member): member is import('./app/onlineLeague').OnlineMember => Boolean(member));
+        if (picks.length !== friendly.FRIENDLY_PICK) return;
+        await startFriendlyGame(series, picks, team);
+      },
+      onExit: () => {
+        void switchScreen(async () => {
+          screen.close();
+          friendlyVsScreen = null;
+          home.show();
+          home.setPaused(false);
+          void sound.playBgm('home');
+          await openOnlineLeague('친선 시리즈를 이어할 수 있습니다.', 'friendly');
+        });
+      },
+      onForfeit: async () => {
+        await forfeitFriendlySeries(series);
+      },
+    });
+    friendlyVsScreen = screen;
+    await switchScreen(() => {
+      screen.show();
+      home.hide();
+    });
+    void sound.playBgm('league-select');
+  }
+
+  async function forfeitFriendlySeries(_series: import('./app/friendlyLeague').FriendlySeriesState): Promise<void> {
+    const { confirmSky } = await import('./ui/skyDialog');
+    const current = activeCareer;
+    const store = activeStore;
+    const home = farm;
+    if (!current || !store || !home) return;
+    if (!(await confirmSky('친선 시리즈를 기권할까요? 온라인 리그 점수에는 영향이 없습니다.', document.body, { yes: '기권', no: '계속' }))) return;
+    const friendly = await import('./app/friendlyLeague');
+    activeCareer = friendly.withFriendlySeries(current, null);
+    await store.save(activeCareer).catch(() => undefined);
+    friendlyVsScreen?.close();
+    friendlyVsScreen = null;
+    careerBattle = false;
+    home.show();
+    home.setPaused(false);
+    void sound.playBgm('home');
+    await openOnlineLeague('친선 시리즈를 기권했습니다.', 'friendly');
+  }
+
+  async function startFriendlyGame(
+    series: import('./app/friendlyLeague').FriendlySeriesState,
+    picks: import('./app/onlineLeague').OnlineMember[],
+    team: import('./app/onlineLeague').OnlineMember[],
+  ): Promise<void> {
+    const store = activeStore;
+    if (!activeCareer || !store) throw new Error('세이브를 찾지 못했습니다.');
+    await battleReady;
+    const [friendly, title, squadModule] = await Promise.all([
+      import('./app/friendlyLeague'),
+      import('./app/titleMatch'),
+      import('./app/cpuSeriesSquad'),
+    ]);
+    const mine = picks.map((member) => onlineOwned(member, title)).filter((member): member is WildOpponent => member !== null);
+    if (mine.length !== friendly.FRIENDLY_PICK) throw new Error('출전할 포켓몬을 찾지 못했습니다.');
+    const roster = series.opponent.team;
+    const initial = squadModule.counterSquad(roster, team.map((member) => member.species), rosterByKey, friendly.FRIENDLY_PICK) ?? roster.slice(0, friendly.FRIENDLY_PICK);
+    const foeMembers = cpuSeriesSquad(roster, initial, series.games, rosterByKey);
+    const foes = foeMembers.map((member) => onlineOwned(member, title)).filter((member): member is WildOpponent => member !== null);
+    if (foes.length === 0) throw new Error('상대 팀이 비어 있습니다.');
+    void sound.playBgm('league-battle');
+    const playerTeam: TeamPick = { members: mine.map((member) => pickOf(member.owned)), control: 'manual', autoSend: false, mega: 'select' };
+    const foeTeam: TeamPick = { members: foes.map((foe) => pickOf(foe.owned)), control: 'ai', autoSend: true, mega: 'auto' };
+    careerBattle = true;
+    try {
+      await switchScreen(async () => {
+        await startBattle(playerTeam, foeTeam, () => {
+          void finishFriendlyGame(series, picks, team, foes, store);
+        });
+        friendlyVsScreen?.close();
+        friendlyVsScreen = null;
+      });
+    } catch (error) {
+      careerBattle = false;
+      throw error;
+    }
+  }
+
+  async function finishFriendlyGame(
+    series: import('./app/friendlyLeague').FriendlySeriesState,
+    picks: import('./app/onlineLeague').OnlineMember[],
+    team: import('./app/onlineLeague').OnlineMember[],
+    _foes: WildOpponent[],
+    store: CareerStore,
+  ): Promise<void> {
+    if (resultScreen || !activeCareer) return;
+    const friendly = await import('./app/friendlyLeague');
+    const winner = game?.winnerSide ?? null;
+    const gameResult: 'W' | 'L' | 'D' = winner === 0 ? 'W' : winner === 1 ? 'L' : 'D';
+    const next: import('./app/friendlyLeague').FriendlySeriesState = {
+      ...series,
+      games: [...series.games, { result: gameResult, playerSpecies: picks.map((member) => member.species) }],
+    };
+    const done = friendly.friendlySeriesWinner(next);
+    const score = friendly.friendlySeriesScore(next);
+    const cleanup = (): void => {
+      careerBattle = false;
+      game = null;
+      fx.reset();
+      resultScreen = null;
+    };
+    if (!done) {
+      activeCareer = friendly.withFriendlySeries(activeCareer, next);
+      await store.save(activeCareer).catch(() => undefined);
+      cleanup();
+      await showFriendlyVs(next, team, `친선전 ${score.wins}승 ${score.losses}패 · 다음 판`);
+      return;
+    }
+    activeCareer = friendly.withFriendlySeries(activeCareer, null);
+    await store.save(activeCareer).catch(() => undefined);
+    cleanup();
+    const home = farm;
+    home?.show();
+    home?.setPaused(false);
+    void sound.playBgm('home');
+    const text = done === 'W' ? `친선전 승리! ${score.wins}-${score.losses}` : `친선전 패배 ${score.wins}-${score.losses}`;
+    void sound.playSfx(done === 'W' ? 'success' : 'defeat');
+    const { alertSky } = await import('./ui/skyDialog');
+    await alertSky(`${text}\n순위·점수·전적에는 반영되지 않습니다.`, document.body, { label: '확인' });
+    await openOnlineLeague(`${text} · 친선전`, 'friendly');
+  }
   /** 온라인 리그 시리즈 한 판: 내 3마리(로스터 사본) vs 상대 로스터에서 AI 가 고른 3마리 */
   async function startOnlineGame(
     match: import('./app/onlineLeague').OnlineMatch,
@@ -6740,6 +6945,12 @@ main().catch((error) => {
     `<pre style="position:fixed;top:0;left:0;margin:16px;color:#fff">${String(error)}</pre>`,
   );
 });
+
+
+
+
+
+
 
 
 
