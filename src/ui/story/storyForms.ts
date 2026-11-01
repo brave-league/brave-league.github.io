@@ -1,4 +1,4 @@
-// 스토리 생성기 입력칸 (2026-10-25). 스텝 종류마다 고칠 칸을 만든다.
+﻿// 스토리 생성기 입력칸 (2026-10-25). 스텝 종류마다 고칠 칸을 만든다.
 // 값이 바뀌면 바로 스텝 객체를 고치고 onChange 를 부른다 (목록 요약·더티 표시). 모양이 바뀌는 칸(종류 고르기 등)은 rerender.
 import type { RosterEntry } from '../../assets/roster';
 import { SOUND_CATEGORIES, sound, soundFileLabel } from '../../app/sound';
@@ -552,6 +552,7 @@ export function defaultStep(kind: StoryStepKind, characters: readonly StoryChara
         bgm: 'league-battle',
         exp: true,
         noFatigue: true,
+        level50: false,
         friendship: true,
         variable: 'battle',
       };
@@ -1745,6 +1746,10 @@ export function stepForm(step: StoryStep, context: FormContext): HTMLElement {
           step.noFatigue = value;
           change();
         }),
+        checkbox('양쪽 모두 Lv.50 고정', step.level50 === true, (value) => {
+          step.level50 = value;
+          change();
+        }),
         checkbox('친밀도 변화 (승 +10 / 패 -5)', step.friendship, (value) => {
           step.friendship = value;
           change();
@@ -2104,3 +2109,4 @@ const CHECK_LABELS: Record<string, string> = {
   canTrain: '지금 훈련·경기에 나갈 포켓몬 있음',
   partyCount: '목장 포켓몬 수',
 };
+

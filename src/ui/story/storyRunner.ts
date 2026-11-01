@@ -72,6 +72,8 @@ export interface StoryBattleRequest {
   bgm: string;
   exp: boolean;
   noFatigue: boolean;
+  /** 양쪽 모두 Lv.50 으로 맞춘다 */
+  level50: boolean;
   friendship: boolean;
   /** 출전 선택 화면 (대여 포함) */
   select: StoryBattleSelect | null;
@@ -802,6 +804,7 @@ export class StoryRunner {
           bgm: step.bgm ?? '',
           exp: step.exp,
           noFatigue: step.noFatigue,
+          level50: step.level50 === true,
           friendship: step.friendship,
           select: select ? { ...select, title: this.text(select.title), subtitle: this.text(select.subtitle) } : null,
           series: total > 1 ? { total, results: [...results] } : null,

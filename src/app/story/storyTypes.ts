@@ -285,6 +285,8 @@ export type StoryStep = StepBase &
         exp: boolean;
         /** 피로도·부상 없음 */
         noFatigue: boolean;
+        /** 양쪽 모두 Lv.50 으로 맞춰 싸운다 (스토리 생성기 설정) */
+        level50?: boolean;
         /** 친밀도 변화 (승 +10 / 패 -5) */
         friendship: boolean;
         variable: string;

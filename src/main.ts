@@ -20,6 +20,7 @@ import {
   healParty,
   moveInRanch,
   normalizeOwned,
+  ownedStats,
   partyMons,
   withUpdatedAt,
 } from './app/career';
@@ -2948,6 +2949,17 @@ async function main(): Promise<void> {
    */
   /** 스토리 배틀(내 포켓몬·몇 판 몇 선)에서 고른 스쿼드 — 같은 시리즈의 다음 판에도 그대로 쓴다 (2026-10-26) */
   let storySeriesSquad: string[] | null = null;
+  /** 스토리 배틀용 레벨 고정 사본. 세이브 원본은 건드리지 않고 HP만 같은 비율로 맞춘다. */
+  function battleLevelCopy(mon: OwnedPokemon, level = 50): OwnedPokemon {
+    const entry = rosterByKey.get(mon.speciesKey);
+    if (!entry) return mon;
+    const oldMax = Math.max(1, ownedStats(entry, mon).hp);
+    const copy = normalizeOwned({ ...mon, level }, entry);
+    const newMax = Math.max(1, ownedStats(entry, copy).hp);
+    copy.hp = Math.max(1, Math.min(newMax, Math.round((mon.hp / oldMax) * newMax)));
+    return copy;
+  }
+
   async function storyBattle(
     request: StoryBattleRequest,
     decorate: (career: CareerSaveV1, outcome: BattleOutcome) => CareerSaveV1,
@@ -2956,6 +2968,7 @@ async function main(): Promise<void> {
     const store = activeStore;
     if (!current || !store) throw new Error('세이브를 찾지 못했습니다.');
     await battleReady;
+    const fixedLevel = request.level50 === true;
     const [{ storyMonOwned }, { typeAdvantageScore }] = await Promise.all([
       import('./ui/story/storyRunner'),
       import('./app/tutorial'),
@@ -2974,7 +2987,7 @@ async function main(): Promise<void> {
         if (rentals.length >= select.rentalCount) break;
         const entry = rosterByKey.get(key);
         if (!entry || (rentalWithStarter && key === starter?.speciesKey) || rentals.some((mon) => mon.speciesKey === key)) continue;
-        const level = Math.max(1, Math.floor(select.rentalLevel) || 5);
+        const level = fixedLevel ? 50 : Math.max(1, Math.floor(select.rentalLevel) || 5);
         const rental = level === 5 ? createStarterOwned(entry, now) : createWildOwned(entry, level, now);
         // 대여 포켓몬은 자기 타입 공격기를 하나는 갖게 한다 (2026-10-29 사용자 지시).
         // 브케인·리아코·치코리타는 Lv.5 레벨업 기술이 노말뿐이라, 레벨업 표에서 가장 먼저 배우는 자기 타입 공격기를 넣는다.
@@ -3015,12 +3028,12 @@ async function main(): Promise<void> {
       }
       return specs.map((spec, index) => {
         const entry = rosterByKey.get(spec.species)!;
-        let mon = spec;
+        let mon = fixedLevel ? { ...spec, level: 50 } : spec;
         if (index === 0 && request.leadStatusOnly) {
           // 첫 포켓몬은 변화기만 (교체 실습이 안전하게) — 정해 둔 기술 중, 없으면 그 레벨에 배우는 변화기
-          const learned = spec.moves.length > 0 ? spec.moves : levelUpMovesAt(entry.dataId, spec.level);
+          const learned = mon.moves.length > 0 ? mon.moves : levelUpMovesAt(entry.dataId, mon.level);
           const status = learned.filter((id) => DATA.moves[id]?.category === 'Status');
-          if (status.length > 0) mon = { ...spec, moves: status.slice(0, 4) };
+          if (status.length > 0) mon = { ...mon, moves: status.slice(0, 4) };
         }
         const owned = storyMonOwned(mon, entry);
         return { entry, owned, level: owned.level };
@@ -3030,7 +3043,8 @@ async function main(): Promise<void> {
     let picks: OwnedPokemon[];
     let closePick: (() => void) | null = null;
     if (select) {
-      const pool = fromParty ? partyMons(current, rosterByKey) : [...(starter && rentalWithStarter ? [starter] : []), ...rentals];
+      let pool = fromParty ? partyMons(current, rosterByKey) : [...(starter && rentalWithStarter ? [starter] : []), ...rentals];
+      if (fixedLevel) pool = pool.map((mon) => battleLevelCopy(mon, 50));
       // 새 시리즈(첫 판)면 지난 스쿼드를 잊는다
       if (!request.series || request.series.results.length === 0) storySeriesSquad = null;
       const seriesSquad = (all: OwnedPokemon[]): OwnedPokemon[] =>
@@ -6945,6 +6959,8 @@ main().catch((error) => {
     `<pre style="position:fixed;top:0;left:0;margin:16px;color:#fff">${String(error)}</pre>`,
   );
 });
+
+
 
 
 
