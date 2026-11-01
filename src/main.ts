@@ -2954,7 +2954,8 @@ async function main(): Promise<void> {
     const entry = rosterByKey.get(mon.speciesKey);
     if (!entry) return mon;
     const oldMax = Math.max(1, ownedStats(entry, mon).hp);
-    const copy = normalizeOwned({ ...mon, level }, entry);
+    // exp 를 0 으로 두어야 normalizeOwned 가 옛 경험치로 레벨을 다시 올리지 않는다.
+    const copy = normalizeOwned({ ...mon, level, exp: 0 }, entry);
     const newMax = Math.max(1, ownedStats(entry, copy).hp);
     copy.hp = Math.max(1, Math.min(newMax, Math.round((mon.hp / oldMax) * newMax)));
     return copy;
@@ -6959,6 +6960,7 @@ main().catch((error) => {
     `<pre style="position:fixed;top:0;left:0;margin:16px;color:#fff">${String(error)}</pre>`,
   );
 });
+
 
 
 

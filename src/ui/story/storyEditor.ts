@@ -1,4 +1,4 @@
-// 스토리 생성기 (2026-10-25, 개발 서버 전용 · 로그인 화면 DEV 메뉴 '스토리 생성기').
+﻿// 스토리 생성기 (2026-10-25, 개발 서버 전용 · 로그인 화면 DEV 메뉴 '스토리 생성기').
 // 왼쪽: 스토리 목록 · 가운데: 스텝 목록(끌어서 순서 바꾸기)·발동 조건·검사 · 오른쪽: 고른 스텝 고치기.
 // 저장하면 public/assets/data/stories.json 에 쓰고 이전 파일은 scripts/story-backups 에 남긴다 (vite.config.ts storyPlugin).
 // 안정성: 고칠 때마다 되돌리기 기록(Ctrl+Z/Ctrl+Y)과 브라우저 임시 저장(창이 닫혀도 복구), 저장 전 검사.
@@ -711,17 +711,24 @@ export class StoryEditor {
     const save = career.createStarterCareer(this.preview.name || '플레이어', starterEntry, new Date(), 'male');
     save.player = { ...save.player, rank: this.preview.rank };
     const select = step.select ?? null;
+    const fixedLevel = step.level50 === true;
     const rental = select && (select.source ?? 'rental') !== 'party';
     // 대여 경기에서 첫 파트너를 빼면(withStarter=false) 대여 포켓몬만
     const withStarter = !rental || select?.withStarter !== false;
     const pool = withStarter ? [...save.owned] : [];
+    if (fixedLevel) {
+      for (let i = 0; i < pool.length; i++) {
+        const entry = this.byKey.get(pool[i].speciesKey);
+        if (entry) pool[i] = career.normalizeOwned({ ...pool[i], level: 50, exp: 0 }, entry);
+      }
+    }
     if (rental && select) {
       const rentals: typeof pool = [];
       for (const key of select.rentals) {
         if (rentals.length >= select.rentalCount) break;
         const entry = this.byKey.get(key);
         if (!entry || (withStarter && key === starterEntry.key) || rentals.some((mon) => mon.speciesKey === key)) continue;
-        const level = Math.max(1, Math.floor(select.rentalLevel) || 5);
+        const level = fixedLevel ? 50 : Math.max(1, Math.floor(select.rentalLevel) || 5);
         rentals.push(level === 5 ? career.createStarterOwned(entry) : career.createWildOwned(entry, level));
       }
       pool.push(...rentals);
@@ -730,7 +737,7 @@ export class StoryEditor {
       .map((mon) => {
         const entry = this.byKey.get(mon.species);
         if (!entry) return null;
-        const owned = runner.storyMonOwned(mon, entry);
+        const owned = runner.storyMonOwned(fixedLevel ? { ...mon, level: 50 } : mon, entry);
         return {
           species: entry.key,
           level: owned.level,
@@ -1133,3 +1140,4 @@ async function toWebp(file: File): Promise<string> {
     URL.revokeObjectURL(url);
   }
 }
+
