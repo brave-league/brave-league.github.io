@@ -660,6 +660,8 @@ async function main(): Promise<void> {
         onRepairCode: (code) => applyRepairCode(code),
         // 설정 > [구글 계정으로 세이브 이전] (2026-10-29): 게스트일 때만 보인다
         onTransferToGoogle: !profile && auth.configured && !isElectronApp() ? () => startGuestTransfer(store) : undefined,
+        canReplayEnding: () => Boolean(activeCareer && rankOf(activeCareer.player.rank) === '챔피언'),
+        onReplayEnding: () => replayEndingCredits(),
         // 홈 바로가기: 가방(설정 톱니바퀴 아래) · 일정(HUD 왼쪽)
         onOpenBag: () => void openBag(),
         // 도감 (2026-10-29, 가방 밑)
@@ -6177,6 +6179,18 @@ ${describeCareer(current)}
   }
 
   /** 스토리 목록에서 id 로 찾기 (이어하기) */
+  /** 챔피언 설정의 [엔딩 크레딧 다시 보기]. 엔딩 스토리를 완료 여부와 무관하게 다시 재생한다. */
+  async function replayEndingCredits(): Promise<void> {
+    const career = activeCareer;
+    if (!career || storyRunning || rankOf(career.player.rank) !== '챔피언') return;
+    const story = await findStoryById('ending-credits');
+    if (!story) {
+      const { alertSky } = await import('./ui/skyDialog');
+      await alertSky('엔딩 크레딧 스토리를 찾지 못했습니다.');
+      return;
+    }
+    void runStory(story);
+  }
   async function findStoryById(id: string): Promise<StoryDef | null> {
     try {
       const data = await import('./app/story/storyData');
@@ -6960,6 +6974,7 @@ main().catch((error) => {
     `<pre style="position:fixed;top:0;left:0;margin:16px;color:#fff">${String(error)}</pre>`,
   );
 });
+
 
 
 

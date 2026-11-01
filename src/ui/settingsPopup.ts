@@ -1,4 +1,4 @@
-// 홈 왼쪽 위 톱니바퀴 → 설정 팝업 (2026-10-23).
+﻿// 홈 왼쪽 위 톱니바퀴 → 설정 팝업 (2026-10-23).
 // 배경음·효과음·울음소리 슬라이더는 sound.ts 의 전역 볼륨에 연결한다. 울음소리는 아직 재생원이 없다.
 // [타이틀로]는 세이브를 지우지 않고, [세이브 초기화]만 예/아니오 두 번 확인 후 지운다.
 // [구글 계정으로 세이브 이전]은 게스트일 때만 (onTransferToGoogle 를 넘길 때만) 초기화 위에 보인다 (2026-10-29).
@@ -18,6 +18,9 @@ export interface SettingsPopupOptions {
   onRepairCode?: (code: string) => Promise<string>;
   /** 게스트만: 구글 계정으로 세이브 이전 (src/app/guestTransfer.ts). 없으면 버튼을 만들지 않는다 */
   onTransferToGoogle?: () => void | Promise<void>;
+  /** 챔피언만 엔딩 크레딧 다시 보기 */
+  canReplayEnding?: boolean;
+  onReplayEnding?: () => void | Promise<void>;
 }
 
 export class SettingsPopup {
@@ -91,7 +94,6 @@ export class SettingsPopup {
       void this.options.onTitle?.();
     });
     actions.append(titleButton);
-
     const reset = el('button', 'settings-reset', '세이브 초기화');
     reset.type = 'button';
     reset.dataset.action = 'settings-reset';
@@ -100,6 +102,19 @@ export class SettingsPopup {
     panel.append(head, body);
     if (!soundOnly && this.options.onRepairCode) panel.append(this.repairRow());
     if (!soundOnly) panel.append(actions);
+    if (!soundOnly && this.options.onReplayEnding) {
+      const ending = el('button', `settings-ending${this.options.canReplayEnding ? '' : ' is-locked'}`, this.options.canReplayEnding ? '엔딩 크레딧 다시 보기' : '엔딩 크레딧 (챔피언 전용)');
+      ending.type = 'button';
+      ending.dataset.action = 'settings-ending';
+      ending.disabled = !this.options.canReplayEnding;
+      ending.setAttribute('aria-disabled', String(!this.options.canReplayEnding));
+      ending.addEventListener('click', () => {
+        if (!this.options.canReplayEnding || this.busy) return;
+        this.close();
+        void this.options.onReplayEnding?.();
+      });
+      panel.append(ending);
+    }
     if (!soundOnly && this.options.onTransferToGoogle) {
       const transfer = el('button', 'settings-transfer', '구글 계정으로 세이브 이전');
       transfer.type = 'button';
@@ -235,3 +250,6 @@ export class SettingsPopup {
     }
   }
 }
+
+
+
