@@ -6179,17 +6179,31 @@ ${describeCareer(current)}
   }
 
   /** 스토리 목록에서 id 로 찾기 (이어하기) */
-  /** 챔피언 설정의 [엔딩 크레딧 다시 보기]. 엔딩 스토리를 완료 여부와 무관하게 다시 재생한다. */
+  /**
+   * 챔피언 설정의 [엔딩 크레딧 다시 보기].
+   * 엔딩 스토리 전체(뒤의 배틀·보상)가 아니라 credits 스텝만 잘라서 재생하고 홈으로 돌아간다 (2026-11-01 사용자).
+   */
   async function replayEndingCredits(): Promise<void> {
     const career = activeCareer;
     if (!career || storyRunning || rankOf(career.player.rank) !== '챔피언') return;
     const story = await findStoryById('ending-credits');
-    if (!story) {
+    const credits = story?.steps.find((step) => step.kind === 'credits');
+    if (!story || !credits) {
       const { alertSky } = await import('./ui/skyDialog');
       await alertSky('엔딩 크레딧 스토리를 찾지 못했습니다.');
       return;
     }
-    void runStory(story);
+    // 보상·배틀·후일담이 붙은 원본 스토리를 쓰지 않고, 크레딧 스텝 하나만 재생한다.
+    const replay: StoryDef = {
+      ...story,
+      id: 'ending-credits-replay',
+      title: '엔딩 크레딧',
+      enabled: true,
+      repeat: 'repeat',
+      trigger: { timing: 'manual' },
+      steps: [credits],
+    };
+    void runStory(replay);
   }
   async function findStoryById(id: string): Promise<StoryDef | null> {
     try {
@@ -6974,6 +6988,7 @@ main().catch((error) => {
     `<pre style="position:fixed;top:0;left:0;margin:16px;color:#fff">${String(error)}</pre>`,
   );
 });
+
 
 
 
