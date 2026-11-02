@@ -5,6 +5,16 @@
 
 루트에 흩어져 있던 것을 2026-10-17 에 모았다 (루트에는 `index.html`·`package.json`·`package-lock.json`·`tsconfig.json`·`vite.config.ts`·`.gitignore` 만 남긴다).
 
+## 2026-11-02 클라우드 저장 egress (head 조회)
+
+- **probe** `probe/cloud-head.setup.js` 8/8 (메모리 가짜 서버).
+  - 평소: sync 뒤 저장 5번 → head 5번, load 0번(sync 의 1번뿐), revision 5까지 올라감.
+  - 다른 기기가 저장(revision 6): 덮어쓰지 않고 load 1번 → 이 기기 캐시가 '다른기기'로 바뀜.
+  - 서버가 다른 세이브로 바뀜: 덮어쓰지 않음, 로컬도 서버 쪽으로.
+  - head 없는 서버: 예전처럼 load 1번으로 확인하고 올림.
+- 실서버 문법: anon 으로 `select=revision,save_id:data->>saveId,career_updated_at:data->>updatedAt` → 42501(권한), 틀린 문법 → PGRST100.
+- 회귀: `cloud-reset-sync` 11/11. `cloud-sync` 9개 중 `upload-newer-local`만 실패하는데 HEAD(변경 전)에서도 같다. `typecheck` 통과.
+
 ## 2026-11-02 온라인 리그 W44 2위 상금 보정
 
 - **probe** `probe/reward-fix.setup.js` (가짜 서버, 지금 = 2026-11-02 W45, W44 에 내가 2위). 맨 앞에 `window.__rfCase = 'old' | 'new';`를 붙인 사본으로 돌린다.

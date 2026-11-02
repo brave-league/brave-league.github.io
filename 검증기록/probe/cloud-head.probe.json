@@ -1,0 +1,36 @@
+{
+  "checks": {
+    "headUsed": true,
+    "noFullDownload": true,
+    "uploaded": true,
+    "elsewhereNotOverwritten": true,
+    "elsewhereLoadedOnce": true,
+    "elsewhereLocalReplaced": true,
+    "replacedNotOverwritten": true,
+    "fallbackLoad": true
+  },
+  "info": {
+    "normal": {
+      "loadsAfterSync": 1,
+      "loads": 1,
+      "heads": 5,
+      "revision": 5
+    },
+    "elsewhere": {
+      "loads": 1,
+      "server": "다른기기",
+      "local": "다른기기"
+    },
+    "resumable": true,
+    "replaced": {
+      "server": "옮긴세이브",
+      "local": "옮긴세이브",
+      "heads": 1
+    },
+    "fallback": {
+      "loads": 1,
+      "revision": 1
+    }
+  },
+  "failed": []
+}

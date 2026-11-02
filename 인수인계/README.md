@@ -17,6 +17,19 @@
 
 > 10-27 저녁~10-28 오전 작업(가구·로스터·사파리 전설·설치기 작전·파워 시리즈·연구소 개체값·병뚜껑·엔딩샷)은 이 파일이 아니라 `검증기록/README.md`의 같은 날짜 절에 적혀 있다.
 
+## 최근 작업 (2026-11-02): 클라우드 저장 egress 줄이기
+
+- 배경: Supabase 무료 플랜 사용량(11-02): **Egress 9.04 / 5 GB**, Log Ingestion 2.25 / 1 GB. File storage 0이라 egress는 전부 DB(PostgREST) 응답이다. Supabase 메일에 따르면 이번 결제 기간은 봐주고, **2026-12-02부터** 공정 사용 정책을 적용한다(egress를 5.5GB 아래로 줄이거나 Pro).
+- 원인: `cloudSave.ts` `pushNow`가 **저장할 때마다** `remote.load()`로 서버 세이브 전체(`data`, 최대 512KB)를 내려받았다. 실제로 본 값은 revision·saveId·updatedAt뿐이었다. 저장은 디바운스 없이 행동마다 일어난다(main.ts에 `store.save` 100곳). 그래서 egress ≈ 저장 횟수 × 세이브 크기였다.
+- 수정:
+  - `RemoteCareerStore.head?(slot)`와 `SupabaseCareerStore.head`를 새로 넣었다. `select('revision, save_id:data->>saveId, career_updated_at:data->>updatedAt')`로 세 값만 받는다(응답 수십 바이트).
+  - `pushNow`는 `remoteHead`(head가 없는 가짜 서버는 load로 대신)로 확인한다. 밀렸을 때(다른 세이브로 바뀜·다른 기기가 저장)만 `load`로 전체를 받아 `becameStale`에 넘긴다. 결과는 예전과 같다.
+  - `savedElsewhere`·`replacedElsewhere`는 `RemoteHead`를 받는다. `sync`에서는 `headOf(remote)`로 넘긴다.
+- 확인: 실서버에 anon으로 같은 select를 보내면 권한 오류(42501)가 난다. 즉 문법은 통과한다. 틀린 문법은 PGRST100 문법 오류가 난다.
+- 그대로인 것: 로그인할 때 `sync`의 전체 다운로드 1번, 저장 업로드(ingress라 egress 아님), 온라인 리그 조회.
+- 더 줄일 수 있는 것(안 함): 짧은 시간에 몰린 저장을 마지막 하나만 올리기(요청 수·로그 수집량 감소).
+- probe `검증기록/probe/cloud-head.setup.js` 8/8. 회귀: `cloud-reset-sync` 11/11. `cloud-sync`는 `upload-newer-local` 1개 실패인데 변경 전 HEAD에서도 같다(10-29 saveId·다른 기기 규칙 뒤의 오래된 기대값). `typecheck` 통과.
+
 ## 최근 작업 (2026-11-02): 온라인 리그 W44 2위 상금 보정
 
 - 사고: W44 보상표 2위 상금을 400,000G가 아니라 **40,000G**로 넣어(10-30부터), W44 2위가 40,000G만 받았다. 사용자가 개발자 탭에서 `online_league.json`·`scripts/online-league.json`의 W44·W45 2위 상금을 400,000으로 고쳤다(11-02 09:43).

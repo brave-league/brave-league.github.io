@@ -66,9 +66,29 @@ export interface RemoteSave {
   updatedAt: string;
 }
 
+/**
+ * 올리기 전 확인에 필요한 것만 (2026-11-02, Supabase egress 초과).
+ * 예전에는 저장할 때마다 세이브 전체(data, 수백 KB)를 내려받아 이 세 값만 봤다.
+ */
+export interface RemoteHead {
+  revision: number;
+  /** 서버 세이브의 saveId */
+  saveId: string;
+  /** 서버 세이브 안의 updatedAt (서버 updated_at 이 아니라 세이브가 찍은 값 — 응답만 끊긴 내 저장을 알아본다) */
+  careerUpdatedAt: string;
+}
+
+const headOf = (remote: RemoteSave): RemoteHead => ({
+  revision: remote.revision,
+  saveId: remote.career.saveId,
+  careerUpdatedAt: remote.career.updatedAt,
+});
+
 export interface RemoteCareerStore {
   list(): Promise<SaveSummary[]>;
   load(slot: number): Promise<RemoteSave | null>;
+  /** revision·saveId·updatedAt 만 (세이브 전체를 받지 않는다). 없으면 load 로 대신한다 */
+  head?(slot: number): Promise<RemoteHead | null>;
   /**
    * expectedRevision이 undefined면 캐시된 revision을 쓴다.
    * null이면 새 행(insert), 숫자면 그 revision에서만 update한다.
@@ -144,6 +164,19 @@ export class SupabaseCareerStore implements RemoteCareerStore {
     validateCareer(data.data);
     this.revisions.set(slot, data.revision);
     return { career: data.data, revision: data.revision, updatedAt: data.updated_at };
+  }
+
+  async head(slot = DEFAULT_SLOT): Promise<RemoteHead | null> {
+    const { data, error } = await this.client()
+      .from('career_saves')
+      .select('revision, save_id:data->>saveId, career_updated_at:data->>updatedAt')
+      .eq('slot', slot)
+      .maybeSingle();
+    if (error) throw new Error(`클라우드 세이브를 읽지 못했습니다: ${error.message}`);
+    if (!data) return null;
+    const row = data as { revision: number; save_id: string | null; career_updated_at: string | null };
+    this.revisions.set(slot, row.revision);
+    return { revision: row.revision, saveId: row.save_id ?? '', careerUpdatedAt: row.career_updated_at ?? '' };
   }
 
   async save(
@@ -285,13 +318,20 @@ export class SyncedCareerStore implements CareerStore {
    * 마지막으로 맞춘 뒤 서버 세이브를 다른 곳(기기·창)이 저장했는가.
    * 기준이 없으면(이 기기에서 한 번도 못 맞춤) 모른다 → false (예전처럼 올린다).
    */
-  private savedElsewhere(slot: number, remote: RemoteSave | null): boolean {
+  private savedElsewhere(slot: number, remote: RemoteHead | null): boolean {
     const mark = this.mark(slot);
     if (!remote || !mark || mark.rev === null) return false;
     if (remote.revision === mark.rev) return false;
     // 올렸는데 응답만 끊긴 내 저장
-    if (mark.sent.includes(remote.career.updatedAt)) return false;
+    if (mark.sent.includes(remote.careerUpdatedAt)) return false;
     return true;
+  }
+
+  /** 올리기 전 확인용 서버 상태 — head 가 있으면 세이브 전체를 받지 않는다 */
+  private async remoteHead(slot: number): Promise<RemoteHead | null> {
+    if (this.remote.head) return this.remote.head(slot);
+    const remote = await this.remote.load(slot);
+    return remote ? headOf(remote) : null;
   }
 
   /**
@@ -452,7 +492,7 @@ export class SyncedCareerStore implements CareerStore {
     const remoteTime = parseTime(remote.updatedAt);
     // 이 기기에 못 올린 진행이 있는데, 그 사이 다른 기기(창)도 서버에 저장했다 (2026-10-29).
     // 더 최근 것을 올리면 다른 기기의 진행이 백업 없이 사라지므로 서버 쪽을 따르고, 이 기기의 진행은 로컬 백업 칸에 둔다.
-    if (localTime > remoteTime && this.savedElsewhere(slot, remote)) {
+    if (localTime > remoteTime && this.savedElsewhere(slot, headOf(remote))) {
       await this.local.save(local, LOCAL_BACKUP_SLOT).catch((error) => console.warn('밀린 로컬 세이브를 백업하지 못했습니다', error));
       await this.local.save(remote.career, slot);
       this.matched(slot, remote.revision);
@@ -519,18 +559,19 @@ export class SyncedCareerStore implements CareerStore {
   private async pushNow(career: CareerSaveV1, slot: number): Promise<void> {
     if (isSavingStopped()) return;
     try {
-      const remote = await this.remote.load(slot);
+      // 확인에는 revision·saveId·updatedAt 만 받는다 (2026-11-02 egress). 밀렸을 때만 세이브 전체를 받아 이 기기에 내려 둔다.
+      const remote = await this.remoteHead(slot);
       // 서버 세이브가 다른 세이브로 바뀌었으면(다른 기기의 게스트 세이브 이전·초기화·새로 시작) 덮어쓰지 않는다 (2026-10-29).
       // 예전에는 최신 revision 을 받아 그대로 덮어써, 켜 둔 다른 기기가 방금 옮긴 세이브를 옛 세이브로 되돌렸다.
       if (await this.replacedElsewhere(career, remote)) {
         console.warn('서버 세이브가 다른 세이브로 바뀌어 이 기기의 세이브를 올리지 않습니다.');
-        await this.becameStale(slot, career, remote);
+        await this.becameStale(slot, career, remote ? await this.remote.load(slot) : null);
         return;
       }
       // 같은 세이브라도 마지막으로 맞춘 뒤 다른 기기(창)가 저장했으면 덮어쓰지 않는다 (2026-10-29 동시 실행)
       if (this.savedElsewhere(slot, remote)) {
         console.warn('다른 기기(창)에서 이 세이브를 저장해 이 기기의 세이브를 올리지 않습니다.');
-        await this.becameStale(slot, career, remote);
+        await this.becameStale(slot, career, await this.remote.load(slot));
         return;
       }
       const mark = this.mark(slot);
@@ -562,10 +603,10 @@ export class SyncedCareerStore implements CareerStore {
    * - 서버가 다른 세이브(saveId)인데 그게 초기화한 세이브가 아니면 → 밀려남 (다른 기기가 이전·새로 시작)
    * - 서버가 비었는데 올리려는 세이브가 초기화한 세이브면 → 밀려남 (다른 기기가 초기화)
    */
-  private async replacedElsewhere(career: CareerSaveV1, remote: RemoteSave | null): Promise<boolean> {
-    if (remote && remote.career.saveId === career.saveId) return false;
+  private async replacedElsewhere(career: CareerSaveV1, remote: RemoteHead | null): Promise<boolean> {
+    if (remote && remote.saveId === career.saveId) return false;
     const ids = await this.resetIds();
     if (!remote) return ids.has(career.saveId);
-    return !ids.has(remote.career.saveId);
+    return !ids.has(remote.saveId);
   }
 }
