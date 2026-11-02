@@ -55,7 +55,8 @@
 .pl-overlay[data-layout="c"] .pl-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; align-content: start; }
 .pl-overlay[data-layout="c"] .pl-card { min-height: 54px; }
 .pl-picker-overlay { position: fixed; inset: 0; z-index: 1300; display: grid; place-items: center; background: rgba(18,15,28,.5); }
-.pl-picker { box-sizing: border-box; width: 680px; max-width: calc(100vw - 40px); max-height: 78vh; padding: 16px 18px; border-radius: 20px; background: #fbf7ef; box-shadow: 0 18px 44px rgba(10,8,20,.45); display: flex; flex-direction: column; gap: 9px; }
+/* 창들의 최대 높이는 cqh(1280×720 화면 기준)로 잡는다. vh 는 실제 창 높이라, 창이 720보다 크면 화면 밖으로 넘쳐 스크롤할 수 없었다 (2026-11-02) */
+.pl-picker { box-sizing: border-box; width: 680px; max-width: calc(100vw - 40px); max-height: 78cqh; padding: 16px 18px; border-radius: 20px; background: #fbf7ef; box-shadow: 0 18px 44px rgba(10,8,20,.45); display: flex; flex-direction: column; gap: 9px; }
 .pl-picker-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .pl-picker-head h3 { margin: 0; color: #1b2447; font-size: 19px; }
 .pl-picker-list { overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
@@ -76,7 +77,7 @@
 .pl-tactics-summary { margin: 0; color: #6c6884; font-family: var(--font-text); font-size: 11px; line-height: 1.35; text-align: center; }
 
 /* 작전 편집 (2026-10-25) */
-.pl-tactics-editor { box-sizing: border-box; width: 700px; max-width: calc(100vw - 40px); max-height: 84vh; padding: 16px 18px; border-radius: 20px; background: #fbf7ef; box-shadow: 0 18px 44px rgba(10,8,20,.45); display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+.pl-tactics-editor { box-sizing: border-box; width: 700px; max-width: calc(100vw - 40px); max-height: 84cqh; padding: 16px 18px; border-radius: 20px; background: #fbf7ef; box-shadow: 0 18px 44px rgba(10,8,20,.45); display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
 .pl-tactics-form { display: flex; flex-direction: column; gap: 11px; }
 .pl-tactics-intro { margin: 0; color: #5b4c37; font-family: var(--font-text); font-size: 13px; }
 .pl-tactic-group { display: flex; flex-direction: column; gap: 5px; }
@@ -90,7 +91,7 @@
 .pl-tactics-reset { border: 1px solid #c9c4dc; background: #fff; color: #5a4c36; }
 .pl-tactics-save { border: 1px solid #7a5cc4; background: #7a5cc4; color: #fff; }
 .pl-detail .mi-move[draggable="true"] { cursor: grab; }
-.pl-move-editor { box-sizing: border-box; width: 720px; max-width: calc(100vw - 40px); max-height: 82vh; padding: 16px 18px; border-radius: 20px; background: #fbf7ef; box-shadow: 0 18px 44px rgba(10,8,20,.45); display: flex; flex-direction: column; gap: 9px; overflow-y: auto; }
+.pl-move-editor { box-sizing: border-box; width: 720px; max-width: calc(100vw - 40px); max-height: 82cqh; padding: 16px 18px; border-radius: 20px; background: #fbf7ef; box-shadow: 0 18px 44px rgba(10,8,20,.45); display: flex; flex-direction: column; gap: 9px; overflow-y: auto; }
 .pl-move-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
 .pl-move-slot { min-height: 48px; padding: 6px 10px; border: 2px dashed #c9c4dc; border-radius: 10px; background: #fff; color: #6c6884; font-family: var(--font-ui); font-size: 16px; cursor: pointer; }
 .pl-move-slot[draggable="true"] { border-style: solid; color: #1b2447; cursor: grab; }
@@ -126,7 +127,7 @@
 .pl-detail .mi-item { background: #f6f2ea; color: #1b2447; }
 
 /* 노력치 재분배 창 (2026-10-30): 훈련 [투자] 줄(trainingScreen.css)을 그대로 쓰고 빼기 버튼만 붉게 */
-.pl-ev-editor { width: min(880px, 92vw); max-height: 86vh; display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; border-radius: 18px; background: #fffaf0; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); box-sizing: border-box; }
+.pl-ev-editor { width: min(880px, 92vw); max-height: 86cqh; display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; border-radius: 18px; background: #fffaf0; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); box-sizing: border-box; }
 .pl-ev-editor .training-alloc-row { grid-template-columns: 92px 1fr 130px auto; }
 .pl-ev-editor .training-step { min-width: 44px; }
 .pl-ev-editor .pl-ev-step-minus { border-color: #b23a3a; color: #b23a3a; box-shadow: 0 2px 0 #b23a3a; }

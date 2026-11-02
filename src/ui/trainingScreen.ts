@@ -50,7 +50,7 @@ import { DATA } from '../game/data';
 import { STAT_KEYS, type StatKey } from '../game/build';
 import type { CareerSaveV1, OwnedPokemon } from '../shared/types';
 import { turnCostIcon } from './battleLobby';
-import { el } from './dom';
+import { el, keepScroll } from './dom';
 import { skyButton, useSkyArt } from './skyDialog';
 import { GROUND_Y, pickMonList, STAGE_SCALE, StageView } from './stageScene';
 import { frontSpriteEl } from './story/frontSprite';
@@ -325,7 +325,8 @@ export class TrainingScreen {
           showFatigue: true,
           selectedIds: this.selectedIds,
           maxSelected: this.capacity,
-          onPick: (id) => this.togglePick(id),
+          // 체크할 때마다 목록이 맨 위로 튀지 않게 스크롤을 지킨다 (2026-11-02)
+          onPick: (id) => keepScroll(this.panel, () => this.togglePick(id)),
           detail: (mon) => `노력치 ${evTotal(evsOf(mon))} / 510`,
         }),
       );

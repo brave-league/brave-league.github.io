@@ -1396,7 +1396,11 @@ export function parseMove(id: string, data: MoveData): MoveDef {
     }
   }
   // 지오컨트롤: 한 턴 모은 뒤 능력치를 올린다.
-  if (id === 'geomancy') move.chargeTurn = true;
+  // 랭크 변화는 특수 효과 안에서 올리지 않고 일반 랭크 변화로 둔다. 그래야 AI 가 점수를 매겨 쓴다 (2026-11-02 버그 제보).
+  if (id === 'geomancy') {
+    move.chargeTurn = true;
+    move.stages = (['spa', 'spd', 'spe'] as const).map((stat) => ({ target: 'self' as const, stat, amount: 2, chance: 1 }));
+  }
   // 되풀이 기술 (역린·난동부리기·꽃잎댄스·소란피기)
   if (REPEAT_MOVES[id]) move.repeat = { ...REPEAT_MOVES[id] };
   // 연속 타격마다 위력이 오르는 기술 (트리플악셀·트리플킥)

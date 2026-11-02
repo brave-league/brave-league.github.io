@@ -53,7 +53,7 @@
     "thousandarrows.ground": {
       "pass": true,
       "detail": {
-        "dealt": 9,
+        "dealt": 23,
         "ticks": 600,
         "grounded": true,
         "immune": false
@@ -95,7 +95,7 @@
       "detail": {
         "afterBurn": null,
         "matchaAilment": "brn",
-        "matchaHeal": 6
+        "matchaHeal": 16
       }
     },
     "scaleshot.after-last": {

@@ -14,7 +14,7 @@ import {
   type ExplorationUpgradeId,
 } from '../app/explorationUpgrades';
 import type { CareerSaveV1, ExplorationKind } from '../shared/types';
-import { el } from './dom';
+import { el, keepScroll } from './dom';
 import { fatigueGauge } from './fatigueGauge';
 import { skyButton, useSkyArt } from './skyDialog';
 import { UpgradePanel } from './upgradePanel';
@@ -274,7 +274,8 @@ export class ExplorationHub {
         const at = this.picked.indexOf(mon.id);
         if (at >= 0) this.picked.splice(at, 1);
         else if (this.picked.length < this.remaining()) this.picked.push(mon.id);
-        this.render();
+        // 체크할 때마다 목록이 맨 위로 튀지 않게 스크롤을 지킨다 (2026-11-02)
+        keepScroll(this.root, () => this.render());
       });
       wrap.append(row);
     }

@@ -1459,8 +1459,16 @@ export class Pokemon {
    * 여기에도 적용한다. 변화기는 걸리는 시간이 거의 전부 시전 대기라서다.
    */
   chargeTicks(move: MoveDef): number {
-    const scale = effectOf(this).windup?.(this, move) ?? 1;
-    return Math.round(chargeTicksOf(move, this.moveWeather()) * scale);
+    const effect = effectOf(this);
+    const scale = effect.windup?.(this, move) ?? 1;
+    // 파워풀허브: 한 턴 모으는 변화기(지오컨트롤)를 모으지 않고 쓴다 (허브는 start 에서 소모된다).
+    const herb = effect.powerHerb && this.herbSkipsCharge(move) ? 1 / STATS.statusChargeTurnScale : 1;
+    return Math.round(chargeTicksOf(move, this.moveWeather()) * scale * herb);
+  }
+
+  /** 파워풀허브가 시전 대기를 줄여 주는 변화기인지 (개발자 모드에서 시전 대기를 따로 정했으면 아니다) */
+  private herbSkipsCharge(move: MoveDef): boolean {
+    return move.category === 'Status' && move.chargeTurn && DATA.tuning[move.id]?.charge === undefined;
   }
 
   /** 기술을 시작해서 발동할 때까지 걸리는 시간 (틱): 시전 대기 + 발동 시간 */
@@ -2221,6 +2229,9 @@ export class Pokemon {
       this.attackWindup = Math.max(1, Math.round(this.attackWindup / STATS.chargeWindupScale));
       this.events.push({ kind: 'item', consume: true });
     }
+    // 시전 대기는 허브가 소모되기 전에 정한다 (지오컨트롤은 허브가 있으면 짧다, chargeTicks).
+    const chargeTotal = this.chargeTicks(move);
+    if (effect.powerHerb && this.herbSkipsCharge(move)) this.events.push({ kind: 'item', consume: true });
     this.recoverTicks = Math.max(
       1,
       Math.round((timing.recover * moveRecover(move)) / STATS.attackRecover),
@@ -2228,7 +2239,7 @@ export class Pokemon {
     // 방어류는 막고 있는 동안 내내 그 자세로 서 있는다 (스피드와 상관없다).
     if (move.guard) this.recoverTicks = moveGuardTicks(move);
             // (연속 공격은 맞고 밀려난 상대를 계속 따라붙는다.)
-    this.chargeLeft = Math.max(0, this.chargeTicks(move) - 1);
+    this.chargeLeft = Math.max(0, chargeTotal - 1);
     if (this.chargeLeft > 0) {
       this.play('Charge');
     } else {

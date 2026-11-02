@@ -1,0 +1,20 @@
+{
+  "checks": {
+    "panelInsideScreen": true,
+    "listScrolls": true,
+    "scrollMoves": true
+  },
+  "info": {
+    "panel": {
+      "top": 113.52447509765625,
+      "bottom": 918.4754638671875,
+      "vh": 1032
+    },
+    "list": {
+      "scrollHeight": 3236,
+      "clientHeight": 462,
+      "rows": 60
+    }
+  },
+  "failed": []
+}

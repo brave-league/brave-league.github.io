@@ -1,0 +1,53 @@
+{
+  "checks": {
+    "stagesParsed": true,
+    "used_powerherb": true,
+    "herbConsumed": true,
+    "used_none": true,
+    "herbHalvesCast": true,
+    "descHerb": true
+  },
+  "info": {
+    "stages": [
+      {
+        "target": "self",
+        "stat": "spa",
+        "amount": 2,
+        "chance": 1
+      },
+      {
+        "target": "self",
+        "stat": "spd",
+        "amount": 2,
+        "chance": 1
+      },
+      {
+        "target": "self",
+        "stat": "spe",
+        "amount": 2,
+        "chance": 1
+      }
+    ],
+    "usable": true,
+    "powerherb": {
+      "used": true,
+      "cast": 89,
+      "spa": 0,
+      "spe": 0,
+      "item": null
+    },
+    "casts": {
+      "powerherb": 89,
+      "none": 178
+    },
+    "none": {
+      "used": true,
+      "cast": 178,
+      "spa": 0,
+      "spe": 0,
+      "item": null
+    },
+    "desc": "원작처럼 한 턴 모으는 기술이라 시전 대기가 보통 큰 변화기의 2배다. 파워풀허브를 지니면 허브를 쓰고 보통 큰 변화기만큼만 모은다. 자신의 특공·특방·스피드가 2랭크 오른다. (랭크 변화는 30초 뒤 풀리고, 교체해 나가도 풀린다.)"
+  },
+  "failed": []
+}

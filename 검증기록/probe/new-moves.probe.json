@@ -68,7 +68,7 @@
       "detail": {
         "cost": 38,
         "subBefore": 38,
-        "subAfter": 29,
+        "subAfter": 25,
         "hp": 117
       }
     },
@@ -190,8 +190,8 @@
           ],
           [
             [
-              "reflect",
               "lightscreen",
+              "reflect",
               "tailwind",
               "safeguard"
             ],

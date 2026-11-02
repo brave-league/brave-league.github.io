@@ -125,7 +125,7 @@
     "damage.psywave": {
       "pass": true,
       "detail": {
-        "dealt": 32,
+        "dealt": 28,
         "range": [
           13,
           38
@@ -223,7 +223,7 @@
     "stages.clearsmog": {
       "pass": true,
       "detail": {
-        "damage": 44,
+        "damage": 43,
         "atk": 0,
         "spd": 0
       }

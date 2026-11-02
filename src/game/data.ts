@@ -289,9 +289,9 @@ export function selfBoostRanks(move: MoveDef): number {
 export function defaultStatusCharge(move: MoveDef): number {
   // 회복기는 따로 정한 값 (2026-10-30, 기본은 큰 변화기와 같다)
   if (move.heal > 0) return STATS.healCharge;
-  return selfBoostRanks(move) >= STATS.bigBoostRanks
-    ? STATS.statusChargeBig
-    : STATS.statusCharge;
+  const base = selfBoostRanks(move) >= STATS.bigBoostRanks ? STATS.statusChargeBig : STATS.statusCharge;
+  // 지오컨트롤처럼 원작에서 한 턴 모으는 변화기는 더 길다 (파워풀허브가 있으면 pokemon.ts 의 chargeTicks 가 줄인다).
+  return move.chargeTurn ? Math.round(base * STATS.statusChargeTurnScale) : base;
 }
 
 /** 이 기술의 기본 후딜 (기준 스피드일 때의 틱). 원작에서 쓴 다음 턴에 못 움직이는 기술은 길다. */

@@ -1,0 +1,26 @@
+{
+  "checks": {
+    "exploreKeepsScroll": true,
+    "trainingKeepsScroll": true
+  },
+  "info": {
+    "explore": {
+      "rows": 31,
+      "top": 827,
+      "tops": [
+        827,
+        827
+      ]
+    },
+    "training": {
+      "rows": 31,
+      "top": 1141,
+      "tops": [
+        1141,
+        1141
+      ]
+    },
+    "trainingSelected": 2
+  },
+  "failed": []
+}

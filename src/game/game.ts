@@ -3862,11 +3862,6 @@ export class Game implements Battle {
         this.changeStage(self, 'spd', 1, self);
         this.float(self, `비축 ${self.stockpile}`, COLOR.up, 18);
         return true;
-      case 'geomancy':
-        this.changeStage(self, 'spa', 2, self);
-        this.changeStage(self, 'spd', 2, self);
-        this.changeStage(self, 'spe', 2, self);
-        return true;
       default:
         return false;
     }

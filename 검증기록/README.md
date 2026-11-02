@@ -5,6 +5,29 @@
 
 루트에 흩어져 있던 것을 2026-10-17 에 모았다 (루트에는 `index.html`·`package.json`·`package-lock.json`·`tsconfig.json`·`vite.config.ts`·`.gitignore` 만 남긴다).
 
+## 2026-11-02 도구 건네기 창 넘침 · 탐험/트레이닝 체크 스크롤
+
+- **probe** `probe/item-picker-scroll.setup.js`: 지닐 수 있는 도구 60개를 넣고 포켓몬 목록에서 [도구를 건네준다] 창을 연다.
+  - 확인: 창이 화면 안에 있는지(`panelInsideScreen`), 목록이 스크롤되는지(`listScrolls`·`scrollMoves`).
+  - 1280×720 창: 수정 전후 모두 3/3 통과.
+  - 1920×1200 창: 수정 전에는 `panelInsideScreen` 실패(창 아래가 1154px까지, 화면 1032px). 수정 후 3/3 통과(창이 114~918px).
+  - 캡처: `probe/item-picker-scroll.png`, `probe/item-picker-scroll-big.png`.
+- **probe** `probe/pick-scroll-keep.setup.js`: 포켓몬 31마리로 탐험(보통)과 트레이닝 선택 목록을 끝까지 내린 뒤, 아래쪽 칸을 두 번 체크한다.
+  - 수정 전: 2/2 실패. 스크롤이 827→0, 1164→0으로 튀었다.
+  - 수정 후: 2/2 통과. 스크롤이 827, 1141 그대로 남았다.
+- `tsc` 통과.
+
+## 2026-11-02 지오컨트롤 AI 미사용 버그
+
+- **probe** `probe/geomancy-ai.setup.js` 6/6 통과.
+  - `stagesParsed`: 지오컨트롤의 `stages`에 자신 특공·특방·스피드 +2가 들어 있다.
+  - `used_powerherb`·`used_none`: 제르네아스 AI가 실제 배틀에서 지오컨트롤을 쓴다. 파워풀허브를 지닌 판과 지니지 않은 판 모두 확인했다. 상대는 잠만보.
+  - `herbHalvesCast`: 시전 대기가 허브를 지니면 89틱, 지니지 않으면 178틱이다.
+  - `herbConsumed`: 허브를 지닌 판에서 지오컨트롤을 쓰면 허브가 없어진다.
+  - `descHerb`: 설명에 파워풀허브 문구가 있다.
+  - 허브 수정 전 첫 실행(3/3)에서는 허브를 지녀도 `item`이 `powerherb` 그대로 남았다. 허브가 쓰이지 않았다는 뜻이다.
+- 회귀 (허브 수정 후 다시 돌림): special-effects 22/22, simple-moves 25/25, move-ability-finish 32/32, new-moves 19/19, `tsc` 통과.
+
 ## 2026-11-02 남은 특성·기술 부가효과 마무리
 
 - **probe** `probe/move-ability-finish.setup.js` 32/32. 로그인 없이 바로 배틀을 열고 `hitInfo`·`Game`의 메서드를 직접 부른다.
