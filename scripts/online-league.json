@@ -44,7 +44,7 @@
           "from": 2,
           "to": 2,
           "min": 1000,
-          "money": 40000,
+          "money": 400000,
           "items": [
             {
               "id": "goldbottlecap",
@@ -187,7 +187,7 @@
           "from": 2,
           "to": 2,
           "min": 1000,
-          "money": 40000,
+          "money": 400000,
           "items": [
             {
               "id": "goldbottlecap",

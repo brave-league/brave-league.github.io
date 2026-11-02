@@ -130,6 +130,16 @@ export interface OnlineLeagueApi {
   finish(matchId: string, result: 'W' | 'L', score: string): Promise<OnlineFinish>;
   leaderboard(season?: string): Promise<OnlineLeaderboard>;
   claim(season: string): Promise<OnlineClaim>;
+  /** 내가 그 시즌 보상을 받을 때 서버에 남은 기록 (online_league_claims 내 줄). 없으면 null */
+  claimRecord(season: string): Promise<OnlineClaimRecord | null>;
+}
+
+/** online_league_claims 의 내 줄 — ol_claim 이 보상을 줄 때 적은 순위·점수·도전 수 */
+export interface OnlineClaimRecord {
+  season: string;
+  rank: number | null;
+  rating: number | null;
+  games: number;
 }
 
 // ---- 오류 ----
@@ -323,6 +333,23 @@ export function createSupabaseOnlineLeague(): OnlineLeagueApi | null {
         players: num(data?.players),
       };
     },
+    claimRecord: async (season) => {
+      // RLS(online_league_claims_own)가 내 줄만 보여 준다
+      const { data, error } = await client
+        .from('online_league_claims')
+        .select('season, rank, rating, games')
+        .eq('season', season)
+        .maybeSingle();
+      if (error) throw toError(error);
+      if (!data) return null;
+      const r = data as Raw;
+      return {
+        season: text(r.season, season),
+        rank: r.rank === null || r.rank === undefined ? null : num(r.rank),
+        rating: r.rating === null || r.rating === undefined ? null : num(r.rating),
+        games: num(r.games),
+      };
+    },
   };
 }
 
@@ -369,6 +396,8 @@ export interface FakeOnlineLeague extends OnlineLeagueApi {
   ratings: Map<string, FakeRating>;
   matches: FakeMatch[];
   claims: Set<string>;
+  /** online_league_claims 대신 (probe 가 예전에 받은 기록을 직접 넣을 수 있다) */
+  claimRecords: Map<string, OnlineClaimRecord>;
   /** 다른 유저 하나를 넣는다 (이번 시즌 로스터 확인됨) */
   addPlayer(player: Partial<FakeOnlinePlayer> & { userId: string; team: OnlineMember[] }, rating?: number): void;
 }
@@ -387,6 +416,7 @@ export function createFakeOnlineLeague(): FakeOnlineLeague {
     ratings: new Map(),
     matches: [],
     claims: new Set(),
+    claimRecords: new Map(),
     addPlayer(player, rating = 1000) {
       const season = seasonIdAt(fake.now);
       fake.players.set(player.userId, {
@@ -538,7 +568,12 @@ export function createFakeOnlineLeague(): FakeOnlineLeague {
       const rows = seasonRows(season);
       const me = rows.find((row) => row.userId === fake.me) ?? null;
       const games = fake.ratings.get(`${season}|${fake.me}`)?.games ?? 0;
+      fake.claimRecords.set(season, { season, rank: me?.rank ?? null, rating: me?.rating ?? null, games });
       return { season, already: false, eligible: games >= fake.minGamesForReward, rank: me?.rank ?? null, rating: me?.rating ?? null, games, players: rows.length };
+    },
+    async claimRecord(season) {
+      need();
+      return fake.claimRecords.get(season) ?? null;
     },
   };
 
@@ -814,6 +849,45 @@ export function withSeries(career: CareerSaveV1, state: OnlineSeriesState | null
 /** 지난 시즌 보상을 이 세이브에 이미 줬는지 */
 export function rewardGiven(career: CareerSaveV1, season: string): boolean {
   return career.flags[`onlineReward:${season}`] === true;
+}
+
+/** 보상으로 실제 준 돈 (2026-11-02부터 적는다). 이 기록이 없는 보상은 그 전 빌드(그때의 보상표)로 받은 것 */
+export const rewardMoneyFlag = (season: string): string => `onlineRewardMoney:${season}`;
+
+/**
+ * 지난 시즌 보상을 잘못 준 것의 보정 (2026-11-02 사용자).
+ * 그 시즌·순위로 보상을 받았고, 받은 돈 기록(rewardMoneyFlag)이 없는(= 잘못된 보상표로 받은) 세이브에만 차액을 한 번 준다.
+ * 지난 시즌 보정만 넣는다 — 시즌이 박혀 있어서 다른 시즌·다른 순위에는 절대 걸리지 않는다.
+ */
+export interface OnlineRewardFix {
+  /** 세이브 플래그 onlineRewardFix:<id> 로 한 번만 */
+  id: string;
+  season: string;
+  /** 서버 기록(online_league_claims)의 순위가 이것이어야 한다 */
+  rank: number;
+  /** 더 줄 돈 */
+  money: number;
+  /** 안내창 문구 */
+  reason: string;
+}
+
+export const ONLINE_REWARD_FIXES: readonly OnlineRewardFix[] = [
+  // 2위 상금을 40,000G 로 잘못 넣어 W44 2위가 40,000G 만 받았다 → 400,000G 와의 차액
+  { id: '2026-W44-rank2', season: '2026-W44', rank: 2, money: 360000, reason: '2위 상금이 40,000G로 잘못 지급되어 차액을 보내 드립니다.' },
+];
+
+export const rewardFixFlag = (fix: OnlineRewardFix): string => `onlineRewardFix:${fix.id}`;
+
+/** 서버 기록을 물어볼 만한 보정 (이 세이브에서 그 시즌 보상을 예전 빌드로 받았고, 아직 보정 전) */
+export function rewardFixesToCheck(career: CareerSaveV1): OnlineRewardFix[] {
+  return ONLINE_REWARD_FIXES.filter(
+    (fix) => rewardGiven(career, fix.season) && career.flags[rewardFixFlag(fix)] !== true && !(rewardMoneyFlag(fix.season) in career.flags),
+  );
+}
+
+/** 서버 기록이 보정 대상인지: 그 순위이고, 보상을 받을 만큼 도전했다 */
+export function rewardFixApplies(fix: OnlineRewardFix, record: OnlineClaimRecord | null, minGames: number): boolean {
+  return Boolean(record && record.season === fix.season && record.rank === fix.rank && record.games >= minGames);
 }
 
 /** '2026-W44' 의 다음 주 (화면용) */

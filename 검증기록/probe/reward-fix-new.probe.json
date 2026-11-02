@@ -1,0 +1,31 @@
+{
+  "checks": {
+    "fixData": true,
+    "listOld": true,
+    "listNotClaimed": true,
+    "listOtherSeason": true,
+    "listNewBuild": true,
+    "listAlreadyFixed": true,
+    "appliesRank2": true,
+    "notRank1": true,
+    "notRank3": true,
+    "notFewGames": true,
+    "notNoRecord": true,
+    "notOtherSeason": true,
+    "claimShown": true,
+    "noFixAlert": true,
+    "moneyPlus400k": true,
+    "moneyFlag": true,
+    "noFixFlag": true
+  },
+  "info": {
+    "case": "new",
+    "alert": "지난 온라인 리그 시즌 (2026-W44) 결과\n2위 / 2명 · 1100점 · 도전 5번\n[2위] 보상: 400,000G, 금색병뚜껑 ×7, 온라인 리그 2등 트로피 (건축 모드 보관함), 견고라스 동상 (건축 모드 보관함)받기",
+    "secondAlert": "",
+    "money": [
+      1000,
+      401000
+    ]
+  },
+  "failed": []
+}

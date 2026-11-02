@@ -5,6 +5,29 @@
 
 루트에 흩어져 있던 것을 2026-10-17 에 모았다 (루트에는 `index.html`·`package.json`·`package-lock.json`·`tsconfig.json`·`vite.config.ts`·`.gitignore` 만 남긴다).
 
+## 2026-11-02 온라인 리그 W44 2위 상금 보정
+
+- **probe** `probe/reward-fix.setup.js` (가짜 서버, 지금 = 2026-11-02 W45, W44 에 내가 2위). 맨 앞에 `window.__rfCase = 'old' | 'new';`를 붙인 사본으로 돌린다.
+  - 공통 12개(모듈): 보정 데이터, 대상 목록(받음+기록 없음만, 안 받음·다른 시즌·새 빌드 기록·이미 보정은 빠짐), 적용 조건(2위만, 1·3위·도전 수 부족·기록 없음·다른 시즌은 아님).
+  - `old` 17/17: 예전 빌드로 받은 세이브 → 화면을 열면 "보상 보정 … 360,000G" 안내, 돈 1,000 → 361,000, 보정 표시, 세이브 저장. 다시 열면 안내 없음·돈 그대로.
+  - `new` 17/17: 아직 안 받은 2위 → "[2위] 보상: 400,000G …", 돈 +400,000, `onlineRewardMoney:2026-W44 = 400000`, 보정 안내·표시 없음.
+- 결과: `probe/reward-fix-old.png`·`.probe.json`, `probe/reward-fix-new.png`·`.probe.json`.
+- 회귀: `online-league` full 실패 4개(`seventhDisabled`·`rosterSaved`·`randomProfile`·`flagSaved`, 136줄 TypeError)는 이번 변경을 stash 한 HEAD 에서도 같다. `typecheck`·`build` 통과.
+
+## 2026-11-01 엔딩 크레딧 다시 보기 · 스토리 Lv.50 고정 · 시즌 복제 (10-31 밤 포함)
+
+- 이 세 작업(커밋 1e145bcb·f39eb193·627d3131·941c938d·634a5359)에는 **probe도 스크린샷도 없다.** 내용은 `인수인계/README.md`의 같은 날짜 절에 있다.
+- 나중에 확인할 것:
+  - 설정 팝업: 챔피언 세이브는 [엔딩 크레딧 다시 보기]가 켜지고 크레딧만 재생한 뒤 홈으로 돌아오는지. 챔피언이 아니면 흑백으로 잠기는지.
+  - 스토리 배틀 `level50`: VS 창에서 양쪽이 Lv.50이고, 끝난 뒤 내 포켓몬의 세이브 레벨·경험치가 그대로인지.
+  - 온라인 리그 탭 [복제]: 시작 주가 다음 빈 주로 잡히는지.
+
+## 2026-10-31 친선 로스터 등록 (커밋 안 됨)
+
+- **probe** `probe/friendly-roster.setup.js`: 6마리 친선 로스터 등록. `saveEnabled`·`registered` 통과, `failed` 없음(`스크린샷/friendly-roster.probe.json`).
+- 화면: `스크린샷/friendly-roster.png`, `friendly-tab.png`, `friendly-vs.png`. 로그 `friendly-roster.log.txt`에는 `undefined` 줄만 남아 있다.
+- 파일 첫 줄 주석은 `friendly-match.setup.js`에서 복사한 그대로다(실행 예시 경로가 friendly-match).
+
 ## 2026-10-31 온라인 리그 친선전
 
 - **probe** `probe/friendly-tab.setup.js`: [친선전] 탭, 온라인 점수·순위 비노출, 친선 로스터 등록 유도 확인.

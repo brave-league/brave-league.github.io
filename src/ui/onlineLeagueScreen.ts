@@ -80,6 +80,8 @@ export interface OnlineLeagueScreenOptions {
   onOpenSeries: (match: OnlineMatch, team: OnlineMember[]) => Promise<void>;
   /** 지난 시즌 보상을 세이브에 준다. 받은 내용 안내 글을 돌려준다 */
   onClaim: (claim: OnlineClaim, config: OnlineSeasonConfig) => Promise<string>;
+  /** 잘못 준 지난 시즌 보상의 보정 (onlineLeague.ts ONLINE_REWARD_FIXES). 준 것마다 안내 글을 돌려준다 */
+  onRewardFix?: (minGames: number) => Promise<string[]>;
   onClose: () => void;
 }
 
@@ -222,6 +224,14 @@ export class OnlineLeagueScreen {
       } catch (error) {
         console.warn('온라인 리그 시즌 보상을 받지 못했습니다', error);
       }
+    }
+    // 잘못 준 지난 시즌 보상의 차액 (2026-11-02)
+    try {
+      for (const text of (await this.options.onRewardFix?.(status.minGamesForReward)) ?? []) {
+        await alertSky(text, this.root, { label: '받기' });
+      }
+    } catch (error) {
+      console.warn('온라인 리그 보상 보정을 받지 못했습니다', error);
     }
     // 새 시즌: 지난 로스터가 이번 규정에 맞으면 저절로 다시 확인 (바꾸기 횟수로 안 센다)
     if (status.registered && status.teamSeason !== status.season && status.team.length === ONLINE_ROSTER_SIZE) {

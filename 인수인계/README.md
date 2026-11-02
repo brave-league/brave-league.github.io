@@ -17,6 +17,57 @@
 
 > 10-27 저녁~10-28 오전 작업(가구·로스터·사파리 전설·설치기 작전·파워 시리즈·연구소 개체값·병뚜껑·엔딩샷)은 이 파일이 아니라 `검증기록/README.md`의 같은 날짜 절에 적혀 있다.
 
+## 최근 작업 (2026-11-02): 온라인 리그 W44 2위 상금 보정
+
+- 사고: W44 보상표 2위 상금을 400,000G가 아니라 **40,000G**로 넣어(10-30부터), W44 2위가 40,000G만 받았다. 사용자가 개발자 탭에서 `online_league.json`·`scripts/online-league.json`의 W44·W45 2위 상금을 400,000으로 고쳤다(11-02 09:43).
+- 보정(`onlineLeague.ts` `ONLINE_REWARD_FIXES`): `{ id: '2026-W44-rank2', season: '2026-W44', rank: 2, money: 360000 }`. 온라인 리그 화면을 열면 보상 받기 다음에 `main.ts` `applyOnlineRewardFixes`가 돈다. **모두 맞아야** 차액 360,000G를 주고 안내창을 띄운다.
+  1. 이 세이브에 `onlineReward:2026-W44` 표시가 있다(그 시즌 보상을 받았다). 세이브를 초기화한 새 세이브에는 없다.
+  2. `onlineRewardMoney:2026-W44`(받은 돈 기록)가 **없다** = 예전 빌드(틀린 보상표)로 받았다.
+  3. `onlineRewardFix:2026-W44-rank2`가 없다(한 번만).
+  4. 서버 `online_league_claims`의 내 W44 줄이 `rank = 2`이고 `games >= minGamesForReward`이다. 새 API `claimRecord(season)`가 RLS로 내 줄만 읽는다. SQL은 바꾸지 않았다.
+- 같이 바꾼 것: `claimOnlineReward`가 보상을 줄 때 **실제 준 돈**을 `onlineRewardMoney:<시즌>`에 적는다(구간 없음은 0). 다음에 보상표가 틀린 것을 알게 되면 이 기록으로 "누가 어느 보상표로 받았는지"를 가른다.
+- 동점 2위가 여럿이면 모두 40,000G를 받았을 것이라 모두 보정된다.
+- **배포해야 적용된다.** 고친 보상표도 같이 나가야 W45 2위가 맞게 받는다. W45가 끝나기 전(11-08 일)에 배포해야 한다.
+- 다음에 같은 일이 생기면 `ONLINE_REWARD_FIXES`에 줄을 하나 더 넣는다. 그때는 2번 조건(받은 돈 기록)이 이미 있으니, 받은 돈 기록과 맞는 보상표 금액을 비교하는 식으로 조건을 바꿔야 한다.
+- probe `검증기록/probe/reward-fix.setup.js`: `old` 17/17, `new` 17/17.
+- 회귀: `online-league` full은 로스터 등록 단계에서 실패하지만(`seventhDisabled`·`rosterSaved` 등 4개), 이번 변경을 빼고 돌려도 똑같이 실패한다(원래 있던 실패, 원인은 아직 안 봄). `typecheck`·`build` 통과.
+
+## 최근 작업 (2026-11-01): 설정 > 엔딩 크레딧 다시 보기 (커밋 941c938d·634a5359)
+
+- 설정 팝업(`settingsPopup.ts/.css`)의 [타이틀로]·[세이브 초기화] 줄 아래에 **[엔딩 크레딧 다시 보기]** 버튼(`settings-ending`)이 있다.
+  - 챔피언(`rankOf(rank) === '챔피언'`)일 때만 누를 수 있다. 챔피언이 아니면 흑백·반투명(`is-locked`, `disabled`)으로 "엔딩 크레딧 (챔피언 …)"이라고 보인다.
+  - 연결: `main.ts` `canReplayEnding`·`onReplayEnding` → `devHomeScreen.ts` `DevHomeOptions` → `SettingsPopupOptions`. 활성 여부는 팝업을 열 때 한 번 읽는다.
+- `main.ts` `replayEndingCredits()`: `ending-credits` 스토리에서 **`credits` 스텝 하나만** 꺼내 `ending-credits-replay`라는 임시 스토리(`repeat`, `manual`)로 재생하고 홈으로 돌아간다. 원본의 배틀·보상·후일담(`chain ending-after`)은 돌지 않는다 (사용자 지시).
+  - 스토리가 이미 재생 중이면(`storyRunning`) 아무것도 하지 않는다. 크레딧 스텝을 못 찾으면 "엔딩 크레딧 스토리를 찾지 못했습니다." 안내.
+  - 참고: 다 보면 `runStory`가 평소처럼 `finishStoryProgress`를 불러 세이브의 스토리 진행 `done`에 `ending-credits-replay` 기록(횟수)이 하나 생긴다. 다른 스토리 조건에는 쓰이지 않는다.
+- 남은 것: `settingsPopup.css` 끝의 주석 한 줄(`/* 챔피언 엔딩 크레딧 다시 보기 (2026-11-01) */`)이 CP949로 저장돼 UTF-8 파일 안에서 글자가 깨져 있다. 주석이라 동작에는 문제가 없다.
+- 이 기능의 probe는 없다(화면 검증 기록 없음).
+
+## 최근 작업 (2026-11-01): 스토리 배틀 '양쪽 Lv.50 고정' (커밋 f39eb193·627d3131)
+
+- 스토리 생성기 배틀 스텝에 체크박스 **양쪽 모두 Lv.50 고정**(`level50`, 기본 꺼짐)을 넣었다. 저장 형식: `storyTypes.ts` 배틀 스텝 `level50?: boolean` → `storyRunner.ts` `StoryBattleRequest.level50`.
+- 켜진 배틀(`main.ts` `storyBattle`, `fixedLevel`)에서만:
+  - 상대 포켓몬은 정해 둔 레벨 대신 50. 대여 포켓몬도 `rentalLevel` 대신 50.
+  - 내 포켓몬(목장 출전 포함)은 `battleLevelCopy(mon, 50)` **사본**으로 싸운다. 세이브 원본 레벨·경험치는 그대로이고, HP는 원래 비율대로 새 최대 HP에 맞춘다.
+  - 사본은 `exp: 0`으로 만든다. 처음엔 옛 경험치 때문에 `normalizeOwned`가 레벨을 다시 올려 VS 창에 50이 아닌 레벨이 보였다(627d3131에서 고침).
+- 생성기 VS 미리보기(`storyEditor.ts`)도 같은 규칙으로 50을 보여 준다.
+- 이 기능의 probe는 없다.
+
+## 최근 작업 (2026-10-31 밤): 스토리 출전 수 · 온라인 리그 시즌 복제 · 설정값 (커밋 1e145bcb)
+
+- `stories.json` 목장 출전 배틀의 고르는 수(`select.pick`, 전에는 모두 3):
+  - 유리의 점검3 4 · 점검4 6 · 점검5 6
+  - 카일의 흑화3 4 · 흑화4 5 · 흑화5 5
+  - `ending-after`(엔딩 뒤 · 챔피언) 배틀 3개 6
+- 개발자 모드 '온라인 리그' 탭(`onlineLeagueEditor.ts`)에 **[복제]** 버튼(`online-duplicate`)을 넣었다. 고른 시즌 설정을 값 그대로 복사하고, 시작 주만 다음 빈 주로 옮긴다.
+- 그 버튼으로 `online_league.json`(그리고 `scripts/online-league.json`)에 **2026-W45** 시즌 설정을 추가했다. 내용은 W44와 같은 '온라인 리그(베타)'다.
+- 기술 설정: `scripts/move-settings.json`에서 기습(`suckerpunch`)의 동작을 `teleport`로 정했다. `vfx.json` tuning 값 하나도 바뀌었다.
+
+## 지금 커밋 안 된 것 (2026-11-02 기준)
+
+- `검증기록/probe/friendly-roster.setup.js`와 `검증기록/스크린샷/friendly-roster.*`(png·log·probe.json), `friendly-tab.png`, `friendly-vs.png`: 친선 로스터 등록 probe. 결과는 `saveEnabled`·`registered` 통과, `failed` 없음. 첫 줄 주석은 `friendly-match`에서 복사한 그대로라 실행 경로가 friendly-match로 적혀 있다.
+- 커밋하지 않는 것: `.claude/`, `public/assets/ui/furniture/items/133_small_dolls_mew.webp`.
+
 ## 최근 작업 (2026-10-31): 온라인 리그 친선전 탭
 
 - 온라인 리그 화면 탭: [도전] [친선전] [순위표] [로스터] [프로필].

@@ -4525,6 +4525,7 @@ async function main(): Promise<void> {
           await store.save(activeCareer);
         },
         onClaim: (claim, config) => claimOnlineReward(claim, config),
+        onRewardFix: (minGames) => applyOnlineRewardFixes(api, minGames),
         onClose: () => {
           onlineScreen = null;
           if (!careerBattle) home.setPaused(false);
@@ -5138,6 +5139,7 @@ async function main(): Promise<void> {
       import('./app/decor'),
       import('./app/furnitureCatalog'),
     ]);
+    const { rewardMoneyFlag } = await import('./app/onlineLeague');
     let career: CareerSaveV1 = { ...activeCareer, flags: { ...activeCareer.flags, [`onlineReward:${claim.season}`]: true } };
     const head = `지난 온라인 리그 시즌 (${claim.season}) 결과\n${claim.rank ? `${claim.rank}위 / ${claim.players}명` : '순위 없음'} · ${claim.rating ?? 1000}점 · 도전 ${claim.games}번`;
     const bracket = claim.eligible ? rules.rewardFor({ rank: claim.rank, rating: claim.rating }, config) : null;
@@ -5160,12 +5162,40 @@ async function main(): Promise<void> {
         parts.push(`${furniture.name}${entry.qty > 1 ? ` ×${entry.qty}` : ''} (건축 모드 보관함)`);
       }
     }
+    // 실제 준 돈을 남긴다 — 나중에 보상표가 잘못된 것을 알았을 때 누가 얼마 받았는지 가린다 (2026-11-02)
+    career = { ...career, flags: { ...career.flags, [rewardMoneyFlag(claim.season)]: bracket?.money ?? 0 } };
     activeCareer = career;
     farm?.setHudState(hudStateOf(career));
     await store.save(career);
     if (!claim.eligible) return `${head}\n시즌 보상은 도전을 정해진 횟수 이상 해야 받을 수 있습니다.`;
     if (!bracket || parts.length === 0) return `${head}\n받을 보상 구간이 없습니다.`;
     return `${head}\n[${rules.bracketLabel(bracket)}] 보상: ${parts.join(', ')}`;
+  }
+
+  /**
+   * 잘못 준 지난 시즌 보상의 차액 (2026-11-02, onlineLeague.ts ONLINE_REWARD_FIXES).
+   * 이 세이브가 그 시즌 보상을 예전 보상표로 받았고(받은 돈 기록 없음), 서버 기록의 순위가 맞을 때만 한 번 준다.
+   */
+  async function applyOnlineRewardFixes(api: import('./app/onlineLeague').OnlineLeagueApi, minGames: number): Promise<string[]> {
+    const store = activeStore;
+    if (!activeCareer || !store) return [];
+    const ol = await import('./app/onlineLeague');
+    const texts: string[] = [];
+    for (const fix of ol.rewardFixesToCheck(activeCareer)) {
+      const record = await api.claimRecord(fix.season);
+      if (!activeCareer || !ol.rewardFixesToCheck(activeCareer).some((f) => f.id === fix.id)) continue;
+      if (!ol.rewardFixApplies(fix, record, minGames)) continue;
+      const career: CareerSaveV1 = {
+        ...activeCareer,
+        player: { ...activeCareer.player, money: activeCareer.player.money + fix.money },
+        flags: { ...activeCareer.flags, [ol.rewardFixFlag(fix)]: true },
+      };
+      activeCareer = career;
+      farm?.setHudState(hudStateOf(career));
+      await store.save(career);
+      texts.push(`지난 온라인 리그 시즌 (${fix.season}) 보상 보정\n${fix.reason}\n${fix.money.toLocaleString('ko-KR')}G를 받았습니다.`);
+    }
+    return texts;
   }
 
   /** 포켓몬 목록: 목장 포켓몬 능력치·즐겨찾기·도구 전달. */
