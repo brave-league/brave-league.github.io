@@ -1,0 +1,116 @@
+{
+  "checks": {
+    "noPartialTag": true,
+    "onlyPaydayUnusable": true,
+    "descFacade": true,
+    "descOutrage": true,
+    "descCrash": true,
+    "parsedShort": true,
+    "abilitiesImplemented": true,
+    "venoshock": true,
+    "facadeBurn": true,
+    "sacredswordStages": true,
+    "echoedvoice": true,
+    "flyingpress": true,
+    "userTypes": true,
+    "collisionCourse": true,
+    "synchronoise": true,
+    "roost": true,
+    "tablets": true,
+    "infiltrator": true,
+    "rivalry": true,
+    "ionDeluge": true,
+    "fusion": true,
+    "boltbeak": true,
+    "digQuake": true,
+    "statLoweredRecorded": true,
+    "lashout": true,
+    "crash": true,
+    "syrup": true,
+    "poisonPuppeteer": true,
+    "eartheater": true,
+    "armortail": true,
+    "grassyglide": true,
+    "powershift": true
+  },
+  "info": {
+    "partial": [],
+    "unusable": [
+      "payday"
+    ],
+    "desc": {
+      "facade": "자신이 화상·독·마비 상태면 위력이 2배가 되고, 화상이어도 피해가 절반이 되지 않는다.",
+      "outrage": "1초 간격으로 2~3번 저절로 되풀이한다 (PP 는 처음 한 번만 쓴다). 다 쓰고 나면 자신이 혼란 상태가 된다.",
+      "bodypress": "자신의 공격 대신 방어(랭크 포함)로 계산한다.",
+      "highjumpkick": "빗나가거나 통하지 않으면 (방어에 막히거나 헛쳐도) 자신의 최대 HP 의 50% 를 잃는다.",
+      "secretpower": "30% 확률로 필드에 따라 부가효과가 붙는다: 필드가 없거나 일렉트릭필드면 마비, 그래스필드면 잠듦, 미스트필드면 특공 1랭크 하락, 사이코필드면 스피드 1랭크 하락.",
+      "syrupbomb": "맞은 상대의 스피드가 5초마다 1랭크씩, 3번 내려간다 (상대가 교체해 나가면 풀린다).",
+      "hiddenpower": "타입이 개체값으로 정해진다 (원작 공식. 개체값이 전부 31 이면 악타입).",
+      "naturalgift": "지닌 나무열매에 따라 타입과 위력(80~100)이 정해지고, 쓰면 그 나무열매가 없어진다. 나무열매를 지니고 있지 않으면 실패한다.",
+      "bounce": "힘을 모으느라 발동까지 0.6초 걸린다 (보통 기술은 0.2초. 스피드가 빠르면 줄어든다). 그 전에 맞으면 끊긴다. 30% 확률로 상대를 마비 (스피드 절반, 기술을 쓸 때 25% 확률로 실패) 상태로 만든다.",
+      "bleakwindstorm": "30% 확률로 상대의 스피드가 1랭크 내려간다. 비에서는 반드시 맞는다. (랭크 변화는 30초 뒤 풀리고, 교체해 나가도 풀린다.)",
+      "esperwing": "급소에 맞기 쉽다 (1/8, 보통은 1/24. 급소 피해 1.5배). 자신의 스피드가 1랭크 오른다. (랭크 변화는 30초 뒤 풀리고, 교체해 나가도 풀린다.)",
+      "hyperspacefury": "방어류 기술로 막고 있는 상대의 방어를 깨고 맞는다. 명중 판정을 하지 않아 명중·회피 랭크와 상관없이 빗나가지 않는다 (대쉬로 몸을 빼면 피할 수 있다). 자신의 방어가 1랭크 내려간다. (랭크 변화는 30초 뒤 풀리고, 교체해 나가도 풀린다.)",
+      "earthquake": "구멍파기로 땅속에 숨은 상대에게도 맞고, 그때는 위력이 2배가 된다.",
+      "quickattack": "우선도 기술이다 (퀵가드·테일아머·비비드바디·여왕의위엄에 막히고, 상대의 기선제압이 성공하는 조건이 된다).",
+      "swift": "명중 판정을 하지 않아 명중·회피 랭크와 상관없이 빗나가지 않는다 (대쉬로 몸을 빼면 피할 수 있다)."
+    },
+    "abilityMissing": [],
+    "venoshock": [
+      65,
+      65,
+      130
+    ],
+    "facade": {
+      "p0": 70,
+      "pB": 140,
+      "m0": 1,
+      "mB": 1,
+      "tackle": [
+        1,
+        0.5
+      ]
+    },
+    "sacredsword": {
+      "atk": [
+        150,
+        300
+      ],
+      "def": [
+        85,
+        85
+      ]
+    },
+    "echoedvoice": [
+      40,
+      120,
+      200
+    ],
+    "flyingpress": 2,
+    "types": {
+      "hp": "Dark",
+      "rd": "Fighting"
+    },
+    "naturalgift": [
+      "Psychic",
+      80
+    ],
+    "collision": [
+      1.5,
+      3.999755859375
+    ],
+    "roost": [
+      0,
+      1
+    ],
+    "crash": [
+      83,
+      165
+    ],
+    "glide": [
+      15,
+      8
+    ]
+  },
+  "failed": []
+}

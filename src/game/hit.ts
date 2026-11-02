@@ -24,6 +24,90 @@ export interface HitInfo extends HitCtx {
   crit: boolean;
 }
 
+/**
+ * 몸을 감춘 상대(일시무적형)에게도 맞는 기술: 감춘 기술 → 맞힐 수 있는 기술과 위력 배율 (원작 그대로, 2026-11-02).
+ * 구멍파기는 지진·매그니튜드, 다이빙은 파도타기·바다회오리, 공중날기·뛰어오르다는 바람일으키기·회오리(2배)와
+ * 번개·폭풍·스카이업퍼·떨어뜨리기·사우전드애로(그대로)에 맞는다.
+ */
+const VANISH_HITTERS: Record<string, Record<string, number>> = {
+  dig: { earthquake: 2, magnitude: 2 },
+  dive: { surf: 2, whirlpool: 2 },
+  fly: { gust: 2, twister: 2, thunder: 1, hurricane: 1, skyuppercut: 1, smackdown: 1, thousandarrows: 1 },
+  bounce: { gust: 2, twister: 2, thunder: 1, hurricane: 1, skyuppercut: 1, smackdown: 1, thousandarrows: 1 },
+};
+
+/** 몸을 감춘 target 에게 move 가 맞는다면 그 위력 배율, 맞지 않으면 0 */
+export function vanishHitPower(target: Pokemon, move: MoveDef | undefined): number {
+  if (!move || target.vanishTicks <= 0 || !target.currentMove) return 0;
+  return VANISH_HITTERS[target.currentMove.id]?.[move.id] ?? 0;
+}
+
+/** 원작의 각성파워 타입 순서 (개체값 홀짝으로 정해진다) */
+const HIDDEN_POWER_TYPES = [
+  'Fighting', 'Flying', 'Poison', 'Ground', 'Rock', 'Bug', 'Ghost', 'Steel',
+  'Fire', 'Water', 'Grass', 'Electric', 'Psychic', 'Ice', 'Dragon', 'Dark',
+];
+
+/** 각성파워의 타입: 개체값의 홀짝으로 정해진다 (원작 공식. 개체값이 전부 31 이면 악) */
+export function hiddenPowerType(user: Pokemon): string {
+  const iv = user.build.iv;
+  const odd = (key: 'hp' | 'atk' | 'def' | 'spa' | 'spd' | 'spe'): number => (iv?.[key] ?? 31) % 2;
+  const sum = odd('hp') + 2 * odd('atk') + 4 * odd('def') + 8 * odd('spe') + 16 * odd('spa') + 32 * odd('spd');
+  return HIDDEN_POWER_TYPES[Math.floor((sum * 15) / 63)];
+}
+
+/** 파도의 레이징불 타입: 켄타로스 팔데아의 모습마다 다르다 */
+const RAGING_BULL_TYPES: Record<string, string> = {
+  taurospaldeacombat: 'Fighting',
+  taurospaldeablaze: 'Fire',
+  taurospaldeaaqua: 'Water',
+};
+
+/**
+ * 자연의은혜: 지닌 나무열매 → [타입, 위력] (원작 6세대 이후 표, 2026-11-02).
+ * 나무열매가 없으면 기술이 실패한다 (game.ts).
+ */
+export const NATURAL_GIFT: Record<string, [string, number]> = {
+  cheriberry: ['Fire', 80], chestoberry: ['Water', 80], pechaberry: ['Electric', 80], rawstberry: ['Grass', 80],
+  aspearberry: ['Ice', 80], leppaberry: ['Fighting', 80], oranberry: ['Poison', 80], persimberry: ['Ground', 80],
+  lumberry: ['Flying', 80], sitrusberry: ['Psychic', 80], figyberry: ['Bug', 80], wikiberry: ['Rock', 80],
+  magoberry: ['Ghost', 80], aguavberry: ['Dragon', 80], iapapaberry: ['Dark', 80], razzberry: ['Steel', 80],
+  blukberry: ['Fire', 90], nanabberry: ['Water', 90], wepearberry: ['Electric', 90], pinapberry: ['Grass', 90],
+  pomegberry: ['Ice', 90], kelpsyberry: ['Fighting', 90], qualotberry: ['Poison', 90], hondewberry: ['Ground', 90],
+  grepaberry: ['Flying', 90], tamatoberry: ['Psychic', 90], cornnberry: ['Bug', 90], magostberry: ['Rock', 90],
+  rabutaberry: ['Ghost', 90], nomelberry: ['Dragon', 90], spelonberry: ['Dark', 90], pamtreberry: ['Steel', 90],
+  watmelberry: ['Fire', 100], durinberry: ['Water', 100], belueberry: ['Electric', 100],
+  occaberry: ['Fire', 80], passhoberry: ['Water', 80], wacanberry: ['Electric', 80], rindoberry: ['Grass', 80],
+  yacheberry: ['Ice', 80], chopleberry: ['Fighting', 80], kebiaberry: ['Poison', 80], shucaberry: ['Ground', 80],
+  cobaberry: ['Flying', 80], payapaberry: ['Psychic', 80], tangaberry: ['Bug', 80], chartiberry: ['Rock', 80],
+  kasibberry: ['Ghost', 80], habanberry: ['Dragon', 80], colburberry: ['Dark', 80], babiriberry: ['Steel', 80],
+  chilanberry: ['Normal', 80], roseliberry: ['Fairy', 80],
+  liechiberry: ['Grass', 100], ganlonberry: ['Ice', 100], salacberry: ['Fighting', 100], petayaberry: ['Poison', 100],
+  apicotberry: ['Ground', 100], lansatberry: ['Flying', 100], starfberry: ['Psychic', 100], enigmaberry: ['Bug', 100],
+  micleberry: ['Rock', 100], custapberry: ['Ghost', 100], jabocaberry: ['Dragon', 100], rowapberry: ['Dark', 100],
+  keeberry: ['Fairy', 100], marangaberry: ['Dark', 100],
+};
+
+/** 사용자에 따라 타입이 바뀌는 기술의 타입 (해당 없으면 null) */
+export function userMoveType(user: Pokemon, move: MoveDef): string | null {
+  if (move.id === 'hiddenpower') return hiddenPowerType(user);
+  if (move.id === 'naturalgift') return (user.naturalGift ?? NATURAL_GIFT[user.item ?? ''])?.[0] ?? null;
+  // 레이징불: 켄타로스 팔데아의 모습을 따른다
+  if (move.id === 'ragingbull') return RAGING_BULL_TYPES[user.entry.dataId ?? ''] ?? null;
+  // 레볼루션댄스: 자신의 첫 번째 타입
+  if (move.id === 'revelationdance') return user.types[0] ?? null;
+  return null;
+}
+
+/** 이번 타격을 물리로 칠지: 셸암즈는 더 아픈 쪽, 포톤가이저는 공격이 특수공격보다 높으면 물리 */
+function strikesPhysical(user: Pokemon, target: Pokemon, move: MoveDef): boolean {
+  if (move.id === 'shellsidearm') {
+    return user.stat('atk') / Math.max(1, target.stat('def')) > user.stat('spa') / Math.max(1, target.stat('spd'));
+  }
+  if (move.id === 'photongeyser') return user.stat('atk') > user.stat('spa');
+  return move.category === 'Physical';
+}
+
 /** 급소율 단계별 확률 (원작과 같다) */
 const CRIT_CHANCES = [1 / 24, 1 / 8, 1 / 2, 1];
 
@@ -72,7 +156,9 @@ export function hitInfo(user: Pokemon, target: Pokemon, move: MoveDef, crit = fa
   const weather = mine.sunMoves ? 'sun' : weatherNow();
   const terrain = terrainNow();
   // 지닌 도구로 타입이 바뀌는 기술: 심판의뭉치·멀티어택(플레이트) · 테크노버스터(카세트) · 덩굴방망이(가면) (src/game/forms.ts)
-  let type = (!typeless && (itemMoveType(user.item, move) ?? mine.moveType?.(move))) || move.type;
+  let type = (!typeless && (itemMoveType(user.item, move) ?? userMoveType(user, move) ?? mine.moveType?.(move))) || move.type;
+  // 플라스마피스트: 이번 턴에 나오는 노말 기술이 전기 타입이 된다 (이온샤워, 2026-11-02)
+  if (FIELD.ionDeluge > 0 && type === 'Normal' && move.category !== 'Status') type = 'Electric';
   // 감전: 이번 턴에 쓰는 기술이 전기 타입이 된다.
   if (user.electrifyTicks > 0 && move.category !== 'Status') type = 'Electric';
   // 웨더볼·대지의파동: 날씨·필드가 있으면 그 타입이 되고 위력이 두 배다.
@@ -84,11 +170,16 @@ export function hitInfo(user: Pokemon, target: Pokemon, move: MoveDef, crit = fa
     type = TERRAIN_INFO[terrain].type;
     climatePower = 2;
   }
+  // 날개쉬기 중에는 비행 타입이 빠진다 (비행 단일 타입이면 노말이 된다)
+  const roosted = target.roostTicks > 0 && target.types.includes('Flying');
+  const ownTypes = roosted
+    ? target.types.length > 1 ? target.types.filter((t) => t !== 'Flying') : ['Normal']
+    : target.types;
   // 배짱: 노말·격투 기술이 고스트 타입을 무시하고 맞는다.
   let defenderTypes =
     mine.hitsGhost && (type === 'Normal' || type === 'Fighting')
-      ? target.types.filter((t) => t !== 'Ghost')
-      : target.types;
+      ? ownTypes.filter((t) => t !== 'Ghost')
+      : ownTypes;
   // 검은철구: 땅에 끌려 내려와서, 비행 타입이어도 땅 기술을 보통으로 받는다.
   // 사우전드애로에 맞아 지면에 묶인 상대도 같은 방식으로 비행 타입을 빼고 계산한다.
   if (type === 'Ground' && (theirs.grounded || target.groundedTicks > 0)) {
@@ -109,6 +200,8 @@ export function hitInfo(user: Pokemon, target: Pokemon, move: MoveDef, crit = fa
   if (move.superEffectiveWater && type === 'Ice' && target.types.includes('Water')) {
     eff = typeMultiplier(type, defenderTypes.filter((t) => t !== 'Water')) * 2;
   }
+  // 플라잉프레스: 격투에 비행 타입의 상성을 곱한다 (2026-11-02)
+  if (move.id === 'flyingpress' && !typeless) eff *= typeMultiplier('Flying', defenderTypes);
   // 전자부유·텔레키네시스: 땅에서 떠 있어 땅 타입 기술을 받지 않는다 (중력 중에는 내려온다).
   if (type === 'Ground' && FIELD.gravity <= 0 && (target.magnetRiseTicks > 0 || target.telekinesisTicks > 0)) {
     eff = 0;
@@ -119,7 +212,7 @@ export function hitInfo(user: Pokemon, target: Pokemon, move: MoveDef, crit = fa
   }
   // 델타스트림의 난기류: 비행 타입의 약점이 없어진다 (2026-11-02 메가레쿠쟈)
   if (!typeless) eff = strongWindsEff(type, defenderTypes, eff, typeMultiplier);
-  const physical = move.category === 'Physical';
+  const physical = strikesPhysical(user, target, move);
   const hit: HitCtx = {
     user,
     target,
@@ -127,7 +220,8 @@ export function hitInfo(user: Pokemon, target: Pokemon, move: MoveDef, crit = fa
     index,
     type,
     physical,
-    contact: move.contact === 'contact' && !noContact(mine, move),
+    // 셸암즈는 물리로 칠 때 접촉한다
+    contact: (move.contact === 'contact' || (move.id === 'shellsidearm' && physical)) && !noContact(mine, move),
     eff,
   };
 
@@ -142,14 +236,18 @@ export function hitInfo(user: Pokemon, target: Pokemon, move: MoveDef, crit = fa
     (Boolean(theirs.immune?.(hit)) && !bypassAirborne) ||
     powderBlocked(target, move) ||
     // 끝의대지(쾌청)는 물, 시작의바다(비)는 불꽃 공격기를 막는다 (원시회귀, 2026-10-28)
-    (move.category !== 'Status' && strongWeatherBlocks(type));
+    (move.category !== 'Status' && strongWeatherBlocks(type)) ||
+    // 싱크로노이즈: 자신과 같은 타입이 하나도 없는 상대에게는 통하지 않는다 (2026-11-02)
+    (move.id === 'synchronoise' && !target.types.some((t) => user.types.includes(t)));
 
   // 내던지기의 위력은 던지는 도구가, 무게 기술의 위력은 두 포켓몬의 몸무게가 정한다.
   const base = move.weightPower
     ? weightPowerOf(user, target, move)
     : move.item.fling
       ? flingPower(user.item, DATA.items[user.item ?? '']?.kind === 'berry')
-      : movePower(move, user, target);
+      : move.id === 'naturalgift'
+        ? ((user.naturalGift ?? NATURAL_GIFT[user.item ?? ''])?.[1] ?? 1)
+        : movePower(move, user, target);
   let power = (base + teamPower(user, move)) * (mine.power?.(hit) ?? 1) * climatePower;
   // 보복: 동료가 쓰러진 직후면 두 배. 따라가때리기: 교체해 나가는 상대를 때릴 때 세진다.
   if (move.switch.retaliate && user.squad.avenge > 0) power *= 2;
@@ -179,6 +277,15 @@ export function hitInfo(user: Pokemon, target: Pokemon, move: MoveDef, crit = fa
   }
   // 조건에 따라 위력이 달라지는 기술
   if (move.powerIfTargetStatus && target.ailment !== null) power *= move.powerIfTargetStatus;
+  // 베놈쇼크·독침천본: 상대가 독이면 2배 (2026-11-02)
+  if ((move.id === 'venoshock' || move.id === 'barbbarrage') && (target.ailment === 'psn' || target.ailment === 'tox')) power *= 2;
+  // 몸을 감춘 상대를 맞히면 (지진→구멍파기 등) 위력이 그 배율만큼
+  const vanishPower = vanishHitPower(target, move);
+  if (vanishPower > 1) power *= vanishPower;
+  // 퓨전플레어·퓨전볼트: 1턴 안에 짝 기술이 나왔으면 2배 (누가 썼든)
+  if (FIELD.fusion && FIELD.fusion.ticks > 0 && FIELD.fusion.id === (move.id === 'fusionflare' ? 'fusionbolt' : move.id === 'fusionbolt' ? 'fusionflare' : '')) power *= 2;
+  // 전해엑스·아가미물기: 상대가 1턴 안에 아직 기술을 쓰지 않았으면 (먼저 움직이면) 2배
+  if ((move.id === 'boltbeak' || move.id === 'fishiousrend') && target.recentMoveTicks <= 0) power *= 2;
   if (move.powerIfUserStatus && user.ailment !== null) power *= move.powerIfUserStatus;
   if (move.powerIfTargetLow && target.hp <= target.maxHp / 2) power *= move.powerIfTargetLow;
   if (move.powerIfTargetDamaged && target.damagedTicks > 0) power *= move.powerIfTargetDamaged;
@@ -186,8 +293,11 @@ export function hitInfo(user: Pokemon, target: Pokemon, move: MoveDef, crit = fa
   if (move.powerIfStatLowered && user.statLoweredTicks > 0) power *= move.powerIfStatLowered;
   if (move.powerIfLastFailed && user.lastMoveFailed) power *= move.powerIfLastFailed;
   // 같은 기술을 되풀이할수록 세진다 (에코보이스·구르기)
+  // (에코보이스는 원작처럼 40씩 늘어 최대 200, 연속자르기는 160 에서, 구르기·아이스볼은 5번째 타격에서 멈춘다 — 2026-11-02)
   if (move.powerConsecutive > 1) {
-    power *= move.powerConsecutive ** Math.max(0, Math.min(5, user.consecutiveUses - 1));
+    const repeats = Math.max(0, user.consecutiveUses - 1);
+    if (move.id === 'echoedvoice') power *= Math.min(5, repeats + 1);
+    else power *= move.powerConsecutive ** Math.min(move.id === 'furycutter' ? 2 : 4, repeats);
   }
   // 타르샷: 불꽃 기술에 약해진다.
   if (move.type === 'Fire' && target.tarTicks > 0) power *= 2;
@@ -209,10 +319,11 @@ export function hitInfo(user: Pokemon, target: Pokemon, move: MoveDef, crit = fa
   const defenseKey =
     move.defenseNotSpDef || FIELD.wonderRoom > 0 ? (physical ? 'spd' : 'def') : physical ? 'def' : 'spd';
   const attackStat = move.usesTargetAtk ? target : user;
+  // (성스러운칼·DD래리어트가 무시하는 것은 상대의 랭크다. 자신의 공격 랭크는 그대로 받는다 — 2026-11-02 고침)
   const attack = attackStat.stat(
     attackKey,
-    move.ignoreStages || Boolean(theirs.ignoreStages) || (crit && attackStat.stages[attackKey] < 0),
-  );
+    Boolean(theirs.ignoreStages) || (crit && attackStat.stages[attackKey] < 0),
+  ) * (target.ability !== user.ability ? (theirs.foeAttack?.(physical) ?? 1) : 1);
   // 모래바람에서는 바위 타입의 특수방어가, 눈에서는 얼음 타입의 방어가 오른다.
   const sheltered =
     (weather === 'sand' && !physical && target.types.includes('Rock')) ||
@@ -223,15 +334,19 @@ export function hitInfo(user: Pokemon, target: Pokemon, move: MoveDef, crit = fa
     (sheltered ? STATS.weatherDefense : 1);
 
   const stab = !typeless && user.types.includes(type) ? (mine.stab ?? 1.5) : 1;
-  const burn = physical && user.ailment === 'brn' && !mine.ignoreBurnDrop ? 0.5 : 1;
+  // (객기는 화상이어도 피해가 줄지 않는다)
+  const burn = physical && user.ailment === 'brn' && !mine.ignoreBurnDrop && move.id !== 'facade' ? 0.5 : 1;
   const critical = crit ? STATS.critMultiplier * (mine.critDamage ?? 1) : 1;
   // 리플렉터·빛의장막: 맞는 쪽에 걸려 있으면 그 분류의 피해가 절반이 된다.
-  const screen = screenReduction(target.side, physical);
+  // 침투: 리플렉터·빛의장막을 무시한다
+  const screen = mine.infiltrator ? 1 : screenReduction(target.side, physical);
   // 대검돌격: 기술을 쓴 쪽이 다음 턴까지 받는 피해가 2배가 된다.
   const exposed = target.exposedTicks > 0 ? 2 : 1;
   // 원작 그대로의 피해를 주는 기술은 baseDamage 가 마지막에 곱하는 피해 배율을 되돌린다.
   const fullDamage = dealsFullDamage(move.id) ? 1 / STATS.damageScale : 1;
-  const modifier = stab * eff * burn * critical * screen * exposed * fullDamage * (theirs.damage?.(hit) ?? 1);
+  // 액셀브레이크·이너트릭: 효과가 굉장하면 1.33배
+  const superBoost = (move.id === 'collisioncourse' || move.id === 'electrodrift') && eff > 1 ? 5461 / 4096 : 1;
+  const modifier = stab * eff * burn * critical * screen * exposed * fullDamage * superBoost * (theirs.damage?.(hit) ?? 1);
 
   return { ...hit, immune, power, attack, defense, modifier, crit };
 }
@@ -259,7 +374,7 @@ export function traitCtx(user: Pokemon, target: Pokemon, move: MoveDef): HitCtx 
     target,
     move,
     index: 0,
-    type: itemMoveType(user.item, move) ?? mine.moveType?.(move) ?? move.type,
+    type: itemMoveType(user.item, move) ?? userMoveType(user, move) ?? mine.moveType?.(move) ?? move.type,
     physical: move.category === 'Physical',
     contact: move.contact === 'contact' && !noContact(mine, move),
     eff: 1,

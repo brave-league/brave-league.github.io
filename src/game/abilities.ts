@@ -15,9 +15,10 @@ import {
   type Terrain,
   type Weather,
 } from './climate';
-import { DATA, STRUGGLE_ID } from './data';
+import { DATA, STRUGGLE_ID, typeMultiplier } from './data';
+import { FIELD } from './field';
 import { ITEMS, PLATE_TYPES } from './items';
-import { hasCat, type Ailment, type MoveDef, type StageKey } from './moveParser';
+import { hasCat, type Ailment, type Hazard, type MoveDef, type StageKey } from './moveParser';
 import type { BattleStat, MajorAilment, Pokemon } from './pokemon';
 import { STATS } from './stats';
 
@@ -78,6 +79,8 @@ export interface Battle {
   forceSwitch(target: Pokemon): boolean;
   /** 괴짜: 등장하자마자 상대에게 변신한다. 성공하면 true */
   imposter(self: Pokemon, foe: Pokemon): boolean;
+  /** 이 쪽(side)에 설치기를 깐다. 이미 다 깔려 있으면 false (독치장) */
+  addHazard(side: 0 | 1, kind: Hazard): boolean;
 }
 
 /** 특성(과 도구)의 효과. 선택 화면에 보여 주는 설명은 abilityText.ts 에 따로 적는다 */
@@ -98,8 +101,10 @@ export interface AbilityEffect {
   ignoreParSpeed?: boolean;
   /** 피해를 주고받을 때 상대의 랭크 변화를 무시한다 (천진) */
   ignoreStages?: boolean;
-  /** 이 특성이 없는 상대의 방어 쪽 능력치에 곱한다 (재앙의구슬) */
+  /** 이 특성이 없는 상대의 방어 쪽 능력치에 곱한다 (재앙의구슬·재앙의검) */
   foeDefense?: (physical: boolean) => number;
+  /** 이 특성이 없는 상대가 나를 때릴 때 그 공격 쪽 능력치에 곱한다 (재앙의목간·재앙의그릇) */
+  foeAttack?: (physical: boolean) => number;
 
   // ---- 공격할 때 ----
   /** 기술의 타입을 바꾼다. 안 바꾸면 null */
@@ -144,6 +149,12 @@ export interface AbilityEffect {
   bypassGuard?: boolean;
   /** 방어를 뚫고 들어간 그 한 방의 위력이 1/4 이 된다 (관통드릴) */
   piercingDrill?: boolean;
+  /** 상대의 리플렉터·빛의장막·대타출동을 무시한다 (틈새포착) */
+  infiltrator?: boolean;
+  /** 변화기를 쓸 때 상대의 특성을 무시한다 (균사의힘) */
+  myceliumMight?: boolean;
+  /** 자신의 기술로 상대를 독·맹독에 걸리게 하면 혼란도 건다 (독조종) */
+  poisonPuppeteer?: boolean;
 
   // ---- 공격받을 때 ----
   /** 받는 피해 배율 */
@@ -207,6 +218,8 @@ export interface AbilityEffect {
   onDrop?: (self: Pokemon, battle: Battle) => void;
   /** 위협이 통하지 않는다 */
   intimidateImmune?: boolean;
+  /** 위협을 받으면 공격이 내려가는 대신 오른다 (파수견) */
+  intimidateBoost?: boolean;
 
   // ---- 상태이상 ----
   /** 걸리지 않는 상태이상. source 는 걸려는 쪽 (없으면 null) */
@@ -504,6 +517,11 @@ const onDropBoost = (stat: StageKey): AbilityEffect => ({
   },
 });
 
+/** 상대가 자신에게 쓰는 우선도 기술(공격기·변화기)이 통하지 않는다 (테일아머·비비드바디·여왕의위엄) */
+const priorityGuard = (): AbilityEffect => ({
+  immune: (hit) => hit.user !== hit.target && (hit.move.priority ?? 0) > 0,
+});
+
 /** 자신의 기술이 상대의 특성을 무시한다 */
 const moldBreaker = (): AbilityEffect => ({
   moldBreaker: true,
@@ -584,6 +602,23 @@ export const ABILITIES: Record<string, AbilityEffect> = {
   aurabreak: { auraBreak: true },
   scrappy: { hitsGhost: true, intimidateImmune: true },
   beadsofruin: { foeDefense: (physical) => (physical ? 1 : 0.75) },
+  // 재앙의 특성 넷 (2026-11-02): 이 특성이 없는 상대의 능력치 하나를 0.75배로 만든다
+  swordofruin: { foeDefense: (physical) => (physical ? 0.75 : 1), onStart: (self, _foe, battle) => battle.announce(self) },
+  tabletsofruin: { foeAttack: (physical) => (physical ? 0.75 : 1), onStart: (self, _foe, battle) => battle.announce(self) },
+  vesselofruin: { foeAttack: (physical) => (physical ? 1 : 0.75), onStart: (self, _foe, battle) => battle.announce(self) },
+  rockypayload: typeBoost('Rock', 1.5),
+  // 투쟁심: 같은 성별이면 1.25배, 다른 성별이면 0.75배 (성별이 없으면 그대로)
+  rivalry: {
+    power: (hit) => {
+      const a = hit.user.gender;
+      const b = hit.target.gender;
+      if ((a !== 'male' && a !== 'female') || (b !== 'male' && b !== 'female')) return 1;
+      return a === b ? 1.25 : 0.75;
+    },
+  },
+  // 애널라이즈: 상대가 1턴 안에 이미 기술을 썼으면 (나중에 움직이면) 1.3배
+  analytic: { power: (hit) => (hit.target.recentMoveTicks > 0 ? 1.3 : 1) },
+  infiltrator: { infiltrator: true },
   // 몸무게: 무게로 위력이 정해지는 기술(풀묶기·안다리걸기·헤비봄버·히트스탬프)이 쓴다.
   heavymetal: { weightScale: 2 },
   lightmetal: { weightScale: 0.5 },
@@ -686,6 +721,48 @@ export const ABILITIES: Record<string, AbilityEffect> = {
   rattled: hitStage((hit) => ['Bug', 'Dark', 'Ghost'].includes(hit.type), ['spe', 1]),
   watercompaction: hitStage((hit) => hit.type === 'Water', ['def', 2]),
   stamina: hitStage(() => true, ['def', 1]),
+  steamengine: hitStage((hit) => hit.type === 'Fire' || hit.type === 'Water', ['spe', 6]),
+  // 분노의껍질: HP 가 절반 아래로 내려가면 공격·특공·스피드 +1, 방어·특방 -1
+  angershell: hitStage(
+    (hit) => hit.hpBefore * 2 > hit.target.maxHp && hit.target.hp * 2 <= hit.target.maxHp,
+    ['atk', 1], ['spa', 1], ['spe', 1], ['def', -1], ['spd', -1],
+  ),
+  // 전기로바꾸기: 공격기에 맞으면 충전 상태가 된다 (다음 전기 기술 2배)
+  electromorphosis: {
+    onHit: (hit, battle) => {
+      if (!hit.target.alive) return;
+      hit.target.electricChargeTicks = STATS.effectTicks;
+      battle.announce(hit.target);
+    },
+  },
+  // 독치장: 물리 기술에 맞으면 상대 쪽에 독압정을 깐다
+  toxicdebris: {
+    onHit: (hit, battle) => {
+      if (!hit.physical || !hit.target.alive) return;
+      if (battle.addHazard(hit.user.side, 'toxicspikes')) battle.announce(hit.target);
+    },
+  },
+  // 멸망의바디: 접촉한 상대와 자신이 멸망의노래 상태가 된다
+  perishbody: {
+    onHit: (hit, battle) => {
+      if (!hit.contact || !hit.user.alive || hit.user.perishTicks > 0) return;
+      hit.user.perishTicks = STATS.perishTicks;
+      if (hit.target.alive && hit.target.perishTicks <= 0) hit.target.perishTicks = STATS.perishTicks;
+      battle.announce(hit.target);
+    },
+  },
+  // 헤롱헤롱바디: 접촉한 상대가 30% 확률로 헤롱헤롱 (성별이 달라야 한다)
+  cutecharm: {
+    onHit: (hit, battle) => {
+      const a = hit.user.gender;
+      const b = hit.target.gender;
+      if (!hit.contact || !hit.user.alive || Math.random() >= 0.3) return;
+      if ((a !== 'male' && a !== 'female') || (b !== 'male' && b !== 'female') || a === b) return;
+      if (hit.user.attractTicks > 0) return;
+      hit.user.attractTicks = STATS.infatuationTicks;
+      battle.announce(hit.target);
+    },
+  },
   weakarmor: hitStage((hit) => hit.physical, ['def', -1], ['spe', 2]),
   berserk: hitStage(
     (hit) => hit.hpBefore * 2 > hit.target.maxHp && hit.target.hp * 2 <= hit.target.maxHp,
@@ -858,6 +935,12 @@ export const ABILITIES: Record<string, AbilityEffect> = {
         battle.announce(foe);
         return;
       }
+      // 파수견: 공격이 내려가는 대신 오른다
+      if (effectOf(foe, self).intimidateBoost) {
+        battle.announce(foe);
+        battle.changeStage(foe, 'atk', 1, foe);
+        return;
+      }
       battle.changeStage(foe, 'atk', -1, self);
       effectOf(foe, self).onIntimidated?.(foe, battle);
       // 주눅: 위협을 받으면 스피드가 오른다.
@@ -944,6 +1027,8 @@ export const ABILITIES: Record<string, AbilityEffect> = {
   },
   quickdraw: { quickDraw: 0.3 },
   stall: { windup: () => 1.5 },
+  // 균사의힘: 변화기가 늦게 나가는 대신 상대의 특성을 무시한다
+  myceliummight: { windup: (_self, move) => (move.category === 'Status' ? 1.5 : 1), myceliumMight: true },
   truant: { cooldownScale: 2 },
 
   // 타입·특성 바꾸기
@@ -1104,6 +1189,50 @@ export const ABILITIES: Record<string, AbilityEffect> = {
     },
     stat: (self, key) => (key === 'spe' && self.abilityState.unburden && !self.item ? 2 : 1),
   },
+  // 위험예지: 상대가 효과가 굉장한 공격기나 일격기를 가지고 있으면 알린다
+  anticipation: {
+    onStart: (self, foe, battle) => {
+      const danger = foe.moves.some(
+        (move) => move.category !== 'Status' && (move.ohko || typeMultiplier(move.type, self.types) > 1),
+      );
+      if (danger) battle.announce(self, '[위험예지] 몸이 떨렸다');
+    },
+  },
+  // 예지몽: 상대의 기술 중 위력이 가장 높은 것을 알린다
+  forewarn: {
+    onStart: (self, foe, battle) => {
+      const attacks = foe.moves.filter((move) => move.category !== 'Status');
+      if (attacks.length === 0) return;
+      const best = attacks.reduce((a, b) => ((b.ohko ? 150 : b.power) > (a.ohko ? 150 : a.power) ? b : a));
+      battle.announce(self, '[예지몽] ' + best.ko);
+    },
+  },
+  // 배리어프리: 나올 때 양쪽의 리플렉터·빛의장막을 없앤다
+  screencleaner: {
+    onStart: (self, _foe, battle) => {
+      let cleared = false;
+      for (const side of FIELD.sides) {
+        if (side.reflect > 0 || side.lightscreen > 0) cleared = true;
+        side.reflect = 0;
+        side.lightscreen = 0;
+      }
+      if (cleared) battle.announce(self);
+    },
+  },
+  // 편승: 상대가 스스로 랭크를 올리면 자신도 똑같이 올린다
+  opportunist: {
+    onFoeBoost: (self, stat, amount, battle) => {
+      if (battle.changeStage(self, stat, amount, self) !== 0) battle.announce(self);
+    },
+  },
+  // 흙먹기: 땅 기술을 무효로 하고 최대 HP 의 1/4 을 회복한다
+  eartheater: { absorb: { type: 'Ground', heal: 0.25 } },
+  guarddog: { intimidateBoost: true, noForcedSwitch: true },
+  poisonpuppeteer: { poisonPuppeteer: true },
+  // 테일아머·비비드바디·여왕의위엄: 상대의 우선도 기술을 받지 않는다
+  armortail: priorityGuard(),
+  dazzling: priorityGuard(),
+  queenlymajesty: priorityGuard(),
   frisk: {
     onStart: (self, foe, battle) => {
       if (!foe.item) return;
@@ -1289,16 +1418,16 @@ const REASONS: Record<string, string[]> = {
   '더블배틀이 없음': [
     'aromaveil', 'battery', 'commander', 'curiousmedicine', 'friendguard', 'healer', 'hospitality',
     'minus', 'plus', 'powerofalchemy', 'propellertail', 'receiver', 'stalwart', 'symbiosis', 'telepathy',
+    'powerspot', 'costar',
   ],
 
   // 2026-10-28 폼 체인지: 배틀스위치·달마모드·어군·리밋실드·마이티체인지·스웜체인지·AR시스템은 구현했다
   '배고픈 모양 그림에 공격 모션이 없음': ['hungerswitch'],
   '테라스탈이 없음': ['terashift'],
-  '이 게임에 해당하는 요소가 없음': [
-    'ballfetch', 'honeygather', 'runaway', 'anticipation', 'forewarn',
-    'perishbody', 'cutecharm', 'rivalry', 'gulpmissile', 'toxicdebris', 'electromorphosis',
-    'analytic', 'armortail', 'dazzling', 'queenlymajesty', 'screencleaner', 'infiltrator',
-  ],
+  // 2026-11-02: 위험예지·예지몽·멸망의바디·헤롱헤롱바디·투쟁심·독치장·전기로바꾸기·애널라이즈·
+  // 테일아머·비비드바디·여왕의위엄·배리어프리·틈새포착은 이 게임의 요소로 옮겨 구현했다
+  '이 게임에 해당하는 요소가 없음': ['ballfetch', 'honeygather', 'runaway'],
+  '삼킨 먹이 그림(그대로 미사일 폼)이 없음': ['gulpmissile'],
 };
 
 /** 구현하지 않은 특성 → 이유 */
@@ -1408,7 +1537,10 @@ export function effectOf(who: Pokemon, attacker?: Pokemon | null): AbilityEffect
   const item = activeItem(who);
   const itemFx = item ? ITEMS[item].effect : NONE;
   const ignored =
-    attacker && attacker !== who && !itemFx.abilityShield && Boolean(effectOf(attacker).moldBreaker);
+    attacker &&
+    attacker !== who &&
+    !itemFx.abilityShield &&
+    (Boolean(effectOf(attacker).moldBreaker) || attacker.statusIgnoresAbility);
   const ability = who.ability && !who.abilityOff && !who.abilitySuppressed && !ignored ? who.ability : null;
   const abilityFx = ability ? (ABILITIES[ability] ?? NONE) : NONE;
   if (itemFx === NONE || abilityFx === NONE) return itemFx === NONE ? abilityFx : itemFx;

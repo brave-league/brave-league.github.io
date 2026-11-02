@@ -70,6 +70,165 @@ function ailmentText(ailment: Ailment): string {
   }
 }
 
+/**
+ * 기술 ID 로 정한 효과의 설명 (2026-11-02). 파서가 문구를 해석하지 않고 game.ts·hit.ts 가 기술 ID 로 처리하는 것들.
+ * 여기 없으면 그 효과가 선택 화면에 보이지 않는다.
+ */
+const ID_TEXT: Record<string, () => string> = {
+  wakeupslap: () => '상대가 잠들어 있으면 위력이 2배가 되고, 맞힌 뒤 상대를 깨운다.',
+  smellingsalts: () => '상대가 마비 상태면 위력이 2배가 되고, 맞힌 뒤 상대의 마비를 고친다.',
+  sparklingaria: () => '맞은 상대의 화상을 고친다.',
+  matchagotcha: () => '맞은 상대의 얼음을 녹인다.',
+  gravapple: () => `중력 중에는 위력이 1.5배가 된다. 맞은 상대의 방어가 1랭크 내려간다.`,
+  bulldoze: () => '맞은 상대의 스피드가 1랭크 내려간다.',
+  triplearrows: () => `급소에 맞기 쉽다. 50% 확률로 상대의 방어가 1랭크 내려가고, 30% 확률로 상대를 풀죽게 한다.`,
+  triattack: () => '20% 확률로 상대를 마비·화상·얼음 중 하나(무작위)로 만든다.',
+  direclaw: () => '50% 확률로 상대를 잠듦·독·마비 중 하나(무작위)로 만든다.',
+  gigatonhammer: () => `쓴 뒤 ${secs(STATS.moveTurnTicks)} 동안 다시 쓸 수 없다.`,
+  bloodmoon: () => `쓴 뒤 ${secs(STATS.moveTurnTicks)} 동안 다시 쓸 수 없다.`,
+  skullbash: () => `필드에 나온 뒤 처음 쓰는 기술이면, 쓰는 순간 자신의 방어가 1랭크 오른다.`,
+  meteorbeam: () => '쓰는 순간 자신의 특공이 1랭크 오른다.',
+  glaiverush: () => `쓴 뒤 ${secs(STATS.moveTurnTicks)} 동안 자세가 무너져, 상대의 공격이 반드시 맞고 받는 피해가 2배가 된다.`,
+  rage: () => `쓴 뒤 ${secs(STATS.moveTurnTicks)} 동안 공격기에 맞을 때마다 자신의 공격이 1랭크 오른다.`,
+  ragefist: () => '이번에 필드에 나온 뒤 공격기에 맞은 횟수마다 위력이 50 오른다 (최대 6번, 위력 350). 교체해 나가면 횟수가 0 이 된다.',
+  brickbreak: () => '피해를 주기 전에 상대 쪽의 리플렉터·빛의장막을 부순다.',
+  psychicfangs: () => '피해를 주기 전에 상대 쪽의 리플렉터·빛의장막을 부순다.',
+  ragingbull: () =>
+    '피해를 주기 전에 상대 쪽의 리플렉터·빛의장막을 부순다. 켄타로스 팔데아의 모습이면 그 모습의 타입(컴뱃 격투·블레이즈 불꽃·워터 물)이 된다.',
+  psychicnoise: () => `맞은 상대가 ${secs(STATS.moveTurnTicks * 2)} 동안 HP 를 회복하지 못한다.`,
+  throatchop: () => `맞은 상대가 ${secs(STATS.moveTurnTicks * 2)} 동안 소리 기술을 쓰지 못한다.`,
+  thousandarrows: () =>
+    `비행타입·부유인 상대에게도 맞고, 맞은 상대는 ${secs(STATS.moveTurnTicks)} 동안 땅에 묶여 땅 기술을 보통으로 받는다.`,
+  smackdown: () =>
+    '맞은 상대를 땅에 떨어뜨린다: 교체해 나갈 때까지 비행타입·부유여도 땅 기술을 맞는다. 공중날기·뛰어오르기로 떠 있는 상대에게도 맞는다.',
+  eeriespell: () => '맞은 상대가 마지막으로 쓴 기술의 PP 를 3 깎는다.',
+  coreenforcer: () => `상대가 ${secs(STATS.moveTurnTicks)} 안에 먼저 기술을 썼으면, 맞은 상대의 특성을 교체해 나갈 때까지 없앤다.`,
+  scaleshot: () => '마지막 타격 뒤에 자신의 방어가 1랭크 내려가고 스피드가 1랭크 오른다.',
+  spectralthief: () => '피해를 주기 전에 상대가 올린 랭크를 빼앗아 자신에게 옮긴다.',
+  ficklebeam: () => '30% 확률로 위력이 2배가 된다.',
+  uproar: () => `${STATS.repeatInterval / 60}초 간격으로 3번 저절로 되풀이하고, 소란을 피우는 동안 양쪽 모두 잠들지 않는다.`,
+  relicsong: () => '메로엣타가 쓰면 보이스폼과 스텝폼이 서로 바뀐다.',
+  hiddenpower: () => '타입이 개체값으로 정해진다 (원작 공식. 개체값이 전부 31 이면 악타입).',
+  judgment: () => '지닌 플레이트의 타입이 된다.',
+  multiattack: () => '지닌 플레이트의 타입이 된다 (이 게임은 메모리 대신 플레이트).',
+  technoblast: () => '지닌 카세트의 타입이 된다 (아쿠아 물·번개 전기·블레이즈 불꽃·프리즈 얼음).',
+  ivycudgel: () => '지닌 가면의 타입이 된다 (우물 물·화덕 불꽃·주춧돌 바위).',
+  revelationdance: () => '자신의 첫 번째 타입이 된다.',
+  aurawheel: () => '(배고픈 모양이 없어 늘 전기타입으로 나간다.)',
+  flyingpress: () => '격투타입에 비행타입의 상성을 곱해서 계산한다.',
+  collisioncourse: () => '효과가 굉장하면 피해가 1.33배가 된다.',
+  electrodrift: () => '효과가 굉장하면 피해가 1.33배가 된다.',
+  shellsidearm: () => '물리로 치는 쪽이 더 아프면 (내 공격 ÷ 상대 방어 > 내 특공 ÷ 상대 특방) 물리 기술이 되고 접촉한다.',
+  photongeyser: () => '자신의 공격이 특공보다 높으면 물리 기술이 된다. 상대의 특성을 무시하고 때린다.',
+  toxic: () => '독타입이 쓰면 반드시 맞는다.',
+  earthquake: () => '구멍파기로 땅속에 숨은 상대에게도 맞고, 그때는 위력이 2배가 된다.',
+  magnitude: () => '구멍파기로 땅속에 숨은 상대에게도 맞고, 그때는 위력이 2배가 된다.',
+  surf: () => '다이빙으로 물속에 숨은 상대에게도 맞고, 그때는 위력이 2배가 된다.',
+  whirlpool: () => '다이빙으로 물속에 숨은 상대에게도 맞고, 그때는 위력이 2배가 된다.',
+  gust: () => '공중날기·뛰어오르기로 떠 있는 상대에게도 맞고, 그때는 위력이 2배가 된다.',
+  twister: () => '공중날기·뛰어오르기로 떠 있는 상대에게도 맞고, 그때는 위력이 2배가 된다.',
+  thunder: () => '공중날기·뛰어오르기로 떠 있는 상대에게도 맞는다.',
+  hurricane: () => '공중날기·뛰어오르기로 떠 있는 상대에게도 맞는다.',
+  skyuppercut: () => '공중날기·뛰어오르기로 떠 있는 상대에게도 맞는다.',
+  roost: () => `쓴 뒤 ${secs(STATS.turnTicks)} 동안 자신의 비행타입이 빠진다 (땅 기술을 맞고, 비행 단일 타입이면 노말타입이 된다).`,
+  alluringvoice: () => `상대의 랭크가 ${secs(STATS.turnTicks)} 안에 올랐으면 상대를 혼란 상태로 만든다.`,
+  burningjealousy: () => `상대의 랭크가 ${secs(STATS.turnTicks)} 안에 올랐으면 상대를 화상 상태로 만든다.`,
+  secretpower: () =>
+    '30% 확률로 필드에 따라 부가효과가 붙는다: 필드가 없거나 일렉트릭필드면 마비, 그래스필드면 잠듦, 미스트필드면 특공 1랭크 하락, 사이코필드면 스피드 1랭크 하락.',
+  burnup: () => '자신이 불꽃타입이어야 쓸 수 있고, 쓰고 나면 자신의 불꽃타입이 없어진다 (교체해 나가면 돌아온다).',
+  doubleshock: () => '자신이 전기타입이어야 쓸 수 있고, 쓰고 나면 자신의 전기타입이 없어진다 (교체해 나가면 돌아온다).',
+  beakblast: () => '힘을 모으는 동안 접촉해 온 상대를 화상 상태로 만든다.',
+  plasmafists: () => `맞힌 뒤 ${secs(STATS.turnTicks)} 동안 누가 쓰든 노말타입 기술이 전기타입이 된다.`,
+  boltbeak: () => `상대가 ${secs(STATS.moveTurnTicks)} 안에 아직 기술을 쓰지 않았으면 (자신이 먼저 움직이면) 위력이 2배가 된다.`,
+  fishiousrend: () => `상대가 ${secs(STATS.moveTurnTicks)} 안에 아직 기술을 쓰지 않았으면 (자신이 먼저 움직이면) 위력이 2배가 된다.`,
+  fusionflare: () => `${secs(STATS.moveTurnTicks)} 안에 누군가 퓨전볼트를 썼으면 위력이 2배가 된다.`,
+  fusionbolt: () => `${secs(STATS.moveTurnTicks)} 안에 누군가 퓨전플레어를 썼으면 위력이 2배가 된다.`,
+  syrupbomb: () => `맞은 상대의 스피드가 ${TURN()}마다 1랭크씩, 3번 내려간다 (상대가 교체해 나가면 풀린다).`,
+  venoshock: () => '상대가 독·맹독 상태면 위력이 2배가 된다.',
+  barbbarrage: () => '상대가 독·맹독 상태면 위력이 2배가 된다.',
+  darkvoid: () => '다크라이가 쓸 때만 성공한다.',
+  grassyglide: () => '그래스필드 위에서 쓰면 (자신이 땅에 닿아 있을 때) 발동 시간이 절반이 된다.',
+  synchronoise: () => '자신과 같은 타입이 하나도 없는 상대에게는 통하지 않는다.',
+  naturalgift: () =>
+    '지닌 나무열매에 따라 타입과 위력(80~100)이 정해지고, 쓰면 그 나무열매가 없어진다. 나무열매를 지니고 있지 않으면 실패한다.',
+  powershift: () => '자신의 공격과 방어 실수치를 맞바꾼다 (교체해 나가면 원래대로 돌아간다).',
+  facade: () => '자신이 화상·독·마비 상태면 위력이 2배가 되고, 화상이어도 피해가 절반이 되지 않는다.',
+  payback: () => `자신이 ${secs(STATS.turnTicks)} 안에 피해를 입었으면 (상대가 먼저 움직였으면) 위력이 2배가 된다.`,
+};
+
+/** 위력·계산 방식이 기술 ID 로 정해진 기술의 설명 (MoveDef 의 값으로 적는다) */
+function powerSentences(move: MoveDef): string[] {
+  const out: string[] = [];
+  const turn = secs(STATS.turnTicks);
+  if (move.weightPower === 'target') {
+    out.push('상대가 무거울수록 세진다 (10kg 미만 20, 25kg 미만 40, 50kg 미만 60, 100kg 미만 80, 200kg 미만 100, 그 이상 120).');
+  } else if (move.weightPower === 'ratio') {
+    out.push('자신이 상대보다 무거울수록 세진다 (무게가 5배 이상 120, 4배 100, 3배 80, 2배 60, 그보다 가벼우면 40).');
+  }
+  if (move.powerKind === 'friendship') out.push('친밀도가 높을수록 세진다 (친밀도 ÷ 2.5, 최대 102).');
+  else if (move.powerKind === 'antiFriendship') out.push('친밀도가 낮을수록 세진다 ((255 − 친밀도) ÷ 2.5, 최대 102).');
+  else if (move.powerKind === 'stockpile') out.push('비축한 횟수 × 100 의 위력으로 나간다 (쓰고 나면 비축이 풀린다).');
+  else if (move.powerKind === 'present') out.push('위력이 40·80·120 중 무작위로 정해지고 (80 이 나올 확률이 가장 높다), 10% 확률로 상대의 HP 를 1/4 회복시킨다.');
+  if (move.leavesOneHp) out.push('상대의 HP 를 반드시 1 남긴다.');
+  if (move.powerIfUserStatus && move.id !== 'facade') out.push(`자신이 상태이상이면 위력이 ${times(move.powerIfUserStatus)}가 된다.`);
+  if (move.powerIfTargetStatus) out.push(`상대가 상태이상이면 위력이 ${times(move.powerIfTargetStatus)}가 된다.`);
+  if (move.powerIfTargetLow) out.push(`상대의 HP 가 절반 이하면 위력이 ${times(move.powerIfTargetLow)}가 된다.`);
+  if (move.powerIfTargetDamaged) out.push(`상대가 ${turn} 안에 피해를 입었으면 위력이 ${times(move.powerIfTargetDamaged)}가 된다.`);
+  if (move.powerIfUserDamaged && move.id !== 'payback' && move.condition !== 'tookPhysicalDamage') {
+    out.push(`자신이 ${turn} 안에 피해를 입었으면 위력이 ${times(move.powerIfUserDamaged)}가 된다.`);
+  }
+  if (move.powerIfStatLowered) out.push(`자신의 랭크가 ${turn} 안에 내려갔으면 위력이 ${times(move.powerIfStatLowered)}가 된다.`);
+  if (move.powerIfLastFailed) out.push(`직전에 쓴 기술이 실패했으면 위력이 ${times(move.powerIfLastFailed)}가 된다.`);
+  if (move.powerConsecutive > 1 && !move.repeat?.paced) {
+    out.push(
+      move.id === 'echoedvoice'
+        ? '같은 기술을 연달아 쓸 때마다 위력이 40 씩 오른다 (최대 200).'
+        : move.id === 'furycutter'
+          ? '같은 기술을 연달아 맞힐 때마다 위력이 2배가 된다 (최대 160).'
+          : `같은 기술을 연달아 쓸 때마다 위력이 ${times(move.powerConsecutive)}가 된다.`,
+    );
+  }
+  if (move.powerPerBoost) out.push(`자신의 랭크가 1랭크 오를 때마다 위력이 ${move.powerPerBoost} 오른다 (공격·방어·특공·특방·스피드의 오른 랭크를 모두 더한다).`);
+  if (move.usesUserDef) out.push('자신의 공격 대신 방어(랭크 포함)로 계산한다.');
+  if (move.usesTargetAtk) out.push('자신의 공격 대신 상대의 공격(랭크 포함)으로 계산한다.');
+  if (move.defenseNotSpDef) out.push('특수 기술이지만 상대의 특방 대신 방어로 계산한다.');
+  if (move.superEffectiveWater) out.push('물타입에게도 효과가 굉장하다.');
+  if (move.ignoreStages) out.push('상대의 방어·특방·회피 랭크 변화를 무시하고 때린다.');
+  if (move.ignoreAbility && move.id !== 'photongeyser') out.push('상대의 특성을 무시하고 때린다.');
+  if (move.koBoost) out.push(`이 기술로 상대를 쓰러뜨리면 자신의 ${iga(STAGE_KO[move.koBoost.stat])} ${move.koBoost.amount}랭크 오른다.`);
+  if (move.crash > 0) out.push(`빗나가거나 통하지 않으면 (방어에 막히거나 헛쳐도) 자신의 최대 HP 의 ${pct(move.crash)} 를 잃는다.`);
+  if (move.repeat && !move.repeat.paced && move.id !== 'uproar' && move.special !== 'bide') {
+    const { min, max, confuse } = move.repeat;
+    const count = min === max ? `${min}번` : `${min}~${max}번`;
+    out.push(
+      `${STATS.repeatInterval / 60}초 간격으로 ${count} 저절로 되풀이한다 (PP 는 처음 한 번만 쓴다)${confuse ? '. 다 쓰고 나면 자신이 혼란 상태가 된다' : ''}.`,
+    );
+  }
+  switch (move.condition) {
+    case 'targetAttacking':
+      out.push('상대가 기술을 쓰고 있을 때만 성공한다.');
+      break;
+    case 'targetPriority':
+      out.push('상대가 우선도 기술을 쓰고 있을 때만 성공한다.');
+      break;
+    case 'allMovesUsed':
+      out.push('배운 다른 기술을 이번 배틀에서 전부 한 번씩 쓴 뒤에만 성공한다.');
+      break;
+    case 'tookPhysicalDamage':
+      out.push(`${turn} 안에 물리 공격을 맞았을 때만 성공하고, 그때 위력이 2배가 된다.`);
+      break;
+    case 'targetAsleep':
+      out.push('잠든 상대에게만 성공한다.');
+      break;
+    case 'selfAsleep':
+      out.push('자신이 잠들어 있을 때만 성공한다.');
+      break;
+  }
+  if (move.special === 'bide') out.push('1초 동안 기를 모은 뒤, 그동안 받은 피해의 2배를 상대에게 돌려준다.');
+  if (move.doublesOnly) out.push('(더블배틀에서만 일어나는 효과는 1대1 인 이 게임에서는 일어나지 않는다.)');
+  return out;
+}
+
 /** "30% 확률로 " 또는 빈 문자열 */
 const chanceText = (chance: number): string => (chance < 1 ? `${pct(chance)} 확률로 ` : '');
 
@@ -340,6 +499,14 @@ export function moveDescription(move: MoveDef): string {
     }
   }
   if (move.firstTurnOnly) out.push(`필드에 나온 뒤 ${secs(STATS.firstTurnTicks)} 안에만 쓸 수 있다.`);
+  // 명중률이 없는 공격기는 명중 판정을 하지 않는다 (rollAccuracy 가 바로 맞힌다).
+  if (attack && move.accuracy === null && !move.ohko) out.push('명중 판정을 하지 않아 명중·회피 랭크와 상관없이 빗나가지 않는다 (대쉬로 몸을 빼면 피할 수 있다).');
+  if (move.priority > 0) out.push('우선도 기술이다 (퀵가드·테일아머·비비드바디·여왕의위엄에 막히고, 상대의 기선제압이 성공하는 조건이 된다).');
+
+  // ---- 기술 ID 로 정한 위력·계산 방식·조건 ----
+  out.push(...powerSentences(move));
+  const own = ID_TEXT[move.id];
+  if (own) out.push(own());
 
   // ---- 방어류 ----
   if (move.guard) {

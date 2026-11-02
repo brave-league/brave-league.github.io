@@ -70,7 +70,7 @@ import { currentMap } from './maps';
 import { MEGA_FX_TICKS, MEGA_SWAP_TICKS, megaBoxOf, megaPlacement, type MegaFxState } from './megaFx';
 import { isPermanentTicks } from './durations';
 import { duringText } from './durationText';
-import { critChance, hitInfo, ohkoAccuracy, traitBlocked, traitCtx } from './hit';
+import { NATURAL_GIFT, critChance, hitInfo, ohkoAccuracy, traitBlocked, traitCtx, vanishHitPower } from './hit';
 import type { Gender } from './gender';
 import { STICKY_FORMS } from './forms';
 import { FLING_AILMENT, GEMS, ITEMS } from './items';
@@ -182,6 +182,9 @@ const WEATHER_TEXT: Record<Weather, [string, string]> = {
 };
 /** 날씨·필드 알림을 띄우는 높이 */
 const NOTICE_Y = 150;
+
+/** 떨어뜨리기에 맞은 상대가 땅에 묶이는 시간: 교체해 나갈 때까지 (교체하면 groundedTicks 가 0 으로 돌아간다) */
+const SMACKED_DOWN = 1e9;
 
 const COLOR = {
   damage: '#ffffff',
@@ -806,7 +809,7 @@ export class Game implements Battle {
         inReach:
           event.kind === 'strike' &&
           isMelee(event.move) &&
-          this.meleeReaches(fighter, event.index > 0),
+          this.meleeReaches(fighter, event.index > 0, event.move),
       })),
     );
     for (const { fighter, event, inReach } of pending) {
@@ -1294,6 +1297,8 @@ export class Game implements Battle {
     if (FIELD.trickRoom > 0 && --FIELD.trickRoom === 0) {
       this.notice('트릭룸이 사라졌다', COLOR.note);
     }
+    if (FIELD.ionDeluge > 0) FIELD.ionDeluge--;
+    if (FIELD.fusion && --FIELD.fusion.ticks <= 0) FIELD.fusion = null;
     for (const [key, ko] of [
       ['gravity', '중력'],
       ['wonderRoom', '원더룸'],
@@ -1463,7 +1468,7 @@ export class Game implements Battle {
    * 이 쪽에 설치기를 깐다. 이미 다 깔려 있으면 false.
    * 깔리면 그 설치기의 시간이 가득 찬다 (압정·독압정은 한 겹 더 깔 때마다 다시 찬다).
    */
-  private addHazard(side: Side, kind: Hazard): boolean {
+  addHazard(side: Side, kind: Hazard): boolean {
     const set = this.hazards[side];
     if (kind === 'spikes' || kind === 'toxicspikes') {
       if (set[kind] >= HAZARD_LAYERS[kind]) return false;
@@ -1979,18 +1984,19 @@ export class Game implements Battle {
    * (대쉬로 몸을 빼는 것은 무적이 아니라 "맞을 자리에 없는 것"이라 여기서 세지 않는다.)
    * @param ignore 연속 공격의 두 번째 타격부터는 앞 타격으로 생긴 무적 시간을 무시한다.
    */
-  private invulnerable(who: Pokemon, ignore: boolean): boolean {
+  private invulnerable(who: Pokemon, ignore: boolean, move?: MoveDef): boolean {
     // 일시무적형: 몸을 감추고 있는 동안에는 어떤 공격으로도 맞지 않는다
-    if (who.vanishTicks > 0) return true;
+    // (지진→구멍파기, 파도타기→다이빙, 바람일으키기→공중날기처럼 원작에서 닿는 기술은 맞는다)
+    if (who.vanishTicks > 0) return vanishHitPower(who, move) <= 0;
     return who.invuln > 0 && !ignore;
   }
 
   /**
    * @param ignoreInvuln 연속 공격의 두 번째 타격부터는 앞 타격으로 생긴 무적 시간을 무시한다.
    */
-  private meleeReaches(user: Pokemon, ignoreInvuln: boolean): boolean {
+  private meleeReaches(user: Pokemon, ignoreInvuln: boolean, move?: MoveDef): boolean {
     const target = this.foeOf(user);
-    if (!target.alive || this.invulnerable(target, ignoreInvuln)) return false;
+    if (!target.alive || this.invulnerable(target, ignoreInvuln, move)) return false;
     const [px, py] = user.strikePoint();
     return Math.hypot(target.x - px, target.y - py) <= STATS.reach;
   }
@@ -2013,6 +2019,8 @@ export class Game implements Battle {
     // 일격기는 레벨·타입 제한은 명중 판정보다 먼저 본다 (록온이나 노가드로도 뚫리지 않는다).
     if (move.ohko && ohkoAccuracy(user, target, move) <= 0) return false;
     if (mine.alwaysHit || theirs.alwaysHit) return true;
+    // 맹독: 독 타입이 쓰면 반드시 맞는다 (2026-11-02)
+    if (move.id === 'toxic' && user.types.includes('Poison')) return true;
     // 대검돌격: 자세가 무너진 동안에는 상대 공격이 반드시 맞는다.
     if (target.exposedTicks > 0) return true;
     // 텔레키네시스: 떠 있는 상대에게는 모든 기술이 맞는다.
@@ -2044,7 +2052,16 @@ export class Game implements Battle {
   private accurate(user: Pokemon, target: Pokemon, move: MoveDef): boolean {
     const hit = this.rollAccuracy(user, target, move);
     if (!hit && move.eachHitMiss) user.stopHits();
+    if (!hit) this.crash(user, move);
     return hit;
+  }
+
+  /** 무릎차기·점프킥·내려찍기·슈퍼셀슬램: 빗나가거나 통하지 않으면 최대 HP 의 절반을 잃는다 (2026-11-02) */
+  private crash(user: Pokemon, move: MoveDef): void {
+    if (move.crash <= 0 || !user.alive || effectOf(user).noIndirect) return;
+    const damage = Math.max(1, Math.floor(user.maxHp * move.crash));
+    this.float(user, '기세가 넘쳐 부딪혔다', COLOR.down, 18);
+    this.hurt(user, damage);
   }
 
   /**
@@ -2098,8 +2115,14 @@ export class Game implements Battle {
     if (index === 0) {
       // 코어퍼니셔가 '상대가 먼저 움직였는지' 볼 수 있게 기술을 쓴 시각을 남긴다.
       user.lastMoveTick = this.tick;
-      // 거대해머: 다음 턴(10초) 동안 다시 고를 수 없다.
-      if (move.id === 'gigatonhammer') {
+      // 전해엑스·아가미물기가 '상대가 아직 움직이지 않았는지' 본다.
+      user.recentMoveTicks = STATS.moveTurnTicks;
+      // 퓨전플레어·퓨전볼트: 짝 기술이 1턴 안에 나오면 그 기술의 위력이 2배가 된다.
+      if (move.id === 'fusionflare' || move.id === 'fusionbolt') FIELD.fusion = { id: move.id, ticks: STATS.moveTurnTicks };
+      // 날개쉬기: 1턴 동안 비행 타입이 빠진다.
+      if (move.id === 'roost' && user.types.includes('Flying')) user.roostTicks = STATS.turnTicks;
+      // 거대해머·블러드문: 다음 턴(10초) 동안 다시 고를 수 없다.
+      if (move.id === 'gigatonhammer' || move.id === 'bloodmoon') {
         const slot = user.moves.indexOf(move);
         if (slot >= 0) user.moveCooldowns[slot] = Math.max(user.moveCooldowns[slot], STATS.moveTurnTicks);
       }
@@ -2151,7 +2174,15 @@ export class Game implements Battle {
       ((onlyLeaves || Boolean(what.healWish)) && !this.hasBench(user.side) ||
         (Boolean(what.force) && status && !this.hasBench(target.side)) ||
         (Boolean(what.revive) && this.teams[user.side].every((member) => member.alive)));
+    // 불사르기·전광쌍격은 자신이 불꽃/전기 타입이어야, 다크홀은 다크라이가 써야 한다 (2026-11-02).
+    const wrongUser =
+      (move.id === 'burnup' && !user.types.includes('Fire')) ||
+      (move.id === 'doubleshock' && !user.types.includes('Electric')) ||
+      (move.id === 'darkvoid' && user.entry.dataId !== 'darkrai') ||
+      // 자연의은혜: 나무열매를 지니고 있어야 한다 (쓰면 먹은 것처럼 없어진다)
+      (move.id === 'naturalgift' && (!user.item || !NATURAL_GIFT[user.item] || effectOf(user).noItem === true));
     const failed =
+      wrongUser ||
       noSwitch ||
       (move.env.needsTerrain && !CLIMATE.terrain) ||
       (move.item.needsTargetItem && !target.item) ||
@@ -2179,6 +2210,11 @@ export class Game implements Battle {
       return;
     }
     if (index === 0) effectOf(user).onUse?.(user, move, this);
+    // 자연의은혜: 지닌 나무열매의 타입·위력을 기억해 두고 열매를 써 버린다 (투사체가 맞을 때 그 값으로 계산한다)
+    if (index === 0 && move.id === 'naturalgift' && user.item) {
+      user.naturalGift = NATURAL_GIFT[user.item] ?? null;
+      this.useItem(user, true);
+    }
     // 메로엣타가 옛노래를 부르면 보이스폼 ↔ 스텝폼 (폼 체인지, 2026-10-28)
     if (index === 0 && move.id === 'relicsong' && (user.form !== null || user.forms.meloettapirouette)) {
       this.setForm(user, user.form === null ? 'meloettapirouette' : null, user.form === null ? '스텝폼' : '보이스폼');
@@ -2214,6 +2250,7 @@ export class Game implements Battle {
       return;
     }
 
+    user.statusIgnoresAbility = move.category === 'Status' && Boolean(effectOf(user).myceliumMight);
     if (move.category === 'Status') {
       if (move.env.setWeather || move.env.setTerrain) {
         // 날씨·필드를 바꾸는 변화기
@@ -2316,6 +2353,9 @@ export class Game implements Battle {
         } else {
           this.missFx(target);
         }
+      } else if (index === 0) {
+        // 닿지 못하고 헛친 것도 빗나간 것으로 친다 (무릎차기류의 반동)
+        this.crash(user, move);
       }
     } else if (rangedStyle(move) === 'laser') {
       this.fireLaser(user, target, move, index);
@@ -2329,6 +2369,7 @@ export class Game implements Battle {
       this.fireProjectile(user, target, move, index);
     }
 
+    user.statusIgnoresAbility = false;
     // 투사체·파동·부채꼴·낙하로 나가는 기술은 그 효과가 끝날 때(맞거나 사라질 때) 대가를 낸다.
     // 바로 내면 자폭기처럼 자신이 먼저 쓰러져 checkFaints 가 날아가던 효과를 지워 버린다.
     const delayedSelfDamage =
@@ -2520,7 +2561,7 @@ export class Game implements Battle {
     if (wave.done || !target.alive || this.over) return;
     const dist = Math.hypot(target.x - wave.x, target.y - wave.y);
     if (dist > wave.maxRadius + STATS.projectileHitRadius) return;
-    if (this.invulnerable(target, wave.ignoreInvuln)) return;
+    if (this.invulnerable(target, wave.ignoreInvuln, wave.move)) return;
     wave.done = true;
     if (wave.accurate) {
       this.applyDamagingHit(wave.owner, target, wave.move, wave.x, wave.y, !wave.melee, wave.index);
@@ -2563,7 +2604,7 @@ export class Game implements Battle {
         // 파동의 앞이 상대에 닿았는지. 무적 시간 중이면 끝날 때까지(파동이 남아 있는 동안) 기다린다.
         const dist = Math.hypot(target.x - wave.x, target.y - wave.y);
         const reached = dist <= wave.radius + STATS.projectileHitRadius;
-        if (reached && !this.invulnerable(target, wave.ignoreInvuln)) {
+        if (reached && !this.invulnerable(target, wave.ignoreInvuln, wave.move)) {
           wave.done = true;
           if (wave.accurate) {
     // 어느 쪽이 먼저 처리되는지가 결과에 영향을 주지 않도록, 근접 기술이 닿는지는
@@ -2630,7 +2671,7 @@ export class Game implements Battle {
       // 부채꼴이 남아 있는 동안 매 틱 안을 본다. 무적 시간 중이면 부채꼴이 사라질 때까지 기다린다.
       if (!fan.done && target.alive && !this.over) {
         const inside = insideFan(fan, target.x, target.y, STATS.projectileHitRadius);
-        if (inside && !this.invulnerable(target, fan.ignoreInvuln)) {
+        if (inside && !this.invulnerable(target, fan.ignoreInvuln, fan.move)) {
           fan.done = true;
           if (fan.accurate) {
     // 어느 쪽이 먼저 처리되는지가 결과에 영향을 주지 않도록, 근접 기술이 닿는지는
@@ -2697,7 +2738,7 @@ export class Game implements Battle {
       const target = this.foeOf(drop.owner);
       const inside = Math.hypot(target.x - drop.x, target.y - drop.y) <= drop.radius;
       const hit =
-        !this.over && target.alive && inside && !this.invulnerable(target, drop.ignoreInvuln);
+        !this.over && target.alive && inside && !this.invulnerable(target, drop.ignoreInvuln, drop.move);
       if (hit) {
         this.applyDamagingHit(drop.owner, target, drop.move, drop.x, drop.y, true, drop.index);
       } else {
@@ -2730,7 +2771,7 @@ export class Game implements Battle {
 
       const hit =
         target.alive &&
-        !this.invulnerable(target, shot.ignoreInvuln) &&
+        !this.invulnerable(target, shot.ignoreInvuln, shot.move) &&
         Math.hypot(target.x - shot.x, target.y - shot.y) <= STATS.projectileHitRadius;
       if (hit) {
         if (!this.over) {
@@ -2880,12 +2921,16 @@ export class Game implements Battle {
       else if (eff !== 0) this.credit(target, (fx) => Boolean(fx.immune?.(info)));
       // 효과가 없다: 피해 숫자 없이 문구만 뜬다 (킷의 hit 에 effectiveness 0 을 넘긴 것과 같다).
       this.hitFx(target, 0, false, 0);
+      this.crash(user, move);
       return;
     }
     // 방어류 기술로 막고 있으면 이 한 방은 아무 일도 일으키지 않는다.
     // (관통드릴은 이 판정을 뚫고 지나가므로, 막고 있었는지를 기억해 두고 위력을 깎는다.)
     const guarded = target.guardTicks > 0 && target.guard !== null && target.guard.kind !== 'endure';
-    if (this.blockedByGuard(user, target, move, info.contact)) return;
+    if (this.blockedByGuard(user, target, move, info.contact)) {
+      this.crash(user, move);
+      return;
+    }
     // 탈·아이스페이스: 이 한 방을 통째로 막는다.
     if (theirs.blockHit?.(info, this)) return;
     // 깨뜨리다·사이코팽·레이징불: 피해를 주기 전에 상대 쪽 장막을 부순다.
@@ -2917,7 +2962,7 @@ export class Game implements Battle {
       damage = Math.max(1, Math.floor(damage * STATS.piercingDrillPower));
     }
     // 대타출동: 대신 맞는다. 부가효과·넉백·상태이상은 없다 (소리 계열 기술은 그대로 맞는다).
-    if (target.subHp > 0 && !hasCat(move, 'sound')) {
+    if (target.subHp > 0 && !hasCat(move, 'sound') && !mine.infiltrator) {
       const absorbed = Math.min(target.subHp, damage);
       target.subHp -= absorbed;
       this.float(target, `대타 -${absorbed}`, COLOR.note, 18);
@@ -3019,6 +3064,16 @@ export class Game implements Battle {
       if (move.id === 'thousandarrows') {
         target.groundedTicks = Math.max(target.groundedTicks, STATS.moveTurnTicks);
         this.float(target, '지면에 묶였다', COLOR.down, 18);
+      }
+      // 떨어뜨리기: 교체해 나갈 때까지 땅에 떨어뜨린다 (비행 타입·부유도 땅 기술을 맞는다).
+      if (move.id === 'smackdown' && !target.grounded) {
+        target.groundedTicks = SMACKED_DOWN;
+        target.vanishTicks = 0;
+        this.float(target, '땅에 떨어졌다', COLOR.down, 18);
+      }
+      // 부리캐논: 달구는 동안 접촉해 온 상대를 화상 상태로 만든다.
+      if (info.contact && user.alive && target.attackingNow && target.currentMove?.id === 'beakblast') {
+        this.tryAilment(user, 'brn', target);
       }
     }
     // 섬뜩한주문: 상대가 마지막으로 쓴 기술의 PP 를 3 깎는다.
@@ -3125,7 +3180,7 @@ export class Game implements Battle {
   }
 
   /** 걸려 있는 지속 효과가 한 번 돌았다: 구속 피해, 씨뿌리기, 소금절이, 지속 회복. */
-  private lingerTick(who: Pokemon, effect: 'trap' | 'leech' | 'salt' | 'regen' | 'curse' | 'wish'): void {
+  private lingerTick(who: Pokemon, effect: 'trap' | 'leech' | 'salt' | 'regen' | 'curse' | 'wish' | 'syrup'): void {
     const part = (fraction: number): number => Math.max(1, Math.floor(who.maxHp * fraction));
     switch (effect) {
       case 'curse':
@@ -3140,6 +3195,11 @@ export class Game implements Battle {
       case 'trap':
         this.hurt(who, part(STATS.trapDamage * who.trapDamageScale));
         break;
+      case 'syrup': {
+        // 시럽봄: 스피드가 1 내려간다 (건 쪽이 랭크를 내린 것으로 친다).
+        this.changeStage(who, 'spe', -1, this.foeOf(who));
+        break;
+      }
       case 'salt': {
         // 강철·물 타입은 두 배로 아프다.
         const weak = who.types.includes('Steel') || who.types.includes('Water');
@@ -3268,6 +3328,11 @@ export class Game implements Battle {
         if (subbed) return fail();
         self.swapStages('def', 'spd', foe);
         this.float(foe, '방어·특수방어 랭크를 맞바꿨다', COLOR.note, 18);
+        return true;
+      case 'powershift':
+        // 파워시프트: 자신의 공격과 방어 실수치를 맞바꾼다 (교체해 나가면 원래대로).
+        [self.stats.atk, self.stats.def] = [self.stats.def, self.stats.atk];
+        this.float(self, '공격·방어를 맞바꿨다', COLOR.note, 18);
         return true;
       case 'powerswap':
         if (subbed) return fail();
@@ -3822,7 +3887,8 @@ export class Game implements Battle {
     let changed = false;
     // 설명 대신 기술 ID 로 정한 특수 효과 (능력치 교환·타입 변경·복사·저주 등).
     if (move.special) {
-      const subbed = !move.selfTarget && target !== user && target.subHp > 0 && !hasCat(move, 'sound');
+      const subbed =
+        !move.selfTarget && target !== user && target.subHp > 0 && !hasCat(move, 'sound') && !effectOf(user).infiltrator;
       changed = this.specialMove(user, target, move, subbed) || changed;
     }
 
@@ -3837,7 +3903,7 @@ export class Game implements Battle {
     const chanceScale = damaging ? (mine.secondaryChance ?? 1) : 1;
     // 대타출동: 대타가 서 있으면 상대에게 거는 효과(랭크·상태이상·도발 등)는 대타가 막는다.
     // 소리 계열 기술은 대타를 뚫는다 (원작과 같다).
-    const subbed = target !== user && target.subHp > 0 && !hasCat(move, 'sound');
+    const subbed = target !== user && target.subHp > 0 && !hasCat(move, 'sound') && !mine.infiltrator;
 
     for (const { target: owner, stat, amount, chance } of move.stages) {
       if (subbed && owner === 'foe') continue;
@@ -4133,6 +4199,44 @@ export class Game implements Battle {
         const ailment = (['slp', 'psn', 'par'] as const)[Math.floor(Math.random() * 3)];
         if (this.tryAilment(target, ailment, user)) changed = true;
       }
+      // ---- 2026-11-02 ----
+      // 매혹의보이스·질투의불꽃: 이번 턴에 랭크가 오른 상대를 혼란/화상 상태로 만든다.
+      if (move.id === 'alluringvoice' && target.alive && !subbed && target.statRaisedTicks > 0 && secondaryChance(1)) {
+        if (this.tryAilment(target, 'confusion', user)) changed = true;
+      }
+      if (move.id === 'burningjealousy' && target.alive && !subbed && target.statRaisedTicks > 0 && secondaryChance(1)) {
+        if (this.tryAilment(target, 'brn', user)) changed = true;
+      }
+      // 비밀의힘: 30% 확률로 필드에 따라 마비(없음·일렉트릭) · 잠듦(그래스) · 특공 -1(미스트) · 스피드 -1(사이코)
+      if (move.id === 'secretpower' && target.alive && !subbed && secondaryChance(0.3)) {
+        const terrain = terrainNow();
+        if (terrain === 'misty' || terrain === 'psychic') {
+          if (this.changeStage(target, terrain === 'misty' ? 'spa' : 'spe', -1, user) !== 0) changed = true;
+        } else if (this.tryAilment(target, terrain === 'grassy' ? 'slp' : 'par', user)) {
+          changed = true;
+        }
+      }
+      // 시럽봄: 3턴 동안 턴마다 스피드가 1 내려간다.
+      if (move.id === 'syrupbomb' && target.alive && !subbed && target.syrupLeft <= 0) {
+        target.syrupLeft = 3;
+        this.float(target, '시럽 범벅', COLOR.down, 18);
+        changed = true;
+      }
+      // 플라스마피스트: 이번 턴에 나오는 노말 기술이 전기 타입이 된다.
+      if (move.id === 'plasmafists') {
+        FIELD.ionDeluge = STATS.turnTicks;
+        this.notice('전기 입자가 쏟아졌다', COLOR.note);
+      }
+      // 불사르기·전광쌍격: 쓴 뒤 자신의 불꽃/전기 타입이 없어진다.
+      if ((move.id === 'burnup' || move.id === 'doubleshock') && user.alive) {
+        const lost = move.id === 'burnup' ? 'Fire' : 'Electric';
+        if (user.types.includes(lost)) {
+          const rest = user.types.filter((type) => type !== lost);
+          // 타입이 하나도 남지 않으면 상성이 없는 상태가 된다.
+          user.types = rest;
+          this.float(user, move.id === 'burnup' ? '불꽃이 다 탔다' : '전기가 다 떨어졌다', COLOR.down, 18);
+        }
+      }
       // 대검돌격과 분노의 지속 상태는 명중 판정과 무관하게 기술을 쓰는 순간 시작된다
       // (resolveStrike 의 index 0 에서 건다).
     }
@@ -4160,6 +4264,16 @@ export class Game implements Battle {
       this.tryAilment(source, ailment, null)
     ) {
       this.announce(target);
+    }
+    // 독조종: 자신이 독·맹독에 걸리게 한 상대는 혼란에도 빠진다 (2026-11-02)
+    if (
+      source !== null &&
+      source !== target &&
+      (ailment === 'psn' || ailment === 'tox') &&
+      effectOf(source).poisonPuppeteer &&
+      this.tryAilment(target, 'confusion', source)
+    ) {
+      this.announce(source);
     }
     return true;
   }

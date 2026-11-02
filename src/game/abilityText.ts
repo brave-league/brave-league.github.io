@@ -116,6 +116,14 @@ export const ABILITY_TEXT: Record<string, () => string> = {
   aurabreak: () => '다크오라·페어리오라의 효과를 뒤집어, 그 타입 기술의 위력을 0.75배로 만든다.',
   scrappy: () => '노말·격투타입 기술이 고스트타입에게도 맞는다. 위협을 받지 않는다.',
   beadsofruin: () => '필드에 있는 동안, 같은 특성이 없는 상대의 특방이 0.75배가 된다.',
+  swordofruin: () => '필드에 있는 동안, 같은 특성이 없는 상대의 방어가 0.75배가 된다.',
+  tabletsofruin: () => '필드에 있는 동안, 같은 특성이 없는 상대가 자신을 때릴 때 그 상대의 공격이 0.75배가 된다.',
+  vesselofruin: () => '필드에 있는 동안, 같은 특성이 없는 상대가 자신을 때릴 때 그 상대의 특공이 0.75배가 된다.',
+  rockypayload: typeBoost('Rock', 1.5),
+  rivalry: () => '성별이 같은 상대에게 쓰는 기술의 위력이 1.25배, 성별이 다른 상대에게는 0.75배가 된다 (성별이 없으면 그대로).',
+  analytic: () =>
+    `상대가 ${secs(STATS.moveTurnTicks)} 안에 이미 기술을 썼으면 (자신이 나중에 움직였으면) 기술의 위력이 1.3배가 된다.`,
+  infiltrator: () => '상대의 리플렉터·빛의장막을 무시하고, 대타출동을 뚫고 공격하거나 변화기를 건다.',
 
   // 받는 피해
   filter,
@@ -159,6 +167,18 @@ export const ABILITY_TEXT: Record<string, () => string> = {
   rattled: hitStage('벌레·악·고스트타입 기술에 맞거나 위협을 받으면', '스피드가 1랭크 오른다'),
   watercompaction: hitStage(`${typeKo('Water')} 기술에 맞으면`, '방어가 2랭크 오른다'),
   stamina: hitStage('공격기에 맞을 때마다', '방어가 1랭크 오른다'),
+  steamengine: () =>
+    `${typeKo('Fire')}·${typeKo('Water')} 기술에 맞으면 스피드가 최대(6랭크)까지 오른다 ${stageNote()}.`,
+  angershell: hitStage('공격기에 맞아 HP 가 절반 아래로 내려가면', '공격·특공·스피드가 1랭크 오르고 방어·특방이 1랭크 내려간다'),
+  electromorphosis: () =>
+    `공격기에 맞으면 충전 상태가 되어, ${intervalText(STATS.effectTicks)} 안에 쓰는 다음 ${typeKo('Electric')} 기술의 위력이 2배가 된다.`,
+  toxicdebris: () => '물리 기술에 맞으면 상대 쪽에 독압정을 한 겹 깐다 (최대 2겹).',
+  perishbody: () =>
+    isPermanentSpan(STATS.perishTicks)
+      ? '접촉하는 기술에 맞으면 자신과 그 상대 모두 멸망의노래 상태가 된다 (교체해 나가면 풀린다).'
+      : `접촉하는 기술에 맞으면 자신과 그 상대 모두 ${secs(STATS.perishTicks)} 뒤에 쓰러진다 (그 전에 교체해 나가면 풀린다. 이미 걸린 상대에게는 다시 걸지 않는다).`,
+  cutecharm: () =>
+    `접촉해 온 상대를 30% 확률로 헤롱헤롱 상태로 만든다 (${spanText(STATS.infatuationTicks)}, 성별이 서로 달라야 한다).`,
   weakarmor: hitStage('물리 기술에 맞을 때마다', '방어가 1랭크 내려가고 스피드가 2랭크 오른다'),
   berserk: hitStage('공격기에 맞아 HP 가 절반 아래로 내려가면', '특공이 1랭크 오른다'),
   thermalexchange: () => `${typeKo('Fire')} 기술에 맞으면 공격이 1랭크 오른다 ${stageNote()}. 화상 상태가 되지 않는다.`,
@@ -276,6 +296,7 @@ export const ABILITY_TEXT: Record<string, () => string> = {
   triage: halfWindup('회복·흡수 기술의'),
   quickdraw: () => '30% 확률로 기술의 발동 시간이 절반이 된다.',
   stall: () => '모든 기술의 발동 시간이 1.5배가 된다.',
+  myceliummight: () => '변화기의 발동 시간이 1.5배가 되는 대신, 변화기를 쓸 때 상대의 특성을 무시한다.',
   truant: () => '기술을 쓴 뒤 다음 기술까지의 공통 쿨타임이 2배가 된다 (원작의 "한 턴 걸러 쉰다"를 옮긴 것).',
 
   // 타입·특성 바꾸기
@@ -358,6 +379,18 @@ export const ABILITY_TEXT: Record<string, () => string> = {
   ripen: () => '나무열매의 효과가 2배가 된다.',
   unburden: () => '지닌 도구가 없어지면 스피드가 2배가 된다 (교체해 나가면 풀린다).',
   frisk: () => `${ENTRY} 상대가 지닌 도구를 알아낸다 (AI 가 그 도구를 계산에 넣는다).`,
+  imposter: () =>
+    `${ENTRY} 바로 앞의 상대로 변신한다: 모습·타입·특성·능력치(HP 제외)·기술·랭크를 베낀다 (기술의 PP 는 5). 상대가 대타출동 뒤에 있거나 몸을 감추고 있으면 변신하지 않는다.`,
+  anticipation: () => `${ENTRY} 상대가 자신에게 효과가 굉장한 공격기나 일격기를 가지고 있으면 몸을 떨어 알린다 (알리기만 한다).`,
+  forewarn: () => `${ENTRY} 상대의 공격기 가운데 위력이 가장 높은 것을 알린다 (알리기만 한다).`,
+  screencleaner: () => `${ENTRY} 양쪽의 리플렉터·빛의장막을 없앤다.`,
+  opportunist: () => `상대가 스스로 랭크를 올리면 자신도 같은 능력치를 같은 만큼 올린다 ${stageNote()}.`,
+  eartheater: absorbHeal('Ground'),
+  guarddog: () => '위협을 받으면 공격이 내려가는 대신 1랭크 오른다. 강제 교체를 당하지 않는다.',
+  poisonpuppeteer: () => '자신의 기술로 상대를 독·맹독 상태로 만들면 혼란 상태로도 만든다.',
+  armortail: () => '상대가 자신에게 쓰는 우선도 기술(원작에서 먼저 나가는 기술)을 받지 않는다.',
+  dazzling: () => '상대가 자신에게 쓰는 우선도 기술(원작에서 먼저 나가는 기술)을 받지 않는다.',
+  queenlymajesty: () => '상대가 자신에게 쓰는 우선도 기술(원작에서 먼저 나가는 기술)을 받지 않는다.',
   cheekpouch: () => '나무열매를 먹으면 그 효과에 더해 최대 HP 의 1/3 을 회복한다.',
   cudchew: () => `나무열매를 먹으면 ${TURN()} 뒤에 그 열매를 한 번 더 먹는다.`,
   harvest: () => `먹은 나무열매가 ${TURN()}마다 50% 확률로 (쾌청이면 반드시) 다시 생긴다.`,

@@ -105,7 +105,7 @@ export type PokemonEvent =
   /** 지닌 도구가 발동했다 (파워풀허브처럼 기술을 시작하는 순간에 쓰이는 것). consume 이면 써서 없앤다 */
   | { kind: 'item'; consume: boolean }
   /** 걸려 있는 지속 효과가 한 번 돌았다: 구속 피해, 씨뿌리기, 소금절이, 지속 회복. 양은 Game 이 정한다. */
-  | { kind: 'linger'; effect: 'trap' | 'leech' | 'salt' | 'regen' | 'curse' | 'wish' }
+  | { kind: 'linger'; effect: 'trap' | 'leech' | 'salt' | 'regen' | 'curse' | 'wish' | 'syrup' }
   /** 특성 때문에 지속 피해 대신 회복했다 (포이즌힐) */
   | { kind: 'regen'; amount: number }
   | { kind: 'cured'; ailment: MajorAilment }
@@ -487,6 +487,9 @@ export class Pokemon {
   /** 소금절이의 피해가 앞으로 몇 번 더 들어오는지. 0 이면 걸려 있지 않다 */
   saltLeft = 0;
   private saltTimer = 0;
+  /** 시럽봄: 스피드가 앞으로 몇 번 더 내려가는지. 0 이면 걸려 있지 않다 (2026-11-02) */
+  syrupLeft = 0;
+  private syrupTimer = 0;
   /** 지속 회복 (아쿠아링·뿌리박기): 일정 시간마다 회복하는 최대 HP 비율. 없으면 0 */
   regen = 0;
   private regenTimer = 0;
@@ -533,6 +536,16 @@ export class Pokemon {
   lastMoveFailed = false;
   /** 이번 턴에 랭크가 내려갔는지 (분풀이가 본다) */
   statLoweredTicks = 0;
+  /** 이번 턴에 랭크가 올랐는지 (매혹의보이스·질투의불꽃이 본다) */
+  statRaisedTicks = 0;
+  /** 1턴 안에 기술을 썼는지 (전해엑스·아가미물기가 본다: 0 이면 아직 움직이지 않은 것) */
+  recentMoveTicks = 0;
+  /** 날개쉬기: 이 동안 비행 타입이 빠진다 (땅에 내려앉는다) */
+  roostTicks = 0;
+  /** 균사의힘: 변화기를 쓰는 동안만 참 (상대의 특성을 무시한다) */
+  statusIgnoresAbility = false;
+  /** 자연의은혜를 쓸 때 먹은 나무열매의 [타입, 위력] (열매가 없어진 뒤 투사체가 맞을 때 쓴다) */
+  naturalGift: [string, number] | null = null;
   /** 이번 턴에 피해를 입었는지 (눈사태·리벤지·승부굳히기·트랩셸이 본다) */
   damagedTicks = 0;
   damagedPhysical = false;
@@ -908,7 +921,9 @@ export class Pokemon {
     // 사우전드애로에 맞아 지면에 묶였으면 비행 타입·부유여도 땅에 닿은 것으로 친다.
     if (this.groundedTicks > 0) return true;
     // 검은철구를 들면 비행 타입이나 부유여도 땅에 닿는다.
-    return Boolean(effect.grounded) || (!this.types.includes('Flying') && !effect.airborne);
+    // 날개쉬기 중에는 비행 타입이 빠져 땅에 내려앉는다 (부유는 그대로 떠 있다).
+    const flying = this.types.includes('Flying') && this.roostTicks <= 0;
+    return Boolean(effect.grounded) || (!flying && !effect.airborne);
   }
 
   /** 이 랭크를 원래대로 돌린다 (하양허브). */
@@ -1433,7 +1448,9 @@ export class Pokemon {
       this.foe?.stat('spe'),
     );
     // 원작에서 우선도를 바꾸는 특성은 발동 시간을 바꾼다.
-    const scale = effectOf(this).windup?.(this, move) ?? 1;
+    // 그래스슬라이더: 그래스필드 위에서는 우선도 +1 → 발동 시간이 절반 (2026-11-02)
+    const glide = move.id === 'grassyglide' && terrainNow() === 'grassy' && this.grounded ? 0.5 : 1;
+    const scale = (effectOf(this).windup?.(this, move) ?? 1) * glide;
     return Math.max(1, Math.round(((windup * moveWindup(move, this.moveWeather())) / STATS.attackWindup) * scale));
   }
 
@@ -1598,6 +1615,11 @@ export class Pokemon {
       this.saltLeft--;
       this.events.push({ kind: 'linger', effect: 'salt' });
     }
+    if (this.syrupLeft > 0 && ++this.syrupTimer >= STATS.turnTicks) {
+      this.syrupTimer = 0;
+      this.syrupLeft--;
+      this.events.push({ kind: 'linger', effect: 'syrup' });
+    }
     if (this.regen > 0 && ++this.regenTimer >= STATS.turnTicks) {
       this.regenTimer = 0;
       this.events.push({ kind: 'linger', effect: 'regen' });
@@ -1642,6 +1664,10 @@ export class Pokemon {
     this.timesHit = 0;
     this.firstMoveTicks = 0;
     this.saltLeft = 0;
+    this.syrupLeft = 0;
+    this.statRaisedTicks = 0;
+    this.recentMoveTicks = 0;
+    this.roostTicks = 0;
     this.trapTicks = 0;
     this.rootTicks = 0;
     this.regen = 0;
@@ -2313,6 +2339,9 @@ export class Pokemon {
     if (this.electrifyTicks > 0) this.electrifyTicks--;
     if (this.damagedTicks > 0) this.damagedTicks--;
     if (this.statLoweredTicks > 0) this.statLoweredTicks--;
+    if (this.statRaisedTicks > 0) this.statRaisedTicks--;
+    if (this.recentMoveTicks > 0) this.recentMoveTicks--;
+    if (this.roostTicks > 0) this.roostTicks--;
     if (this.foeDamagedTicks > 0) this.foeDamagedTicks--;
     if (this.healBlockTicks > 0) this.healBlockTicks--;
     if (this.soundBlockTicks > 0) this.soundBlockTicks--;
@@ -2711,6 +2740,9 @@ export class Pokemon {
     if (after !== 0 && Math.sign(after) !== Math.sign(before)) {
       this.stageTimers[stat] = STATS.stageTicks;
     }
+    // 분풀이·매혹의보이스·질투의불꽃이 '이번 턴에 랭크가 바뀌었는지' 본다 (2026-11-02: 내려간 쪽은 기록이 빠져 있었다)
+    if (after < before) this.statLoweredTicks = STATS.turnTicks;
+    if (after > before) this.statRaisedTicks = STATS.turnTicks;
     return this.stages[stat] - before;
   }
 

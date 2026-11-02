@@ -33,6 +33,10 @@ export const FIELD = {
   watersport: 0,
   /** 흙놀이: 전기 기술 위력이 1/3 */
   mudsport: 0,
+  /** 이온샤워(플라스마피스트): 노말 기술이 전기 타입이 된다 */
+  ionDeluge: 0,
+  /** 마지막에 나온 퓨전플레어·퓨전볼트와 남은 틱 (짝 기술이 1턴 안에 나오면 위력 2배) */
+  fusion: null as { id: string; ticks: number } | null,
 };
 
 /** 화면에 보여 줄 이름 */
@@ -51,6 +55,8 @@ export function resetField(): void {
   FIELD.wonderRoom = 0;
   FIELD.watersport = 0;
   FIELD.mudsport = 0;
+  FIELD.ionDeluge = 0;
+  FIELD.fusion = null;
 }
 
 /** 이 쪽이 지금 받는 피해를 절반으로 줄이는 장막이 있는지 (physical = 물리 기술) */

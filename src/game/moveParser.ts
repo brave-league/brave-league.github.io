@@ -282,7 +282,11 @@ const SPECIAL_MOVES: Record<string, SpecialKind> = {
  * 물의맹세·불꽃의맹세·풀의맹세의 콤보, 옆 포켓몬을 함께 때리는 불꽃튀기기,
  * 아군을 회복하는 꽃가루경단, 리다이렉트를 무시하는 노려맞히기.
  */
-const DOUBLES_ONLY_MOVES = new Set(['waterpledge', 'firepledge', 'grasspledge', 'flameburst', 'pollenpuff', 'snipeshot']);
+const DOUBLES_ONLY_MOVES = new Set([
+  'waterpledge', 'firepledge', 'grasspledge', 'flameburst', 'pollenpuff', 'snipeshot',
+  // 2026-11-02: 동료와 함께 쓰는 돌림노래, 사령탑과 함께 쓰는 지령발동
+  'round', 'orderup',
+]);
 
 /** 이 게임에 없는 요소(돈)에만 기대는 기술: 선택 화면에서 미구현으로 막는다. */
 const UNIMPLEMENTED_MOVES = new Set(['payday']);
@@ -293,6 +297,21 @@ const UNIMPLEMENTED_MOVES = new Set(['payday']);
  * '부가효과 일부 미구현' 딱지를 붙이지 않는다. (레이징불의 폼 타입처럼 아직 남은 것은 따로 남긴다.)
  */
 const HANDLED_MOVES = new Set([
+  // 2026-11-02: 기술 ID 로 이미 동작하던 기술과, 이번에 남은 효과를 넣은 기술
+  'facade', 'venoshock', 'barbbarrage', 'hex', 'infernalparade', 'brine', 'assurance',
+  'avalanche', 'revenge', 'payback', 'lashout', 'stompingtantrum', 'temperflare', 'echoedvoice',
+  'furycutter', 'rollout', 'storedpower', 'powertrip', 'fellstinger',
+  'petaldance', 'outrage', 'thrash', 'ragingfury',
+  'bodypress', 'foulplay', 'psyshock', 'psystrike', 'secretsword', 'freezedry',
+  'darkestlariat', 'sacredsword', 'sunsteelstrike', 'moongeistbeam', 'photongeyser',
+  'judgment', 'technoblast', 'multiattack', 'ivycudgel', 'revelationdance', 'hiddenpower', 'ragingbull',
+  'toxic', 'earthquake', 'surf', 'gust', 'roost', 'smackdown', 'flyingpress',
+  'alluringvoice', 'burningjealousy', 'secretpower', 'burnup', 'doubleshock',
+  'supercellslam', 'highjumpkick', 'axekick', 'shellsidearm', 'relicsong', 'hyperspacefury',
+  'beakblast', 'plasmafists', 'aurawheel', 'boltbeak', 'fishiousrend', 'bloodmoon',
+  'fusionflare', 'fusionbolt', 'collisioncourse', 'electrodrift', 'syrupbomb',
+  'round', 'orderup', 'dragondarts', 'terablast', 'terastarstorm', 'flowertrick', 'darkvoid',
+  'grassyglide', 'synchronoise', 'naturalgift',
   'triplearrows',
   'gigatonhammer',
   'brickbreak',
@@ -480,6 +499,7 @@ export interface GuardDef {
  * 원작의 효과를 그대로 옮겨 game.ts 의 specialMove() 가 처리한다.
  */
 export type SpecialKind =
+  | 'powershift'
   | 'guardsplit'
   | 'guardswap'
   | 'snatch'
@@ -721,6 +741,8 @@ export interface MoveDef extends MoveData {
   powerPerHit: number;
   /** 원작의 '한 방에 최소 1 HP 남김' (칼등치기·적당히치기) */
   leavesOneHp: boolean;
+  /** 빗나가거나 통하지 않으면 자신이 최대 HP 의 이만큼을 잃는다 (무릎차기·점프킥·내려찍기·슈퍼셀슬램) */
+  crash: number;
   /** 상대의 방어 대신 특수방어로 계산한다 (사이코쇼크·사이코브레이크·신비의칼) */
   defenseNotSpDef: boolean;
   /** 사용자의 방어로 공격한다 (바디프레스) */
@@ -805,6 +827,11 @@ const IGNORABLE = [
   /^hits first$/,
   /^hits adjacent/,
   /^no competitive use/,
+  // 2026-11-02: 테라스탈이 없어 일어나지 않는 문구, 더블배틀에서만 갈리는 문구, 명중 판정이 없다는 문구
+  /^if terastallized/,
+  /^terapagos-stellar:/,
+  /^doubles: /,
+  /^no accuracy check$/,
 ];
 
 /**
@@ -1297,6 +1324,7 @@ export function parseMove(id: string, data: MoveData): MoveDef {
     eachHitMiss: false,
     powerPerHit: 0,
     leavesOneHp: false,
+    crash: 0,
     defenseNotSpDef: false,
     usesUserDef: false,
     usesTargetAtk: false,
@@ -1383,12 +1411,14 @@ export function parseMove(id: string, data: MoveData): MoveDef {
   if (id === 'freezedry') move.superEffectiveWater = true;
   // 상대의 랭크·특성을 무시하는 기술
   if (id === 'sacredsword' || id === 'darkestlariat') move.ignoreStages = true;
-  if (id === 'meteormash' || id === 'shadowray' || id === 'photongeyser') move.ignoreAbility = true;
+  if (['meteormash', 'shadowray', 'photongeyser', 'sunsteelstrike', 'moongeistbeam'].includes(id)) move.ignoreAbility = true;
   // 랭크가 오른 만큼 위력이 오르는 기술 (+20)
   if (id === 'poweruppunch' || id === 'poweruppunch') move.powerPerBoost = 20;
   if (id === 'storedpower' || id === 'powertrip') move.powerPerBoost = 20;
   // 상태이상·HP 에 따라 위력이 달라지는 기술
-  if (id === 'hex' || id === 'venomshock' || id === 'infernalparade') move.powerIfTargetStatus = 2;
+  // (베놈쇼크·독침천본은 독일 때만 — hit.ts 가 기술 ID 로 따로 본다)
+  if (id === 'hex' || id === 'infernalparade') move.powerIfTargetStatus = 2;
+  if (id === 'assurance') move.powerIfTargetDamaged = 2;
   if (id === 'facade') move.powerIfUserStatus = 2;
   if (id === 'brine') move.powerIfTargetLow = 2;
   if (id === 'avalanche' || id === 'revenge') move.powerIfUserDamaged = 2;
@@ -1396,14 +1426,16 @@ export function parseMove(id: string, data: MoveData): MoveDef {
   if (id === 'lashout') move.powerIfStatLowered = 2;
   if (id === 'stompingtantrum' || id === 'temperflare') move.powerIfLastFailed = 2;
   // 같은 기술을 되풀이할수록 세지는 기술 (에코보이스)
-  if (id === 'echoedvoice') move.powerConsecutive = 2;
+  if (id === 'echoedvoice' || id === 'furycutter') move.powerConsecutive = 2;
   // 구르기·아이스볼: 5턴 동안 되풀이하고, 타격마다 위력이 배로 늘어난다.
   if (id === 'rollout' || id === 'iceball') {
     move.repeat = { min: 5, max: 5, confuse: false, paced: true };
     move.powerConsecutive = 2;
   }
   // 마지막일침: 이 기술로 쓰러뜨리면 공격 +3
-  if (id === 'lastrespects') move.koBoost = { stat: 'atk', amount: 3 };
+  if (id === 'lastrespects' || id === 'fellstinger') move.koBoost = { stat: 'atk', amount: 3 };
+  // 빗나가면 자신이 최대 HP 의 절반을 잃는다
+  if (['highjumpkick', 'jumpkick', 'axekick', 'supercellslam'].includes(id)) move.crash = 0.5;
   // 찍찍베기·인구폭발: 각 타격이 따로 명중 판정을 굴리고, 하나라도 빗나가면 끝난다.
   if (id === 'populationbomb' || id === 'tripleaxel' || id === 'triplekick') move.eachHitMiss = true;
   // 설명이 짧고 효과가 하나뿐인 변화기는 문구 대신 기술 ID 로 정한다 (원작 효과를 그대로 옮겼다).
@@ -1440,7 +1472,8 @@ export function parseMove(id: string, data: MoveData): MoveDef {
     .filter(Boolean);
 
   for (const clause of clauses) {
-    const text = clause.toLowerCase();
+    // "Hoopa-U: …", "Darkrai: …" 처럼 그 포켓몬만 배우는 기술의 머리말은 떼고 읽는다 (2026-11-02)
+    const text = clause.toLowerCase().replace(/^(hoopa-u|darkrai): /, '').replace(/^\((.*)\)$/, '$1');
     if (IGNORABLE.some((pattern) => pattern.test(text))) continue;
     // 효과를 기술 ID 로 정한 변화기는 문구를 해석하지 않는다.
     if (specialStatus) continue;
@@ -1477,7 +1510,8 @@ export function parseMove(id: string, data: MoveData): MoveDef {
 
     let chance = 1;
     let body = text;
-    const chanceMatch = text.match(/^(\d+)% chance to (.*)$/);
+    // "30% chance to …" 외에 "30% to …", "100% +1 spe" 처럼 줄여 쓴 꼴도 받는다 (2026-11-02)
+    const chanceMatch = text.match(/^(\d+)% (?:chance )?(?:to )?(.*)$/);
     if (chanceMatch) {
       chance = parseInt(chanceMatch[1], 10) / 100;
       body = chanceMatch[2];
@@ -1486,7 +1520,7 @@ export function parseMove(id: string, data: MoveData): MoveDef {
     if (!conditional) {
       // 랭크 변화: "raises the user's attack and sp. atk by 1", "lower the target's speed by 1"
       const stage = body.match(
-        /^(raises?|lowers?) (?:the )?(user's|target's|foe\(s\)|foes'|its)? ?(.+?) by (\d)(?: \(not acc\/eva\))?$/,
+        /^(raises?|lowers?) (?:the )?(user's|user|target's|foe\(s\)|foes'|its)? ?(.+?) by (\d)(?: \(not acc\/eva\))?$/,
       );
       if (stage) {
         const stats = parseStatList(stage[3]);
@@ -1494,7 +1528,7 @@ export function parseMove(id: string, data: MoveData): MoveDef {
           const sign = stage[1].startsWith('raise') ? 1 : -1;
           const owner = !stage[2]
             ? defaultOwner
-            : stage[2] === "user's" || stage[2] === 'its'
+            : stage[2] === "user's" || stage[2] === 'user' || stage[2] === 'its'
               ? 'self'
               : 'foe';
           for (const stat of stats) {
@@ -1518,6 +1552,14 @@ export function parseMove(id: string, data: MoveData): MoveDef {
         }
       }
 
+      // 줄임 표기의 상태이상: "30% paralyze", "20% psn", "30% confusion", "sleep foe(s)" (2026-11-02)
+      const short = body.match(/^(paralyze|paralysis|par|burn|brn|psn|poison|confusion|confuse|frz|freeze|sleep|slp)(?: (?:the )?(?:target|foe\(s\)))?(?: chance)?$/);
+      if (short) {
+        const word = short[1];
+        const ailment: Ailment = /^par/.test(word) ? 'par' : /^(burn|brn)$/.test(word) ? 'brn' : /^(psn|poison)$/.test(word) ? 'psn' : /^conf/.test(word) ? 'confusion' : /^(frz|freeze)$/.test(word) ? 'frz' : 'slp';
+        move.ailments.push({ ailment, chance });
+        continue;
+      }
       if (/^causes the target to become confused$/.test(body)) {
         move.ailments.push({ ailment: 'confusion', chance });
         continue;
@@ -1758,6 +1800,18 @@ export function parseMove(id: string, data: MoveData): MoveDef {
       Boolean(sw.beatUp);
   }
   if (blocked) move.usable = false;
+  if (id === 'secretpower') move.ailments = [];
+  // 자연의은혜: 타입과 위력을 지닌 나무열매로 정한다 (hit.ts 의 NATURAL_GIFT)
+  if (id === 'naturalgift') {
+    move.usable = true;
+    move.unparsed = [];
+  }
+  // 파워시프트: 자신의 공격과 방어를 맞바꾼다 (특수 효과로 처리, 2026-11-02)
+  if (id === 'powershift') {
+    move.special = 'powershift';
+    move.selfTarget = true;
+    move.unparsed = [];
+  }
   // 특수 효과 기술은 설명을 해석하지 않아도 동작이 정해져 있다 (미구현 딱지를 붙이지 않는다).
   if (move.special) move.usable = true;
   // 휘적휘적포: 설명 문구가 한 줄에 몰려 있어 파서가 놓친 흡수·화상을 여기서 채운다.
