@@ -17,6 +17,22 @@
 
 > 10-27 저녁~10-28 오전 작업(가구·로스터·사파리 전설·설치기 작전·파워 시리즈·연구소 개체값·병뚜껑·엔딩샷)은 이 파일이 아니라 `검증기록/README.md`의 같은 날짜 절에 적혀 있다.
 
+## 최근 작업 (2026-11-02): 메가레쿠쟈 (화룡점정) · 델타스트림(난기류)
+
+- 사용자 결정: 원작처럼 **메가스톤 없이 화룡점정(`dragonascent`)을 배우고 있으면** 메가진화한다. 지닌 도구는 무엇이든 된다. 친밀도 200 이상, 한 경기에 한 편 한 번(`megaUsed`)은 다른 메가진화와 같다(이건 원래 시스템 그대로라 손대지 않았다).
+- 그림: `자료/sprite/0384/0001`(이로치 `…/0001/0001`)에서 7개 모션(Attack·Charge·Hurt·Idle·Shoot·Sleep·Walk)과 Shadow·AnimData를 `public/assets/sprite/0384/0001`, `sprite-shiny/0384/0001/0001`로 손으로 복사했다. 초상화 `portrait/0384-0001.png`, `portrait-shiny/0384-0001.png`. **copy-assets는 돌리지 않았다.**
+- 데이터: `public/assets/data/mega.json`에 키 **`dragonascent`**(기술 id)로 메가레쿠쟈 모습(`0384-0001`, 105/180/100/180/100/115, 특성 deltastream)을 손으로 넣었다. `abilities.json`에 `deltastream`(델타스트림) 이름과 설명을 넣었다.
+  - 주의: copy-assets를 다시 돌리면 `mega.json`·`abilities.json`이 새로 만들어져 이 항목이 빠진다. 돌릴 일이 생기면 스크립트에도 넣어야 한다.
+- 조건: `main.ts` `MEGA_MOVES = ['dragonascent']`. `megaOf`는 지닌 메가스톤 → 배운 `MEGA_MOVES` 순서로 그 종(`fromKey`)의 모습을 찾는다.
+- 델타스트림: 새 날씨 `wind`(난기류, `moveParser.ts` `Weather`)를 원시회귀의 '아주 강한 날씨' 틀(`STRONG_WEATHER`)에 넣었다.
+  - 그 포켓몬이 필드에 있는 동안 끝나지 않고, 다른 날씨로 바뀌지 않는다. 끝의대지·시작의바다만 덮어쓸 수 있다(원작).
+  - `climate.ts` `strongWindsEff`: 비행 타입이면, 비행에 효과가 굉장한 기술의 배율에서 비행 몫을 나눈다(얼음 ×4 → ×2, 바위 ×2 → ×1, 전기 ×1 → ×0.5). `hit.ts` 상성 계산 끝에서 부른다.
+  - 웨더볼은 노말 그대로다(`WEATHER_INFO.wind.type`).
+  - 알림 "수수께끼의 난기류가 비행 포켓몬을 지킨다/멎었다", 기술·특성 설명, 화면의 옆바람 줄기(`renderer.ts`), HUD "난기류 영구".
+- 메가진화 순간에 `commitMega`가 `onStart`를 불러 난기류가 바로 시작된다. 상대가 깔아 둔 모래바람도 덮어쓴다.
+- probe `검증기록/probe/rayquaza-mega.setup.js` 15/15. 화면: `rayquaza-mega-battle.png`(앞에 `window.__rmCase = 'battle'`, `PBL_SHOW_LOGIN` 없이 찍음). 회귀: `mega-sol` 7 · `mega-friendship` 7 · `mega-ampharos` 9 통과, `typecheck`·`build` 통과.
+- 안 한 것: 화룡점정 기술 설명에 "레쿠쟈 메가진화" 안내는 넣지 않았다. CPU 팀(리그·타이틀매치)의 레쿠쟈도 화룡점정을 가지고 있으면 메가진화한다.
+
 ## 최근 작업 (2026-11-02): 클라우드 저장 egress 줄이기
 
 - 배경: Supabase 무료 플랜 사용량(11-02): **Egress 9.04 / 5 GB**, Log Ingestion 2.25 / 1 GB. File storage 0이라 egress는 전부 DB(PostgREST) 응답이다. Supabase 메일에 따르면 이번 결제 기간은 봐주고, **2026-12-02부터** 공정 사용 정책을 적용한다(egress를 5.5GB 아래로 줄이거나 Pro).

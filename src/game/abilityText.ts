@@ -308,6 +308,7 @@ export const ABILITY_TEXT: Record<string, () => string> = {
   // 원시회귀 (2026-10-28)
   primordialsea: () => `${ENTRY} 아주 강한 비를 내린다. 이 포켓몬이 필드에 있는 동안 끝나지 않고 다른 날씨로 바뀌지 않으며, 불꽃 공격기가 통하지 않는다.`,
   desolateland: () => `${ENTRY} 아주 강한 햇살을 내리쬔다. 이 포켓몬이 필드에 있는 동안 끝나지 않고 다른 날씨로 바뀌지 않으며, 물 공격기가 통하지 않는다.`,
+  deltastream: () => `${ENTRY} 난기류를 일으킨다. 이 포켓몬이 필드에 있는 동안 끝나지 않고 다른 날씨로 바뀌지 않으며, 비행타입의 약점이 없어진다.`,
   sandstream: startWeather('sand'),
   snowwarning: startWeather('snow'),
   megasol: () =>

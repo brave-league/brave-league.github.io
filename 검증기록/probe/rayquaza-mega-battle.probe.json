@@ -1,0 +1,40 @@
+{
+  "checks": {
+    "iconReady": true,
+    "beforeWeakness": true,
+    "requested": true,
+    "megaed": true,
+    "abilityDeltaStream": true,
+    "windStarted": true,
+    "usedOnce": true,
+    "flyingWeaknessGone": true,
+    "weatherBallNormal": true,
+    "rainBlocked": true
+  },
+  "info": {
+    "before": {
+      "state": "ready",
+      "icebeam": 4,
+      "rockslide": 2,
+      "thunderbolt": 1,
+      "weather": "sand"
+    },
+    "after": {
+      "name": "메가레쿠쟈",
+      "ability": "deltastream",
+      "types": [
+        "Dragon",
+        "Flying"
+      ],
+      "atk": 200,
+      "weather": "wind",
+      "strong": true,
+      "state": "used",
+      "icebeam": 2,
+      "rockslide": 1,
+      "thunderbolt": 0.5,
+      "weatherBall": "Normal"
+    }
+  },
+  "failed": []
+}

@@ -1236,6 +1236,18 @@ export class Renderer {
         const y = spread(i * 71 + tick * 2, 1, VIEW_H);
         ctx.fillRect(x, y, 10 + (i % 3) * 5, 3);
       }
+    } else if (weather === 'wind') {
+      // 난기류: 옆으로 휘몰아치는 바람 줄기
+      ctx.globalAlpha = 0.45 * strength;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i < 26; i++) {
+        const x = spread(i * 211 + tick * (14 + (i % 4) * 3), 1, VIEW_W + 300) - 150;
+        const y = spread(i * 89, 1, VIEW_H) + Math.sin((tick + i * 25) / 18) * 10;
+        ctx.moveTo(x, y);
+        ctx.quadraticCurveTo(x + 50, y - 8, x + 110 + (i % 3) * 30, y);
+      }
+      ctx.stroke();
     } else {
       ctx.globalAlpha = 0.8 * strength;
       for (let i = 0; i < 70; i++) {

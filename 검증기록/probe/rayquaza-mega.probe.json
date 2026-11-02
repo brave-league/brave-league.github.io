@@ -1,0 +1,52 @@
+{
+  "checks": {
+    "megaWithDragonAscent": true,
+    "anyItemOk": true,
+    "friendship199Blocked": true,
+    "notLearnedBlocked": true,
+    "otherSpeciesBlocked": true,
+    "iconReady": true,
+    "beforeWeakness": true,
+    "requested": true,
+    "megaed": true,
+    "abilityDeltaStream": true,
+    "windStarted": true,
+    "usedOnce": true,
+    "flyingWeaknessGone": true,
+    "weatherBallNormal": true,
+    "rainBlocked": true
+  },
+  "info": {
+    "conditions": {
+      "learned200": "0384-0001",
+      "noItem200": "0384-0001",
+      "learned199": null,
+      "notLearned200": null,
+      "otherStone200": "0384-0001"
+    },
+    "before": {
+      "state": "ready",
+      "icebeam": 4,
+      "rockslide": 2,
+      "thunderbolt": 1,
+      "weather": "sand"
+    },
+    "after": {
+      "name": "메가레쿠쟈",
+      "ability": "deltastream",
+      "types": [
+        "Dragon",
+        "Flying"
+      ],
+      "atk": 200,
+      "weather": "wind",
+      "strong": true,
+      "state": "used",
+      "icebeam": 2,
+      "rockslide": 1,
+      "thunderbolt": 0.5,
+      "weatherBall": "Normal"
+    }
+  },
+  "failed": []
+}

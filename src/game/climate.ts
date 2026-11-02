@@ -21,8 +21,18 @@ export const CLIMATE = {
   strong: false,
 };
 
-/** 아주 강한 날씨를 부르는 특성 → 그 날씨 */
-export const STRONG_WEATHER: Record<string, Weather> = { desolateland: 'sun', primordialsea: 'rain' };
+/** 아주 강한 날씨를 부르는 특성 → 그 날씨. 델타스트림(메가레쿠쟈)의 난기류도 같은 틀이다 (2026-11-02) */
+export const STRONG_WEATHER: Record<string, Weather> = { desolateland: 'sun', primordialsea: 'rain', deltastream: 'wind' };
+
+/**
+ * 난기류: 비행 타입의 약점이 없어진다. 비행에 효과가 굉장한 기술이면 비행 몫(×2)을 덜어 낸 배율을 돌려준다.
+ * 프리즈드라이·겨냥표적처럼 이미 고친 배율에도 그대로 나눈다 (갸라도스에 프리즈드라이 ×4 → ×2).
+ */
+export function strongWindsEff(type: string, defenderTypes: readonly string[], eff: number, typeMultiplier: (type: string, types: readonly string[]) => number): number {
+  if (weatherNow() !== 'wind' || eff <= 0 || !defenderTypes.includes('Flying')) return eff;
+  const flying = typeMultiplier(type, ['Flying']);
+  return flying > 1 ? eff / flying : eff;
+}
 
 /** 지금 아주 강한 날씨 때문에 이 타입의 공격기가 통하지 않는지 */
 export function strongWeatherBlocks(type: string): boolean {
@@ -54,6 +64,8 @@ export const WEATHER_INFO: Record<Weather, { ko: string; color: string; type: st
   rain: { ko: '비', color: '#6fa8ff', type: 'Water' },
   sand: { ko: '모래바람', color: '#d9b877', type: 'Rock' },
   snow: { ko: '눈', color: '#cfeeff', type: 'Ice' },
+  // 웨더볼은 난기류에서 노말 그대로다 (원작)
+  wind: { ko: '난기류', color: '#9fe0c8', type: 'Normal' },
 };
 
 /** 필드별 이름·색, 그리고 대지의파동·의태가 바뀌는 타입 */

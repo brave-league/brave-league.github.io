@@ -6559,13 +6559,23 @@ ${describeCareer(current)}
     void ensureMapImage(map);
   }
 
-  /** 이 포켓몬이 지닌 메가스톤이 이 포켓몬의 것이면, 메가진화한 모습의 스프라이트까지 불러온다. */
+  /** 메가스톤 대신 배우고 있으면 메가진화하는 기술 (mega.json 에 이 키로 모습이 있다). 화룡점정 = 메가레쿠쟈 */
+  const MEGA_MOVES = ['dragonascent'];
+
+  /**
+   * 이 포켓몬이 지닌 메가스톤이 이 포켓몬의 것이면(레쿠쟈는 화룡점정을 배우고 있으면),
+   * 메가진화한 모습의 스프라이트까지 불러온다.
+   */
   async function megaOf(pick: Pick, headless = false): Promise<MegaLook | null> {
     // 세이브에서 온 개체는 친밀도 200 이상이어야 메가진화할 수 있다.
     // (개발용 선택 화면 픽은 friendship 이 없어 예전처럼 허용)
     if (pick.friendship !== undefined && !canMegaWithFriendship(pick.friendship)) return null;
-    const form = pick.build.item ? megaForms[pick.build.item] : undefined;
-    if (!form || form.fromKey !== pick.entry.key) return null;
+    const stone = pick.build.item ? megaForms[pick.build.item] : undefined;
+    // 레쿠쟈는 메가스톤 없이 화룡점정을 배우고 있으면 메가진화한다 (원작, 2026-11-02). mega.json 의 그 항목 키가 기술 id 다.
+    // 지닌 도구는 무엇이든 된다. 한 경기에 한 번(megaUsed)·친밀도 200 은 다른 메가진화와 같다.
+    const byMove = MEGA_MOVES.filter((id) => pick.build.moves.includes(id)).map((id) => megaForms[id]);
+    const form = [stone, ...byMove].find((candidate) => candidate?.fromKey === pick.entry.key);
+    if (!form) return null;
     // 이로치·성별은 메가진화한 모습에도 물려준다. 그 모습에 그런 그림이 없으면 로더가
     // 알아서 있는 그림(일반판·기본 그림)을 쓴다. 헤드리스는 그림 없이 메타만 읽는다.
     const sprites = await (headless ? loadHeadlessSpriteSet : loadSpriteSet)(

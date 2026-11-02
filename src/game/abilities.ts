@@ -991,6 +991,8 @@ export const ABILITIES: Record<string, AbilityEffect> = {
   // 원시회귀 (2026-10-28): 아주 강한 비·쾌청 (지속·덮어쓰기 막기·물/불꽃 무효는 game.ts setWeather·stepClimate · hit.ts)
   primordialsea: startWeather('rain'),
   desolateland: startWeather('sun'),
+  // 델타스트림 (메가레쿠쟈, 2026-11-02): 난기류. 아주 강한 날씨의 틀(STRONG_WEATHER)을 같이 쓴다
+  deltastream: startWeather('wind'),
   sandstream: startWeather('sand'),
   snowwarning: startWeather('snow'),
   // 메가메가니움: 자신이 쓰는 기술만 쾌청으로 친다 (필드 날씨는 그대로, 2026-10-31)

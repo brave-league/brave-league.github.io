@@ -5,6 +5,15 @@
 
 루트에 흩어져 있던 것을 2026-10-17 에 모았다 (루트에는 `index.html`·`package.json`·`package-lock.json`·`tsconfig.json`·`vite.config.ts`·`.gitignore` 만 남긴다).
 
+## 2026-11-02 메가레쿠쟈 · 델타스트림
+
+- **probe** `probe/rayquaza-mega.setup.js` 15/15 (게스트로 들어가 `megaOfOwned`로 조건 검사 → 배틀).
+  - 조건: 화룡점정 + 친밀도 200 → `0384-0001`. 도구 없음·다른 메가스톤이어도 됨. 친밀도 199·화룡점정 없음·다른 종(리자몽)은 안 됨.
+  - 배틀(vs 마기라스): 아이콘 ready → `requestMega` → 메가레쿠쟈, 특성 deltastream, 날씨 wind(strong), 상태 used·다시 요청 false.
+  - 상성: 냉동빔 4 → 2, 스톤샤워 2 → 1, 10만볼트 1 → 0.5. 웨더볼은 Normal. `setWeather('rain')`은 false, 난기류 유지. 마기라스의 모래바람은 난기류로 바뀜.
+- 화면 `probe/rayquaza-mega-battle.png`: 앞에 `window.__rmCase = 'battle';`를 붙인 사본을 `PBL_SHOW_LOGIN` **없이** 돌린다(있으면 로그인 화면이 덮는다). 10/10.
+- 회귀: `mega-sol` 7/7, `mega-friendship` 7/7, `mega-ampharos` 9/9, `typecheck`·`build` 통과.
+
 ## 2026-11-02 클라우드 저장 egress (head 조회)
 
 - **probe** `probe/cloud-head.setup.js` 8/8 (메모리 가짜 서버).

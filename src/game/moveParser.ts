@@ -6,7 +6,8 @@ export type StageKey = 'atk' | 'def' | 'spa' | 'spd' | 'spe' | 'accuracy' | 'eva
 /** 화상, 독, 맹독, 마비, 잠듦, 얼음, 혼란 */
 export type Ailment = 'brn' | 'psn' | 'tox' | 'par' | 'slp' | 'frz' | 'confusion';
 /** 날씨: 쾌청, 비, 모래바람, 눈 */
-export type Weather = 'sun' | 'rain' | 'sand' | 'snow';
+/** wind = 난기류 (델타스트림만 부른다, 2026-11-02) */
+export type Weather = 'sun' | 'rain' | 'sand' | 'snow' | 'wind';
 /** 필드: 일렉트릭, 그래스, 사이코, 미스트 */
 export type Terrain = 'electric' | 'grassy' | 'psychic' | 'misty';
 

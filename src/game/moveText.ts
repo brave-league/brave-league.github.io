@@ -100,6 +100,7 @@ const WEATHER_TEXT: Record<Weather, () => string> = {
   sand: () =>
     `바위·땅·강철타입이 아니면 ${TURN()}마다 최대 HP 의 ${frac(STATS.sandDamage)} 피해, 바위타입의 특방 ${times(STATS.weatherDefense)}`,
   snow: () => `얼음타입의 방어 ${times(STATS.weatherDefense)}`,
+  wind: () => `비행타입의 약점이 없어진다`,
 };
 
 const TERRAIN_TEXT: Record<Terrain, () => string> = {

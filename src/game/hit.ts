@@ -1,7 +1,7 @@
 // 공격기 한 번의 피해에 들어가는 값들을 한 곳에서 구한다.
 // 실제 판정(game.ts)과 AI 의 예상(ai.ts)이 같은 계산을 쓰도록 여기에 모았다.
 import { effectOf, itemEffectOf, type AbilityEffect, type HitCtx } from './abilities';
-import { TERRAIN_INFO, WEATHER_INFO, strongWeatherBlocks, terrainNow, weatherNow } from './climate';
+import { TERRAIN_INFO, WEATHER_INFO, strongWeatherBlocks, strongWindsEff, terrainNow, weatherNow } from './climate';
 import { DATA, STRUGGLE_ID, movePower, typeMultiplier } from './data';
 import { FIELD, screenReduction } from './field';
 import { dealsFullDamage } from './fullDamage';
@@ -117,6 +117,8 @@ export function hitInfo(user: Pokemon, target: Pokemon, move: MoveDef, crit = fa
   if (eff === 0 && theirs.ringTarget) {
     eff = typeMultiplier(type, defenderTypes.filter((t) => typeMultiplier(type, [t]) !== 0));
   }
+  // 델타스트림의 난기류: 비행 타입의 약점이 없어진다 (2026-11-02 메가레쿠쟈)
+  if (!typeless) eff = strongWindsEff(type, defenderTypes, eff, typeMultiplier);
   const physical = move.category === 'Physical';
   const hit: HitCtx = {
     user,
