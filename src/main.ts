@@ -4345,6 +4345,12 @@ async function main(): Promise<void> {
       safariScreen.setRoster(roster);
     }
     const screen = safariScreen;
+    // 업그레이드는 들어갈 때마다 새로 읽는다 (화면을 다시 쓰므로 만들 때 한 번만 넣으면 새로고침 전까지 옛 수치였다)
+    screen.catchUi?.configure({
+      ballType: safariBallType(now),
+      ballCount: safariBallCount(now),
+      fleeReduction: safariFleeReduction(now),
+    });
     // 로딩 막 뒤에서 목장을 숨기고 사파리를 세운다 (맵 목록 창은 막 뒤에서 닫힌다)
     await switchScreen(() => {
       safariLobby = null;

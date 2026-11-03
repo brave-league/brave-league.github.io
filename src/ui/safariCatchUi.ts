@@ -82,11 +82,11 @@ export class SafariCatchUi {
   private busy = false;
   /** 손에 든 아이템 (한 번 눌러 들고, 포켓몬을 누르면 쓰고, 빈 땅을 누르면 내려놓는다) */
   private held: { item: SafariItem; ghost: HTMLImageElement } | null = null;
-  private readonly ballType: SafariBall;
+  private ballType: SafariBall;
   private ballsLeft: number;
   /** 맵에 들어갈 때마다 채울 볼 개수 */
-  private readonly ballLimit: number;
-  private readonly fleeReduction: number;
+  private ballLimit: number;
+  private fleeReduction: number;
   private ballToggle: HTMLButtonElement | null = null;
 
   constructor(private readonly host: SafariCatchHost, config: SafariCatchConfig = {}) {
@@ -162,6 +162,29 @@ export class SafariCatchUi {
   /** 던지기·흔들림 등 상호작용 중인지 */
   get isBusy(): boolean {
     return this.busy;
+  }
+
+  /**
+   * 업그레이드 수치를 바꾼다 (볼 종류·개수·도주 확률). 화면을 맵마다 다시 쓰므로 들어갈 때마다 부른다 —
+   * 안 부르면 처음 들어갈 때의 수치로 굳어 업그레이드가 새로고침해야 반영됐다 (2026-11-04 버그).
+   * 볼 개수는 다음 reset() 에 채워진다.
+   */
+  configure(config: SafariCatchConfig): void {
+    this.ballLimit = Math.max(1, Math.floor(config.ballCount ?? 3));
+    this.fleeReduction = Math.max(0, config.fleeReduction ?? 0);
+    const ballType = config.ballType ?? 'pokeball';
+    if (ballType === this.ballType) return;
+    this.ballType = ballType;
+    this.ballMenu.replaceChildren(this.itemButton(ballType, SAFARI_BALLS[ballType].ko, true));
+    const toggle = this.ballToggle;
+    if (toggle) {
+      toggle.dataset.item = ballType;
+      const img = toggle.querySelector('img');
+      if (img) img.src = itemImage(ballType);
+      const name = toggle.querySelector('.safari-item-name');
+      if (name) name.textContent = SAFARI_BALLS[ballType].ko;
+    }
+    this.updateBallCount();
   }
 
   /** 맵에 새로 들어갈 때: 마리마다의 경계도·보정과 진행 상태를 비운다 */

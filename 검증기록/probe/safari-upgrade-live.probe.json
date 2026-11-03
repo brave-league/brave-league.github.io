@@ -1,0 +1,31 @@
+{
+  "checks": {
+    "beforeDefault": true,
+    "ballCountLive": true,
+    "ballTypeLive": true,
+    "fleeLive": true,
+    "habitatLive": true,
+    "holdsNewBall": true
+  },
+  "info": {
+    "before": {
+      "count": 3,
+      "type": "pokeball",
+      "label": "몬스터볼",
+      "img": "http://127.0.0.1:5174/assets/safari/items/pokeball.webp",
+      "menuItem": "pokeball",
+      "flee": 0,
+      "mons": 5
+    },
+    "after": {
+      "count": 4,
+      "type": "greatball",
+      "label": "슈퍼볼",
+      "img": "http://127.0.0.1:5174/assets/safari/items/greatball.webp",
+      "menuItem": "greatball",
+      "flee": 5,
+      "mons": 6
+    }
+  },
+  "failed": []
+}

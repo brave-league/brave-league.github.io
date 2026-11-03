@@ -17,7 +17,16 @@
 
 > 10-27 저녁~10-28 오전 작업(가구·로스터·사파리 전설·설치기 작전·파워 시리즈·연구소 개체값·병뚜껑·엔딩샷)은 이 파일이 아니라 `검증기록/README.md`의 같은 날짜 절에 적혀 있다.
 
-## 최근 작업 (2026-11-03): 클라우드 저장 몰아서 올리기 (Supabase Disk IO 경고)
+## 최근 작업 (2026-11-04): 사파리 업그레이드가 새로고침해야 반영되던 버그
+
+- 증상(제보): 사파리존 업그레이드를 사도 볼 종류·볼 개수가 새로고침해야 바뀌었다.
+- 원인: 사파리 화면(`DevHomeScreen` safari 모드, 그 안의 `SafariCatchUi`)을 처음 들어갈 때 한 번 만들고 맵마다 다시 쓴다(`main.ts` `enterSafari`). 볼 종류·개수·친화력(`safariConfig`)은 그 생성자에만 넘겨서, 처음 들어갔을 때의 수치로 굳어 있었다.
+  - 영향받은 업그레이드: 볼 증량, 볼 업그레이드, 친화력 증가. 서식지 개편(출현 수)은 들어갈 때마다 `safariSpawnCount(now)`를 새로 읽어서 문제가 없었다.
+- 수정:
+  - `src/ui/safariCatchUi.ts`: 새 `configure(config)`로 `ballType`·`ballLimit`·`fleeReduction`을 바꾼다. 볼 종류가 바뀌면 볼 버튼(그림·이름·`data-item`)과 볼 목록 칸을 새 볼로 바꾼다. 개수는 다음 `reset()`(들어갈 때)에 채워진다.
+  - `src/main.ts` `enterSafari`: 화면을 만들었든 다시 쓰든 들어갈 때마다 `catchUi.configure(...)`를 부른다.
+
+## 2026-11-03: 클라우드 저장 몰아서 올리기 (Supabase Disk IO 경고)
 
 - 배경: 11-03 Supabase 메일 "Disk IO Budget을 소진하는 중". 대시보드에서 본 상태(사용자 캡처):
   - 서버는 Nano(RAM 약 0.5GB). 메모리 사용 77%, Memory commitment 1.26GB로 WARNING/SEVERE.
