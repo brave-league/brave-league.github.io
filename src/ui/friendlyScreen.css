@@ -200,7 +200,9 @@
   color: #16220a;
 }
 /* 초상화 왼쪽 [작전] 자리만큼 글자를 비운다 (2026-10-25) */
-.friendly-main { min-width: 0; display: flex; flex-direction: column; gap: 3px; padding-right: 46px; }
+/* [기술]·[작전] 두 버튼 자리만큼 글자·피로 게이지를 비운다 (2026-11-03, 예전 46px = [작전] 하나) */
+.friendly-main { min-width: 0; display: flex; flex-direction: column; gap: 3px; padding-right: 90px; }
+.friendly-card .friendly-moves { right: 134px; }
 .friendly-tactics {
   position: absolute;
   right: 90px;
@@ -664,7 +666,7 @@
 .friendly-forfeit:hover:not(:disabled) { background: rgba(120, 20, 30, 0.85); color: #fff; }
 .friendly-forfeit:disabled { opacity: 0.5; cursor: default; }
 
-/* ��Ʋ���丮 ���� ���� (2026-10-31) */
+/* ��Ʋ���丮 ���� ���� (2026-10-31) */
 .friendly-foe.is-hidden { display: flex; align-items: center; justify-content: center; border-style: dashed; opacity: .78; }
 .friendly-foe-hidden { color: #ff9bc0; font-family: var(--font-text); font-size: 34px; }
 .friendly-foe-lead { margin-left: 7px; padding: 1px 6px 2px; border-radius: 4px; background: #f5c451; color: #2a1d02; font-family: var(--font-ui); font-size: 10px; font-style: normal; vertical-align: 2px; }

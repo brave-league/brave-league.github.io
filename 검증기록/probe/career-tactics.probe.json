@@ -23,6 +23,7 @@
   "tactics": {
     "range": "close",
     "moves": "big",
-    "stance": "careful"
+    "stance": "careful",
+    "opener": null
   }
 }

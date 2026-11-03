@@ -4,6 +4,8 @@
 // - 저장은 항상 로컬에 먼저 쓰고, 서버에는 revision을 붙여 올린다.
 //   다른 기기가 먼저 저장했으면 SaveConflictError를 던져 UI가 선택하게 한다.
 // - 로그인 직후 sync()로 최신 세이브를 맞춘다. 오프라인이면 로컬에 남기고 다음 sync에서 재시도한다.
+// - 서버에는 몰아서 올린다 (2026-11-03): 첫 저장 뒤 PUSH_DELAY_MS 가 지나면 그 사이 마지막 세이브만 올린다.
+//   창을 내리거나 닫을 때·배틀을 시작할 때는 바로 올린다 (flush). 못 올린 채 꺼지면 다음 sync 가 더 최근인 로컬을 올린다.
 
 import type { CareerSaveV1, SaveFile, SaveSummary } from '../shared/types';
 import {
@@ -26,6 +28,13 @@ import { withDex } from './dex';
  * 이제 적힌 saveId 와 같은 세이브만 버린다. 예전 값 '1' 은 그대로 옛 규칙(로컬이 없으면 클라우드를 지움)을 따른다.
  */
 const RESET_PENDING_KEY = 'pbl.save-reset-pending';
+/**
+ * 서버에 올리기를 몰아서 하는 간격 (ms). 2026-11-03 Supabase Disk IO 경고: 행동마다 세이브 전체(최대 512KB)를
+ * 덮어써 디스크 쓰기가 저장 횟수 × 세이브 크기였다. 짧은 시간에 몰린 저장은 마지막 하나만 올린다.
+ * 길수록 서버 부담이 줄고, 브라우저가 갑자기 꺼졌을 때 서버에 늦게 올라가는 진행이 늘어난다 (로컬에는 남는다).
+ */
+export const PUSH_DELAY_MS = 20_000;
+
 /** 계정 로컬 캐시에서 '다른 세이브로 바뀐 서버 세이브'에 밀린 로컬 세이브를 남겨 두는 칸 (게임은 0만 쓴다) */
 export const LOCAL_BACKUP_SLOT = 9;
 
@@ -270,12 +279,52 @@ export class SyncedCareerStore implements CareerStore {
   /** 올리기를 한 줄로 세운다 — 겹쳐 올리면 revision 이 엇갈려 내 저장을 남의 저장으로 잘못 볼 수 있다 */
   private readonly pushing = new Map<number, Promise<void>>();
 
-  /** syncKey: 이 계정 로컬 캐시의 이름(accountDbName). 주면 맞춘 표시를 localStorage 에도 둔다 */
+  /** 아직 서버에 올리지 않은 칸별 최신 세이브와, 그것을 올릴 타이머 (몰아서 올리기, 2026-11-03) */
+  private readonly queued = new Map<number, CareerSaveV1>();
+  private readonly timers = new Map<number, number>();
+
+  /**
+   * syncKey: 이 계정 로컬 캐시의 이름(accountDbName). 주면 맞춘 표시를 localStorage 에도 둔다.
+   * pushDelayMs: 서버에 몰아서 올리는 간격. 0 이면 저장할 때마다 바로 올린다 (예전 동작, probe 용).
+   */
   constructor(
     private readonly local: CareerStore,
     private readonly remote: RemoteCareerStore,
     private readonly syncKey: string | null = null,
-  ) {}
+    private readonly pushDelayMs = PUSH_DELAY_MS,
+  ) {
+    if (pushDelayMs > 0 && typeof window !== 'undefined') {
+      // 창을 내리거나(모바일 앱 전환 포함) 닫을 때는 기다리지 않고 바로 올린다
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') void this.flush();
+      });
+      window.addEventListener('pagehide', () => void this.flush());
+    }
+  }
+
+  /**
+   * 몰아 둔 세이브를 지금 올린다 (창을 내릴 때·배틀을 시작할 때). 몰아 둔 것이 없으면 진행 중인 올리기만 기다린다.
+   * 올리기 실패는 pushNow 가 로컬에 남기고 다음 sync 에서 다시 올리므로 여기서 던지지 않는다.
+   */
+  async flush(slot?: number): Promise<void> {
+    const slots = slot === undefined ? [...new Set([...this.queued.keys(), ...this.pushing.keys()])] : [slot];
+    await Promise.all(
+      slots.map((each) => {
+        const career = this.takeQueued(each);
+        return career ? this.push(career, each) : (this.pushing.get(each) ?? Promise.resolve());
+      }),
+    );
+  }
+
+  /** 몰아 둔 세이브를 꺼내고 타이머를 멈춘다 (없으면 null) */
+  private takeQueued(slot: number): CareerSaveV1 | null {
+    const timer = this.timers.get(slot);
+    if (timer !== undefined) window.clearTimeout(timer);
+    this.timers.delete(slot);
+    const career = this.queued.get(slot) ?? null;
+    this.queued.delete(slot);
+    return career;
+  }
 
   private mark(slot: number): SyncMark | null {
     const cached = this.marks.get(slot);
@@ -368,10 +417,21 @@ export class SyncedCareerStore implements CareerStore {
     await this.local.save(stamped, slot);
     // 새 세이브를 만들었으니 '초기화 직후' 표시는 지운다.
     clearSaveReset();
-    await this.push(stamped, slot);
+    if (this.pushDelayMs <= 0) {
+      await this.push(stamped, slot);
+      return;
+    }
+    // 몰아서 올리기: 마지막 세이브만 들고 있다가, 첫 저장에서 pushDelayMs 가 지나면 올린다.
+    // (저장할 때마다 미루지 않는다 — 계속 플레이해도 그 간격마다 한 번은 올라간다)
+    this.queued.set(slot, stamped);
+    if (!this.timers.has(slot)) {
+      this.timers.set(slot, window.setTimeout(() => void this.flush(slot), this.pushDelayMs));
+    }
   }
 
   async delete(slot = DEFAULT_SLOT): Promise<void> {
+    // 지우는 세이브를 나중에 올리지 않는다
+    this.takeQueued(slot);
     const ids = new Set<string>();
     const local = await this.local.load(slot).catch(() => null);
     if (local?.saveId) ids.add(local.saveId);
@@ -405,6 +465,7 @@ export class SyncedCareerStore implements CareerStore {
   }
 
   async import(file: SaveFile, slot = DEFAULT_SLOT): Promise<CareerSaveV1> {
+    this.takeQueued(slot);
     const career = await this.local.import(file, slot);
     const remote = await this.remote.load(slot);
     const saved = await this.remote.save(career, slot, remote?.revision ?? null);
@@ -418,6 +479,8 @@ export class SyncedCareerStore implements CareerStore {
    * 둘 다 있으면 updatedAt이 더 최신인 쪽을 쓰고, 한쪽만 있으면 그쪽을 복사한다.
    */
   async sync(slot = DEFAULT_SLOT): Promise<CareerSaveV1 | null> {
+    // 몰아 둔 세이브는 이미 로컬에 있어, 아래에서 로컬과 서버를 맞출 때 함께 다룬다 (따로 올리지 않는다)
+    this.takeQueued(slot);
     let local = await this.local.load(slot);
     let remote: RemoteSave | null = null;
     try {
@@ -536,6 +599,7 @@ export class SyncedCareerStore implements CareerStore {
     overwrite = false,
     expectedRevision?: number | null,
   ): Promise<CareerSaveV1> {
+    this.takeQueued(slot);
     const remote = await this.remote.load(slot);
     if (remote && !overwrite) throw new SaveConflictError(remote);
     if (overwrite && expectedRevision !== undefined && (remote?.revision ?? null) !== expectedRevision) {

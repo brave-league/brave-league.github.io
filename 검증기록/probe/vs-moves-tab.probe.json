@@ -1,0 +1,49 @@
+{
+  "checks": {
+    "movesButtonEach": true,
+    "movesLeftOfTactics": true,
+    "noOverlapTactics": true,
+    "gaugeClear": true,
+    "dialogOpened": true,
+    "rowsMatchMoves": true,
+    "cardNotToggled": true,
+    "hoverTip": true,
+    "hoverTipHides": true,
+    "shortPressNoTip": true,
+    "longPressTip": true,
+    "releaseHides": true,
+    "emulatedMouseIgnored": true,
+    "dialogClosed": true,
+    "openerGroup": true,
+    "openerPressed": true,
+    "openerSaved": true,
+    "openerReopen": true
+  },
+  "info": {
+    "rects": [
+      "{\"x\":244,\"y\":162.671875,\"width\":40,\"height\":24,\"top\":162.671875,\"right\":284,\"bottom\":186.671875,\"left\":244}",
+      "{\"x\":288,\"y\":162.671875,\"width\":40,\"height\":24,\"top\":162.671875,\"right\":328,\"bottom\":186.671875,\"left\":288}"
+    ],
+    "rows": [
+      "드래곤용의숨결특수위력 60 · 명중 100 · PP 20",
+      "노말연막변화— · 명중 100 · PP 20",
+      "노말할퀴기물리위력 40 · 명중 100 · PP 35",
+      "노말울음소리변화— · 명중 100 · PP 40"
+    ],
+    "tip": "드래곤용의숨결특수위력 60 · 명중 100 · PP 2030% 확률로 상대를 마비 (스피드 절반, 기술을 쓸 때 25% 확률로 실패) 상태로 만든다.",
+    "opener": [
+      "맡김",
+      "용의숨결20/20",
+      "연막20/20",
+      "할퀴기35/35",
+      "울음소리40/40"
+    ],
+    "savedTactics": {
+      "range": "auto",
+      "moves": "auto",
+      "stance": "normal",
+      "opener": "scratch"
+    }
+  },
+  "failed": []
+}

@@ -27,6 +27,25 @@ const MOVE_BOX_TYPES: ReadonlySet<string> = new Set([
   'flying', 'psychic', 'bug', 'rock', 'ghost', 'dragon', 'dark', 'steel', 'fairy',
 ]);
 
+/**
+ * 칸에 그 기술 타입의 기술박스 v3 그림 3조각(--mv-<normal|selected>-<l|m|r>)을 입힌다. 작전 팝업의 시작 기술 칸도 쓴다 (2026-11-03).
+ * @param type 데이터의 타입('Fire' 꼴). null 이면 흰 기본형(neutral)
+ * @returns 소문자 타입 (타입 아이콘 이름)
+ */
+export function applyMoveBoxSkin(root: HTMLElement, type: string | null): string {
+  // 데이터의 타입은 'Fire' 꼴이고 그림 이름은 소문자다. v3 에 없는 타입이면 흰 기본형(neutral).
+  const lower = (type ?? '').toLowerCase();
+  const skin = MOVE_BOX_TYPES.has(lower) ? lower : 'neutral';
+  root.dataset.type = skin;
+  // 그림 3조각 (왼쪽 원 · 가운데 · PP 칸). 칸을 가로로 늘려도 가운데만 늘어난다 (scripts/brave-ui.mjs)
+  for (const state of ['normal', 'selected']) {
+    for (const piece of ['l', 'm', 'r']) {
+      root.style.setProperty(`--mv-${state}-${piece}`, `url("${ASSET_BASE}ui/movebox/${skin}_${state}-${piece}.png")`);
+    }
+  }
+  return lower;
+}
+
 /** 화면에 반영해 둔 기술 칸 하나. shown 이 그대로면 아무것도 하지 않는다 */
 interface Box {
   root: HTMLElement;
@@ -207,16 +226,7 @@ export class MovePanel {
   private rebuildBoxes(panel: Panel, slots: SlotValue[]): void {
     panel.slots = slots.map((slot) => {
       const root = el('div', 'move-box');
-      // 데이터의 타입은 'Fire' 꼴이고 그림 이름은 소문자다. v3 에 없는 타입이면 흰 기본형(neutral).
-      const type = slot.move.type.toLowerCase();
-      const skin = MOVE_BOX_TYPES.has(type) ? type : 'neutral';
-      root.dataset.type = skin;
-      // 그림 3조각 (왼쪽 원 · 가운데 · PP 칸). 칸을 가로로 늘려도 가운데만 늘어난다 (scripts/brave-ui.mjs)
-      for (const state of ['normal', 'selected']) {
-        for (const piece of ['l', 'm', 'r']) {
-          root.style.setProperty(`--mv-${state}-${piece}`, `url("${ASSET_BASE}ui/movebox/${skin}_${state}-${piece}.png")`);
-        }
-      }
+      const type = applyMoveBoxSkin(root, slot.move.type);
       // 다시 쓸 수 있을 때까지 칸(그림·아이콘·PP 숫자)을 덮는 어두운 막 (refreshBoxes 가 진행만큼 왼쪽부터 걷어 낸다)
       const fill = el('div', 'move-fill');
       // 왼쪽 원 위의 네모 타입 아이콘

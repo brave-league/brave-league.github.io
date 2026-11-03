@@ -1,0 +1,49 @@
+{
+  "checks": {
+    "movesButtonEach": true,
+    "movesLeftOfTactics": true,
+    "noOverlapTactics": true,
+    "gaugeClear": true,
+    "dialogOpened": true,
+    "rowsMatchMoves": true,
+    "cardNotToggled": true,
+    "hoverTip": true,
+    "hoverTipHides": true,
+    "shortPressNoTip": true,
+    "longPressTip": true,
+    "releaseHides": true,
+    "emulatedMouseIgnored": true,
+    "dialogClosed": true,
+    "openerGroup": true,
+    "openerPressed": true,
+    "openerSaved": true,
+    "openerReopen": true
+  },
+  "info": {
+    "rects": [
+      "{\"x\":244,\"y\":162.671875,\"width\":40,\"height\":24,\"top\":162.671875,\"right\":284,\"bottom\":186.671875,\"left\":244}",
+      "{\"x\":288,\"y\":162.671875,\"width\":40,\"height\":24,\"top\":162.671875,\"right\":328,\"bottom\":186.671875,\"left\":288}"
+    ],
+    "rows": [
+      "불꽃불꽃엄니물리위력 65 · 명중 95 · PP 15",
+      "드래곤드래곤클로물리위력 80 · 명중 100 · PP 15",
+      "불꽃불꽃세례특수위력 40 · 명중 100 · PP 25",
+      "노말연막변화— · 명중 100 · PP 20"
+    ],
+    "tip": "불꽃불꽃엄니물리위력 65 · 명중 95 · PP 1510% 확률로 상대를 화상 (5초마다 최대 HP 의 1/32 피해, 물리 기술로 주는 피해 절반) 상태로 만든다. 10% 확률로 상대를 풀죽게 한다 (쓰던 기술이 끊기고 0.6초 동안 아무것도 못 함).",
+    "opener": [
+      "맡김",
+      "불꽃엄니15/15",
+      "드래곤클로15/15",
+      "불꽃세례25/25",
+      "연막20/20"
+    ],
+    "savedTactics": {
+      "range": "auto",
+      "moves": "auto",
+      "stance": "normal",
+      "opener": "ember"
+    }
+  },
+  "failed": []
+}

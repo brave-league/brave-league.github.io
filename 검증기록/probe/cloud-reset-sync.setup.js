@@ -28,7 +28,7 @@
         async save(career) { box.career = career; },
         async delete() { box.career = null; },
       };
-      return { box, store: new SyncedCareerStore(local, remote) };
+      return { box, store: new SyncedCareerStore(local, remote, null, 0) };
     };
     const A = device();
     const B = device();
@@ -69,7 +69,7 @@
     // 초기화 기록을 못 읽어도(오프라인 등) 예전처럼 동작
     const brokenRemote = { ...remote, resetSaveIds: async () => { throw new Error('offline'); } };
     const E = { career: guest };
-    const eStore = new SyncedCareerStore({ async load() { return E.career; }, async save(c) { E.career = c; }, async delete() { E.career = null; }, async list() { return []; } }, brokenRemote);
+    const eStore = new SyncedCareerStore({ async load() { return E.career; }, async save(c) { E.career = c; }, async delete() { E.career = null; }, async list() { return []; } }, brokenRemote, null, 0);
     checks.readFailFallsBack = (await eStore.sync(0))?.saveId === guest.saveId;
   } catch (error) {
     info.error = String(error?.stack ?? error);

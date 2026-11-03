@@ -44,7 +44,7 @@
     async list() { return []; },
     async save(career) { remote.career = career; remote.deleted = false; remote.updatedAt = new Date().toISOString(); return { career, revision: 2, updatedAt: remote.updatedAt }; },
   };
-  const synced = new SyncedCareerStore(fakeLocal, fakeRemote);
+  const synced = new SyncedCareerStore(fakeLocal, fakeRemote, null, 0);
   markSaveReset([done.saveId]); // 2026-10-29: 지운 세이브 id 를 적는다
   const blocked = await synced.sync(0);
   checks.resetBlocksCloudRestore = blocked === null && remote.deleted === true && local === null;

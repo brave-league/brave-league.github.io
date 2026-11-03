@@ -24,35 +24,36 @@
       "buttonRight": 460.0682067871094
     },
     {
-      "cardRight": 790.3663940429688,
-      "infoRight": 731.2664184570312,
-      "buttonLeft": 741.1163940429688,
-      "buttonRight": 778.54638671875
+      "cardRight": 787.411376953125,
+      "infoRight": 728.3114013671875,
+      "buttonLeft": 738.161376953125,
+      "buttonRight": 775.5914306640625
     },
     {
-      "cardRight": 1108.8599853515625,
-      "infoRight": 1049.760009765625,
-      "buttonLeft": 1059.6099853515625,
-      "buttonRight": 1097.0400390625
+      "cardRight": 1102.949951171875,
+      "infoRight": 1043.8499755859375,
+      "buttonLeft": 1053.699951171875,
+      "buttonRight": 1091.1300048828125
     }
   ],
   "tier": "beginner-1",
   "firstCard": "이상해씨",
-  "firstId": "11c982df-4ef5-4983-95b9-bf5d60020a4f",
+  "firstId": "edc5fa06-96f5-492a-a987-30418bc89640",
   "savedOwned": [
     {
-      "id": "11c982df-4ef5-4983-95b9-bf5d60020a4f",
+      "id": "edc5fa06-96f5-492a-a987-30418bc89640",
       "tactics": {
         "range": "far",
         "moves": "quick",
-        "stance": "careful"
+        "stance": "careful",
+        "opener": null
       }
     },
     {
-      "id": "3b53ea51-6c74-48d5-8125-98d1eff0589d"
+      "id": "de32d44c-4737-4f87-a4d0-820643d1f791"
     },
     {
-      "id": "8d189017-d858-4fe5-8908-c8b9db584aa5"
+      "id": "1f88cdb4-a12e-4655-84b7-6f1e633369ab"
     }
   ],
   "titles": [

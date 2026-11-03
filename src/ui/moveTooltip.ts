@@ -68,16 +68,49 @@ function show(target: HTMLElement, moveId: string): void {
   box.style.top = `${Math.round(top)}px`;
 }
 
-/** 이 칸에 마우스를 올리면(키보드로 포커스해도) 기술 설명을 띄운다 */
-export function attachMoveTooltip(target: HTMLElement, moveId: string): void {
+/** 손가락으로 이만큼 누르고 있으면 설명을 띄운다 (ms) */
+const LONG_PRESS_MS = 400;
+
+/**
+ * 이 칸에 마우스를 올리면(키보드로 포커스해도) 기술 설명을 띄운다.
+ * longPress: 터치로 꾹 누르는 동안에도 띄운다 (2026-11-03, VS 화면 [기술] 팝업). 누를 동작이 없는 칸에만 쓴다.
+ */
+export function attachMoveTooltip(target: HTMLElement, moveId: string, options: { longPress?: boolean } = {}): void {
   if (!DATA.moves[moveId]) return;
-  target.addEventListener('mouseenter', () => show(target, moveId));
+  // 터치 뒤에 브라우저가 흉내 내는 mouseenter 는 무시한다 (손을 뗀 뒤 툴팁이 남지 않게)
+  let touchedAt = -Infinity;
+  target.addEventListener('mouseenter', () => {
+    if (performance.now() - touchedAt < 800) return;
+    show(target, moveId);
+  });
   target.addEventListener('mouseleave', () => hide(target));
   target.addEventListener('focus', () => show(target, moveId));
   target.addEventListener('blur', () => hide(target));
   // 끌기를 시작하면 닫는다
   target.addEventListener('pointerdown', () => hide(target));
   target.addEventListener('dragstart', () => hide(target));
+  if (options.longPress) {
+    let timer = 0;
+    const release = (): void => {
+      window.clearTimeout(timer);
+      timer = 0;
+      hide(target);
+    };
+    target.addEventListener('pointerdown', (event) => {
+      if (event.pointerType === 'mouse') return;
+      touchedAt = performance.now();
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => show(target, moveId), LONG_PRESS_MS);
+    });
+    target.addEventListener('pointerup', (event) => {
+      if (event.pointerType === 'mouse') return;
+      touchedAt = performance.now();
+      release();
+    });
+    target.addEventListener('pointercancel', release);
+    // 길게 누를 때 뜨는 브라우저 메뉴(복사·저장)를 막는다
+    target.addEventListener('contextmenu', (event) => event.preventDefault());
+  }
   watchDetached();
 }
 

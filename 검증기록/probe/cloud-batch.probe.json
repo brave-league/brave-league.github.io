@@ -1,0 +1,31 @@
+{
+  "checks": {
+    "defaultDelay20s": true,
+    "localImmediate": true,
+    "notYetUploaded": true,
+    "uploadedOnce": true,
+    "uploadedLatest": true,
+    "notStarvedByDebounce": true,
+    "flushUploadsRest": true,
+    "flushImmediate": true,
+    "hiddenFlush": true,
+    "noDoubleUpload": true,
+    "closedBeforeUpload": true,
+    "reopenUploads": true,
+    "deleteDropsQueued": true
+  },
+  "info": {
+    "batch": {
+      "saves": 1,
+      "money": 1000,
+      "want": 1000
+    },
+    "continuous": 2,
+    "reopen": {
+      "saves": 1,
+      "money": 555,
+      "want": 555
+    }
+  },
+  "failed": []
+}

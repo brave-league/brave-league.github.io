@@ -883,8 +883,34 @@ function stallHeal(self: Pokemon, foe: Pokemon): { index: number; now: boolean }
   return { index, now };
 }
 
+/**
+ * 작전의 시작 기술 (2026-11-03 사용자): 아직 첫 시전 전이면 그 기술의 칸. 정한 기술이 없거나,
+ * 배운 기술에 없거나, 지금 쓸 수 없거나(PP·조건·상대에게 통하지 않음) 하면 null 이고 그 판에서는 더 보지 않는다.
+ */
+function openerIndex(self: Pokemon, foe: Pokemon): number | null {
+  if (!self.openerPending) return null;
+  const index = self.moves.findIndex((move) => move.id === self.tactics.opener);
+  const move = index >= 0 ? self.moves[index] : null;
+  const usable =
+    move !== null &&
+    self.pp[index] > 0 &&
+    (!self.lockedMove || self.lockedMove === move) &&
+    !move.guard &&
+    self.usableNow(move) &&
+    !(move.env.needsTerrain && !CLIMATE.terrain) &&
+    !(move.category !== 'Status' && hitInfo(self, foe, move).immune);
+  if (!usable) {
+    self.openerPending = false;
+    return null;
+  }
+  return index;
+}
+
 /** 다음에 쓸 기술을 고른다. 쓸 만한 기술이 없으면 null. */
 function chooseMove(self: Pokemon, foe: Pokemon): number | null {
+  // 작전의 시작 기술: 첫 시전은 점수와 상관없이 그 기술 (쿨타임이 남았으면 기다린다)
+  const opener = openerIndex(self, foe);
+  if (opener !== null) return opener;
   let best: number | null = null;
   let bestScore = 0;
   let soonest: number | null = null;
@@ -945,7 +971,8 @@ function canPunish(foe: Pokemon): boolean {
  * @returns 쓸 기술의 인덱스 (바꾸지 않으면 planned 그대로)
  */
 function castInOpening(self: Pokemon, foe: Pokemon, planned: number | null): number | null {
-  if (planned === null || self.cooldown > 0 || self.lockedMove) return planned;
+  // 작전의 시작 기술을 쓰려는 중이면 바꾸지 않는다
+  if (planned === null || self.cooldown > 0 || self.lockedMove || self.openerPending) return planned;
   if (self.moves[planned].category === 'Status') return planned;
   let best = planned;
   let bestScore = scoreMove(self, foe, self.moves[planned]);

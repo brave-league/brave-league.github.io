@@ -153,3 +153,127 @@
   outline: 2px solid #ffe680;
   outline-offset: 2px;
 }
+
+/* [기술] 팝업 (2026-11-03, src/ui/movesDialog.ts): 배운 기술 넷. 칸에 올리거나 꾹 누르면 설명 툴팁 */
+.moves-dialog-panel { width: 560px; }
+.moves-dialog-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.moves-dialog-row {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid rgba(143, 156, 255, 0.35);
+  border-radius: 10px;
+  background: rgba(10, 16, 34, 0.75);
+  cursor: help;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.moves-dialog-row:hover,
+.moves-dialog-row:focus-visible {
+  border-color: #ffd84a;
+  outline: none;
+}
+.moves-dialog-type {
+  padding: 2px 0;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 11px;
+  text-align: center;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+}
+.moves-dialog-name {
+  overflow: hidden;
+  font-size: 16px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.moves-dialog-cat {
+  color: #aab8d8;
+  font-family: var(--font-text);
+  font-size: 11px;
+}
+.moves-dialog-stats {
+  color: #cfe4ff;
+  font-family: var(--font-text);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/*
+ * 작전 팝업의 시작 기술 칸 (2026-11-03 사용자): 배틀 화면의 기술 버튼(기술박스 v3, index.html .move-box)과 같은 그림.
+ * 그림 3조각 주소는 movePanel.ts 의 applyMoveBoxSkin 이 넣는다. 높이 40px = 그림 44px 의 --mvs 배.
+ * 고른 칸은 selected 그림 + 노란 테두리 빛, 안 고른 칸은 조금 어둡게. [맡김]은 다른 작전과 같은 일반 버튼(.tactics-dialog-option).
+ */
+.opener-boxes {
+  display: grid;
+  grid-template-columns: repeat(2, 240px);
+  gap: 6px 10px;
+}
+.opener-box {
+  --mvs: calc(40px / 44);
+  position: relative;
+  box-sizing: border-box;
+  width: 240px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  background-image: var(--mv-normal-l), var(--mv-normal-r), var(--mv-normal-m);
+  background-repeat: no-repeat;
+  background-position: left top, right top, calc(44 * var(--mvs) - 1px) top;
+  background-size:
+    calc(44 * var(--mvs)) 100%,
+    calc(82 * var(--mvs)) 100%,
+    calc(100% - 126 * var(--mvs) + 2px) 100%;
+  font-family: var(--font-ui);
+  cursor: pointer;
+  filter: brightness(0.72) saturate(0.85);
+  transition: filter 0.12s ease;
+}
+.opener-box:hover { filter: brightness(0.9); }
+.opener-box[aria-pressed='true'] {
+  background-image: var(--mv-selected-l), var(--mv-selected-r), var(--mv-selected-m);
+  filter: drop-shadow(0 0 2px #ffe680) drop-shadow(0 0 6px rgba(255, 216, 74, 0.75));
+}
+.opener-box:focus-visible { outline: 2px solid #ffe680; outline-offset: 2px; border-radius: 999px; }
+.opener-box-icon {
+  position: absolute;
+  left: calc(23 * var(--mvs));
+  top: 50%;
+  translate: -50% -50%;
+  height: 46%;
+  aspect-ratio: 1;
+  border-radius: 3px;
+}
+.opener-box-name,
+.opener-box-pp {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  line-height: 40px;
+  white-space: nowrap;
+}
+.opener-box-name {
+  left: calc(43 * var(--mvs));
+  right: calc(81 * var(--mvs));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #25303a;
+  font-size: 13px;
+  text-align: left;
+}
+.opener-box-pp {
+  right: calc(10 * var(--mvs));
+  width: calc(48 * var(--mvs));
+  color: #fff;
+  font-size: 10px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}

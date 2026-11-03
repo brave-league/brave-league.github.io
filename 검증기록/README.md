@@ -5,6 +5,40 @@
 
 루트에 흩어져 있던 것을 2026-10-17 에 모았다 (루트에는 `index.html`·`package.json`·`package-lock.json`·`tsconfig.json`·`vite.config.ts`·`.gitignore` 만 남긴다).
 
+## 2026-11-03 클라우드 저장 몰아서 올리기
+
+- **probe** `probe/cloud-batch.setup.js` 13/13. 메모리 가짜 서버로 확인했고, 간격은 시험용으로 300ms다.
+  - 기본 간격은 20초다.
+  - 저장 10번: 로컬은 매번 바로 바뀐다. 간격이 지나기 전에는 서버에 0번, 지난 뒤에는 1번(마지막 것) 올라간다.
+  - 40ms마다 계속 저장해도 간격마다 올라간다(2번). 미루기만 하다 굶지 않는다.
+  - `flush()`는 바로 올리고, 남은 것도 마저 올린다.
+  - 창을 내리면(visibilitychange hidden) 바로 올라가고, 타이머가 끝나도 두 번 올리지 않는다.
+  - 올리기 전에 꺼진 것으로 치고 같은 로컬 캐시로 다시 열면, sync가 더 최근인 로컬을 올린다.
+  - `delete`는 몰아 둔 세이브를 올리지 않는다.
+- 회귀: 생성자에 `pushDelayMs` 0을 넘기도록 고친 뒤 cloud-head 8/8, cloud-sync 9/9, cloud-reset-sync 11/11, story-reset 9/9 통과.
+  - cloud-sync는 11-02에 `upload-newer-local` 1개가 실패했는데 이번에는 통과했다.
+- `tsc`·`build` 통과.
+
+## 2026-11-03 VS 화면 [기술] 탭 · 작전의 '시작 기술'
+
+- **probe** `probe/vs-moves-tab.setup.js` 18/18. 친선전 VS 화면에서 확인했다.
+  - 카드마다 [기술] 버튼이 있고, [작전] 왼쪽에 있으며, [작전]·피로 게이지와 겹치지 않는다. 눌러도 카드가 선택되지 않는다.
+  - 기술 팝업에 배운 기술 4개가 순서대로 나온다.
+  - 마우스를 올리면 설명이 뜨고, 치우면 닫힌다.
+  - 터치로 0.15초만 누르면 안 뜨고, 0.55초 누르면 뜨고, 떼면 닫힌다. 터치 뒤의 흉내 mouseenter는 무시한다.
+  - 작전 팝업의 시작 기술 항목은 맡김 + 4개다. 하나를 골라 저장하면 세이브의 `tactics.opener`에 남고, 다시 열면 눌려 있다.
+  - 캡처 `probe/vs-moves-tab.png`: 기술 팝업과 설명 툴팁.
+- `probe/vs-moves-tab-tactics.setup.js`: 같은 probe의 사본이다. 마지막 캡처만 작전 팝업이다(`probe/vs-moves-tab-tactics.png`). [맡김]은 일반 버튼이고, 기술 4개는 기술박스 v3 그림이다.
+- **probe** `probe/opener-ai.setup.js` 4/4.
+  - 리자몽(할퀴기·용의숨결·불꽃세례·울음소리) AI 대 잠만보.
+  - 시작 기술을 할퀴기로 두면 첫 시전이 할퀴기다. 뒤이어 울음소리·불꽃세례·용의숨결을 써서 평소대로 돌아간다.
+  - 작전이 없으면 울음소리부터 쓴다.
+  - 배우지 않은 기술(파괴광선)을 시작 기술로 두면 무시한다.
+- 회귀:
+  - career-tactics 11/11, free-battle-tactics 14/14, select-tactics-button 13/13 통과.
+  - find-tactics-label은 3/5다. 작전 확인 2개는 통과했다. 실패 2개(`surrenderMoved`·`surrenderBigger`)는 배틀 화면 기권 버튼 위치에 대한 옛 기대값이라 이번 변경과 관계없다. 결과 파일은 남기지 않았다.
+- `tsc`·`build` 통과.
+
 ## 2026-11-02 도구 건네기 창 넘침 · 탐험/트레이닝 체크 스크롤
 
 - **probe** `probe/item-picker-scroll.setup.js`: 지닐 수 있는 도구 60개를 넣고 포켓몬 목록에서 [도구를 건네준다] 창을 연다.

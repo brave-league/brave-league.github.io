@@ -53,7 +53,7 @@
   const remoteCareer = createCareer({ playerName: '클라우드', now: new Date(iso(2)) });
   await localA.save(localCareer, 0);
   remoteA.rows.set(0, { career: remoteCareer, revision: 3, updatedAt: iso(2) });
-  const syncedA = new SyncedCareerStore(localA, remoteA);
+  const syncedA = new SyncedCareerStore(localA, remoteA, null, 0);
   const downloaded = await syncedA.sync(0);
   record('download-newer-remote', downloaded?.player.name === '클라우드', {
     player: downloaded?.player.name,
@@ -66,7 +66,7 @@
   const remoteOlder = createCareer({ playerName: '클라우드옛것', now: new Date(iso(2)) });
   await localB.save(localNewer, 0);
   remoteB.rows.set(0, { career: remoteOlder, revision: 1, updatedAt: iso(2) });
-  const syncedB = new SyncedCareerStore(localB, remoteB);
+  const syncedB = new SyncedCareerStore(localB, remoteB, null, 0);
   await syncedB.sync(0);
   record('upload-newer-local', remoteB.rows.get(0)?.career.player.name === '로컬최신', {
     player: remoteB.rows.get(0)?.career.player.name,
@@ -77,7 +77,7 @@
   const remoteC = new FakeRemote();
   const onlyLocal = createCareer({ playerName: '로컬만', now: new Date(iso(1)) });
   await localC.save(onlyLocal, 0);
-  const syncedC = new SyncedCareerStore(localC, remoteC);
+  const syncedC = new SyncedCareerStore(localC, remoteC, null, 0);
   await syncedC.sync(0);
   record('upload-only-local', remoteC.rows.get(0)?.career.player.name === '로컬만', {
     player: remoteC.rows.get(0)?.career.player.name,
@@ -87,13 +87,13 @@
   const remoteD = new FakeRemote();
   const onlyRemote = createCareer({ playerName: '클라우드만', now: new Date(iso(1)) });
   remoteD.rows.set(0, { career: onlyRemote, revision: 0, updatedAt: iso(1) });
-  const syncedD = new SyncedCareerStore(localD, remoteD);
+  const syncedD = new SyncedCareerStore(localD, remoteD, null, 0);
   await syncedD.sync(0);
   record('download-only-remote', (await localD.load(0))?.player.name === '클라우드만', {});
 
   const localE = new LocalCareerStore(localName('save'));
   const remoteE = new FakeRemote();
-  const syncedE = new SyncedCareerStore(localE, remoteE);
+  const syncedE = new SyncedCareerStore(localE, remoteE, null, 0);
   const saveMe = createCareer({ playerName: '저장', now: new Date(iso(1)) });
   await syncedE.save(saveMe, 0);
   record('save-local-and-remote', remoteE.rows.get(0)?.career.player.name === '저장', {
@@ -114,7 +114,7 @@
   await guest.save(guestCareer, 0);
   const targetLocal = new LocalCareerStore(localName('target'));
   const targetRemote = new FakeRemote();
-  const target = new SyncedCareerStore(targetLocal, targetRemote);
+  const target = new SyncedCareerStore(targetLocal, targetRemote, null, 0);
   const promoted = await target.promote(guestCareer, 0, false);
   record('promote-guest', targetRemote.rows.get(0)?.career.player.name === '게스트', {
     promoted: promoted.player.name,

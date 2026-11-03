@@ -642,6 +642,8 @@ export class Pokemon {
   // AI 상태
   /** 전투 전에 받은 작전 지시 */
   readonly tactics: Tactics;
+  /** 작전의 시작 기술을 아직 쓰지 않았는지 (첫 시전 뒤로는 거짓, ai.ts 의 openerIndex) */
+  openerPending = false;
   mode: Mode = 'chase';
   /** 다음에 쓰기로 정한 기술 (moves 의 인덱스) */
   planned: number | null = null;
@@ -708,6 +710,7 @@ export class Pokemon {
     this.ability = build.ability;
     this.item = build.item;
     this.tactics = build.tactics;
+    this.openerPending = Boolean(build.tactics.opener);
     this.moves = [];
     this.moveCooldowns = [];
     this.pp = [];
@@ -2113,6 +2116,8 @@ export class Pokemon {
 
   private startMove(index: number): void {
     const move = this.moves[index];
+    // 작전의 시작 기술은 첫 시전에만 쓴다. 상대의 공격을 보고 반응해서 쓰는 방어류는 첫 시전으로 치지 않는다.
+    if (!move.guard) this.openerPending = false;
     // 같은 기술을 연달아 쓴 횟수 (에코보이스·구르기)
     const continuing = index === this.lastUsedIndex;
     this.consecutiveUses = continuing ? this.consecutiveUses + 1 : 1;

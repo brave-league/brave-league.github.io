@@ -18,17 +18,17 @@
   "boxes": {
     "card": {
       "left": 30,
-      "top": 239,
+      "top": 219,
       "right": 539,
-      "bottom": 347,
+      "bottom": 327,
       "width": 509,
       "height": 108
     },
     "button": {
       "left": 475,
-      "top": 251,
+      "top": 231,
       "right": 527,
-      "bottom": 278,
+      "bottom": 258,
       "width": 52,
       "height": 27
     }

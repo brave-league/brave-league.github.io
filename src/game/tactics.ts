@@ -13,9 +13,14 @@ export interface Tactics {
   moves: MoveTactic;
   /** 얼마나 조심스럽게 들어가는지 */
   stance: StanceTactic;
+  /**
+   * 시작 기술 (2026-11-03 사용자): 배틀에서 처음 시전할 기술의 id. null 이면 맡김.
+   * 첫 시전에만 쓰고 그 뒤로는 영향이 없다. 배운 기술에 없거나 지금 쓸 수 없으면 무시한다 (ai.ts 의 openerIndex).
+   */
+  opener: string | null;
 }
 
-export const DEFAULT_TACTICS: Tactics = { range: 'auto', moves: 'auto', stance: 'normal' };
+export const DEFAULT_TACTICS: Tactics = { range: 'auto', moves: 'auto', stance: 'normal', opener: null };
 
 interface Option<T extends string> {
   id: T;
@@ -216,6 +221,7 @@ export function normalizeTactics(value: Partial<Tactics> | null | undefined): Ta
     range: pickTactic('range', value?.range),
     moves: pickTactic('moves', value?.moves),
     stance: pickTactic('stance', value?.stance),
+    opener: typeof value?.opener === 'string' && value.opener ? value.opener : null,
   };
 }
 

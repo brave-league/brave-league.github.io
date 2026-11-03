@@ -6679,6 +6679,8 @@ ${describeCareer(current)}
     onFinish: () => void = backToSelect,
   ): Promise<void> {
     preloadItemIcons([...itemsOf(left), ...itemsOf(right)]);
+    // 몰아 둔 클라우드 저장을 배틀 전에 올려 둔다 (기다리지 않는다, 2026-11-03)
+    void syncedCareer?.flush();
     // 고른 맵의 그림이 아직 오는 중이면, 배틀이 시작되기 전에 마저 받는다 (빈 배경으로 시작하지 않게).
     await ensureMapImage(currentMap());
     game = new Game(

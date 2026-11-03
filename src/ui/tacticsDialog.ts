@@ -1,8 +1,12 @@
 // 출전 선택 화면(프리배틀·타이틀매치·친선전/리그)에서 쓰는 작전 팝업 (2026-10-25).
 // 포켓몬 목록의 작전 편집과 같은 TACTIC_AXES 를 쓰고, 저장하면 부모 화면이 커리어에 반영한다.
+import { DATA } from '../game/data';
 import { DEFAULT_TACTICS, TACTIC_AXES, normalizeTactics, tacticsLabel, type Tactics } from '../game/tactics';
 import type { OwnedPokemon } from '../shared/types';
+import { ASSET_BASE } from '../assets/roster';
 import { el } from './dom';
+import { applyMoveBoxSkin } from './movePanel';
+import { attachMoveTooltip } from './moveTooltip';
 import './tacticsDialog.css';
 
 const AXIS_ORDER = ['range', 'moves', 'stance'] as const;
@@ -11,6 +15,8 @@ export interface TacticsDialogOptions {
   /** '작전 · 파이리' 처럼 보여 줄 이름 */
   name: string;
   value?: Partial<Tactics> | null;
+  /** 배운 기술 id (시작 기술 고르기에 쓴다). 없으면 시작 기술 항목을 보여 주지 않는다 */
+  moves?: string[];
   /** 저장 버튼. 실패하면 던지고 팝업에 오류를 보여 준다. */
   onSave: (tactics: Tactics) => Promise<void> | void;
 }
@@ -60,6 +66,43 @@ export function openTacticsDialog(options: TacticsDialogOptions): void {
     const hint = el('p', 'tactics-dialog-hint');
     hints.set(axis, hint);
     group.append(el('h4', '', label), optionsRow, hint);
+    groups.push(group);
+  }
+
+  // 시작 기술 (2026-11-03 사용자): 배운 기술 중 배틀에서 처음 쓸 기술. 첫 시전에만 쓴다.
+  const moveIds = (options.moves ?? []).filter((id) => DATA.moves[id]);
+  // 지금 배운 기술에 없는 시작 기술(기술을 바꾼 뒤)은 맡김으로 본다
+  if (draft.opener && !moveIds.includes(draft.opener)) draft.opener = null;
+  const openerHint = el('p', 'tactics-dialog-hint');
+  if (moveIds.length > 0) {
+    const group = el('section', 'tactics-dialog-group');
+    // 맡김은 다른 작전과 같은 일반 버튼, 기술 칸은 배틀 화면의 기술 버튼(기술박스 v3)과 같은 모양 (2026-11-03 사용자)
+    const autoRow = el('div', 'tactics-dialog-options');
+    const optionsRow = el('div', 'opener-boxes');
+    optionsRow.setAttribute('role', 'group');
+    optionsRow.setAttribute('aria-label', '시작 기술');
+    for (const id of [null, ...moveIds]) {
+      const move = id ? DATA.moves[id] : null;
+      const button = el('button', move ? 'opener-box' : 'tactics-dialog-option', move ? '' : '맡김');
+      button.type = 'button';
+      if (move) {
+        const type = applyMoveBoxSkin(button, move.type);
+        const icon = el('img', 'opener-box-icon');
+        icon.alt = '';
+        icon.draggable = false;
+        icon.src = `${ASSET_BASE}ui/brave/types/${type}.png`;
+        button.append(icon, el('span', 'opener-box-name', move.ko), el('span', 'opener-box-pp', `${move.pp}/${move.pp}`));
+        attachMoveTooltip(button, move.id);
+      }
+      button.dataset.tactic = `opener:${id ?? ''}`;
+      button.addEventListener('click', () => {
+        draft.opener = id;
+        refresh();
+      });
+      buttons.set(`opener:${id ?? ''}`, button);
+      (move ? optionsRow : autoRow).append(button);
+    }
+    group.append(el('h4', '', '시작 기술'), autoRow, optionsRow, openerHint);
     groups.push(group);
   }
 
@@ -123,6 +166,12 @@ export function openTacticsDialog(options: TacticsDialogOptions): void {
         if (pressed) hints.get(axis)!.textContent = choice.hint;
       }
     }
+    for (const id of [null, ...moveIds]) {
+      buttons.get(`opener:${id ?? ''}`)?.setAttribute('aria-pressed', String(draft.opener === id));
+    }
+    openerHint.textContent = draft.opener
+      ? `배틀에서 처음 시전할 때 ${DATA.moves[draft.opener]?.ko ?? draft.opener}을(를) 씁니다. 그 뒤로는 작전대로 고릅니다 (지금 쓸 수 없거나 상대에게 통하지 않으면 건너뜁니다).`
+      : '첫 기술도 그때그때 가장 이득인 기술을 고릅니다.';
     const summary = tacticsLabel(draft);
     panel.dataset.summary = summary;
   }
@@ -151,6 +200,7 @@ export function tacticsButtonFor(
     openTacticsDialog({
       name,
       value: mon.tactics,
+      moves: mon.moves,
       onSave: async (tactics) => {
         await onChange(mon.id, tactics);
         mon.tactics = tactics;

@@ -115,7 +115,8 @@ const TABS: Array<[TabId, string]> = [
   ['item', '도구'],
   ['tactics', '작전'],
 ];
-type TacticAxis = keyof Tactics;
+// 시작 기술(opener)은 축이 아니라 따로 고른다 (개발 모드 선택 화면에는 없다)
+type TacticAxis = Exclude<keyof Tactics, 'opener'>;
 const TACTIC_AXIS_ORDER: TacticAxis[] = ['range', 'moves', 'stance'];
 
 /** portraitUrl 이 실제로 가리키는 얼굴 그림이 있는지 (없으면 '?' 자리를 그린다) */

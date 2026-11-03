@@ -42,7 +42,7 @@
     const local = new LocalCareerStore(name('a'));
     const career = createCareer({ playerName: '하나', now: new Date() });
     remote.rows.set(0, { career, revision: 0, updatedAt: career.updatedAt });
-    const synced = new SyncedCareerStore(local, remote);
+    const synced = new SyncedCareerStore(local, remote, null, 0);
     let current = await synced.sync(0);
     const loadsAfterSync = remote.loads;
     for (let i = 0; i < 5; i++) {
@@ -74,7 +74,7 @@
     const local3 = new LocalCareerStore(name('c'));
     const mine = createCareer({ playerName: '내세이브', now: new Date() });
     remote3.rows.set(0, { career: mine, revision: 0, updatedAt: mine.updatedAt });
-    const synced3 = new SyncedCareerStore(local3, remote3);
+    const synced3 = new SyncedCareerStore(local3, remote3, null, 0);
     let cur3 = await synced3.sync(0);
     const moved = createCareer({ playerName: '옮긴세이브', now: new Date(Date.now() + 2000) });
     remote3.rows.set(0, { career: moved, revision: 1, updatedAt: moved.updatedAt });
@@ -89,7 +89,7 @@
     const local4 = new LocalCareerStore(name('d'));
     const c4 = createCareer({ playerName: '옛서버', now: new Date() });
     remote4.rows.set(0, { career: c4, revision: 0, updatedAt: c4.updatedAt });
-    const synced4 = new SyncedCareerStore(local4, remote4);
+    const synced4 = new SyncedCareerStore(local4, remote4, null, 0);
     let cur4 = await synced4.sync(0);
     const l4 = remote4.loads;
     cur4 = { ...cur4, player: { ...cur4.player, money: 7 } };

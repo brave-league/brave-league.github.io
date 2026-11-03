@@ -25,6 +25,7 @@ import { createBraveMotion, type BraveMotion } from './braveMotion';
 import { el } from './dom';
 import { fatigueGauge } from './fatigueGauge';
 import { confirmSky } from './skyDialog';
+import { movesButtonFor } from './movesDialog';
 import { tacticsButtonFor } from './tacticsDialog';
 import './friendlyScreen.css';
 
@@ -375,7 +376,10 @@ export class FriendlyScreen {
     // [작전]은 초상화 바로 왼쪽(카드 오른쪽 아래)에 겹치지 않게 얹는다.
     const tactics = tacticsButtonFor(mon, entry?.ko ?? mon.speciesKey, this.options.onChangeTactics);
     tactics.classList.add('friendly-tactics');
-    card.append(main, face, tactics);
+    // [기술]은 [작전] 왼쪽 (2026-11-03): 배운 기술과 설명을 본다
+    const moves = movesButtonFor(mon, mon.nickname || entry?.ko || mon.speciesKey);
+    moves.classList.add('friendly-tactics', 'friendly-moves');
+    card.append(main, face, moves, tactics);
 
     if (picked) card.append(el('span', 'friendly-order', String(order + 1)));
     card.addEventListener('click', (event) => {

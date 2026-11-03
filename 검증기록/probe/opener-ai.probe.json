@@ -1,0 +1,38 @@
+{
+  "checks": {
+    "firstIsOpener": true,
+    "openerOnlyOnce": true,
+    "noOpenerNormal": true,
+    "unknownIgnored": true
+  },
+  "info": {
+    "withOpener": {
+      "used": [
+        "scratch",
+        "growl",
+        "ember",
+        "dragonbreath"
+      ],
+      "pending": false
+    },
+    "without": {
+      "used": [
+        "growl",
+        "dragonbreath",
+        "ember",
+        "scratch"
+      ],
+      "pending": false
+    },
+    "unknown": {
+      "used": [
+        "growl",
+        "dragonbreath",
+        "ember",
+        "scratch"
+      ],
+      "pending": false
+    }
+  },
+  "failed": []
+}
