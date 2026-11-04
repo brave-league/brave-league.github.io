@@ -1,0 +1,17 @@
+{
+  "checks": {
+    "lockedAtStart": true,
+    "switchRefusedBeforeLesson": true,
+    "keyRefusedBeforeLesson": true,
+    "lessonShown": true,
+    "unlockedAtLesson": true,
+    "switchWorksAtLesson": true
+  },
+  "info": {
+    "startLabel": "출전 (3 / 3)",
+    "bench": 1,
+    "after": "꼬부기",
+    "errors": []
+  },
+  "failed": []
+}

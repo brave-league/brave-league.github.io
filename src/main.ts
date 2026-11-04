@@ -401,6 +401,8 @@ async function main(): Promise<void> {
   // ---- 스토리 (2026-10-25, src/ui/story) ----
   /** 스토리 재생 중: 뉴스·탐험 귀환·부화·퇴원 팝업과 경기일 버튼을 끝날 때까지 미룬다 */
   let storyRunning = false;
+  /** 지금 재생 중인 스토리 (스토리 배틀이 교체 지시 스텝이 있는지 보려고) */
+  let runningStory: StoryDef | null = null;
   /** 발동할 스토리를 고르는 중 (그 사이 뉴스가 먼저 뜨지 않게) */
   let storyChecking = false;
   /** 스토리 대사·선택지·팝업이 떠 있다: 배틀 틱·목장 입력까지 모두 멈춘다 */
@@ -2816,6 +2818,7 @@ async function main(): Promise<void> {
   async function runStory(story: StoryDef, options: StoryRunOptions = {}): Promise<void> {
     let chain: { story: StoryDef; veil: HTMLElement | null } | null = null;
     storyRunning = true;
+    runningStory = story;
     storyChecking = false;
     refreshMatchDay();
     // 사파리에서 볼을 다 썼거나 야생이 없으면 '사파리 끝' (늦게 구독해도 받도록 조건이 맞는 동안 계속 알린다)
@@ -2866,6 +2869,7 @@ async function main(): Promise<void> {
     } finally {
       window.clearInterval(safariPoll);
       storyRunning = false;
+      runningStory = null;
       storyFrozen = false;
       storyRules = { ...DEFAULT_RULES, safariSpecies: [] };
       safariScreen?.setSafariExitLocked(false);
@@ -3267,11 +3271,20 @@ async function main(): Promise<void> {
         const initial = g.fighters[0];
         let ready = false;
         let switched = false;
+        // 교체 지시(battle-switched 를 기다리는 스텝)가 있는 스토리면, 그 스텝이 기다리기 시작할 때까지 내 교체를 잠근다.
+        // 안 잠그면 링이 차자마자(battle-switch-ready 를 기다리는 동안은 입력을 막지 않는다) 먼저 바꿔 버려
+        // 뒤의 "유리한 포켓몬으로 바꿔 보십시오" 안내와 어긋났다 (2026-11-04 튜토리얼 제보).
+        const awaitsSwitch = (): boolean => (storyListeners.get('battle-switched')?.size ?? 0) > 0;
+        const hasSwitchLesson = Boolean(
+          runningStory?.steps.some((step) => 'until' in step && step.until?.kind === 'event' && step.until.event === 'battle-switched'),
+        );
+        g.switchLocked[0] = hasSwitchLesson && !awaitsSwitch();
         watch = window.setInterval(() => {
           if (!game || game !== g || g.over) {
             window.clearInterval(watch);
             return;
           }
+          if (g.switchLocked[0] && awaitsSwitch()) g.switchLocked[0] = false;
           if (!ready && g.switchCooldown[0] <= 0) {
             ready = true;
             emitStory('battle-switch-ready');

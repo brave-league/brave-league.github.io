@@ -5,6 +5,15 @@
 
 루트에 흩어져 있던 것을 2026-10-17 에 모았다 (루트에는 `index.html`·`package.json`·`package-lock.json`·`tsconfig.json`·`vite.config.ts`·`.gitignore` 만 남긴다).
 
+## 2026-11-04 전투 튜토리얼 교체 지시 전 잠금
+
+- **probe** `probe/tutorial-switch-lock.setup.js` 6/6.
+  - 시험 체크포인트(`t1-010` 끝냄)로 이어 하기 → VS에서 [출전].
+  - 배틀 시작 때 내 교체가 잠겨 있다.
+  - 링이 찬 직후(`switchCooldown` 0, battle-switch-ready) `requestSwitch(0, 벤치, true)`는 거부되고, 숫자키도 교체하지 않는다.
+  - 대사를 넘겨 "…끌어다 놓아 교체하세요" 안내가 뜨면 잠금이 풀리고 교체가 된다(꼬부기).
+- `tsc` 통과.
+
 ## 2026-11-04 사파리 업그레이드 새로고침 없이 반영
 
 - **probe** `probe/safari-upgrade-live.setup.js` 6/6.

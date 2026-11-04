@@ -273,6 +273,8 @@ export class Game implements Battle {
   teams: [Pokemon[], Pokemon[]] = [[], []];
   /** 쪽별로 다시 교체할 수 있을 때까지 남은 틱 (자기 교체 20초, 상대의 응수 지연 10초가 더해진다) */
   switchCooldown: [number, number] = [0, 0];
+  /** 쪽별로 스스로 교체를 잠근다 (스토리 배틀: 교체 지시가 나오기 전, 2026-11-04). 쓰러져 들여보내는 교체는 막지 않는다 */
+  switchLocked: [boolean, boolean] = [false, false];
   /** 이 배틀에서 이미 메가진화한 쪽. 한 배틀에 한 마리만 메가진화할 수 있다 */
   megaUsed: [boolean, boolean] = [false, false];
   /**
@@ -1027,6 +1029,7 @@ export class Game implements Battle {
       this.megaFx[0] === null &&
       this.megaFx[1] === null &&
       this.switchCooldown[side] <= 0 &&
+      !this.switchLocked[side] &&
       active.alive &&
       (allowMidMove || active.state !== 'attack') &&
       this.hasBench(side) &&
