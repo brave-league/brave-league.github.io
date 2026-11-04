@@ -160,7 +160,7 @@ export const ABILITY_TEXT: Record<string, () => string> = {
   sapsipper: absorbStage('Grass', '공격이', 1),
   wellbakedbody: absorbStage('Fire', '방어가', 2),
   goodasgold: () => '상대가 거는 변화기가 통하지 않는다.',
-  magicbounce: () => '상대가 거는 변화기를 전부 쓴 쪽에게 되돌린다 (설치기는 되돌리지 못한다).',
+  magicbounce: () => '상대가 거는 변화기를 전부 쓴 쪽에게 되돌린다 (스텔스록·압정 같은 설치기도 쓴 쪽 발밑에 깔린다).',
 
   // 맞았을 때
   justified: hitStage(`${typeKo('Dark')} 기술에 맞으면`, '공격이 1랭크 오른다'),

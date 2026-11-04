@@ -1,0 +1,54 @@
+{
+  "checks": {
+    "rockBounced": true,
+    "spikesBounced": true,
+    "controlLands": true,
+    "aiAvoidsHazards": true
+  },
+  "info": {
+    "rock": {
+      "used": [
+        "stealthrock"
+      ],
+      "ability": "magicbounce",
+      "mine": [
+        "스텔스록 31535999"
+      ],
+      "theirs": []
+    },
+    "spikes": {
+      "used": [
+        "spikes"
+      ],
+      "ability": "magicbounce",
+      "mine": [
+        "압정×1 31535999"
+      ],
+      "theirs": []
+    },
+    "control": {
+      "used": [
+        "stealthrock",
+        "spikes"
+      ],
+      "ability": "synchronize",
+      "mine": [],
+      "theirs": [
+        "스텔스록 31535999"
+      ]
+    },
+    "aiPick": {
+      "used": [
+        "peck",
+        "peck",
+        "roost",
+        "peck",
+        "peck"
+      ],
+      "ability": "magicbounce",
+      "mine": [],
+      "theirs": []
+    }
+  },
+  "failed": []
+}

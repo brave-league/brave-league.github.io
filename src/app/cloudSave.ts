@@ -484,6 +484,15 @@ export class SyncedCareerStore implements CareerStore {
     let local = await this.local.load(slot);
     let remote: RemoteSave | null = null;
     try {
+      // 이 기기 캐시가 서버 세이브와 같으면(같은 saveId·updatedAt) 세이브 전체를 받지 않는다 (2026-11-05 egress 초과:
+      // 로그인마다 수백 KB 를 받던 것이 PostgREST egress 의 대부분이었다). 초기화한 세이브면 아래 원래 길로 지운다.
+      if (local && this.remote.head) {
+        const head = await this.remote.head(slot);
+        if (head && head.saveId === local.saveId && head.careerUpdatedAt === local.updatedAt && !(await this.resetIds()).has(local.saveId)) {
+          this.matched(slot, head.revision);
+          return local;
+        }
+      }
       remote = await this.remote.load(slot);
     } catch (error) {
       // 오프라인이면 로컬로 계속 플레이하고 다음에 다시 시도한다.

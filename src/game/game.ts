@@ -2292,6 +2292,12 @@ export class Game implements Battle {
           user.lockOnTarget = target;
           this.float(user, '조준 완료', COLOR.note, 18);
         }
+      } else if (move.selfTarget && move.switch.hazard && target.alive && theirs.blockStatus === 'bounce') {
+        // 매직미러: 상대 쪽에 까는 설치기(스텔스록·압정·독압정·끈적끈적네트)도 건 쪽 발밑으로 되돌린다 (2026-11-05 사용자 지시).
+        // 스톤액스·비검천중파처럼 공격하며 까는 것은 공격기라 되돌리지 않는다 (여기는 변화기 길).
+        this.spawn(moveLook(move, 'buff'), user);
+        this.announce(target);
+        if (!this.addHazard(user.side, move.switch.hazard)) this.float(user, '실패', COLOR.miss, 20);
       } else if (move.selfTarget) {
         this.spawn(moveLook(move, 'buff'), user);
         this.applyEffects(user, target, move, true);

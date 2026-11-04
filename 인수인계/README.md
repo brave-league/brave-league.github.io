@@ -17,7 +17,32 @@
 
 > 10-27 저녁~10-28 오전 작업(가구·로스터·사파리 전설·설치기 작전·파워 시리즈·연구소 개체값·병뚜껑·엔딩샷)은 이 파일이 아니라 `검증기록/README.md`의 같은 날짜 절에 적혀 있다.
 
-## 최근 작업 (2026-11-04): 전투 튜토리얼에서 지시 전에 교체하면 안내와 어긋나던 버그
+## 최근 작업 (2026-11-05): Supabase egress 초과 대응 · 매직미러 설치기 반사
+
+- 배경: 11-05 Supabase 메일. 무료 Egress 5.5GB인데 결제 기간(10-18~11-18) 중 13.73GB를 써서, 11-07부터 402로 막힌다.
+  - 대시보드 11-03 기준: PostgREST 1.33GB(60%) · Realtime 0.86GB(38%) · Auth 0.04GB.
+  - Realtime 동시 연결 최고 204로, 무료 한도 200을 넘었다.
+  - 로그(경로별 요청 수)는 `career_saves` 6.9k, websocket 279, auth user/token 203/162, 리그·팩토리 rpc는 수십.
+  - 하루 egress가 1.5~2.4GB라 고쳐도 무료 한도 안에는 못 들어온다. 사용자에게 Pro 업그레이드를 권했다.
+- **로그인 때 같은 세이브면 받지 않기** (`src/app/cloudSave.ts` `sync`):
+  - 로컬 캐시가 있으면 먼저 `head`(revision·saveId·updatedAt)만 받는다.
+  - saveId·updatedAt이 같고 초기화한 세이브가 아니면, `matched(slot, head.revision)`만 하고 로컬을 그대로 돌려준다. 세이브 전체 load가 없다.
+  - 다르면 예전 길(load)로 간다: 서버가 더 최근, 로컬이 더 최근, 다른 saveId, 초기화.
+  - 로그인마다 수백 KB를 받던 것이 PostgREST egress의 대부분으로 보였다.
+- **접속자 수 표시** (사용자 결정 B, `src/app/presence.ts`):
+  - Realtime Presence 채널 `pbl-online`을 없앴다. 누가 드나들 때마다 명단이 접속자 전원에게 가서, 사람 수의 제곱으로 늘었다.
+  - 이제 탭마다 `PING_MS`(90초)마다 rpc `pbl_online_ping(p_key)`를 불러 자기 표를 찍고, 최근 3분 안의 표 수를 받는다. 숫자는 1~2분 늦게 바뀐다.
+  - 서버 쪽은 `supabase/migrations/0005_online_count.sql`이다. unlogged 표 `pbl_online`(RLS 켬, 정책 없음)과 security definer 함수이고, 10분 지난 표는 부를 때 지운다.
+  - **대시보드 SQL Editor에서 사용자가 직접 실행해야 한다.** 실행 전에는 rpc가 실패해 숫자를 null로 두고, 로그인 화면 표시를 숨긴다. 게임에는 영향이 없다.
+  - Realtime은 이제 `playSession`(계정별 채널, 같은 계정 탭·기기 겹침 확인)만 쓴다. 로그인 화면에서 아직 로그인하지 않은 사람은 연결을 열지 않는다.
+- **매직미러가 설치기도 되돌린다** (사용자 지시):
+  - `src/game/game.ts` 변화기 길: `selfTarget`이고 `switch.hazard`가 있는데 상대가 `blockStatus === 'bounce'`이면, 특성을 알리고 `addHazard(user.side, …)`로 건 쪽 발밑에 깐다. 이미 다 깔려 있으면 '실패'.
+  - 스톤액스처럼 공격하며 까는 것은 되돌리지 않는다.
+  - `src/game/ai.ts`: 새 `bouncesHazard(foe, move)`. 매직미러 상대에게는 변화기 설치기의 가치를 0으로 보고(`teamValue`), 설치기 우선 작전(`setupMissing`)도 노리지 않는다.
+  - 설명(`abilityText.ts`): "…(스텔스록·압정 같은 설치기도 쓴 쪽 발밑에 깔린다)".
+  - 매직코트는 그대로다(설치기를 되돌리지 않는다).
+
+## 2026-11-04: 전투 튜토리얼에서 지시 전에 교체하면 안내와 어긋나던 버그
 
 - 증상(제보): 시험 배틀이 시작하자마자 플레이어가 먼저 교체하면, 뒤의 "유리한 포켓몬으로 바꿔 보십시오 / …끌어다 놓아 교체하세요" 안내와 맞지 않았다.
 - 원인: `tutorial-exam`의 `t1-012`(`waitFor` battle-switch-ready, `allow: []`)는 입력을 막지 않는다. 가드에서 allow가 비어 있으면 모두 허용이라서, 링이 차는 순간 끌기·숫자키로 바로 교체할 수 있었다.

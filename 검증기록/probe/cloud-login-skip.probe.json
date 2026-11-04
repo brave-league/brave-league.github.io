@@ -1,0 +1,17 @@
+{
+  "checks": {
+    "sameSkipsLoad": true,
+    "sameThenSaveUploads": true,
+    "remoteNewerLoads": true,
+    "localNewerUploads": true,
+    "otherSaveFollowsServer": true,
+    "noLocalLoads": true
+  },
+  "info": {
+    "same": {
+      "loads": 0,
+      "heads": 1
+    }
+  },
+  "failed": []
+}

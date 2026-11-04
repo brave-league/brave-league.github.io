@@ -581,12 +581,17 @@ function setupMissing(foe: Pokemon, move: MoveDef): boolean {
   if (setWeather) return CLIMATE.weather !== setWeather;
   if (setTerrain) return CLIMATE.terrain !== setTerrain;
   const kind = move.switch.hazard;
-  if (!kind || foe.bench.length === 0) return false;
+  if (!kind || foe.bench.length === 0 || bouncesHazard(foe, move)) return false;
   const set = foe.squad.hazards;
   if (kind === 'stealthrock') return !set.stealthrock;
   if (kind === 'spikes') return set.spikes < 3;
   if (kind === 'toxicspikes') return set.toxicspikes < 2;
   return !set.stickyweb;
+}
+
+/** 매직미러 상대에게 변화기 설치기를 깔면 내 쪽으로 되돌아온다 (2026-11-05) */
+function bouncesHazard(foe: Pokemon, move: MoveDef): boolean {
+  return move.category === 'Status' && effectOf(foe).blockStatus === 'bounce';
 }
 
 /** 상대 쪽에 설치기를 한 겹 더 까는 것의 가치. 상대 벤치가 없거나 이미 다 깔려 있으면 0 */
@@ -609,7 +614,7 @@ function hazardValue(foe: Pokemon, kind: Hazard): number {
 function teamValue(self: Pokemon, foe: Pokemon, move: MoveDef, accuracy: number): number {
   const sw = move.switch;
   let value = 0;
-  if (sw.hazard) value += hazardValue(foe, sw.hazard);
+  if (sw.hazard && !bouncesHazard(foe, move)) value += hazardValue(foe, sw.hazard);
   if (sw.force) value += forceValue(self, foe) * accuracy;
   if (sw.clears) {
     // 내 쪽의 설치기를 치워서 얻는 것 − 상대 쪽의 것까지 치워서 잃는 것. 맞바꾸면 양쪽으로 값이 난다.

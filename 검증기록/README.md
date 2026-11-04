@@ -5,6 +5,21 @@
 
 루트에 흩어져 있던 것을 2026-10-17 에 모았다 (루트에는 `index.html`·`package.json`·`package-lock.json`·`tsconfig.json`·`vite.config.ts`·`.gitignore` 만 남긴다).
 
+## 2026-11-05 egress 대응 (로그인 다운로드 생략 · 접속자 수) · 매직미러 설치기
+
+- **probe** `probe/cloud-login-skip.setup.js` 6/6. 가짜 서버로 load(전체)와 head(숫자) 횟수를 셌다.
+  - 로컬과 서버가 같으면 head 1번, load 0번이다. 이어서 저장하면 revision이 맞아 정상으로 올라간다(3 → 4).
+  - 서버가 더 최근이면 load해서 서버 쪽을 받는다.
+  - 로컬이 더 최근이면 load하고 로컬을 올린다.
+  - 다른 saveId면 서버 쪽을 따른다.
+  - 로컬 캐시가 없으면 head 없이 load한다.
+- 회귀: cloud-head 8/8, cloud-sync 9/9, cloud-reset-sync 11/11, story-reset 9/9, cloud-batch 13/13.
+- **probe** `probe/magicbounce-hazard.setup.js` 4/4. 무장조(시작 기술 스텔스록/압정) vs 에브이 + 벤치로 돌렸다.
+  - 매직미러면 스텔스록·압정이 무장조 쪽에 깔리고, 에브이 쪽은 비어 있다.
+  - 싱크로면 에브이 쪽에 깔린다.
+  - 시작 기술 없이 AI에게 맡기면 매직미러 상대로 5번 시전하는 동안 설치기를 고르지 않는다(쪼기·날개쉬기만).
+- 접속자 수 rpc는 서버에 함수를 만들기 전이라 실제 응답은 확인하지 못했다. `tsc`만 통과했다.
+
 ## 2026-11-04 전투 튜토리얼 교체 지시 전 잠금
 
 - **probe** `probe/tutorial-switch-lock.setup.js` 6/6.
