@@ -5,6 +5,11 @@
 
 루트에 흩어져 있던 것을 2026-10-17 에 모았다 (루트에는 `index.html`·`package.json`·`package-lock.json`·`tsconfig.json`·`vite.config.ts`·`.gitignore` 만 남긴다).
 
+## 2026-11-05 로그인이 풀린 기기 (SignedOutError)
+
+- **probe** `probe/cloud-signed-out.setup.js`: `realNoRequest`(세션 없으면 career_saves 요청 0번), `notifiedWhileOut`·`serverUntouchedWhileOut`·`localKeptWhileOut`(풀린 동안 로컬만), `reloginUploads`(다시 로그인 → 진행 유지), `otherDeviceKept`·`myProgressBackedUp`(다른 기기 저장 시 백업 칸). 통과.
+- 회귀: cloud-head·cloud-batch·cloud-reset-sync·cloud-login-skip 통과. cloud-sync `upload-newer-local` 은 10-29 기록부터 실패(이번 수정과 무관, 따로 볼 것).
+
 ## 2026-11-05 스토리 끝 → 목장 배경음
 
 - **probe** `probe/story-end-home-bgm.setup.js` 3/3.

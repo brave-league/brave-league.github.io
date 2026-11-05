@@ -17,6 +17,17 @@
 
 > 10-27 저녁~10-28 오전 작업(가구·로스터·사파리 전설·설치기 작전·파워 시리즈·연구소 개체값·병뚜껑·엔딩샷)은 이 파일이 아니라 `검증기록/README.md`의 같은 날짜 절에 적혀 있다.
 
+## 최근 작업 (2026-11-05): Supabase 장애 · 로그인이 풀린 기기
+
+- **장애**: DB가 NANO 컴퓨트에서 과부하 → statement timeout(57014) → 토큰 갱신 실패 → 로그인 없이 요청 → `career_saves` 42501. 사용자가 컴퓨트를 **Micro**로 올려 복구(성공률 99%). CPU가 계속 80% 이상이면 SMALL.
+- **절대 anon 에 `career_saves` 권한을 주지 말 것** (남의 세이브 노출). 42501 은 권한 문제가 아니라 로그인이 풀린 클라이언트다.
+- **로그인이 풀린 기기**: 장애 중 세션을 잃은 기기가 20초마다 로그인 없이 `head()`를 불러 42501 을 쌓았다(진행은 로컬에만, 서버엔 안 올라감).
+  - `cloudSave.ts SupabaseCareerStore`: list·load·head·save·delete 모두 먼저 `getSession` → 없으면 요청 없이 `SignedOutError`.
+  - `SyncedCareerStore.pushNow`: `SignedOutError` 면 pending 으로 두고 `onSignedOut` (로컬 저장은 계속, 세션이 저절로 돌아오면 다음 올리기부터 다시 올라감).
+  - `main.ts askSignInAgain`: 페이지당 한 번 "로그인이 만료되어…" [다시 로그인]/[나중에]. [다시 로그인] = 지금 상태 로컬 저장 → 로그아웃(local) → 새로고침(로그인 화면). 다시 로그인하면 `sync`가 더 최근인 로컬을 올린다. 그 사이 다른 기기가 저장했으면 서버 쪽을 따르고 이 기기 진행은 백업 칸(9).
+  - 공장 rpc 의 P0001 `not signed in` 은 그대로 둠(드묾).
+- probe `검증기록/probe/cloud-signed-out.setup.js` 6/6 통과. cloud-head·cloud-batch·cloud-reset-sync·cloud-login-skip 통과. cloud-sync 는 `upload-newer-local` 하나가 이번 수정 전(10-29 기록)부터 실패 중 — 별개.
+
 ## 최근 작업 (2026-11-05): 바닥 타일이 가구·시설(울타리 띠) 아래에도 깔리게
 - 제보: 가구나 시설(울타리 포함)이 놓인 칸에는 바닥 타일이 안 깔린다.
 - 재현 결과:

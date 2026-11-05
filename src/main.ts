@@ -6336,6 +6336,31 @@ ${describeCareer(current)}
     sound.suspendAll();
     showDisconnected(message);
   }
+  /**
+   * 로그인이 풀려 서버에 못 올림 (2026-11-05 Supabase 장애 뒤 세션을 잃은 기기). 한 페이지에 한 번만 묻는다.
+   * 진행은 계정 로컬 캐시에 계속 저장된다. [다시 로그인]: 지금 상태를 로컬에 저장하고 로그아웃 → 로그인 화면.
+   * 다시 로그인하면 sync 가 더 최근인 이 기기 세이브를 서버에 올린다 (그 사이 다른 기기가 저장했으면 백업 칸에 둔다).
+   */
+  let signedOutAsked = false;
+  function askSignInAgain(): void {
+    if (signedOutAsked) return;
+    signedOutAsked = true;
+    void (async () => {
+      const { confirmSky } = await import('./ui/skyDialog');
+      const again = await confirmSky(
+        '로그인이 만료되어 서버에 저장하지 못했어요.\n진행은 이 기기에 저장되고 있어요. 다시 로그인하면 서버에 올라가요.',
+        document.body,
+        { yes: '다시 로그인', no: '나중에' },
+      );
+      if (!again) return;
+      const store = careerStore;
+      const current = activeCareer;
+      if (store && current) await store.save(current).catch((error) => console.warn('로그아웃 전 저장 실패', error));
+      setLoginNotice('다시 로그인하면 이 기기의 진행을 서버에 올려요.');
+      await auth.signOut().catch(() => undefined);
+      window.location.reload();
+    })();
+  }
   setKickedHandler(() =>
     disconnect('다른 기기(창)에서 접속해 이 화면의 연결이 끊겼습니다.\n[새로고침]을 누르면 다시 접속할 수 있어요.'),
   );
@@ -6410,6 +6435,7 @@ ${describeCareer(current)}
             const synced = new SyncedCareerStore(local, remote, accountDbName(next.id));
             synced.onReplaced = () =>
               disconnect('다른 기기(창)에서 이 세이브를 저장해 이 화면의 연결이 끊겼습니다.\n[새로고침]을 누르면 최신 세이브로 이어 해요.');
+            synced.onSignedOut = askSignInAgain;
             syncedCareer = synced;
             careerStore = synced;
             if (pending) {

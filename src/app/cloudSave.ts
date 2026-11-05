@@ -125,6 +125,17 @@ interface SyncMark {
 const SYNC_MARK_PREFIX = 'pbl.sync-mark.';
 const SENT_KEEP = 5;
 
+/**
+ * 로그인이 풀려 서버에 요청하지 않았다 (2026-11-05 Supabase 장애: 토큰 갱신이 실패해 세션을 잃은 기기가
+ * 20초마다 로그인 없이 career_saves 를 읽어 42501 오류를 쌓았다). 로컬 세이브는 그대로 두고 다시 로그인을 안내한다.
+ */
+export class SignedOutError extends Error {
+  constructor() {
+    super('로그인이 만료되었습니다. 다시 로그인해 주세요.');
+    this.name = 'SignedOutError';
+  }
+}
+
 /** 다른 기기에서 먼저 저장했을 때 */
 export class SaveConflictError extends Error {
   constructor(readonly remote: RemoteSave | null) {
@@ -147,7 +158,16 @@ export class SupabaseCareerStore implements RemoteCareerStore {
     return supabase;
   }
 
+  /** 로그인한 사용자 id. 세션이 없으면(만료·갱신 실패) 서버에 묻지 않고 SignedOutError */
+  private async userId(): Promise<string> {
+    const { data } = await this.client().auth.getSession();
+    const id = data.session?.user.id;
+    if (!id) throw new SignedOutError();
+    return id;
+  }
+
   async list(): Promise<SaveSummary[]> {
+    await this.userId();
     const { data, error } = await this.client()
       .from('career_saves')
       .select('slot, schema_version, revision, data, updated_at')
@@ -162,6 +182,7 @@ export class SupabaseCareerStore implements RemoteCareerStore {
   }
 
   async load(slot = DEFAULT_SLOT): Promise<RemoteSave | null> {
+    await this.userId();
     const { data, error } = await this.client()
       .from('career_saves')
       .select('slot, schema_version, revision, data, updated_at')
@@ -176,6 +197,7 @@ export class SupabaseCareerStore implements RemoteCareerStore {
   }
 
   async head(slot = DEFAULT_SLOT): Promise<RemoteHead | null> {
+    await this.userId();
     const { data, error } = await this.client()
       .from('career_saves')
       .select('revision, save_id:data->>saveId, career_updated_at:data->>updatedAt')
@@ -195,9 +217,7 @@ export class SupabaseCareerStore implements RemoteCareerStore {
   ): Promise<RemoteSave> {
     validateCareer(career);
     const client = this.client();
-    const { data: sessionData } = await client.auth.getSession();
-    const userId = sessionData.session?.user.id;
-    if (!userId) throw new Error('Google 로그인이 필요합니다.');
+    const userId = await this.userId();
     const expected =
       expectedRevision === undefined ? (this.revisions.get(slot) ?? null) : expectedRevision;
 
@@ -240,6 +260,7 @@ export class SupabaseCareerStore implements RemoteCareerStore {
   }
 
   async delete(slot = DEFAULT_SLOT): Promise<void> {
+    await this.userId();
     const { error } = await this.client().from('career_saves').delete().eq('slot', slot);
     if (error) throw new Error(`클라우드 세이브를 지우지 못했습니다: ${error.message}`);
     this.revisions.delete(slot);
@@ -275,6 +296,11 @@ export class SyncedCareerStore implements CareerStore {
    * 다른 세이브로 바뀜(이전·초기화·새로 시작) 또는 같은 세이브를 다른 기기(창)가 그 사이 저장함 (2026-10-29).
    */
   onReplaced: (() => void) | null = null;
+  /**
+   * 로그인이 풀려 서버에 올리지 못했을 때 (main.ts 가 '다시 로그인' 안내). 로컬 저장은 계속되고,
+   * 세션이 저절로 돌아오면 다음 올리기부터 다시 올라간다. 다시 로그인하면 sync 가 더 최근인 로컬을 올린다.
+   */
+  onSignedOut: (() => void) | null = null;
   private readonly marks = new Map<number, SyncMark>();
   /** 올리기를 한 줄로 세운다 — 겹쳐 올리면 revision 이 엇갈려 내 저장을 남의 저장으로 잘못 볼 수 있다 */
   private readonly pushing = new Map<number, Promise<void>>();
@@ -657,6 +683,11 @@ export class SyncedCareerStore implements CareerStore {
         // 읽고 올리는 사이 다른 곳이 저장했다
         console.warn('다른 기기(창)가 방금 저장해 이 기기의 세이브를 올리지 않습니다.');
         await this.becameStale(slot, career, error.remote);
+        return;
+      }
+      if (error instanceof SignedOutError) {
+        this.pending.add(slot);
+        this.onSignedOut?.();
         return;
       }
       // 충돌이 아닌 네트워크 오류는 로컬 세이브를 지키고 다음 sync에서 재시도한다.

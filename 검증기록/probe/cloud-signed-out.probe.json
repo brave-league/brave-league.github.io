@@ -1,0 +1,43 @@
+{
+  "checks": {
+    "realNoRequest": true,
+    "notifiedWhileOut": true,
+    "serverUntouchedWhileOut": true,
+    "localKeptWhileOut": true,
+    "reloginUploads": true,
+    "otherDeviceKept": true,
+    "myProgressBackedUp": true
+  },
+  "info": {
+    "real": {
+      "errs": [
+        "signedOut",
+        "signedOut",
+        "signedOut",
+        "signedOut"
+      ],
+      "restCalls": 0
+    },
+    "signedOut": {
+      "signedOut": 3,
+      "revBefore": 1,
+      "serverRev": 1,
+      "localMoney": 1333,
+      "afterMoney": 1333,
+      "serverMoney": 1333,
+      "serverName": "하나",
+      "backupMoney": null
+    },
+    "otherDevice": {
+      "signedOut": 3,
+      "revBefore": 1,
+      "serverRev": 1,
+      "localMoney": 1333,
+      "afterMoney": 7,
+      "serverMoney": 7,
+      "serverName": "다른기기",
+      "backupMoney": 1333
+    }
+  },
+  "failed": []
+}
