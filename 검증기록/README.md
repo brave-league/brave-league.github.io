@@ -1116,6 +1116,9 @@
 ## 다시 만들기
 
 ```powershell
+# 바닥 타일이 가구·울타리 띠 아래에도 깔림 · 이미 깔린 칸엔 안 깔림 (실제 마우스 경로, 2026-11-05)
+PBL_SHOW_LOGIN=1 npx electron scripts/shot-main.cjs 검증기록/probe/floor-under.png 1280 720 검증기록/probe/floor-under.setup.js 400
+
 # 킷 자산 하네스 (검증기록/킷/kit-shot.html 을 찍는다)
 npx electron scripts/kit-shot-main.cjs
 

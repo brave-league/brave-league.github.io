@@ -213,7 +213,16 @@ export function removeDecor(career: CareerSaveV1, uid: string): CareerSaveV1 | n
   return withDecor(career, state);
 }
 
-/** 바닥 타일 한 칸 깔기: 보관함의 타일을 쓴다. 다른 테마가 깔려 있으면 그 타일은 보관함으로 */
+/** 땅 안의 한 칸인지 (바닥 타일 자리). 울타리 띠·가구·시설 아래도 땅이면 된다 */
+function onGround(col: number, row: number, grid: DecorGrid): boolean {
+  return col >= 0 && row >= 0 && col < grid.cols && row < grid.rows;
+}
+
+/**
+ * 바닥 타일 한 칸 깔기: 보관함의 타일을 쓴다.
+ * 2026-11-05 사용자: 가구·시설(울타리 띠 포함)이 놓인 칸에도 깔린다 — 타일은 맨 아래 층이라 그 밑에 깔린다.
+ * 이미 바닥 타일이 깔린 칸에는 깔지 않는다 (바꾸려면 [걷기]로 걷은 뒤 깐다).
+ */
 export function paintFloor(
   career: CareerSaveV1,
   theme: string,
@@ -221,14 +230,12 @@ export function paintFloor(
   row: number,
   grid: DecorGrid,
 ): { career: CareerSaveV1 } | { error: string } {
-  if (!regionOf({ col, row, w: 1, h: 1 }, grid)) return { error: '울타리 위나 땅 밖에는 깔 수 없습니다.' };
+  if (!onGround(col, row, grid)) return { error: '땅 밖에는 깔 수 없습니다.' };
   const state = decorOf(career);
   const key = floorKey(col, row);
-  if (state.floors[key] === theme) return { career };
+  if (state.floors[key]) return { error: '이미 바닥 타일이 깔린 칸입니다. [걷기]로 걷은 뒤 깔아 주세요.' };
   const item = floorItem(theme);
   if ((state.owned[item] ?? 0) <= 0) return { error: '이 바닥 타일이 보관함에 없습니다. [구매]로 먼저 사 주세요.' };
-  const old = state.floors[key];
-  if (old) state.owned[floorItem(old)] = (state.owned[floorItem(old)] ?? 0) + 1;
   state.owned[item] -= 1;
   if (state.owned[item] <= 0) delete state.owned[item];
   state.floors[key] = theme;
@@ -246,7 +253,7 @@ export function eraseFloor(career: CareerSaveV1, col: number, row: number): Care
   return withDecor(career, state);
 }
 
-/** 바닥 타일 옮기기 (빈 칸으로만) */
+/** 바닥 타일 옮기기 (바닥 타일이 없는 칸으로만. 가구·시설·울타리 띠 아래도 된다) */
 export function moveFloor(
   career: CareerSaveV1,
   from: { col: number; row: number },
@@ -258,7 +265,7 @@ export function moveFloor(
   const theme = state.floors[floorKey(from.col, from.row)];
   if (!theme) return { error: '옮길 바닥 타일이 없습니다.' };
   if (from.col === col && from.row === row) return { career };
-  if (!regionOf({ col, row, w: 1, h: 1 }, grid)) return { error: '울타리 위나 땅 밖에는 깔 수 없습니다.' };
+  if (!onGround(col, row, grid)) return { error: '땅 밖에는 깔 수 없습니다.' };
   if (state.floors[floorKey(col, row)]) return { error: '이미 바닥 타일이 깔린 칸입니다.' };
   delete state.floors[floorKey(from.col, from.row)];
   state.floors[floorKey(col, row)] = theme;

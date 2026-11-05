@@ -14,25 +14,25 @@
   },
   "info": {
     "listOrder": [
-      "2cf11be5-9985-40a7-b7c6-cc409ca8b89b",
-      "3a1269bf-138d-437c-8a64-d952a4a4c7df",
-      "20e06ec7-7485-4229-87c4-a5a6730e48f7",
-      "6f78bbe1-35ef-459b-b318-99124fbdab08"
+      "1efc3aef-55d5-4910-9fd8-8efdfe679b1d",
+      "83af43ad-3bf3-44d4-b285-024a4ba9ff5d",
+      "8e3cfbd4-ccba-495b-9b7a-a1eb96c3daaa",
+      "e2576ccf-66d8-4ad6-9568-32e558e2ab4e"
     ],
     "savedParty": [
-      "3a1269bf-138d-437c-8a64-d952a4a4c7df",
-      "6f78bbe1-35ef-459b-b318-99124fbdab08",
-      "20e06ec7-7485-4229-87c4-a5a6730e48f7",
-      "2cf11be5-9985-40a7-b7c6-cc409ca8b89b"
+      "83af43ad-3bf3-44d4-b285-024a4ba9ff5d",
+      "e2576ccf-66d8-4ad6-9568-32e558e2ab4e",
+      "8e3cfbd4-ccba-495b-9b7a-a1eb96c3daaa",
+      "1efc3aef-55d5-4910-9fd8-8efdfe679b1d"
     ],
     "labOrder": [
-      "2cf11be5-9985-40a7-b7c6-cc409ca8b89b",
-      "3a1269bf-138d-437c-8a64-d952a4a4c7df",
-      "6f78bbe1-35ef-459b-b318-99124fbdab08",
-      "20e06ec7-7485-4229-87c4-a5a6730e48f7"
+      "1efc3aef-55d5-4910-9fd8-8efdfe679b1d",
+      "83af43ad-3bf3-44d4-b285-024a4ba9ff5d",
+      "e2576ccf-66d8-4ad6-9568-32e558e2ab4e",
+      "8e3cfbd4-ccba-495b-9b7a-a1eb96c3daaa"
     ],
     "charmLine": "파이리Lv.5 · 성격 고집 (공격 업, 특공 다운)",
-    "natureResult": "파이리의 성격이 바뀌었다!고집 (공격 업, 특공 다운)→ 겁쟁이 (스피드 업, 공격 다운)"
+    "natureResult": "파이리의 성격이 바뀌었다!고집 (공격 업, 특공 다운)→ 수줍음 (변화 없음)"
   },
   "failed": []
 }

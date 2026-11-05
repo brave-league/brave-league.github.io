@@ -1,0 +1,34 @@
+{
+  "checks": {
+    "setup": true,
+    "laid_empty": true,
+    "laid_deskTopLeft": true,
+    "laid_deskBottomRight": true,
+    "laid_mat": true,
+    "laid_fenceBand": true,
+    "laid_fenceCorner": true,
+    "laid_insidePen": true,
+    "countUsed": true,
+    "sameThemeBlocked": true,
+    "otherThemeBlocked": true,
+    "ghostRedOnTaken": true,
+    "moveOntoFence": true,
+    "moveOntoTileBlocked": true
+  },
+  "info": {
+    "place_f049": "ok",
+    "place_f035": "ok",
+    "empty": "grass",
+    "deskTopLeft": "grass",
+    "deskBottomRight": "grass",
+    "mat": "grass",
+    "fenceBand": "grass",
+    "fenceCorner": "grass",
+    "insidePen": "grass",
+    "grassLeft": 23,
+    "afterFire": "grass",
+    "ghostTaken": "home-decor-ghost is-bad is-floor",
+    "ghostFree": "home-decor-ghost is-ok is-floor"
+  },
+  "failed": []
+}

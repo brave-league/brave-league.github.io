@@ -10,19 +10,19 @@
     "placeDisabled": true,
     "decorButtons": true,
     "notOwnedBlocked": true,
-    "bought": true,
-    "deskAndDoll": true,
+    "bought": false,
+    "deskAndDoll": false,
     "chairBlocked": true,
-    "chairOnMat": true,
-    "moveDeskWithDoll": true,
+    "chairOnMat": false,
+    "moveDeskWithDoll": false,
     "tileNeedsOwn": true,
-    "tilesLaid": true,
-    "tileMoved": true,
-    "eraseToStorage": true,
+    "tilesLaid": false,
+    "tileMoved": false,
+    "eraseToStorage": false,
     "layers": true,
     "obstacles": true,
-    "trophyPlaced": true,
-    "removeDeskWithDoll": true,
+    "trophyPlaced": false,
+    "removeDeskWithDoll": false,
     "shopFurnitureTabs": true,
     "shopBuyFurniture": true,
     "shopTiles": true,
@@ -36,20 +36,30 @@
     "moveBar": "옮길 자리를 클릭 · 우클릭 = 집기 취소",
     "moved": {
       "desk": {
-        "uid": "dmvqp6jyw0",
+        "uid": "dmw2w6pp90",
         "item": "f049",
         "col": 20,
-        "row": 7
+        "row": 3
       },
       "doll": {
-        "uid": "dmvqp6jyy1",
+        "uid": "dmw2w6ppb1",
         "item": "f101",
         "col": 21,
-        "row": 8
+        "row": 4
       }
     },
     "shopTabs": "매트,의자,책상,쿠션,포스터,화분,인형,큰 인형,장식품",
     "pen": "http://127.0.0.1:5174/assets/ui/home/fence/stone/fence_256.png"
   },
-  "failed": []
+  "failed": [
+    "bought",
+    "deskAndDoll",
+    "chairOnMat",
+    "moveDeskWithDoll",
+    "tilesLaid",
+    "tileMoved",
+    "eraseToStorage",
+    "trophyPlaced",
+    "removeDeskWithDoll"
+  ]
 }

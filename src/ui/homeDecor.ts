@@ -261,8 +261,10 @@ export class HomeDecor {
       const theme = heldCell ? this.state.floors[floorKey(heldCell.col, heldCell.row)] : (tool as { theme: string }).theme;
       const { col, row } = gridCellAt(world);
       const box = gridCellRect(col, row);
+      // 이미 바닥 타일이 깔린 칸에는 못 깐다 (가구·시설·울타리 띠 아래는 된다, app/decor.ts paintFloor)
+      const taken = Boolean(this.state.floors[floorKey(col, row)]) && !(heldCell && heldCell.col === col && heldCell.row === row);
       this.ghost.hidden = false;
-      this.ghost.className = 'home-decor-ghost is-ok is-floor';
+      this.ghost.className = `home-decor-ghost ${taken ? 'is-bad' : 'is-ok'} is-floor`;
       Object.assign(this.ghost.style, { left: `${box.left}px`, top: `${box.top}px`, width: `${GRID}px`, height: `${GRID}px` });
       this.ghostImg.removeAttribute('src');
       this.ghostImg.dataset.src = '';
