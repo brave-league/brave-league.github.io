@@ -2881,7 +2881,12 @@ async function main(): Promise<void> {
       return;
     }
     if (farm?.isVisible()) {
-      if (!anyScreenOpen()) farm.setPaused(false);
+      if (!anyScreenOpen()) {
+        farm.setPaused(false);
+        // 스토리가 튼(또는 끈) 배경음을 목장 배경음으로 되돌린다 (2026-11-05 제보: 스토리 마지막 곡이 홈에서 계속 나왔다).
+        // 이어지는 스토리가 있으면 그 스토리가 다시 정한다. 이미 목장 곡이면 playBgm 이 그대로 둔다.
+        void sound.playBgm('home');
+      }
       refreshMatchDay();
       const chained = await maybeStartStory();
       if (!chained) {

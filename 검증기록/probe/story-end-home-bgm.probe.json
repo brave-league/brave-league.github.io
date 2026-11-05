@@ -1,0 +1,17 @@
+{
+  "checks": {
+    "storyBgmPlayed": true,
+    "storyEnded": true,
+    "homeBgmAfterStory": true
+  },
+  "info": {
+    "bgm": [
+      "bgm/home/1-09. Iki Town _Day_.mp3",
+      "bgm/story-village/2-21. Heahea City _Night_.mp3",
+      "bgm/home/1-09. Iki Town _Day_.mp3"
+    ],
+    "duringStory": "bgm/story-village/2-21. Heahea City _Night_.mp3",
+    "afterStory": "bgm/home/1-09. Iki Town _Day_.mp3"
+  },
+  "failed": []
+}

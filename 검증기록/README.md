@@ -5,6 +5,15 @@
 
 루트에 흩어져 있던 것을 2026-10-17 에 모았다 (루트에는 `index.html`·`package.json`·`package-lock.json`·`tsconfig.json`·`vite.config.ts`·`.gitignore` 만 남긴다).
 
+## 2026-11-05 스토리 끝 → 목장 배경음
+
+- **probe** `probe/story-end-home-bgm.setup.js` 3/3.
+  - stories.json 응답에 시험 스토리(대사 bgm story-village → 대사 → end)를 끼우고, 이어하기로 재생한다.
+  - Audio 생성자를 감싸 배경음(loop) 파일을 적는다.
+  - 스토리 중에는 `bgm/story-village/`, 끝난 뒤에는 `bgm/home/`이 나온다.
+  - 고치기 전 코드에서는 끝난 뒤에도 `story-village` 곡이 그대로라 `homeBgmAfterStory`가 실패했다. 제보를 재현한 것이다.
+- `tsc` 통과.
+
 ## 2026-11-05 egress 대응 (로그인 다운로드 생략 · 접속자 수) · 매직미러 설치기
 
 - **probe** `probe/cloud-login-skip.setup.js` 6/6. 가짜 서버로 load(전체)와 head(숫자) 횟수를 셌다.
