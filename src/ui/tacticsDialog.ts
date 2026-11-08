@@ -1,7 +1,7 @@
 // 출전 선택 화면(프리배틀·타이틀매치·친선전/리그)에서 쓰는 작전 팝업 (2026-10-25).
 // 포켓몬 목록의 작전 편집과 같은 TACTIC_AXES 를 쓰고, 저장하면 부모 화면이 커리어에 반영한다.
 import { DATA } from '../game/data';
-import { DEFAULT_TACTICS, TACTIC_AXES, normalizeTactics, tacticsLabel, type Tactics } from '../game/tactics';
+import { AUTO_MEGA_OPTIONS, DEFAULT_TACTICS, TACTIC_AXES, normalizeTactics, tacticsLabel, type Tactics } from '../game/tactics';
 import type { OwnedPokemon } from '../shared/types';
 import { ASSET_BASE } from '../assets/roster';
 import { el } from './dom';
@@ -57,7 +57,7 @@ export function openTacticsDialog(options: TacticsDialogOptions): void {
       button.title = choice.hint;
       button.dataset.tactic = `${axis}:${choice.id}`;
       button.addEventListener('click', () => {
-        (draft as Record<keyof Tactics, string>)[axis] = choice.id;
+        (draft as Record<(typeof AXIS_ORDER)[number], string>)[axis] = choice.id;
         refresh();
       });
       buttons.set(`${axis}:${choice.id}`, button);
@@ -103,6 +103,29 @@ export function openTacticsDialog(options: TacticsDialogOptions): void {
       (move ? optionsRow : autoRow).append(button);
     }
     group.append(el('h4', '', '시작 기술'), autoRow, optionsRow, openerHint);
+    groups.push(group);
+  }
+
+  // 출전 시 자동 메가진화 (2026-11-08 사용자)
+  const megaHint = el('p', 'tactics-dialog-hint');
+  {
+    const group = el('section', 'tactics-dialog-group');
+    const optionsRow = el('div', 'tactics-dialog-options');
+    optionsRow.setAttribute('role', 'group');
+    optionsRow.setAttribute('aria-label', '메가진화');
+    for (const choice of AUTO_MEGA_OPTIONS) {
+      const button = el('button', 'tactics-dialog-option', choice.label);
+      button.type = 'button';
+      button.title = choice.hint;
+      button.dataset.tactic = `autoMega:${choice.id}`;
+      button.addEventListener('click', () => {
+        draft.autoMega = choice.id;
+        refresh();
+      });
+      buttons.set(`autoMega:${choice.id}`, button);
+      optionsRow.append(button);
+    }
+    group.append(el('h4', '', '메가진화'), optionsRow, megaHint);
     groups.push(group);
   }
 
@@ -168,6 +191,11 @@ export function openTacticsDialog(options: TacticsDialogOptions): void {
     }
     for (const id of [null, ...moveIds]) {
       buttons.get(`opener:${id ?? ''}`)?.setAttribute('aria-pressed', String(draft.opener === id));
+    }
+    for (const choice of AUTO_MEGA_OPTIONS) {
+      const pressed = choice.id === draft.autoMega;
+      buttons.get(`autoMega:${choice.id}`)?.setAttribute('aria-pressed', String(pressed));
+      if (pressed) megaHint.textContent = choice.hint;
     }
     openerHint.textContent = draft.opener
       ? `배틀에서 처음 시전할 때 ${DATA.moves[draft.opener]?.ko ?? draft.opener}을(를) 씁니다. 그 뒤로는 작전대로 고릅니다 (지금 쓸 수 없거나 상대에게 통하지 않으면 건너뜁니다).`

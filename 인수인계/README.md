@@ -17,6 +17,14 @@
 
 > 10-27 저녁~10-28 오전 작업(가구·로스터·사파리 전설·설치기 작전·파워 시리즈·연구소 개체값·병뚜껑·엔딩샷)은 이 파일이 아니라 `검증기록/README.md`의 같은 날짜 절에 적혀 있다.
 
+## 최근 작업 (2026-11-08): 작전 '출전 시 자동 메가진화'
+
+- `Tactics.autoMega` (기본 false, `normalizeTactics` 는 true 일 때만 true). 요약 글에 `자동 메가`.
+- 작전 팝업(`tacticsDialog.ts`)·포켓몬 목록 작전 편집(`tacticsForm.ts`)에 **메가진화** 줄: [버튼으로]/[출전 시 자동] (`AUTO_MEGA_OPTIONS`). 개발 선택 화면 작전 탭에는 없음.
+- `game.ts` 매 틱 판단: `canMega && (active.tactics.autoMega || (AI 쪽 && chooseMega))`. 사람이 조작하는 쪽(mega 'select')도 나오자마자 하고, AI 쪽은 상성 판단 없이 바로 한다. 한 배틀 한 번 규칙은 그대로.
+- 온라인 리그 로스터의 작전에도 같이 실려(normalizeTactics) 상대 CPU 로 나올 때도 적용된다.
+- probe `검증기록/probe/auto-mega.setup.js` 7/7 통과, typecheck 통과.
+
 ## 최근 작업 (2026-11-05): Supabase 장애 · 로그인이 풀린 기기
 
 - **장애**: DB가 NANO 컴퓨트에서 과부하 → statement timeout(57014) → 토큰 갱신 실패 → 로그인 없이 요청 → `career_saves` 42501. 사용자가 컴퓨트를 **Micro**로 올려 복구(성공률 99%). CPU가 계속 80% 이상이면 SMALL.

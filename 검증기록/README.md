@@ -5,6 +5,11 @@
 
 루트에 흩어져 있던 것을 2026-10-17 에 모았다 (루트에는 `index.html`·`package.json`·`package-lock.json`·`tsconfig.json`·`vite.config.ts`·`.gitignore` 만 남긴다).
 
+## 2026-11-08 작전 출전 시 자동 메가진화
+
+- **probe** `probe/auto-mega.setup.js`: `normalize`·`label`, `autoOn`(버튼 조작 쪽도 나오자마자 메가전룡), `autoOffWaits`(꺼져 있으면 안 함), `dialogButtons`·`dialogSaves`·`dialogReopens`(작전 팝업). 7/7 통과.
+- 화면: `probe/auto-mega.png` (작전 팝업 메가진화 줄)
+
 ## 2026-11-05 로그인이 풀린 기기 (SignedOutError)
 
 - **probe** `probe/cloud-signed-out.setup.js`: `realNoRequest`(세션 없으면 career_saves 요청 0번), `notifiedWhileOut`·`serverUntouchedWhileOut`·`localKeptWhileOut`(풀린 동안 로컬만), `reloginUploads`(다시 로그인 → 진행 유지), `otherDeviceKept`·`myProgressBackedUp`(다른 기기 저장 시 백업 칸). 통과.

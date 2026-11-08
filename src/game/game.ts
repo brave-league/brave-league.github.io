@@ -1277,7 +1277,11 @@ export class Game implements Battle {
       }
       if (this.switchCooldown[side] > 0) this.switchCooldown[side]--;
       // 메가진화를 AI 가 정하는 쪽은 나오자마자 메가진화한다 (상성상 손해인 대면일 때만 아낀다).
-      if (this.megaMode(side) === 'auto' && this.canMega(side) && chooseMega(active, this.fighters[1 - side])) {
+      // 작전 '출전 시 자동'(tactics.autoMega)이면 사람이 조작하는 쪽도, 상성과 상관없이 나오자마자 한다 (2026-11-08).
+      if (
+        this.canMega(side) &&
+        (active.tactics.autoMega || (this.megaMode(side) === 'auto' && chooseMega(active, this.fighters[1 - side])))
+      ) {
         this.requestMega(side);
       }
       if (this.setups[side].control !== 'ai' || this.setups[side].noSwitch || this.tick % AI_SWITCH_INTERVAL !== 0) continue;

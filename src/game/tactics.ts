@@ -18,9 +18,15 @@ export interface Tactics {
    * 첫 시전에만 쓰고 그 뒤로는 영향이 없다. 배운 기술에 없거나 지금 쓸 수 없으면 무시한다 (ai.ts 의 openerIndex).
    */
   opener: string | null;
+  /**
+   * 출전 시 자동 메가진화 (2026-11-08 사용자): 메가스톤을 지닌 이 포켓몬이 나오면 바로 메가진화한다.
+   * 사람이 조작하는 쪽도 버튼을 누르지 않아도 되고, AI 쪽은 상성 판단(teamAi chooseMega) 없이 바로 한다.
+   * 한 배틀에 한 번뿐인 메가진화는 그대로 — 먼저 나온 다른 포켓몬이 이미 썼으면 하지 않는다 (game.ts).
+   */
+  autoMega: boolean;
 }
 
-export const DEFAULT_TACTICS: Tactics = { range: 'auto', moves: 'auto', stance: 'normal', opener: null };
+export const DEFAULT_TACTICS: Tactics = { range: 'auto', moves: 'auto', stance: 'normal', opener: null, autoMega: false };
 
 interface Option<T extends string> {
   id: T;
@@ -222,6 +228,7 @@ export function normalizeTactics(value: Partial<Tactics> | null | undefined): Ta
     moves: pickTactic('moves', value?.moves),
     stance: pickTactic('stance', value?.stance),
     opener: typeof value?.opener === 'string' && value.opener ? value.opener : null,
+    autoMega: value?.autoMega === true,
   };
 }
 
@@ -231,12 +238,23 @@ function pickTactic<A extends keyof typeof TACTIC_AXES>(axis: A, id: string | un
   return (options.some((option) => option.id === id) ? id : DEFAULT_TACTICS[axis]) as Tactics[A];
 }
 
+/** 메가진화 선택지 (작전 팝업·포켓몬 목록 작전 편집). 첫 번째가 기본값 */
+export const AUTO_MEGA_OPTIONS: Array<{ id: boolean; label: string; hint: string }> = [
+  { id: false, label: '버튼으로', hint: '배틀 중 메가진화 버튼을 눌렀을 때 메가진화합니다.' },
+  {
+    id: true,
+    label: '출전 시 자동',
+    hint: '메가스톤을 지니고 나오면 바로 메가진화합니다. 메가진화는 한 배틀에 한 번이라, 먼저 다른 포켓몬이 했으면 하지 않습니다.',
+  },
+];
+
 /** 기본값이 아닌 작전만 짧게 이어 붙인다 (예: "붙어서 · 큰 기술 · 신중"). 전부 기본이면 빈 문자열 */
 export function tacticsLabel(tactics: Tactics): string {
   const parts = [
     TACTIC_AXES.range.options.find((o) => o.id === tactics.range)?.short,
     TACTIC_AXES.moves.options.find((o) => o.id === tactics.moves)?.short,
     TACTIC_AXES.stance.options.find((o) => o.id === tactics.stance)?.short,
+    tactics.autoMega ? '자동 메가' : '',
   ];
   return parts.filter(Boolean).join(' · ');
 }
