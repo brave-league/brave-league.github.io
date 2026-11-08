@@ -5,6 +5,11 @@
 
 루트에 흩어져 있던 것을 2026-10-17 에 모았다 (루트에는 `index.html`·`package.json`·`package-lock.json`·`tsconfig.json`·`vite.config.ts`·`.gitignore` 만 남긴다).
 
+## 2026-11-08 도감 아래 진화 단계 · 사파리 도감 표시
+
+- **probe** `probe/dex-lower-safari.setup.js`: `chain`(리자몽→리자드·파이리)·`branch`(샤미드→이브이만)·`twoStage`·`baseHasNone`, `oldSaveLacksLower`→`oldSaveFilled`·`keptOld`(예전 세이브 첫 저장에서 채움), `dexScreenShowsLower`(도감 화면 파이리), `safariMatches`·`safariTitle`·`tipShows`(사파리 정보창 몬스터볼·말풍선). 통과.
+- 화면: `probe/dex-lower-safari.png` (말풍선은 probe 가 마우스를 못 올려 같은 모양을 강제로 띄운 것)
+
 ## 2026-11-08 작전 출전 시 자동 메가진화
 
 - **probe** `probe/auto-mega.setup.js`: `normalize`·`label`, `autoOn`(버튼 조작 쪽도 나오자마자 메가전룡), `autoOffWaits`(꺼져 있으면 안 함), `dialogButtons`·`dialogSaves`·`dialogReopens`(작전 팝업). 7/7 통과.

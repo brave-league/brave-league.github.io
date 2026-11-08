@@ -172,6 +172,8 @@ export interface MonInfoPanelOptions {
   moveActions?: () => HTMLElement;
   /** 이름 옆 [이름바꾸기] 를 눌렀을 때 (2026-10-29, 별명). 없으면 버튼을 그리지 않는다 */
   onRename?: (mon: OwnedPokemon) => void;
+  /** 도감에 있는 종이면 이름 옆에 몬스터볼 (사파리, 2026-11-08). 없으면 그리지 않는다 */
+  inDex?: (mon: OwnedPokemon) => boolean;
 }
 
 export class MonInfoPanel {
@@ -205,6 +207,19 @@ export class MonInfoPanel {
       el('span', 'mi-name', `${mon.shiny ? '★ ' : ''}${mon.nickname ?? entry.ko}${gender}`),
       el('span', 'mi-level', `Lv.${mon.level}`),
     );
+    if (this.options.inDex?.(mon)) {
+      // 게임은 브라우저 기본 말풍선(title)을 막으므로(noTooltips.ts) data-tip + CSS 말풍선으로 띄운다
+      const ball = el('span', 'mi-dex-ball');
+      ball.dataset.tip = '도감에 등록된 포켓몬입니다';
+      ball.tabIndex = 0;
+      ball.setAttribute('aria-label', '도감에 등록된 포켓몬입니다');
+      const img = document.createElement('img');
+      img.src = `${ASSET_BASE}item/pokeball.png`;
+      img.alt = '';
+      img.draggable = false;
+      ball.append(img);
+      title.firstChild!.after(ball);
+    }
     if (mon.exploring) title.append(el('span', 'mi-exploring', '탐험중'));
     if ((mon.hospitalTurns ?? 0) > 0) title.append(el('span', 'mi-hospital', '입원중'));
     // 개체값 31 인 능력치 수 (1V~6V). 6V 는 금색, 0V 면 붙이지 않는다.

@@ -17,6 +17,17 @@
 
 > 10-27 저녁~10-28 오전 작업(가구·로스터·사파리 전설·설치기 작전·파워 시리즈·연구소 개체값·병뚜껑·엔딩샷)은 이 파일이 아니라 `검증기록/README.md`의 같은 날짜 절에 적혀 있다.
 
+## 최근 작업 (2026-11-08): 도감 아래 진화 단계 채우기 · 사파리 도감 표시
+
+- **도감 아래 단계**: 진화한 종을 잡으면 그 아래 진화 단계(진화 전)도 잡은 것으로 친다 (리자몽 → 리자드·파이리, 샤미드 → 이브이만).
+  - `evolution.ts preEvolutionMap(byKey)`: 도감 상세와 같은 `evolutionPaths` 표를 거꾸로 묶은 종 key → 진화 전 key.
+  - `dex.ts setDexLineage` / `withLowerStages`: main.ts `openFarm` 에서 로스터를 받은 뒤 넣는다. `withDex`(저장할 때마다)·`caughtSpecies`·도감 화면이 아래 단계를 더한다.
+  - 예전 세이브(윗단계만 있음)는 업데이트 뒤 첫 저장에서 `career.dex` 에 아래 단계가 채워진다. 그 전에도 도감 화면은 펼쳐서 보여 준다.
+- **사파리 도감 표시**: 정보창 이름 옆에 몬스터볼(`item/pokeball.png`). 마우스를 올리면 "도감에 등록된 포켓몬입니다".
+  - 게임은 기본 말풍선(title)을 막으므로(`noTooltips.ts`) `data-tip` + CSS `::after` 말풍선 (`monInfoPanel.css .mi-dex-ball`).
+  - `DevHomeScreen` 옵션 `isCaught(speciesKey)` → `MonInfoPanel` 옵션 `inDex`. main.ts 사파리는 `caughtSpecies(activeCareer)` (아래 단계 포함).
+- probe `검증기록/probe/dex-lower-safari.setup.js` 통과, typecheck 통과.
+
 ## 최근 작업 (2026-11-08): 작전 '출전 시 자동 메가진화'
 
 - `Tactics.autoMega` (기본 false, `normalizeTactics` 는 true 일 때만 true). 요약 글에 `자동 메가`.

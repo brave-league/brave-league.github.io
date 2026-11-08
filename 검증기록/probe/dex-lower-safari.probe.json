@@ -1,0 +1,73 @@
+{
+  "checks": {
+    "chain": true,
+    "branch": true,
+    "twoStage": true,
+    "baseHasNone": true,
+    "oldSaveLacksLower": true,
+    "oldSaveFilled": true,
+    "keptOld": true,
+    "dexScreenShowsLower": true,
+    "safariMatches": true,
+    "safariTitle": true,
+    "tipShows": true
+  },
+  "info": {
+    "charizard": [
+      "charizard",
+      "charmeleon",
+      "charmander"
+    ],
+    "vaporeon": [
+      "vaporeon",
+      "eevee"
+    ],
+    "gyarados": [
+      "gyarados",
+      "magikarp"
+    ],
+    "safari": [
+      {
+        "key": "0161",
+        "name": "꼬리선 ♀",
+        "ball": true,
+        "expected": true,
+        "title": "도감에 등록된 포켓몬입니다"
+      },
+      {
+        "key": "0296",
+        "name": "마크탕 ♂",
+        "ball": true,
+        "expected": true,
+        "title": "도감에 등록된 포켓몬입니다"
+      },
+      {
+        "key": "0782",
+        "name": "짜랑꼬 ♀",
+        "ball": true,
+        "expected": true,
+        "title": "도감에 등록된 포켓몬입니다"
+      },
+      {
+        "key": "0734",
+        "name": "영구스 ♀",
+        "ball": true,
+        "expected": true,
+        "title": "도감에 등록된 포켓몬입니다"
+      },
+      {
+        "key": "0559",
+        "name": "곤율랭 ♀",
+        "ball": true,
+        "expected": true,
+        "title": "도감에 등록된 포켓몬입니다"
+      }
+    ],
+    "safariHasBoth": false,
+    "hoverRule": ".mi-dex-ball:hover::after, .mi-dex-ball:focus-visible::after { opacity: 1; visibility: visible; }",
+    "tipOpacity": "1",
+    "tipContent": "\"도감에 등록된 포켓몬입니다\"",
+    "ballInPanel": true
+  },
+  "failed": []
+}

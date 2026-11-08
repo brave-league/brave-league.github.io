@@ -611,3 +611,21 @@ export function evolutionPaths(entry: RosterEntry, byKey: Map<string, RosterEntr
   }
   return paths;
 }
+
+/**
+ * 종 key → 바로 아래 진화 전 종 key 들 (2026-11-08 도감 하위 단계 채우기, dex.ts setDexLineage).
+ * 도감 상세와 같은 evolutionPaths 표를 거꾸로 묶는다 (게임에 나오는 종만).
+ */
+export function preEvolutionMap(byKey: Map<string, RosterEntry>): Map<string, string[]> {
+  const map = new Map<string, string[]>();
+  for (const entry of byKey.values()) {
+    if (!entry.available) continue;
+    for (const path of evolutionPaths(entry, byKey)) {
+      if (path.to.key === entry.key) continue;
+      const list = map.get(path.to.key) ?? [];
+      if (!list.includes(entry.key)) list.push(entry.key);
+      map.set(path.to.key, list);
+    }
+  }
+  return map;
+}

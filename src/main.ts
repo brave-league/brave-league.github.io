@@ -84,7 +84,7 @@ import { MegaButton } from './ui/megaButton';
 import { MoveDemo } from './ui/moveDemo';
 import { MoveLearnPanel } from './ui/moveLearnPanel';
 import { EvolvePanel } from './ui/evolvePanel';
-import { evolutionTarget, evolveOwned, recordCritEvolution, setEvolutionCareer, snoozeNotice } from './app/evolution';
+import { evolutionTarget, evolveOwned, preEvolutionMap, recordCritEvolution, setEvolutionCareer, snoozeNotice } from './app/evolution';
 import { applyActionFatigue, canParticipate, injuryHpScale, injuryStages, participationBlockReason } from './app/fatigue';
 import { battleExpMultiplier, battleFatigueCost, battleGroupUnlocked, officialMatchFatigueCost } from './app/battleUpgrades';
 import { addInventory, buyInventoryItem, dropRemovedItems, equipInventoryItem, sellInventoryItem, unequipItem } from './app/inventory';
@@ -188,7 +188,7 @@ import { runDayTransition } from './ui/dayTransition';
 import { NewsPopup } from './ui/newsPopup';
 import type { AwardTrainer } from './ui/leagueAwardScreen';
 import { isElectronApp, LoginScreen, shouldShowLogin } from './ui/loginScreen';
-import { caughtSpecies } from './app/dex';
+import { caughtSpecies, setDexLineage, withLowerStages } from './app/dex';
 import { claimPlay, setKickedHandler, stopSaving } from './app/playSession';
 import { showDisconnected } from './ui/disconnectScreen';
 import {
@@ -521,6 +521,8 @@ async function main(): Promise<void> {
     const season = seasonNameOf(nextCareer.player.season);
     rememberSeason(season);
     rosterByKey = new Map(roster.map((entry) => [entry.key, entry]));
+    // 도감: 잡은 종의 아래 진화 단계도 잡은 것으로 (2026-11-08). 이 뒤 첫 저장이 예전 기록의 아래 단계까지 채운다
+    setDexLineage(preEvolutionMap(rosterByKey));
     // 한 계절 21일 → 14일 (2026-10-27): 예전 달력 세이브를 한 번만 옮긴다. 리그 보정보다 먼저 (날짜 기준이 같아야 한다)
     {
       const migrated = migrateSeasonLength(nextCareer);
@@ -4341,6 +4343,8 @@ async function main(): Promise<void> {
       safariScreen = new Screen({
         mode: 'safari',
         onExit: () => void leaveSafari(),
+        // 이미 도감에 있는 종은 정보창 이름 옆에 몬스터볼 (2026-11-08)
+        isCaught: (speciesKey) => (activeCareer ? caughtSpecies(activeCareer).has(speciesKey) : false),
         safariConfig: {
           ballType: safariBallType(now),
           ballCount: safariBallCount(now),
@@ -4461,7 +4465,7 @@ async function main(): Promise<void> {
       const { DexScreen } = await import('./ui/dexScreen');
       // 저장된 기록(놓아주거나 진화해 지금은 없는 포켓몬 포함) + 지금 가진 것
       const saved = await store?.load(0).catch(() => null);
-      const caught = new Set([...(saved?.dex ?? []), ...caughtSpecies(current)]);
+      const caught = new Set(withLowerStages([...(saved?.dex ?? []), ...caughtSpecies(current)]));
       home.setPaused(true);
       const screen = new DexScreen({
         byKey: rosterByKey,

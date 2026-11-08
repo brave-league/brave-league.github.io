@@ -311,6 +311,8 @@ export interface DevHomeOptions {
   safariConfig?: SafariCatchConfig;
   /** safari: 포켓몬을 잡았을 때 (세이브에 넣고 목장/박스 중 어디로 갔는지 돌려준다) */
   onCaught?: (owned: OwnedPokemon) => Promise<'ranch' | 'box'>;
+  /** safari: 이 종이 도감에 있는가 (정보창 이름 옆 몬스터볼, 2026-11-08) */
+  isCaught?: (speciesKey: string) => boolean;
   ranchAnimals?: RanchAnimal[];
   onCollectRanchProduct?: (productId: string) => Promise<RanchAnimal[] | null>;
   homeLayout?: HomeLayoutSettings;
@@ -862,7 +864,10 @@ export class DevHomeScreen {
 
     // 정보: 포켓몬 클릭(끌기·길게 누르기 제외) → 오른쪽 아래 정보창
     // 정보창 [이름바꾸기] (2026-10-29, 목장 플레이어 화면만)
-    this.info = new MonInfoPanel(this.root, this.onRenameMon ? { onRename: (mon) => void this.renameMon(mon.id) } : {});
+    this.info = new MonInfoPanel(this.root, {
+      ...(this.onRenameMon ? { onRename: (mon: OwnedPokemon) => void this.renameMon(mon.id) } : {}),
+      ...(this.safari && options.isCaught ? { inDex: (mon: OwnedPokemon) => options.isCaught!(mon.speciesKey) } : {}),
+    });
 
     // 빈 땅(세계 층) 드래그 = 시점 이동, 휠 = 커서 기준 줌. 포켓몬·버튼·판 위는 각자 처리한다.
     world.addEventListener('pointerdown', (event) => this.startPan(event));
