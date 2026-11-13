@@ -9,17 +9,17 @@
     "withOpener": {
       "used": [
         "scratch",
-        "growl",
         "ember",
-        "dragonbreath"
+        "dragonbreath",
+        "scratch"
       ],
       "pending": false
     },
     "without": {
       "used": [
         "growl",
-        "dragonbreath",
         "ember",
+        "dragonbreath",
         "scratch"
       ],
       "pending": false

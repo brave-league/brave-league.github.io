@@ -1,0 +1,86 @@
+{
+  "checks": {
+    "noRepeat:기본": true,
+    "noRepeat:설치기 우선": true,
+    "noRepeat:시작기술 스텔스록": true,
+    "noRepeat:공격기 안 통함": true,
+    "noRepeat:둘째도 시작기술": true
+  },
+  "info": {
+    "runs": [
+      {
+        "name": "기본",
+        "used": [
+          "stealthrock",
+          "peck",
+          "stickyweb",
+          "peck",
+          "peck",
+          "peck",
+          "peck",
+          "peck",
+          "peck",
+          "peck"
+        ],
+        "repeats": 0
+      },
+      {
+        "name": "설치기 우선",
+        "used": [
+          "stealthrock",
+          "peck",
+          "stickyweb",
+          "peck",
+          "peck",
+          "peck",
+          "peck",
+          "peck",
+          "peck",
+          "peck"
+        ],
+        "repeats": 0
+      },
+      {
+        "name": "시작기술 스텔스록",
+        "used": [
+          "stealthrock",
+          "peck",
+          "stickyweb",
+          "peck",
+          "peck",
+          "peck",
+          "peck",
+          "peck",
+          "peck",
+          "peck"
+        ],
+        "repeats": 0
+      },
+      {
+        "name": "공격기 안 통함",
+        "used": [
+          "stealthrock",
+          "stickyweb",
+          "tackle",
+          "roost",
+          "roost",
+          "tackle",
+          "roost",
+          "tackle",
+          "roost",
+          "tackle"
+        ],
+        "repeats": 0
+      },
+      {
+        "name": "둘째도 시작기술",
+        "used": [
+          "stealthrock",
+          "peck"
+        ],
+        "repeats": 0
+      }
+    ]
+  },
+  "failed": []
+}

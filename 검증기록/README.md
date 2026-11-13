@@ -5,6 +5,11 @@
 
 루트에 흩어져 있던 것을 2026-10-17 에 모았다 (루트에는 `index.html`·`package.json`·`package-lock.json`·`tsconfig.json`·`vite.config.ts`·`.gitignore` 만 남긴다).
 
+## 2026-11-13 이미 깔린 설치기 반복 시전
+
+- **probe** `probe/hazard-repeat.setup.js`: 무장조(스텔스록·끈적끈적네트) 기본·설치기 우선·시작기술·공격기 안 통함(고스트 상대)·둘째도 시작기술. 시전을 시작할 때 이미 깔린 것을 또 쓴 횟수 0. 수정 전에는 '공격기 안 통함'에서 4번.
+- 회귀: magicbounce-hazard 4/4, opener-ai 4/4.
+
 ## 2026-11-08 도감 아래 진화 단계 · 사파리 도감 표시
 
 - **probe** `probe/dex-lower-safari.setup.js`: `chain`(리자몽→리자드·파이리)·`branch`(샤미드→이브이만)·`twoStage`·`baseHasNone`, `oldSaveLacksLower`→`oldSaveFilled`·`keptOld`(예전 세이브 첫 저장에서 채움), `dexScreenShowsLower`(도감 화면 파이리), `safariMatches`·`safariTitle`·`tipShows`(사파리 정보창 몬스터볼·말풍선). 통과.

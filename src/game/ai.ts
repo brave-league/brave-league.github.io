@@ -589,6 +589,16 @@ function setupMissing(foe: Pokemon, move: MoveDef): boolean {
   return !set.stickyweb;
 }
 
+/**
+ * 지금 써 봐야 아무것도 깔리지 않는 변화기 설치기인지 (2026-11-13 제보: 이미 깔린 스텔스록을 또 씀).
+ * 상대 쪽에 이미 다 깔렸거나(스텔스록·네트는 한 번, 압정 3겹, 독압정 2겹) 상대 벤치가 없으면 참.
+ * 점수로는 0 이지만, 쓸 만한 기술이 하나도 없을 때 "가장 먼저 쓸 수 있는 기술"로 골라지던 것을 막는다.
+ */
+function wastedHazard(foe: Pokemon, move: MoveDef): boolean {
+  if (move.category !== 'Status' || !move.switch.hazard || move.env.setWeather || move.env.setTerrain) return false;
+  return foe.bench.length === 0 || hazardValue(foe, move.switch.hazard) <= 0;
+}
+
 /** 매직미러 상대에게 변화기 설치기를 깔면 내 쪽으로 되돌아온다 (2026-11-05) */
 function bouncesHazard(foe: Pokemon, move: MoveDef): boolean {
   return move.category === 'Status' && effectOf(foe).blockStatus === 'bounce';
@@ -901,6 +911,7 @@ function openerIndex(self: Pokemon, foe: Pokemon): number | null {
     self.pp[index] > 0 &&
     (!self.lockedMove || self.lockedMove === move) &&
     !move.guard &&
+    !wastedHazard(foe, move) &&
     self.usableNow(move) &&
     !(move.env.needsTerrain && !CLIMATE.terrain) &&
     !(move.category !== 'Status' && hitInfo(self, foe, move).immune);
@@ -935,6 +946,8 @@ function chooseMove(self: Pokemon, foe: Pokemon): number | null {
     if (move.guard || !self.usableNow(move)) return;
     // 아이언롤러는 필드가 없으면 실패한다.
     if (move.env.needsTerrain && !CLIMATE.terrain) return;
+    // 이미 다 깔린 설치기는 후보에서 뺀다 (쓸 기술이 없을 때 마지막으로 고르는 soonest 에도 들어가지 않게)
+    if (wastedHazard(foe, move)) return;
     if (soonest === null || self.moveCooldowns[i] < self.moveCooldowns[soonest]) soonest = i;
     // 공통 쿨타임이 끝날 때쯤 쓸 수 있는 기술만 후보로 본다. (큰 기술 위주면 더 오래 기다려 준다.)
     if (self.moveCooldowns[i] > self.cooldown + patience) return;
